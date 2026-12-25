@@ -61,7 +61,7 @@ export function matchupText(point, unit, state) {
     if (unit.id === 'bodoi' && point.sap >= RULES.sapClose) lines.push(`Modifier: +1 attack (saps at ${RULES.sapClose} or more).`);
     if (point.sap >= RULES.sapClose) lines.push(`Modifier: whole assault +${point.sap >= point.maxSap ? 3 : 1} (saps ${point.sap}/${point.maxSap}).`);
     if (point.sap >= RULES.sapClose) lines.push(`Approach trenches: French fire does ${point.sap >= point.maxSap ? RULES.sapCover[1] : RULES.sapCover[0]} less here.`);
-    if (point.V.filter(canTake).length >= 3) lines.push('Bunched together: French fire does 1 more.');
+    if (point.V.filter(canTake).length >= 3 && !point.wide) lines.push('Bunched together: French fire does 1 more.');
     if (point.hp === 0) lines.push('Modifier: whole assault +1 (no trenches left).');
     if (unit.id === 'aa') lines.push('While on the board: Airlift gives 1 less Ammo and Napalm does 1 less damage.');
     if (unit.id === 'sapper') lines.push('Saps here advance 2 steps a turn.');

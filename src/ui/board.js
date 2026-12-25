@@ -1,6 +1,6 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
 import { CARDS, GUNS } from '../data/cards.js';
-import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
+import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS, SMOKE, SMOKE_RUSH, PACKED } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate } from '../game/state.js';
@@ -90,6 +90,9 @@ function gambles(app, p) {
 // Shown on the card while the gamble is waiting to be settled.
 function wagers(s, p) {
   return (p.held?.turn === s.turn && s.me === 'F' ? '<div class="spotted">🎲 Holding to the wire: double fire, or none at all</div>' : '')
+    + (p.smoke === s.turn ? `<div class="spotted">🌫 Smoke: French fire −${SMOKE}, assault +${SMOKE_RUSH} this turn</div>` : '')
+    + (p.smoke === s.turn - 1 && p.owner === 'F' ? '<div class="spotted">🌫 Smoke lingers: the French can slip out without loss this turn</div>' : '')
+    + (p.wide ? `<div class="spotted">⛏ Assembly trenches: ${PACKED} Viet Minh units fit here, no bunching</div>` : '')
     + (p.night === s.turn ? '<div class="spotted">🎲 Night assault ordered</div>' : '');
 }
 
@@ -145,8 +148,8 @@ function lane(app, p, points) {
         ? `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Covering fire hits every Viet Minh unit, then your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
       ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
         ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
-      ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker).engaged
-        ? `, loses ${moveCost(marching, me, walker).loss} HP getting clear${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
+      ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker, app.state.turn).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker, app.state.turn).engaged
+        ? `, loses ${moveCost(marching, me, walker, app.state.turn).loss} HP getting clear${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
       ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
       ${live ? gambles(app, p) : ''}
       ${aimPicker(app, p)}

@@ -1,7 +1,7 @@
 // Viet Minh judgement. It never looks at what a face-down French card is.
 import { CARDS, GUNS } from '../data/cards.js';
 import { digging } from './effects.js';
-import { isOpen, pointInfo } from './state.js';
+import { isOpen, pointInfo, room } from './state.js';
 import { neighbours } from './retreat.js';
 
 const DEFENCE = ['wire', 'engineer', 'legion'];
@@ -33,7 +33,7 @@ export function vietScore(state, id, p, plan) {
     if (c.type === 'unit' && p.claim?.side === 'F') return [7 + c.hp / 2, 'stopping your counter-attack'];
     // A captured outer position is where the next assault gathers.
     const onward = state.points.some(x => neighbours(p.id).includes(x.id) && x.owner === 'F' && isOpen(state, x.id));
-    if (c.type === 'unit' && onward && !c.hidden && p.V.length < 3) return [3 + c.atk - p.V.length, 'massing for the next assault'];
+    if (c.type === 'unit' && onward && !c.hidden && p.V.length < room(p, 'V')) return [3 + c.atk - p.V.length, 'massing for the next assault'];
     const threatened = p.F.length || recent(state, ['legion', 'para', 'bigeard', 'chaffee']);
     return c.type === 'unit' && threatened && p.V.length < 2 ? [3 + c.hp / 2, 'holding captured ground'] : [0, ''];
   }
@@ -66,6 +66,8 @@ export function vietScore(state, id, p, plan) {
     nightdig: () => [p.sap < p.maxSap ? 6 : 0, 'advancing the saps'],
     wave: () => [p.V.reduce((n, u) => n + u.atk, 0) - p.def - 1, 'rushing before you can react'],
     porters: () => [8, 'bringing up supplies'],
+    smoke: () => [p.V.filter(u => !GUNS.includes(u.id)).length * 2 + Math.min(3, p.F.reduce((n, u) => n + u.atk, 0)) - 2, 'hiding the assault'],
+    assembly: () => [p.V.length >= 3 && state.hands.V.some(x => CARDS[x].type === 'unit' && !CARDS[x].hidden && !GUNS.includes(x)) && (p.id === 'claudine' || p.F.length >= 2) ? 8 : 0, 'making room to mass'],
     leaflet: () => [state.hands.F.length ? 3 + wounded : 0, 'your men look shaken'],
     feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
   };

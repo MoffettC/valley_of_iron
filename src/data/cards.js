@@ -63,7 +63,9 @@ mine|Underground Mine|A|4|0|0|1|Saps 3+: 5 damage to French units, trenches lose
 leaflet|Leaflet Drop|A|2|0|0|1|Wounded units or no Defences here: French discard a card.
 gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture. Any strongpoint (1 damage behind the line).
 vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Any strongpoint.
-sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.`,
+sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.
+smoke|Smoke Screen|A|1|0|0|3|Assault here this turn: French fire 3 less, +2 damage. Next turn the French can slip out of here without loss.
+assembly|Assembly Trenches|A|1|0|0|2|Saps 1+: four Viet Minh units fit here without bunching, and the saps move up 1. Lasts until retaken.`,
 };
 
 export const CARDS = {};

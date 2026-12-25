@@ -2,7 +2,7 @@
 import { CARDS, RANGED, GUNS } from '../data/cards.js';
 import { RULES, CUT_OFF } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
-import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost } from './state.js';
+import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost, room } from './state.js';
 import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
 import { log } from './logger.js';
 
@@ -36,7 +36,7 @@ export function blocked(state, id, p) {
     return CUT_OFF.includes(p.id) ? `${pointInfo(p.id).name} is cut off: once lost it cannot be retaken.`
       : 'French units can only be placed on strongpoints you hold. March or counter-attack to retake it.';
   }
-  if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
+  if (c.type === 'unit') return p[c.side].length >= room(p, c.side) ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && !ranged && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm', 'strafe', 'b26'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
   if (id === 'spotter' && p.spotter) return 'Spotter Planes are already watching that strongpoint.';
@@ -46,6 +46,10 @@ export function blocked(state, id, p) {
   if (['wire', 'salvage'].includes(id) && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (['barrage', 'katyusha', 'vmortar'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
+  if (id === 'smoke' && (p.owner !== 'F' || !p.F.length || !p.V.some(u => !GUNS.includes(u.id)))) return 'Needs your infantry facing French defenders.';
+  if (id === 'smoke' && p.smoke === state.turn) return 'Smoke is already laid there.';
+  if (id === 'assembly' && (p.owner !== 'F' || !p.sap)) return 'Needs a sap dug up to a French strongpoint.';
+  if (id === 'assembly' && p.wide) return 'Assembly trenches are already dug there.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
   if (id === 'scorched' && (state.turn < 4 || p.hp > 1)) return 'Only from turn 4, on a point with 1 trench or less.';
   if (id === 'commissar' && !p.V.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
@@ -152,6 +156,8 @@ const actions = {
   },
   nightdig: (state, p) => pushSaps(state, p, state.weather === 'Fog' ? -3 : -2),
   wave: (state, p) => vietAssault(state, p),
+  smoke(state, p) { p.smoke = state.turn; },
+  assembly(state, p) { p.wide = true; pushSaps(state, p, -1); },
   porters(state) { state.supply += 2; draw(state, 'V', 1); },
   mine(state, p) {
     p.hp = Math.max(0, p.hp - 1);
@@ -165,17 +171,18 @@ const snapshot = (state, p) => ({
   'French Ammo': state.ammo, 'Viet Minh supply': state.supply,
   'French cards in hand': state.hands.F.length, 'Viet Minh cards in hand': state.hands.V.length,
   Defences: p.def, Saps: p.sap, Trenches: p.hp,
+  'Smoke screen': p.smoke === state.turn ? 'laid' : 'none', 'Viet Minh room': room(p, 'V'),
   French: p.F.map(u => `${CARDS[u.id].name} ${u.hp}`).join(', ') || 'none',
 });
 
 // A Viet Minh trap: units slip away just before the French card lands.
 function spring(state, id, p) {
   if (CARDS[id].side !== 'F' || !p.traps.includes('feint') || !p.V.length) return;
-  const to = state.points.filter(x => x !== p && x.owner === 'F' && isOpen(state, x.id) && x.V.length < 3)
+  const to = state.points.filter(x => x !== p && x.owner === 'F' && isOpen(state, x.id) && x.V.length < room(x, 'V'))
     .sort((a, b) => a.V.length - b.V.length)[0];
   if (!to) return;
   p.traps.splice(p.traps.indexOf('feint'), 1);
-  const moved = p.V.splice(0, 3 - to.V.length);
+  const moved = p.V.splice(0, room(to, 'V') - to.V.length);
   to.V.push(...moved);
   moved.forEach(u => serve(state, to, u));
   log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`);
