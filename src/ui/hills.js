@@ -51,6 +51,7 @@ export function hills(map) {
     }));
   };
   draw();
+  map.addEventListener('moved', draw);
   watcher?.disconnect();
   watcher = new ResizeObserver(draw);
   [map, ...map.querySelectorAll('.lane')].forEach(n => watcher.observe(n));
