@@ -210,3 +210,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:35 · about 3 min
 
 "on zooming into map, can the map background details get more detailed a bit (not too much, but since theres more space on certain zoom levels you can include more detail)"
+
+## 2026-12-25 07:37 · about 1 min
+
+"instead of 115 can it be at 100"

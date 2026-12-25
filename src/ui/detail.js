@@ -1,4 +1,4 @@
-// Finer staff-map detail that appears as the player zooms in: the near layer from 115%, the close layer from 140%.
+// Finer staff-map detail that appears as the player zooms in: the near layer from 100%, the close layer from 140%.
 // Positions are per cent of the map and run past 0-100 into the open country. Not to scale.
 const rand = n => { const x = Math.sin(n * 57.3 + 4.7) * 24634.6345; return x - Math.floor(x); };
 
