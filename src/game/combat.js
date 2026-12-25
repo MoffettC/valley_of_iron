@@ -160,12 +160,40 @@ function ambush(state, phase, p, attackers) {
 }
 
 const sapBonus = (p, units) => units.reduce((n, u) => n + u.atk + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
-  + (units.length ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
+  + (units.some(u => u.atk > 0) ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
+
+// Defensive fire. It lands before the assault, so attackers it kills never strike.
+function volley(state, p, attackers, aim) {
+  let reply = frenchFire(state, p.F);
+  const fire = reply ? [`units ${reply}`] : [];
+  if (!reply) return { reply, fire };
+  const add = (n, why) => { reply += n; fire.push(`${why} ${n > 0 ? '+' : '−'}${Math.abs(n)}`); };
+  if (p.hp >= 3) add(1, 'fire steps');
+  if (p.id === 'claudine' && holds(state, 'eliane')) add(1, 'Éliane heights');
+  if (ready(state, p.F).some(u => u.id === 'bigeard')) add(1, 'Bigeard directs it');
+  if (attackers.length >= 3) add(1, 'attackers bunched');
+  if (aim === 'trenches') add(-1, 'attackers hug the parapet');
+  // Approach trenches carry the attackers across the open ground.
+  const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
+  if (cover) add(-Math.min(cover, reply), 'approach trenches');
+  if (ready(state, p.V).some(u => u.id === 'hmg')) { reply = Math.ceil(reply / 2); fire.push('halved by 12.7mm guns'); }
+  return { reply, fire };
+}
+
+// Guns stand at the back, so infantry take French fire first.
+const firingOrder = units => [...units].sort((a, b) => GUNS.includes(a.id) - GUNS.includes(b.id));
+
+// Which attackers would still be standing after that fire.
+function survivors(p, attackers, amount) {
+  return firingOrder(p.V).filter(u => { const taken = Math.max(0, Math.min(u.hp, amount)); amount -= taken; return taken < u.hp; })
+    .filter(u => attackers.includes(u));
+}
 
 // The computer goes for a unit it can kill, otherwise it strips the trenches that protect them.
 export function chooseAim(state, p) {
   if (!p.hp || !p.F.length) return 'units';
-  const attack = sapBonus(p, ready(state, p.V).filter(u => !GUNS.includes(u.id))) - p.def;
+  const coming = ready(state, p.V).filter(u => !GUNS.includes(u.id));
+  const attack = sapBonus(p, survivors(p, coming, volley(state, p, coming, 'units').reply)) - p.def;
   if (attack - 1 >= p.F[0].hp) return 'units';
   return p.hp >= 2 && attack >= 2 && (p.hp >= 4 || p.F[0].hp > 4) ? 'trenches' : 'units';
 }
@@ -196,25 +224,20 @@ export function vietAssault(state, p) {
   }
 
   const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';
-  let attack = sapBonus(p, attackers);
-  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} attack the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)} with ${attack} damage.`, { point: p.id, fx: 'assault' });
-  const fired = attackers;
-
-  const first = ready(state, p.F).filter(u => u.id === 'bigeard');
-  if (first.length) {
-    hit(state, phase, p, p.V, frenchFire(state, first), 'Bigeard’s opening fire', { french: true });
+  const { reply, fire } = volley(state, p, attackers, aim);
+  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} go for the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)}.`, { point: p.id, fx: 'assault' });
+  if (reply > 0) {
+    log(state, 'French fire', `French fire first at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply });
+    hit(state, phase, p, firingOrder(p.V), reply, 'French defensive fire', { french: true });
     attackers = attackers.filter(u => p.V.includes(u));
-    attack = sapBonus(p, attackers);
   }
-  let reply = frenchFire(state, p.F.filter(u => u.id !== 'bigeard'));
-  const fire = reply ? [`units ${reply}`] : [];
-  if (reply) {
-    if (p.hp >= 3) { reply += 1; fire.push('fire steps +1'); }
-    if (p.id === 'claudine' && holds(state, 'eliane')) { reply += 1; fire.push('Éliane heights +1'); }
-    if (fired.length >= 3) { reply += 1; fire.push('attackers bunched +1'); }
-    if (aim === 'trenches') { reply -= 1; fire.push('attackers hug the parapet −1'); }
-    if (ready(state, p.V).some(u => u.id === 'hmg')) { reply = Math.ceil(reply / 2); fire.push('halved by 12.7mm guns'); }
+  if (!attackers.some(u => u.atk > 0)) {
+    log(state, phase, `The assault at ${name(p)} is broken before it arrives.`, { point: p.id, fx: 'block' });
+    p.V = p.V.filter(u => u.id !== 'paper');
+    return;
   }
+  let attack = sapBonus(p, attackers);
+  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} strike ${name(p)} with ${attack} damage.`, { point: p.id, fx: 'assault' });
 
   if (attackers.some(u => u.id === 'rr') && p.def) {
     p.def -= 1;
@@ -233,9 +256,6 @@ export function vietAssault(state, p) {
     }
     hit(state, phase, p, p.F, attack, 'The assault');
   }
-  // Guns stand at the back, so infantry take French fire first.
-  if (reply > 0 && p.V.length) log(state, 'French fire', `French fire at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply });
-  hit(state, phase, p, [...p.V].sort((a, b) => GUNS.includes(a.id) - GUNS.includes(b.id)), reply, 'French counter-fire', { french: true });
   p.V = p.V.filter(u => u.id !== 'paper');
   if (!p.F.length && p.V.some(canTake)) contest(state, p, 'V');
 }

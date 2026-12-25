@@ -152,7 +152,7 @@ also see if you can generate a few card illustrations"
 
 decorate map background more, with more movement arrows, defenses, and other map details if possible (still make them recede into background however)"
 
-## 2026-12-25 01:53 · about 35 min
+## 2026-12-25 01:53 · about 16 min
 
 "yes lets remake all the art cards into the style like rwi1pi.png
 
@@ -242,3 +242,15 @@ Done: zoom to 30%; short strongpoint cards at 50% and below; map detail from 80%
 ## 2026-12-25 08:18 · about 1 min
 
 "make max zoom 120%"
+
+## 2026-12-25 08:21 · about 16 min
+
+"lets also do some gameplay changes for theme, which will also require balance passes:
+
+french defenders fire first and take away attacker stats before attacker stats are applied in the offense
+
+lets look at how unit movement works between strongpoints, french units should be able to move inbetween strongpoints at a cost, increased cost if the unit is engaged at the strongpoint (its moving away)
+
+likewise new viet units should be required to be placed on outer strongpoints before being moved to inner strongpoints (do we consider elaine an outer or inner point? is there a cost to moving viet units?
+
+these changes most likely favor french, so viet side will need some buffs, please do research before applying changes"

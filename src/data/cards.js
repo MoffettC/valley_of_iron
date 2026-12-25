@@ -7,7 +7,7 @@ tirail|Algerian Tirailleurs|U|1|2|5|3|Free to play at Isabelle.
 chaffee|M24 Chaffee|U|4|5|8|1|Arrives: pushes saps back 1.
 mortar|120mm Mortars|U|2|2|4|2|End of your turn: 1 damage to every Viet Minh unit here.
 engineer|Combat Engineers|U|2|1|5|2|Each new turn: +1 Defences here.
-bigeard|Bigeard’s Battalion|U|4|4|6|1|Fires before the enemy can. Arrives: pushes saps back 2.
+bigeard|Bigeard’s Battalion|U|4|4|6|1|French fire here +1. Arrives: pushes saps back 2.
 dummy|Dummy Tanks|C|1|0|3|1|Face-down. Wastes one enemy barrage or assault here.
 hollow|Hollow Bunker|C|1|0|3|1|Face-down. The next assault here hits nothing.
 wire|Wire and Mines|A|1|0|0|3|+3 Defences at one strongpoint (maximum 4).
@@ -30,8 +30,8 @@ strafe|Fighter-Bomber Strafe|A|1|0|0|2|1 damage to every Viet Minh unit here. Gr
 bty105|105mm Battery|U|2|1|4|2|End of your turn: 2 damage to the front Viet Minh unit here. Cannot capture.
 quad50|Quad .50s|U|2|1|4|2|When 2 or more infantry assault here: 3 damage to the front attackers first.
 spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.`,
-  V: `regional|Regional Infantry|U|1|3|3|10|Cheap, massed infantry.
-bodoi|Bo Doi Infantry|U|2|4|4|7|+1 attack once saps reach 3.
+  V: `regional|Regional Infantry|U|1|3|4|10|Cheap, massed infantry.
+bodoi|Bo Doi Infantry|U|2|4|5|7|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
 howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture.

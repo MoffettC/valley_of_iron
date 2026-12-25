@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, isOpen, take } from './state.js';
+import { draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
@@ -75,25 +75,11 @@ function frenchPhase(state) {
   state.points.forEach(p => frenchAssault(state, p));
 }
 
-// Spare units on an undefended captured point move up to the next French one.
-function regroup(state) {
-  for (const p of state.points.filter(x => x.owner === 'V' && !x.F.length)) {
-    while (p.V.length > 1) {
-      const to = state.points.filter(x => x.owner === 'F' && isOpen(state, x.id) && x.V.length < 3).sort((a, b) => a.V.length - b.V.length)[0];
-      if (!to) break;
-      const unit = p.V.pop();
-      to.V.push(unit);
-      log(state, 'Viet Minh advance', `${unit.hidden ? 'A face-down unit' : CARDS[unit.id].name} moves from ${pointInfo(p.id).name} up to ${pointInfo(to.id).name}.`, { point: to.id, fx: 'march' });
-    }
-  }
-}
-
 function vietPhase(state) {
   setStage('assault');
   state.points.forEach(p => vietAssault(state, p));
   setStage('saps');
   state.points.forEach(p => advanceSaps(state, p));
-  regroup(state);
   explain(state);
   checkWinner(state);
   if (state.over) return;

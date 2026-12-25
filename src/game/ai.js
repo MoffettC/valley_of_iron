@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { pointInfo, take } from './state.js';
 import { blocked, costOf, resolveCard, countering } from './effects.js';
 import { log } from './logger.js';
-import { aiRetreat, aiDig } from './retreat.js';
+import { aiMarch, aiDig } from './retreat.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
 
@@ -18,6 +18,8 @@ export function playAI(state, side) {
   state.aiPlan = plan.name;
   log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
   const report = state.aiReport = { side: ai.label, plan: plan.name, why: plan.why, plays: [], held: 0 };
+  // The Viet Minh march first, so the outer line is clear for new arrivals.
+  if (side === 'V') aiMarch(state, side, plan);
   for (let played = 0; played < 8; played++) {
     let best = null;
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
@@ -41,7 +43,7 @@ export function playAI(state, side) {
     resolveCard(state, id, point, tag);
   }
   if (side === 'F') {
-    aiRetreat(state);
+    aiMarch(state, side, plan);
     aiDig(state);
   }
   report.held = state.hands[side].length;
