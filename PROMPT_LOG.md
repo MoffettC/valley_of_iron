@@ -145,3 +145,9 @@ also see if you can generate a few card illustrations"
 ## 2026-12-25 01:28 · about 20 min
 
 "retry illustrations again"
+
+## 2026-12-25 01:46 · about 8 min
+
+"remake the current card illustrations to be more stylized, semi realistic, 2d painted (art deco style?), generate one to confirm
+
+decorate map background more, with more movement arrows, defenses, and other map details if possible (still make them recede into background however)"
