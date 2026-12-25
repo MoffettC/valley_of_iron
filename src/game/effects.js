@@ -14,7 +14,7 @@ export const costOf = (id, point) => (id === 'tirail' && point.id === 'isabelle'
 
 // Cards the weather keeps out of the game this turn.
 export const weatherBlock = (state, id) =>
-  (id === 'napalm' && state.weather === 'Monsoon' ? 'Grounded by the monsoon: Napalm cannot be played this turn.' : '');
+  (['napalm', 'strafe'].includes(id) && state.weather === 'Monsoon' ? `Grounded by the monsoon: ${CARDS[id].name} cannot be played this turn.` : '');
 
 // Returns why a card cannot be played here, or an empty string.
 export function blocked(state, id, p) {
@@ -25,9 +25,11 @@ export function blocked(state, id, p) {
   if (weatherBlock(state, id)) return weatherBlock(state, id);
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
-  if (['counterbty', 'napalm'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
+  if (['counterbty', 'napalm', 'strafe'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
-  if (id === 'wire' && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
+  if (id === 'patrol' && !p.sap) return 'No saps there to push back.';
+  if (id === 'patrol' && p.V.some(u => u.id === 'd308' && !u.hidden)) return 'Division 308 Veterans hold the saps.';
+  if (['wire', 'salvage'].includes(id) && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (['barrage', 'katyusha'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
@@ -93,6 +95,12 @@ const actions = {
   },
   flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },
   searchlight(state) { state.points.forEach(p => reveal(p.V)); draw(state, 'F', 1); },
+  patrol: (state, p) => pushSaps(state, p, 1),
+  salvage(state, p) { p.def = Math.min(RULES.maxDef, p.def + 1); draw(state, 'F', 1); },
+  strafe(state, p) {
+    if (decoy(state, p, ['quak', 'straw'])) return;
+    sweep(state, p, 'V', 1, 'Fighter-bombers');
+  },
   scorched(state, p) {
     p.owner = 'V';
     p.claim = null;
@@ -169,7 +177,7 @@ export function resolveCard(state, id, p, tag) {
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
   if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`,
-    { point: p.id, fx: ['barrage', 'katyusha', 'napalm', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
+    { point: p.id, fx: ['barrage', 'katyusha', 'napalm', 'strafe', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
   if (bonus) counter(state, id, p);
 }
 function apply(state, id, p, tag) {

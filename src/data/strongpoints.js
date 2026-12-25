@@ -10,7 +10,7 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 5, sap: 6, def: 3, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 4, sap: 5, def: 2, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, retreatTrench: 1, retreatCost: 1, retreatLoss: 2, retreatMax: 3, frenchHand: 4, digCost: 1 };
+export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, retreatTrench: 1, retreatCost: 1, retreatLoss: 2, retreatMax: 3, frenchHand: 5, digCost: 1 };
 // Where the French can fall back to: always inward, towards the command post. Isabelle is cut off.
 export const FALLBACK = {
   gabrielle: ['huguette', 'dominique'], annemarie: ['huguette'], beatrice: ['dominique', 'eliane'],

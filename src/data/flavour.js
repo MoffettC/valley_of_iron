@@ -1,4 +1,5 @@
 export const FLAVOUR = {
+  volunteers: 'First jump, into a siege.', patrol: 'Quietly, out past the wire.', salvage: 'Nothing is left lying in the mud.', strafe: 'In low, under the cloud.',
   legion: '“March or die” is an old habit.', para: 'They jumped into the valley knowing few planes would fetch them.',
   chaffee: 'Flown in as parts and rebuilt on the airstrip.', mortar: 'Tubes glowing, crews counting rounds.',
   tirail: 'Veterans of two wars, far from home.', engineer: 'Shovels by night, repairs by day.', bigeard: 'They arrive running.',
@@ -20,6 +21,7 @@ export const FLAVOUR = {
 // Historical formations, one per physical card, so no two cards share one.
 // Ruses and tactics have none. Pairing a formation with a card is for flavour.
 export const UNITS = {
+  volunteers: ['Volunteers, first draft', 'Volunteers, second draft', 'Volunteers, third draft'],
   legion: ['1/13 DBLE', '3/13 DBLE'],
   para: ['1st Foreign Parachutists (1 BEP)', '2nd Foreign Parachutists (2 BEP)'],
   tirail: ['2/1 Algerian Tirailleurs', '3/3 Algerian Tirailleurs', '5/7 Algerian Tirailleurs'],
@@ -57,6 +59,10 @@ export const UNITS = {
 
 // One line per physical card, so two copies never read the same.
 export const QUOTES = {
+  volunteers: ['Some had never jumped before the night they jumped here.', 'Clerks and cooks asked to go. Many were accepted.', 'They came knowing how the battle was likely to end.'],
+  patrol: ['A dozen men and shovels, filling in the night’s digging.', 'They went out to undo what the sappers had done.'],
+  salvage: ['Half the drop fell outside the wire. Someone had to fetch it.', 'Sandbags, timber, anything that would stop a splinter.'],
+  strafe: ['Pilots dived through the flak for one pass.', 'The cloud lifted long enough for a single run.'],
   legion: ["The 1st Battalion held on Claudine and fought on into the last weeks.", "At Béatrice the 3rd Battalion lost its commander in the first hours."],
   para: ["1 BEP was among the first to jump into the valley, in November 1953.", "2 BEP jumped in April, knowing there was little way out."],
   tirail: ["Many had fought through Italy and France a decade before.", "Far from the Atlas, knee deep in monsoon mud.", "On Gabrielle, the northern hill, they held until the morning of 15 March."],

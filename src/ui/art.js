@@ -49,7 +49,7 @@ const ALIAS = { legion: 'leg', tirail: 'alg', chaffee: 'tank', mortar: 'mor', en
 const PAINTED = ['legion', 'para', 'tirail', 'chaffee', 'mortar', 'engineer',
   'bodoi', 'regional', 'sapper', 'hmg', 'howitzer'];
 // New cards borrow an older silhouette.
-Object.assign(ALIAS, { phantom: 'phan', galard: 'gal', tunnel: 'ftun', observers: 'obs' });
+Object.assign(ALIAS, { volunteers: 'vol', patrol: 'sally', salvage: 'sand', strafe: 'nap', phantom: 'phan', galard: 'gal', tunnel: 'ftun', observers: 'obs' });
 
 // Pass id = null for a face-down card.
 export function pic(id, side) {

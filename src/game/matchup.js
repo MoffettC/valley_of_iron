@@ -16,6 +16,7 @@ export function conditions(state, id) {
   if (id === 'airdrop' && state.weather === 'Monsoon') lines.push('Monsoon: Airlift gives 1 less Ammo.');
   if (id === 'airdrop' && flak) lines.push('37mm Flak on the board: Airlift gives 1 less Ammo.');
   if (id === 'napalm' && state.weather === 'Monsoon') lines.push('Monsoon: Napalm cannot be played.');
+  if (id === 'strafe' && state.weather === 'Monsoon') lines.push('Monsoon: the fighter-bombers cannot fly.');
   if (id === 'napalm' && flak) lines.push('37mm Flak on the board: Napalm does 1 damage instead of 2.');
   if (id === 'nightdig' && state.weather === 'Fog') lines.push('Fog: saps advance 3 instead of 2.');
   return lines;

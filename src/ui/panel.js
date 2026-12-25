@@ -35,7 +35,7 @@ function ammoBlock(s) {
     next.append(el('b', '', `${f.total}`), f.monsoon !== f.total ? el('small', '', ` (${f.monsoon} if monsoon)`) : '');
     const why = el('div', 'chips');
     why.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
-    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? (s.turn + 1 < 8 ? 'air drop' : 'late-siege air drop') : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
+    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? (s.turn + 1 < 5 ? 'air drop' : 'late-siege air drop') : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
     if (f.rations) why.append(chip(`−${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`, 'bad'));
     if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
     if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
