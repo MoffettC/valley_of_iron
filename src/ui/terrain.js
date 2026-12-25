@@ -1,6 +1,7 @@
 // The ground, drawn like a staff map: contours, woods, the river, the French perimeter and the Viet Minh lines of attack.
 // Simplified from the usual accounts of the siege; not to scale.
 import { lines, marks, outerMarks } from './decor.js';
+import { detail } from './detail.js';
 
 const svg = (cls, box, body, stretch = 'xMidYMid meet') => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${stretch}" aria-hidden="true">${body}</svg>`;
 
@@ -64,6 +65,7 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="perimeter" d="M36 80C44 74 60 74 66 82S62 97 50 97S30 88 36 80Z"/>
     <path class="strip-line" d="M36 27L46 66"/>
     ${lines()}`, 'none')
+  + detail(hill)
   + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()
   + marks()
   + attack(9, '132px', '', 'Div. 308', '14–17 March')

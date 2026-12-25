@@ -446,3 +446,18 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 .ground{position:relative;background:linear-gradient(90deg,#cbbf9417 1px,#0000 0) 0 0/420px 100%,linear-gradient(#cbbf9417 1px,#0000 0) 0 0/100% 420px}
 .terrain .grid{display:none}
 @media(max-width:760px){.ground{background:none}}
+
+/* Finer detail that fades in with zoom. */
+.lod{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.zoom-near .lod.near,.zoom-close .lod.close{opacity:1;visibility:visible}
+.lod .contour{opacity:.11}
+.lod .brook{stroke:#6f93a8;stroke-width:1.5;opacity:.38}
+.lod .footpath{stroke:#cbbf94;stroke-width:1.2;stroke-dasharray:4 5;opacity:.28}
+.bit{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;color:#cbbf94;opacity:.36}
+.bit svg{display:block;fill:currentColor}
+.bit .ink{fill:none;stroke:currentColor;stroke-width:1.4}
+.bit.green{color:#86a266;opacity:.45}
+.bit.red{color:#e2916f}
+.bit small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.bit:has(small){opacity:.55}
+@media(max-width:760px){.lod{display:none}}
