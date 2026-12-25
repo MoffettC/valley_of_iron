@@ -83,14 +83,13 @@ function gambles(app, p) {
   const s = app.state, me = s.me;
   const bet = (kind, label) => `<button class="dig gamble" data-gamble="${kind}" title="Gamble, one a turn. ${ODDS[kind](s)}">🎲 ${label}</button>`;
   return (canBarrage(s, p, me) ? bet('barrage', `Massed barrage (${GAMBLE.barrage.cost} ${me === 'F' ? 'Ammo' : 'supply'})`) : '')
-    + (me === 'F' && canHold(s, p) ? bet('hold', 'Hold fire') : '')
+    + (me === 'F' && canHold(s, p) ? bet('hold', 'Hold to the wire') : '')
     + (me === 'V' && canNight(s, p) ? bet('night', `Night assault (${GAMBLE.night.cost} supply)`) : '')
     + (me === 'V' && canRush(s, p) ? bet('rush', `Rush the saps (${GAMBLE.rush.cost} supply)`) : '');
 }
 // Shown on the card while the gamble is waiting to be settled.
 function wagers(s, p) {
-  return (p.held === s.turn && s.me === 'F' ? '<div class="spotted">🎲 Holding fire: none this turn, double next turn</div>' : '')
-    + (p.held === s.turn - 1 && p.owner === 'F' ? '<div class="spotted">🎲 Held volley ready: French fire ×2 this turn</div>' : '')
+  return (p.held?.turn === s.turn && s.me === 'F' ? '<div class="spotted">🎲 Holding to the wire: double fire, or none at all</div>' : '')
     + (p.night === s.turn ? '<div class="spotted">🎲 Night assault ordered</div>' : '');
 }
 
@@ -143,11 +142,11 @@ function lane(app, p, points) {
       ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
         ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
       ${me === 'F' && app.replay === null && app.selected === null && canCounter(app.state, p)
-        ? `<button class="dig strike" data-counter title="Infantry from neighbouring strongpoints go in. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
+        ? `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Covering fire hits every Viet Minh unit, then your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
       ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
         ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
       ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker).engaged
-        ? `, ${moveCost(marching, me, walker).loss} HP, and it cannot fight this turn (leaving a fight)` : ''}</div>` : ''}
+        ? `, loses ${moveCost(marching, me, walker).loss} HP getting clear${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
       ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
       ${live ? gambles(app, p) : ''}
       ${aimPicker(app, p)}

@@ -342,3 +342,13 @@ retest these changes with counter attack and ration changes to see if they make 
 ## 2026-12-25 11:11 · about 10 min
 
 "update docs and progress, that way on new conversation claude will know what has been done, what is todo without having to reread everything"
+
+## 2026-12-25 11:17 · about 18 min
+
+"lets update the french gambles, rations (should we remove this mechanic?) 
+
+lets rework counter attack mechanic, seems very hard to use and too costly, likewise march under fire in later games is very hard also most likely not being used, can we look at alternative reworks to make these more viable"
+
+## 2026-12-25 11:19 · done with the 11:17 batch
+
+"include gambles in the popup (not mouse hover over, is that the right term?)"

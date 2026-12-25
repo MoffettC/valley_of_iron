@@ -35,20 +35,19 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - 3 attackers are bunched: French fire +1.
 - Capture: no French units and Viet Minh infantry present for a full turn. Guns cannot capture. French retake the same way.
 - French supply: stock caps at 12. Air drop 2, +1 for every two outer strongpoints held (OUTER_LINE), -1 in monsoon.
-  Night drop: a turn never starts with less than 1 Ammo. Each French unit beyond 4 costs 1 Ammo a turn; if rations take all
-  the stock, French fight with -1 attack that turn.
-- Viet Minh supply min(18, 8 + turn), opening hand 7, draw 6 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
+  Night drop: a turn never starts with less than 1 Ammo. (Rations were removed on 2026-12-25: they rarely applied.)
+- Viet Minh supply min(19, 9 + turn), opening hand 7, draw 6 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
   When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
 - French support cards: Volunteer Jumpers (0 Ammo, 1 attack, 3 HP), Night Patrol (0, saps back 1),
   Salvage Party (1, +1 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there; not in monsoon).
 - Regional Infantry 4 attack / 4 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth from turn 4 (+4 Ammo). Galard and Sally Sortie cost 1.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
-- Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a fight costs 2,
-  2 HP (French) or 1 HP (Viet Minh), and the unit cannot fight that turn. Armour (ARMOUR: the Chaffee) breaks away for 1 Ammo and 1 HP and can still fight.
-  Isabelle is cut off. Costs are in RULES (strongpoints.js).
+- Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a
+  fight also costs 1 HP, and the unit can still fight (RULES.engagedStun false). Isabelle is cut off. Costs are in RULES.
 - Trenches / saps per point: Gabrielle 3/3, Anne-Marie 1/3, Béatrice 1/3, Huguette 2/4, Dominique 2/3, Claudine 2/3, Éliane 4/5, Isabelle 3/4.
-- Counter-attack order (retreat.js): once a turn, on a strongpoint lost the turn before, 2 Ammo sends up to 3 infantry from
-  neighbouring French points, +1 attack each. It succeeds if no more than one Viet Minh infantry unit is left standing.
+- Counter-attack order (retreat.js): once a turn, on a strongpoint lost in the last 2 turns (RULES.freshTurns), 1 Ammo sends up to
+  3 infantry, neighbours first, then from any French point (RULES.counterReserve), +1 attack each. A garrison under fire keeps one unit.
+  Isabelle takes no part. It succeeds if no more than one Viet Minh infantry unit is left standing. RULES.counterPrep (covering fire) is 0.
 - Wounds weaken attackers only (Viet Minh assaults and French counter-attacks, `charge()` in combat.js). Defenders fight at full strength.
 - Viet Minh order: once a turn, 2 supply pushes a sap one step where they have infantry.
 - Monsoon floods the works (dugouts do not heal, saps do not creep). Fog is a night assault (French defensive fire -1).
@@ -58,11 +57,13 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 
 ## Gambles (src/game/gamble.js, odds in GAMBLE)
 One gamble a turn per side, plus forced march. Each side has four.
-- French: Night air drop (1 Ammo: 50% +4, 25% lost, 25% Viet Minh +3 supply; not in monsoon), Hold fire (no fire this turn, double next).
+- French: Night air drop (1 Ammo: 50% +4, 25% lost, 25% Viet Minh +3 supply; not in monsoon), Hold to the wire (65% double fire
+  there this turn, 35% no fire at all).
 - Viet Minh: Night assault (2 supply: 60% surprise, +2 attack and French fire halved; else flares, fire +3; no sap cover),
   Rush the saps (2 supply: +2 saps, or 35% collapse, 50% in monsoon).
-- Both: Massed barrage (2: 50% 2 damage each enemy, 30% miss, 20% 1 damage to own units), Forced march (free or second move, 1 in 3 loses 2 HP).
+- Both: Massed barrage (2: 2 damage each enemy; French 65% hit, 25% miss, 10% 1 damage to own units; Viet Minh 50/30/20), Forced march (free or second move, 1 in 3 loses 2 HP).
 - A gamble with a dice roll clears Undo.
+- Each opens a pop-up (src/ui/gamblebox.js) with odds, price and then the result; playback shows gambles from both sides.
 
 ## Placement
 French units can only be played on strongpoints they hold; retake others by march or counter-attack.
@@ -121,27 +122,25 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, with gambles and the placement rule)
+## Balance (checked 2026-12-25, after the counter-attack, march and gamble reworks)
 
-Computer vs computer, 500 games each (noise about 3 points), French win rate:
+Computer vs computer, 600 games each (noise about 3 points), French win rate:
 
 | Pairing | French wins |
 |---|---|
-| No detachments | 57% |
-| Gunners | 48% |
-| Colonial infantry | 63% |
-| Air support | 58% |
-| vs Heavy weapons | 57% |
-| vs Assault regiments | 48% |
-| vs Siege engineers | 55% |
+| No detachments | 58% |
+| Gunners | 50% |
+| Colonial infantry | 66% |
+| Air support | 59% |
+| vs Heavy weapons | 58% |
+| vs Assault regiments | 52% |
+| vs Siege engineers | 53% |
 
-- Gambles spammed by one side (1000 games, baseline 54-58%): Viet Minh gain 3-6 points. French Hold fire and Massed barrage
-  lose a few points; Night drop helps a little. The French side of the gambles is the weaker one.
-- Counter-attack: possible 0.7 times a game, used 0.13 by the computer. Usual reason it is not possible: no neighbouring men.
-  `freshTurns` 2 (tested): possible 1.0, used 0.18, French 57%.
-- Rations: the French usually have 4 or fewer units, so `freeUnits` 4 rarely bites (0.6 Ammo a game).
-  Tested: 3 gives 1.75 a game, French 54%; 2 gives 3.0 a game, French 47%.
-- Playstyle tests were last run before the Counter-attack order and gambles.
+- Removing rations and the reworks alone gave about 65% with no detachments; Viet Minh supply +1 brought it back.
+- Counter-attack used by the computer about 0.5 times a game (was 0.1).
+- French Hold to the wire is neutral when used every chance; Massed barrage loses about 4 points when spammed, so pick targets.
+- Colonial infantry is the strongest detachment.
+- Playstyle tests were last run before these changes.
 - Not yet tested by a human.
 
 ## To do

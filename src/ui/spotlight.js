@@ -3,6 +3,7 @@
 import { CARDS } from '../data/cards.js';
 import { POINTS } from '../data/strongpoints.js';
 import { pic } from './art.js';
+import { GAMBLES } from './gamblebox.js';
 
 // Names used in the log for a source of damage, and the card that stands for each.
 const SOURCES = [[/105mm/, 'bty105'], [/French mortars/, 'mortar'], [/Quad/, 'quad50'], [/Mountain gun/, 'gun75'], [/Sniper/, 'sniper'],
@@ -30,6 +31,11 @@ const flight = (kind, dir) => `<div class="shot ${kind} ${dir}">${Array.from({ l
 function scene(entry, me) {
   const d = entry.data || {}, side = /Viet/.test(entry.phase) ? 'V' : 'F';
   const where = POINTS.find(p => p.id === d.point)?.name || '';
+  if (d.gamble) {
+    const g = GAMBLES[d.gamble];
+    return { side: d.side, title: `🎲 ${d.side === 'F' ? 'French' : 'Viet Minh'} gamble${where ? ` at ${where}` : ''}`,
+      body: row(face(g.art, d.side, entry.text, 'lead deploy'), 'by') };
+  }
   if (d.card) {
     const c = CARDS[d.card], secret = (c.hidden || c.trap) && c.side !== me;
     return { side: c.side, title: `${c.side === 'F' ? 'French' : 'Viet Minh'} play`,

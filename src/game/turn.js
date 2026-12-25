@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { serve, draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
+import { serve, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
@@ -52,20 +52,14 @@ function explain(state) {
   state.aiReport = null;
 }
 
-// The air drop arrives, then the men in the line are fed. Too many of them and the stocks run out.
+// The air drop arrives.
 function supplyFrench(state) {
   const drop = airdropSize(state, state.turn, state.weather);
   addAmmo(state, drop.total);
-  const need = upkeep(state);
-  // Short when the rations take everything there is.
-  state.short = need > 0 && need >= state.ammo;
-  addAmmo(state, -need);
   const night = Math.max(0, RULES.minAmmo - state.ammo);
   addAmmo(state, night);
   log(state, 'Supply', `Air drop: +${drop.total} Ammo (${drop.parts.map(([l, n]) => `${l} ${n > 0 ? '+' : ''}${n}`).join(', ')}).`
-    + (need ? ` Rations for units beyond the first ${RULES.freeUnits}: -${need}.` : '')
     + (night ? ` A night drop gets through: +${night}.` : '')
-    + (state.short ? ' Rations could not be met: French units fight with 1 less attack this turn.' : '')
     + ` Stock ${state.ammo}/${RULES.ammoCap}.`, { fx: 'drop' });
 }
 

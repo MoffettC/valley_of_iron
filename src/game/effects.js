@@ -117,7 +117,7 @@ const actions = {
       log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`);
       return sweep(state, p, 'F', 2, 'The collapse');
     }
-    hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + Math.max(0, strike(u) - (state.short ? 1 : 0)), 0), 'The sortie');
+    hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + strike(u), 0), 'The sortie');
     pushSaps(state, p, 2);
   },
   flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },

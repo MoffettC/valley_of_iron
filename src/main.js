@@ -1,3 +1,4 @@
+import { askGamble } from './ui/gamblebox.js';
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
@@ -106,7 +107,7 @@ const app = {
     this.replay = n;
     this.end = end;
     if (this.holds(n)) { this.waiting = true; return this.refresh(); }
-    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by) ? 2200 : 1200; };
+    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by || d.gamble) ? 2200 : 1200; };
     const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
@@ -187,20 +188,30 @@ const app = {
     this.refresh();
     return error;
   },
+  // Every gamble is offered in a pop-up first, with its odds.
   gamble(kind, id) {
+    if (this.replay !== null) return;
+    askGamble(this, kind, id, () => this.throwDice(kind, id));
+  },
+  throwDice(kind, id) {
     const p = id && this.point(id), me = this.state.me;
     if (kind === 'drop') return this.roll(() => nightDrop(this.state));
     if (kind === 'barrage') return this.roll(() => massedBarrage(this.state, p, me));
     if (kind === 'rush') return this.roll(() => sapRush(this.state, p));
     // These two are settled in the coming fight, so they can still be undone.
-    this.act(() => { setStage('yours'); return (kind === 'hold' ? holdVolley : nightAssault)(this.state, p); });
+    const error = this.act(() => { setStage('yours'); return (kind === 'hold' ? holdVolley : nightAssault)(this.state, p); });
     this.refresh();
+    return error;
   },
   forceMarch(toId) {
     if (!this.moving || this.replay !== null) return;
     const { id: from, index } = this.moving;
-    if (!this.roll(() => march(this.state, this.point(from), this.state.me, index, toId, true))) this.moving = null;
-    this.refresh();
+    askGamble(this, 'march', toId, () => {
+      const error = this.roll(() => march(this.state, this.point(from), this.state.me, index, toId, true));
+      if (!error) this.moving = null;
+      this.refresh();
+      return error;
+    });
   },
   dig(id) {
     this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });

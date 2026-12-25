@@ -13,11 +13,9 @@ export function aiDrop(state) {
 }
 
 function frenchGamble(state) {
-  // Safe to hold: whatever comes will not kill the front man.
-  const wait = best(state.points.filter(p => canHold(state, p)), p => {
-    const coming = attackers(p).reduce((n, u) => n + strike(u), 0) + 3 - p.def;
-    return attackers(p).length && coming < p.F[0].hp ? p.V.length + weight(p) : 0;
-  });
+  // Worth it where the most men are coming and double fire would tell.
+  const wait = best(state.points.filter(p => canHold(state, p)),
+    p => (attackers(p).length >= 2 ? attackers(p).length + weight(p) : 0));
   if (wait) return holdVolley(state, wait);
   const shell = best(state.points.filter(p => canBarrage(state, p, 'F') && state.ammo > GAMBLE.barrage.cost),
     p => (p.V.length >= 2 || (p.V.length && !p.F.length) ? p.V.length + (p.F.length ? 0 : 1) + weight(p) : 0));

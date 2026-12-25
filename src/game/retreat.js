@@ -1,7 +1,7 @@
 // Orders that use no card: marching between strongpoints, and digging in.
 import { CARDS, GUNS } from '../data/cards.js';
 import { charge, power, hit, lose, capture, ready, strike, sweep } from './combat.js';
-import { RULES, POINTS, ARMOUR, GAMBLE } from '../data/strongpoints.js';
+import { RULES, POINTS, ARMOUR, GAMBLE, CUT_OFF } from '../data/strongpoints.js';
 import { spend, hasGambled } from './gamble.js';
 import { pointInfo, isOpen, other, serve, freshLoss } from './state.js';
 import { log } from './logger.js';
@@ -47,8 +47,8 @@ export function march(state, p, side, index, toId, forced = false, roll = Math.r
   unit.moved = state.turn;
   if (engaged) {
     unit.marched = state.turn;
-    // Armour breaks away with its guns still working.
-    if (!ARMOUR.includes(unit.id)) unit.stun = state.turn;
+    // Men who must break contact may arrive too spent to fight; armour never does.
+    if (RULES.engagedStun && !ARMOUR.includes(unit.id)) unit.stun = state.turn;
     unit.hp = Math.max(1, unit.hp - loss);
     if (side === 'F') state.retreats = (state.retreats || 0) + 1;
   }
@@ -61,7 +61,7 @@ export function march(state, p, side, index, toId, forced = false, roll = Math.r
   if (to.claim && to.claim.side !== side) to.claim = null;
   const label = unit.hidden && state.me !== side ? 'A face-down unit' : CARDS[unit.id].name;
   log(state, `${WHO[side]} orders`, `${label} ${forced ? 'force-marches' : engaged ? 'falls back' : 'marches'} from ${pointInfo(p.id).name} to ${pointInfo(to.id).name} (cost ${cost}${engaged || straggled ? `, ${unit.hp}/${unit.maxHp} HP` : ''}).${straggled ? ' Stragglers are lost on the way.' : ''}`,
-    { point: to.id, from: p.id, fx: 'march', move: side });
+    { point: to.id, from: p.id, fx: 'march', move: side, ...(forced && { gamble: 'march', side }) });
   const flare = to.traps.indexOf('trap');
   if (side === 'V' && flare >= 0) {
     to.traps.splice(flare, 1);
@@ -91,10 +91,19 @@ export function aiSap(state) {
 
 // Counter-attack: the infantry of neighbouring strongpoints go back for a position lost last turn.
 const isInfantry = u => u.atk > 0 && !GUNS.includes(u.id);
+// The nearest men go first; with too few next door, the reserve comes up from anywhere the lines still reach.
 export function counterForce(state, p) {
-  return state.points.filter(x => x.owner === 'F' && neighbours(p.id).includes(x.id))
-    .flatMap(from => ready(state, from.F).filter(isInfantry).map(u => ({ u, from })))
-    .sort((a, b) => strike(b.u) - strike(a.u)).slice(0, 3);
+  if (CUT_OFF.includes(p.id)) return [];
+  const near = neighbours(p.id);
+  return state.points
+    .filter(x => x.owner === 'F' && x.id !== p.id && !CUT_OFF.includes(x.id) && (RULES.counterReserve || near.includes(x.id)))
+    .flatMap(from => {
+      const men = ready(state, from.F).filter(isInfantry).map(u => ({ u, from, near: near.includes(from.id) }))
+        .sort((a, b) => strike(b.u) - strike(a.u));
+      // A garrison with the enemy in front of it always leaves one unit behind.
+      return from.V.length && men.length === from.F.length ? men.slice(0, -1) : men;
+    })
+    .sort((a, b) => b.near - a.near || Boolean(a.from.V.length) - Boolean(b.from.V.length) || strike(b.u) - strike(a.u)).slice(0, 3);
 }
 export const canCounter = (state, p) => !state.over && state.struck !== state.turn && freshLoss(state, p)
   && state.ammo >= RULES.counterCost && counterForce(state, p).length > 0;
@@ -106,6 +115,8 @@ export function counterAttack(state, p) {
   state.ammo -= RULES.counterCost;
   state.struck = state.turn;
   log(state, 'French orders', `Counter-attack on ${name}: ${force.map(x => CARDS[x.u.id].name).join(', ')} go in (cost ${RULES.counterCost} Ammo).`, { point: p.id, fx: 'assault' });
+  // Covering fire from the guns comes down first.
+  if (RULES.counterPrep) sweep(state, p, 'V', RULES.counterPrep, 'French covering fire', phase);
   hit(state, phase, p, p.V, counterStrength(state, force), 'The counter-attack', { french: true });
   // Those still standing fire back at the men who came.
   let reply = power(ready(state, p.V));
@@ -136,8 +147,8 @@ export function counterAttack(state, p) {
 export function aiCounter(state) {
   for (const p of state.points.filter(x => canCounter(state, x))) {
     let left = counterStrength(state, counterForce(state, p));
-    const standing = p.V.filter(u => { const killed = left >= u.hp; left -= u.hp; return !killed && isInfantry(u); });
-    if (standing.length <= 1 && state.ammo > RULES.counterCost) return counterAttack(state, p);
+    const standing = p.V.filter(u => { const hp = u.hp - RULES.counterPrep; if (hp <= 0) return false; const killed = left >= hp; left -= hp; return !killed && isInfantry(u); });
+    if (standing.length <= 1 && state.ammo >= RULES.counterCost) return counterAttack(state, p);
   }
 }
 
@@ -164,7 +175,8 @@ const moves = (state, side) => state.points.flatMap(p => p[side].flatMap((u, ind
 function frenchMoveScore(state, { p, to, u }) {
   const open = isOpen(state, to.id);
   const engaged = p.V.length > 0;
-  const spare = !engaged && (p.F.length >= 2 || !isOpen(state, p.id) || p.owner === 'V');
+  // Men under fire can be moved too, so long as someone stays or nothing is lost by going.
+  const spare = (!engaged || !RULES.engagedStun) && (p.F.length >= 2 || !isOpen(state, p.id) || p.owner === 'V');
   if (to.owner === 'V') {
     const fresh = freshLoss(state, to);
     return spare && attack(to.F) + u.atk + (fresh ? RULES.counterBonus : 0) >= to.V.reduce((n, x) => n + x.hp, 0) / 2 ? (fresh ? 9 : 5) + u.atk : 0;
