@@ -1,6 +1,7 @@
 // The war record: who won, how each side played, and what the computer has learnt about the player.
 import { APPROACHES, HABITS, habit, classify } from './style.js';
 import { RULES } from '../data/strongpoints.js';
+import { tally } from './usage.js';
 
 const KEY = 'voi-history';
 const KEEP = 100; // games kept
@@ -35,7 +36,7 @@ export function summarise(id, entries) {
   }
   return {
     id, me, won: SIDE[result.text.split(' win')[0]], turns: Math.min(RULES.turns, entries.at(-1).turn),
-    approach: entries.find(e => e.data.approach)?.data.approach || 'balanced', sides,
+    approach: entries.find(e => e.data.approach)?.data.approach || 'balanced', sides, used: tally(entries),
   };
 }
 

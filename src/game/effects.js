@@ -1,7 +1,6 @@
 // What every card does when it is played.
 import { CARDS, RANGED, GUNS } from '../data/cards.js';
 import { RULES, CUT_OFF } from '../data/strongpoints.js';
-import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost, room } from './state.js';
 import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
 import { log } from './logger.js';
@@ -211,39 +210,14 @@ function spring(state, id, p) {
   log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`);
 }
 
-// Once a turn per side: playing a card that beats the face-up front enemy earns a bonus.
-export function countering(state, id, p) {
-  const side = CARDS[id].side, foe = p[other(side)][0];
-  return state.countered[side] !== state.turn && foe && !foe.hidden && BEATS[doctrine(id)] === doctrine(foe.id);
-}
-
-function counter(state, id, p) {
-  const side = CARDS[id].side, enemy = p[other(side)], type = doctrine(id);
-  state.countered[side] = state.turn;
-  log(state, 'Counter', `${COUNTERS[type][0]}! ${type} beats ${doctrine(enemy[0]?.id)} at ${name(p)}: ${COUNTERS[type][1]}.`);
-  if (type === 'Assault') reveal(enemy);
-  if (type === 'Deception' && enemy[0]) enemy[0].stun = state.turn;
-  if (type === 'Artillery') {
-    if (side === 'V' && p.def > 0) p.def -= 1;
-    else hit(state, 'Counter', p, enemy.slice(0, 1), 1, 'Ranging shot');
-  }
-  if (type === 'Fortify') {
-    if (side === 'F') p.def = Math.min(RULES.maxDef, p.def + 1);
-    else if (p.V[0]) { p.V[0].hp += 1; p.V[0].maxHp += 1; }
-  }
-  cleanUp(p);
-}
-
 export function resolveCard(state, id, p, tag) {
   spring(state, id, p);
-  const bonus = countering(state, id, p);
   const before = snapshot(state, p);
   apply(state, id, p, tag);
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
   if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`,
     { point: p.id, fx: ['barrage', 'katyusha', 'vmortar', 'napalm', 'strafe', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
-  if (bonus) counter(state, id, p);
 }
 function apply(state, id, p, tag) {
   const c = CARDS[id];

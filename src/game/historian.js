@@ -14,16 +14,9 @@ function habits(state, entries) {
   const fell = (state.captures || []).filter(c => c.side === 'V');
   const ended = how => fell.filter(c => fate(state, entries, c).how === how).map(c => c.point);
   const plays = side => days.flatMap(d => d[side]);
-  const counters = { F: 0, V: 0 };
-  let actor = 'F';
-  for (const e of entries) {
-    if (e.phase === 'French cards') actor = 'F';
-    else if (e.phase === 'Viet Minh cards') actor = 'V';
-    else if (e.phase === 'Counter') counters[actor] += 1;
-  }
   const claudine = fell.find(c => c.point === 'claudine');
   return {
-    fell, claudine, counters,
+    fell, claudine,
     walked: ended('unheld'),
     overrun: ended('fought'),
     withdrawn: ended('withdrew'),
@@ -50,7 +43,6 @@ function frenchReview(h, won) {
   const names = ids => list(ids.map(name));
   if (h.guardedClaudine >= 4) good.push(`Claudine was held by two or more units on ${words(h.guardedClaudine)} days. Kervella calls this “the one habit a besieged commander cannot afford to lose”.`);
   if (h.digs) good.push(`The garrison dug in ${times(h.digs)}. Sandbags are dull reading, she writes, and they are why several reports end with the words “still in our hands”.`);
-  if (h.counters.F >= 3) good.push(`French orders answered the enemy’s method ${times(h.counters.F)}, each time picking the reply that beat what stood in front.`);
   if (h.retreats) good.push(`Men were brought back ${times(h.retreats)} instead of being left to be counted as missing.`);
   if (h.lossV > h.lossF * 2) good.push(`The exchange was lopsided: ${words(h.lossV)} enemy formations destroyed for ${words(h.lossF)} French.`);
   const was = ids => (ids.length === 1 ? 'was' : 'were');
@@ -77,7 +69,6 @@ function frenchReview(h, won) {
     next.push('Spend the last points of each turn: Dig in, Night Patrol or a Salvage Party are nearly always worth it.');
   }
   if (h.thin >= 3) bad.push('For long stretches more than half of the French positions stood empty while the units crowded a few.');
-  if (!h.counters.F) next.push('No card was ever played to beat the enemy’s front unit. The wheel is Assault over Deception, over Artillery, over Fortify, over Assault.');
   if (!used(h.F, ['para', 'bigeard', 'chaffee', 'sally', 'patrol'])) next.push('Saps were left to creep. Paratroopers, Chaffee, Bigeard, a Sortie or a Night Patrol all push them back.');
   if (!used(h.F, ['counterbty', 'napalm', 'strafe'])) next.push('The guns and aircraft stayed silent. A strike on a crowded sap head often saves a position without risking a man.');
   if (won) next.push('For a harder game, try winning while never using Dig in, or hold Gabrielle to the last day.');
@@ -92,7 +83,6 @@ function vietReview(h, won) {
   if (h.walked.length) good.push(`You found the unguarded ground at ${list(h.walked.map(name))} and took it before anyone noticed.`);
   if (wide >= 3) good.push(`Attacks went in on three or more positions on ${words(wide)} days, more than one reserve could answer.`);
   if (used(h.V, ['nightdig', 'sapper', 'mine'])) good.push('The spade was used as a weapon. Kervella gives the sappers a chapter to themselves.');
-  if (h.counters.V >= 3) good.push(`Your commanders read the French and chose the answering method ${times(h.counters.V)}.`);
   if (h.fell.length >= 4) good.push(`${words(h.fell.length)[0].toUpperCase() + words(h.fell.length).slice(1)} strongpoints were stripped from the garrison.`);
   if (narrow >= 4) {
     bad.push('Too many days saw a single point attacked, which let the French send everything to one place.');

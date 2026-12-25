@@ -84,7 +84,7 @@ export function extendSaps(state, p) {
   p.sap += 1;
   state.supply -= RULES.sapOrderCost;
   state.sapped = state.turn;
-  log(state, 'Viet Minh orders', `Porters and diggers push the saps at ${pointInfo(p.id).name} forward (${p.sap} of ${p.maxSap}, cost ${RULES.sapOrderCost} supply).`, { point: p.id, fx: 'dig' });
+  log(state, 'Viet Minh orders', `Porters and diggers push the saps at ${pointInfo(p.id).name} forward (${p.sap} of ${p.maxSap}, cost ${RULES.sapOrderCost} supply).`, { point: p.id, fx: 'dig', act: 'sap' });
   firstContact(state);
   return '';
 }
@@ -120,7 +120,7 @@ export function counterAttack(state, p) {
   const force = counterForce(state, p), name = pointInfo(p.id).name, phase = 'French counter-attack';
   state.ammo -= RULES.counterCost;
   state.struck = state.turn;
-  log(state, 'French orders', `Counter-attack on ${name}: ${force.map(x => CARDS[x.u.id].name).join(', ')} go in (cost ${RULES.counterCost} Ammo).`, { point: p.id, fx: 'assault' });
+  log(state, 'French orders', `Counter-attack on ${name}: ${force.map(x => CARDS[x.u.id].name).join(', ')} go in (cost ${RULES.counterCost} Ammo).`, { point: p.id, fx: 'assault', act: 'counter' });
   // Covering fire from the guns comes down first.
   if (RULES.counterPrep) sweep(state, p, 'V', RULES.counterPrep, 'French covering fire', phase);
   hit(state, phase, p, p.V, counterStrength(state, force), 'The counter-attack', { french: true });
@@ -168,7 +168,7 @@ export function digIn(state, p) {
   p.def += 1;
   state.ammo -= RULES.digCost;
   state.dug = state.turn;
-  log(state, 'French orders', `The garrison digs in at ${pointInfo(p.id).name}: +1 Defences (${p.def} now, cost ${RULES.digCost} Ammo).`, { point: p.id, fx: 'block' });
+  log(state, 'French orders', `The garrison digs in at ${pointInfo(p.id).name}: +1 Defences (${p.def} now, cost ${RULES.digCost} Ammo).`, { point: p.id, fx: 'block', act: 'dig' });
   return '';
 }
 

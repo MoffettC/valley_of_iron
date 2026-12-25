@@ -10,7 +10,7 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 4, sap: 5, def: 2, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, counterReserve: true, freshTurns: 2, engagedStun: false };
+export const RULES = { turns: 10, opening: 1, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, counterReserve: true, freshTurns: 2, engagedStun: false };
 // The outer line: holding it keeps the drop zones open.
 export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
 // Risk and reward orders: chances are out of 1.

@@ -3,6 +3,7 @@ import { history, forget, tendencies, approachRecord } from '../game/profile.js'
 import { APPROACHES, STYLE_NOTES, USUAL, habit, styleName } from '../game/style.js';
 import { CARDS } from '../data/cards.js';
 import { pointInfo } from '../game/state.js';
+import { allOptions, optionName } from '../game/usage.js';
 
 const NAME = { F: 'French', V: 'Viet Minh' };
 const pct = (w, n) => (n ? `${Math.round(100 * w / n)}%` : '–');
@@ -21,6 +22,25 @@ function about(who, key) {
 const untried = (who, keys, title) => (keys.length
   ? `<h5>${title}</h5><ul class="styles">${keys.map(k => `<li><b>${styleName(who, k)}</b> ${about(who, k)}</li>`).join('')}</ul>`
   : '');
+
+// Which choices get made, and how the games went with and without each one.
+function options(me, mine) {
+  const counted = mine.filter(g => g.used);
+  if (!counted.length) return '';
+  const keys = [...new Set([...allOptions(me), ...counted.flatMap(g => Object.keys(g.used[me]))])];
+  const rate = list => pct(list.filter(g => g.won === me).length, list.length);
+  const rows = keys.map(k => {
+    const with_ = counted.filter(g => g.used[me][k]);
+    return { k, n: with_.reduce((a, g) => a + g.used[me][k], 0), with_ };
+  });
+  const taken = rows.filter(r => r.n).sort((a, b) => b.n - a.n);
+  const never = rows.filter(r => !r.n).map(r => optionName(me, r.k));
+  return `<details><summary>What you use as ${NAME[me]} (${counted.length} game${counted.length > 1 ? 's' : ''})</summary>
+    ${table(['Option', 'Times', 'Games', 'Won with', 'Won without'], taken.map(r => [optionName(me, r.k), r.n, `${r.with_.length}/${counted.length}`,
+    rate(r.with_), rate(counted.filter(g => !g.used[me][r.k]))]))}
+    ${never.length ? `<p><b>Never used:</b> ${never.join(', ')}.</p>` : ''}
+    <p class="cost">With only a few games these percentages mean little.</p></details>`;
+}
 
 function side(me, games) {
   const mine = games.filter(g => g.me === me), foe = me === 'F' ? 'V' : 'F';
@@ -42,6 +62,7 @@ function side(me, games) {
   }
   return `<h4>You as ${NAME[me]}: ${mine.length ? `${wins(mine)} won of ${mine.length}` : 'no finished games'}</h4>
     ${lately}
+    ${options(me, mine)}
     ${styles.length ? table(['Your style', 'Games', 'You won'], styles) : ''}
     ${untried(me, APPROACHES.filter(s => !played.includes(s)), 'Styles you have not played')}
     ${enemy.length ? table(['Enemy approach', 'Games', 'It won'], enemy) : ''}

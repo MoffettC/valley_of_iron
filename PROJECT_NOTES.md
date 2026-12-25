@@ -53,7 +53,11 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Monsoon floods the works (dugouts do not heal, saps do not creep). Fog is a night assault (French defensive fire -1).
 - Huguette lost: the airstrip closes (no dugout or Airlift healing, Triage heals 2).
 - Victory grades (`grade()` in state.js): French Heroic (4+ held), Clear (2-3), Narrow; Viet Minh Decisive (by turn 8), Clear (9), Narrow (10).
-- Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
+- Weather and strongpoint perks (PERKS). No morale, no Last Stand. The card counter wheel was removed on 2026-12-25 (the Orders are the one mind game);
+  doctrines.js now only sorts cards into kinds for play styles.
+- Opening (RULES.opening): 13 March, Béatrice starts with III/13 DBLE, two Viet Minh units, 1 sap, 1 Defence wrecked; it is the first main effort.
+- Viable options (src/game/usage.js): the war record shows what each side uses and how games went with and without it.
+  `node tools/balance.mjs --viable --variant orders:yomi=1` counts usage and what each card or move is worth.
 
 ## Smoke and assembly (Viet Minh cards, 2026-12-25)
 - Smoke Screen (1 supply, 3 copies): for the coming assault there French fire is 3 less and the assault does +2. In the next
@@ -114,7 +118,7 @@ pioneer needs French Defences.
   Close up draws the French a card unless rushed (in reveal(), only when an assault arrives).
   Balance (2500 games a matchup): French 50.7% with orders, 48.7% without (`--variant orders:yomi=1`). Not yet played by a person.
 - Strongpoints are shifted west/east at the end of styles.css to match the real layout (Huguette, Claudine west; Dominique, Éliane east).
-- Open suggestions (not agreed): drop the counter system now that orders exist; scouting.
+- Open suggestions (not agreed): scouting; soften the slippery slope; rework weak cards (see Balance).
 - Header buttons sit on their own row, left, grouped: turn (End turn, Undo), playback (Replay, Auto-skip), game (New game, Record, Log, Rules).
 - 📒 Record explains every play style and lists those not yet played or faced.
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
@@ -134,13 +138,13 @@ pioneer needs French Defences.
   Open country (.ground padding, outer hills and woods in terrain.js) surrounds the map on all sides.
   Grid, lines, hills and woods run to the edge of the scroll area (outerMarks in decor.js). Weather (.sky) covers the whole window.
   Zoom detail (src/ui/detail.js): streams, paddies, scrub from 80%; earthworks and place names from 120%.
-- Hills (src/ui/hills.js): rings wider than the card under Gabrielle, Béatrice, Anne-Marie, Dominique, Éliane; the rest say "Valley floor".
+- Hills (src/ui/hills.js, SUMMITS): fixed map positions after the reference maps, partly under cards. West of the river is flat ('Valley floor').
 - Header: Compact / Expand button (panel.js, body.compact-hud, remembered). The map height follows --hud-h.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.
-- Map positions and geography follow the user's reference maps (2026-12-25, not copied into the project): Gabrielle north, Anne-Marie north-west,
-  Béatrice north-east, Huguette west of the main airstrip, Dominique and Eliane on the hills east of the Nam Youm, Claudine south of the centre, Isabelle far south.
+- Map positions and geography follow the user's reference maps (2026-12-25, not copied into the project): Gabrielle north, Béatrice high north-east, Anne-Marie above Huguette west of the airstrip,
+  Dominique and Eliane on the hills east of the Nam Youm, Claudine south of the centre, Isabelle far south.
   Card nudges are left/top offsets at the end of styles.css (top does not disturb the grid). Background: river with NE tributary, Pavie track, RP41,
   two airstrips, Françoise and Junon outlines. Unit symbols (UNITS, FRENCH in decor.js): XX division, III regiment, II battalion; cross infantry,
   dot guns, oval armour, arc parachute; red Viet Minh, blue French.
@@ -158,14 +162,18 @@ pioneer needs French Defences.
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
-- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, aiGamble, gamble, style, adapt, profile, logger, history, historian
+- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, aiGamble, gamble, usage, style, adapt, profile, logger, history, historian
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
 ## Balance (checked 2026-12-25, win rule "Claudine + 2, or any 7")
 
-`node tools/balance.mjs`, 2000 games a matchup: French 48.6% over all matchups; 23% of Viet Minh wins without Claudine.
-Retuning the computer for the new rule (Claudine pull, finishing bonus, French guard) gave no gain: it already takes weak posts.
+After removing the card counters and adding the 13 March opening (2000 games a matchup, 7 matchups):
+French 48.0% with orders, 45.4% without (before: 50.1% and 48.6%). Without the opening: 52.4% with orders.
+Option values (1500 games each; under about 2.5 points is noise). French cards that did worse than the card drawn in their place:
+Scorched Earth -8.7, Triage -7.1, Salvage Party -4.8, Wire and Mines -4.6, Strafe -3.4. Viet Minh: Artillery Barrage -6.7,
+Leaflet Drop -5.3. Rarely played when drawn: Assembly Trenches 34%, Triage 39%, Searchlight 45%, Galard 50%.
+These reflect how the computer plays them. Nothing has been cut or changed yet.
 
 `--styles` (500 games a matchup, noise about 2 points), win % of the side playing that way against the standard computer:
 
@@ -179,12 +187,11 @@ Retuning the computer for the new rule (Claudine pull, finishing bonus, French g
 | never marches | 43 | 0 |
 | never gambles | 43 | 49 |
 | never digs | 49 | 44 |
-| ignores counters | 50 | 50 |
 | plays 2 cards a turn | 15 | 1 |
 | sloppy | 49 | 46 |
 | random cards | 46 | 35 |
 
-- Every card sees use. The counter system barely changes results in computer play.
+- Every card sees use. (This table predates the opening and the removal of counters.)
 - Computer against computer only: no look-ahead or bluffing, and it uses artillery far more than the owner does (about 18% of
   cards against 7% in three logged games).
 
@@ -204,7 +211,7 @@ Chosen in the New game menu, one a side or none. Each swaps cards so the deck st
 - Viet Minh: Heavy weapons (Mountain Gun, Mortar, Sniper), Assault regiments (Shock Pioneers, Political Commissar, Bo Doi),
   Siege engineers (Zigzag Saps, Bangalore Torpedoes, Sapper Tunnelers).
 
-Contour lines (src/ui/relief.js): all hills feed one height field, so lines merge and never cross. Strongpoint hills are added from the card positions in hills.js.
+Contour lines (src/ui/relief.js): all hills feed one height field, so lines merge and never cross. Strongpoint hills are fixed positions in hills.js.
 
 ## Wounded units and capture reports
 

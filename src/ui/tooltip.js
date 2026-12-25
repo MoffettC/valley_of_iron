@@ -1,7 +1,6 @@
 import { CARDS, GUNS } from '../data/cards.js';
 import { strike } from '../game/combat.js';
 import { matchupText, conditions } from '../game/matchup.js';
-import { BEATS, doctrine } from '../data/doctrines.js';
 import { FLAVOUR } from '../data/flavour.js';
 import { TRENCH_BUFFS, SAP_BUFFS, RULES } from '../data/strongpoints.js';
 import { pointInfo } from '../game/state.js';
@@ -21,7 +20,6 @@ export function cardText(id, state, tag = {}) {
     + (c.type === 'unit' ? `<div class="stats"><span>⚔ <b>${c.atk}</b> attack</span><span>♥ <b>${c.hp}</b> HP</span></div>` : '')
     + (c.text ? `<div class="rule">${emphasize(c.text)}</div>` : '')
     + (mods.length ? `<div class="mods">${mods.map(m => `<div>⚠ ${m}</div>`).join('')}</div>` : '')
-    + `<div class="meta">${doctrine(id)} beats ${BEATS[doctrine(id)]}</div>`
     + (quote ? `<div class="flavour">${quote}</div>` : '');
 }
 

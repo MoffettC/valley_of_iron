@@ -1,7 +1,7 @@
 // Runs whichever side the player is not. Each card and strongpoint pair is scored, best first.
 import { CARDS } from '../data/cards.js';
 import { pointInfo, take } from './state.js';
-import { blocked, costOf, resolveCard, countering } from './effects.js';
+import { blocked, costOf, resolveCard } from './effects.js';
 import { log } from './logger.js';
 import { aiMarch, aiDig, aiSap, aiCounter, aiForce } from './retreat.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
@@ -35,7 +35,7 @@ export function playAI(state, side) {
       const [raw, why] = ai.score(state, id, point, plan);
       const score = adapt(state, side, id, point, raw);
       const massing = side === 'V' && state.effort?.point === point.id && CARDS[id].type === 'unit' ? 3 : 0;
-      const total = score + massing + (countering(state, id, point) ? 3 : 0) + Math.random();
+      const total = score + massing + Math.random();
       if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
     }));
     if (!best) break;

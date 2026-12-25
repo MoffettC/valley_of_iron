@@ -132,7 +132,9 @@ export function declareEffort(state) {
     - p.F.reduce((n, u) => n + u.hp, 0) / 6 - p.def / 2 + Math.random() * 3;
   // Where there are defenders. With none in reach (as on the first turn) any position not already falling.
   const manned = open.filter(p => p.F.length);
-  const target = (manned.length ? manned : open.filter(p => !p.claim)).map(p => [weight(p), p]).sort((a, b) => b[0] - a[0])[0]?.[1];
+  // The first night's blow falls on Béatrice.
+  const first = state.turn === 1 && open.find(p => p.id === 'beatrice' && p.V.length);
+  const target = first || (manned.length ? manned : open.filter(p => !p.claim)).map(p => [weight(p), p]).sort((a, b) => b[0] - a[0])[0]?.[1];
   if (!target) return;
   nameEffort(state, target.id);
   aiOrder(state, 'V');

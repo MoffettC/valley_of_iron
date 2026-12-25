@@ -33,7 +33,7 @@ export function matchupText(point, unit, state) {
   const front = (french ? point.V : point.F)[0];
   const lines = [''];
   if (unit.pending) lines.push('Ability ready: waiting for first contact.');
-  if (unit.stun) lines.push('Pinned by a counter: does not fight in the turn it was pinned.');
+  if (unit.stun) lines.push('Pinned: does not fight in the turn it was pinned.');
 
   if (french) {
     const held = point.owner === 'F';

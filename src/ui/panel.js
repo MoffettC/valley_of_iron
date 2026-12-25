@@ -1,7 +1,6 @@
 import { CARDS, DETACHMENTS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
-import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
 import { vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
@@ -160,7 +159,7 @@ function renderHud(app) {
   app.notice = '';
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
     : notice || (card ? `${card.name}: ${card.text || 'click a lit strongpoint to deploy.'}`
-      : 'Counters: Assault ▸ Deception ▸ Artillery ▸ Fortify ▸ Assault. Play a card that beats the enemy front unit, once a turn.');
+      : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
 }
 
 // The hand is docked to the bottom of the window so it is in reach from anywhere on the map.
@@ -189,7 +188,7 @@ function renderHand(app) {
       + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
       + (c.text ? `<span class="rule">${emphasize(c.text)}</span>` : '')
       + (mods.length ? `<span class="mods">${mods.map(m => `⚠ ${m}`).join('<br>')}</span>` : '')
-      + `<span class="notes">${doctrine(id)} beats ${BEATS[doctrine(id)]}</span><i class="quote">${tag.quote}</i>`;
+      + `<i class="quote">${tag.quote}</i>`;
     if (grounded) {
       card.setAttribute('aria-disabled', 'true');
       card.title = grounded;

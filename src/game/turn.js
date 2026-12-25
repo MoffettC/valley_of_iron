@@ -1,11 +1,11 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { serve, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
+import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
 import { log, save, setStage } from './logger.js';
-import { declareEffort, closeOrders } from './yomi.js';
+import { declareEffort, nameEffort, closeOrders } from './yomi.js';
 
 const LABEL = { F: 'French', V: 'Viet Minh' };
 
@@ -117,10 +117,32 @@ function enemyOpening(state) {
   frenchPhase(state);
 }
 
+// 13 March: the battle opens with the guns on Béatrice and the assault troops already in their saps.
+// This gives the first turn a real fight to read, instead of two empty lines facing each other.
+function opening(state) {
+  if (!RULES.opening) return;
+  const p = state.points.find(x => x.id === 'beatrice');
+  const place = (side, id, title) => {
+    const unit = makeUnit(id, { title });
+    unit.entered = 0;
+    serve(state, p, unit);
+    p[side].push(unit);
+  };
+  place('F', 'legion', 'III/13 DBLE');
+  place('V', 'regional', '141st Regiment');
+  place('V', 'bodoi', '209th Regiment');
+  p.sap = Math.max(p.sap, 1);
+  p.def = Math.max(0, p.def - 1);
+  log(state, 'Opening barrage', '13 March, 17:00. The first shells fall on Béatrice and wreck 1 Defence. The 312th Division is already in its saps, and the III/13 DBLE is waiting.', { point: p.id, fx: 'shell' });
+}
+
 // Run once when a game starts: the French AI deploys before a Viet Minh player moves.
 export function openGame(state) {
-  if (state.me === 'V') enemyOpening(state);
-  else declareEffort(state);
+  opening(state);
+  if (state.me === 'V') {
+    enemyOpening(state);
+    if (state.yomi && RULES.opening) nameEffort(state, 'beatrice');
+  } else declareEffort(state);
 }
 
 // What each side left unspent and where the men stood, for the historian at the end.

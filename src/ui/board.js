@@ -4,7 +4,7 @@ import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUF
 import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate, isOpen } from '../game/state.js';
-import { blocked, countering } from '../game/effects.js';
+import { blocked } from '../game/effects.js';
 import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
 import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
 import { links } from './links.js';
@@ -120,7 +120,7 @@ function lane(app, p, points) {
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
   const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''}` };
   node.html = `
-    <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
+    <div class="top"><div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
       ${app.replay === null && app.state.effort?.point === p.id ? '<div class="effort-mark">⚑ Main effort: orders will be shown here</div>' : ''}
       ${me === 'V' && app.state.yomi && live && !app.state.over && held && isOpen(app.state, p.id) && app.state.effort?.point !== p.id

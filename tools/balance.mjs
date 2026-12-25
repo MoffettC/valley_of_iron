@@ -5,6 +5,8 @@
 // A variant changes numbers in RULES, or the Viet Minh win test (claud: Claudine held, n: strongpoints held).
 //   node tools/balance.mjs --variant orders:yomi=1           with the Orders (yomi) switch on
 //   node tools/balance.mjs --styles                          how good and bad ways of playing fare, and card coverage
+//   node tools/balance.mjs --viable --variant orders:yomi=1  what gets used, and what each card or move is worth
+//     A card or move is worth: win % of its side with it, minus win % when that side is denied it.
 // Both sides are the computer: it does not look ahead or bluff the way a person can, so treat results as a guide.
 // Game i is dealt from the same random seed in every variant, so differences come from the rules.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -20,7 +22,7 @@ const label = ([f, v]) => (f ? NAMES.F[f] : v ? `vs ${NAMES.V[v]}` : 'no detachm
 const STYLES = {
   standard: {}, 'favours infantry': { only: 'assault' }, 'favours guns': { only: 'guns' }, 'favours works': { only: 'works' },
   'favours tricks': { only: 'tricks' }, 'never marches': { noMarch: true }, 'never gambles': { noGamble: true },
-  'never digs': { noDig: true }, 'ignores counters': { noCounters: true }, 'plays 2 cards a turn': { cards: 2 },
+  'never digs': { noDig: true }, 'plays 2 cards a turn': { cards: 2 },
   'sloppy': { noise: 10 }, 'random cards': { random: true },
 };
 
@@ -41,16 +43,17 @@ function fastCopy() {
   patch('game/logger.js', /hands: structuredClone\(state\.hands\),/, '');
   patch('game/logger.js', /export async function save\(state\) \{/, '$& return;');
   patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\n$&");
-  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + massing + (!o.noCounters && countering(state, id, point) ? 3 : 0) + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0);');
+  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + massing + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0);');
   patch('game/ai.js', /played < 8;/, 'played < (opt(side).cards || 8);');
   patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
   patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
-  patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch) aiCounter(state);');
+  patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch && !opt(side).noCounter) aiCounter(state);');
   patch('game/ai.js', /aiGamble\(state, side\);/, 'if (!opt(side).noGamble) $&');
   patch('game/ai.js', /aiSap\(state\);/, 'if (!opt(side).noDig) $&');
   patch('game/ai.js', /aiDig\(state\);/, 'if (!opt(side).noDig) $&');
   patch('game/adapt.js', /import \{ lean, USUAL \}/, 'import { lean, USUAL, habit }');
   patch('game/adapt.js', /let out = score \* lean\(state\.approach, id\);/, '$& const only = globalThis.PLAY?.[side]?.only; if (only) out *= habit(id) === only ? 2.5 : 0.6;');
+  patch('game/state.js', /const id = state\.decks\[side\]\.pop\(\);/, 'let id = state.decks[side].pop(); while (id && globalThis.PLAY?.[side]?.ban === id) id = state.decks[side].pop(); if (!id) continue;');
   patch('game/turn.js', /const broken = (.*);/, 'const broken = globalThis.WIN ? globalThis.WIN(taken) : ($1);');
   return dir;
 }
@@ -60,8 +63,8 @@ async function work({ dir }) {
   globalThis.fetch = async () => ({ ok: false });
   globalThis.document = { getElementById: () => ({}) };
   const load = file => import(pathToFileURL(join(dir, file)).href);
-  const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }] = await Promise.all(
-    ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js'].map(load));
+  const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }, { tally }] = await Promise.all(
+    ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js', 'game/usage.js'].map(load));
   const usual = { ...RULES };
   parentPort.on('message', async job => {
     Object.assign(RULES, usual, job.variant.rules);
@@ -84,12 +87,10 @@ async function work({ dir }) {
       for (let k = 0; !s.over && k < 40; k++) { playAI(s, 'F'); await endTurn(s); }
       const taken = s.points.filter(p => p.owner === 'V').map(p => p.id);
       const french = s.over === 'French', turns = Math.min(RULES.turns, s.turn);
-      for (const e of entries) {
-        const d = e.data || {};
-        const key = d.card ? `card ${d.card}` : d.gamble ? `gamble ${d.gamble}` : d.move ? `march ${d.move}` : null;
-        if (key) sum.used[key] = (sum.used[key] || 0) + 1;
-        if (d.orders) for (const k of [`order V ${d.orders.v}`, `order F ${d.orders.f}`, `read ${d.orders.win || 'even'}`]) sum.used[k] = (sum.used[k] || 0) + 1;
-      }
+      const count = (key, n = 1) => { sum.used[key] = (sum.used[key] || 0) + n; };
+      for (const [side, list] of Object.entries(tally(entries))) for (const [k, n] of Object.entries(list)) count(`${side} ${k}`, n);
+      for (const [id, n] of Object.entries(s.drawn)) count(`drawn ${id}`, n);
+      for (const e of entries) if (e.data?.orders) count(`read ${e.data.orders.win || 'even'}`);
       sum.games++; sum.turns += turns; sum.french += french; sum.lost += taken.length;
       sum.claudine += taken.includes('claudine');
       if (!french) { sum.sets.push(taken.sort().join('+')); if (turns <= 7) sum.early++; }
@@ -103,7 +104,7 @@ async function main() {
   const all = name => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
   const games = +all('games')[0] || 600;
   const pairs = (all('pairs')[0] || '0-0,1-0,2-0,3-0,0-1,0-2,0-3').split(',').map(p => p.split('-').map(Number));
-  const styles = args.includes('--styles');
+  const styles = args.includes('--styles'), viable = args.includes('--viable');
   const variants = styles ? Object.entries(STYLES).flatMap(([style, play]) => ['F', 'V'].map(side => (
     { name: `${side} ${style}`, style, side, rules: {}, play: { [side]: play } })))
     : [{ name: 'current', rules: {} }, ...all('variant').map(text => {
@@ -117,7 +118,22 @@ async function main() {
     }
     return variant;
   })];
-
+  if (viable) {
+    const { allOptions } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
+    const yomi = variants.some(v => v.yomi) ? 1 : 0;
+    const DENY = { march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
+    variants.length = 0;
+    variants.push({ name: 'base', rules: {}, yomi });
+    for (const side of ['F', 'V']) {
+      for (const key of allOptions(side)) {
+        const play = key.startsWith('card:') ? { ban: key.slice(5) } : DENY[key];
+        // The two gamble-only keys and the two digging orders share a switch, so each is run once.
+        const label = play?.noGamble ? 'all gambles' : key;
+        if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules: {}, yomi, play: { [side]: play } });
+      }
+    }
+    pairs.length = 1;
+  }
 
   const started = Date.now(), dir = fastCopy(), CHUNK = 50;
   const jobs = variants.flatMap(variant => pairs.flatMap(pair => Array.from({ length: Math.ceil(games / CHUNK) },
@@ -142,6 +158,25 @@ async function main() {
     return a;
   }, {});
   const pc = (n, d) => (d ? (100 * n / d).toFixed(1) : '-');
+  if (viable) {
+    const { optionName } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
+    const base = total(done.filter(d => d.job.variant.name === 'base'));
+    const win = (t, side) => 100 * (side === 'F' ? t.french : t.games - t.french) / t.games;
+    console.log(`What each option is worth (${games} games each; French win ${pc(base.french, base.games)}% with everything allowed)`);
+    for (const side of ['F', 'V']) {
+      const rows = variants.filter(v => v.side === side).map(v => {
+        const id = v.key.startsWith('card:') ? v.key.slice(5) : null;
+        const times = (base.used[`${side} ${v.key}`] || 0) / base.games, drawn = id ? (base.used[`drawn ${id}`] || 0) / base.games : 0;
+        return { option: v.key === 'all gambles' ? v.key : optionName(side, v.key), 'uses a game': +times.toFixed(2), 'played when drawn %': id ? +pc(times, drawn) : '-',
+          worth: +(win(base, side) - win(total(done.filter(d => d.job.variant.name === v.name)), side)).toFixed(1) };
+      });
+      console.log(side === 'F' ? 'French' : 'Viet Minh');
+      console.table(rows.sort((a, b) => b.worth - a.worth));
+    }
+    console.log('Every option a game, as used:', Object.fromEntries(Object.entries(base.used).filter(([k]) => / (march|dig|sap|counter|gamble|order)/.test(k)).map(([k, n]) => [k, +(n / base.games).toFixed(2)])));
+    console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+    return;
+  }
   if (styles) {
     const rate = (style, side) => {
       const t = total(done.filter(d => d.job.variant.name === `${side} ${style}`));
@@ -151,10 +186,10 @@ async function main() {
     console.table(Object.fromEntries(Object.keys(STYLES).map(k => [k, { 'as French': rate(k, 'F'), 'as Viet Minh': rate(k, 'V') }])));
     const usual = total(done.filter(d => d.job.variant.name === 'F standard'));
     const cards = Object.entries((await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'cards.js')).href)).CARDS);
-    const per = id => (usual.used[`card ${id}`] || 0) / usual.games;
+    const per = id => ((usual.used[`F card:${id}`] || 0) + (usual.used[`V card:${id}`] || 0)) / usual.games;
     console.log('Cards the standard computer plays less than once in 20 games:',
       cards.filter(([id]) => per(id) < 0.05).map(([id, c]) => `${c.name} (${per(id).toFixed(3)})`).join(', ') || 'none');
-    console.log('Gambles and marches a game:', Object.fromEntries(Object.entries(usual.used).filter(([k]) => !k.startsWith('card '))
+    console.log('Gambles and marches a game:', Object.fromEntries(Object.entries(usual.used).filter(([k]) => !/ card:|^drawn /.test(k))
       .map(([k, n]) => [k, +(n / usual.games).toFixed(2)])));
     console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
     return;
@@ -175,7 +210,7 @@ async function main() {
   })));
   for (const v of variants.filter(v => v.yomi)) {
     const t = total(done.filter(d => d.job.variant.name === v.name));
-    console.log(`${v.name}, orders a game:`, Object.fromEntries(Object.entries(t.used).filter(([k]) => /^(order|read) /.test(k)).map(([k, n]) => [k, +(n / t.games).toFixed(2)])));
+    console.log(`${v.name}, orders a game:`, Object.fromEntries(Object.entries(t.used).filter(([k]) => / order:|^read /.test(k)).map(([k, n]) => [k, +(n / t.games).toFixed(2)])));
   }
   console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }

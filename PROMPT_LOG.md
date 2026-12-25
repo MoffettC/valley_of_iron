@@ -444,3 +444,15 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 13:16 · about 2 min
 
 "is there any other sirlin game concepts we should apply or improve upon in this game"
+
+## 2026-12-25 13:21 · about 4 min
+
+"for the elevation maps under the strong points can you follow what the military reference maps had, even if the strongpoint blocks some of the elevated hills"
+
+## 2026-12-25 13:23 · about 20 min
+
+"for sirlin ideas, lets implement 2, 3, 4 and then test again. for viable options, use this for the testing harness as well as real games"
+
+## 2026-12-25 13:27 · about 8 min
+
+"can you adjust anne marie, beatrice positions to this map ref, seems like they are not positioned correctly right now, claudine and hugette might need adjustments too. if needed expand/edit the map as necessary to make all the positions closer to history"
