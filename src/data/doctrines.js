@@ -1,8 +1,8 @@
 // Card counters: each type beats the next one. Assault > Deception > Artillery > Fortify > Assault.
 const GROUPS = {
   Assault: 'regional bodoi pioneer d308 wave para chaffee tirail bigeard sally scorched volunteers',
-  Artillery: 'mortar counterbty napalm strafe searchlight observers howitzer aa rr katyusha barrage',
-  Fortify: 'legion engineer wire airdrop galard triage salvage sapper hmg porters nightdig mine',
+  Artillery: 'mortar counterbty napalm strafe searchlight observers howitzer aa rr katyusha barrage bty105 gun75 vmortar',
+  Fortify: 'legion engineer wire airdrop galard triage salvage sapper hmg porters nightdig mine quad50',
 };
 export const BEATS = { Assault: 'Deception', Deception: 'Artillery', Artillery: 'Fortify', Fortify: 'Assault' };
 export const doctrine = id => Object.keys(GROUPS).find(k => GROUPS[k].split(' ').includes(id)) || 'Deception';

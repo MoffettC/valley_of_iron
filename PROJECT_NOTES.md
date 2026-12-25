@@ -106,3 +106,12 @@ Watch: Claudine decides most games. The values were tuned as a set; change one a
 ## Card art
 Made with ComfyUI on the PC (Z-Image Turbo, 8 steps, cfg 1), cream border cropped, saved at 512x320.
 Style: flat gouache Art Deco war poster, sunburst sky, ochre/sienna/olive/teal/cream, no border or text.
+
+## Detachments (added 2026-12-25)
+
+Chosen in the New game menu; either, both or neither. Each swaps 6 cards, so the deck stays the same size (src/data/cards.js, DETACHMENTS).
+
+- French Gunners: 105mm Battery x2, Quad .50s x2, Spotter Planes x2. Out: 2 Volunteer Jumpers, Wire, Triage, Night Patrol, Salvage Party.
+- Viet Minh Heavy weapons: 75mm Mountain Gun x2, 120mm Mortar Salvo x2, Sniper Team x2. Out: 2 Regional Infantry, Artillery Barrage, Feint Attack, Bamboo Artillery, Straw Garrison.
+- French win rate, computer vs computer, 1500 games each: base 52.7%, Gunners 50.8%, vs Heavy weapons 50.8%, Gunners vs Heavy weapons 45.5%. Not yet tested by a human.
+- Still to build: Colonial infantry and Air support (French), Assault regiments and Siege engineers (Viet Minh).

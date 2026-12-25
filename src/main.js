@@ -2,7 +2,7 @@ import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
 import { retreat, digIn } from './game/retreat.js';
-import { CARDS } from './data/cards.js';
+import { CARDS, DETACHMENTS } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS, STORIES } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
@@ -13,6 +13,8 @@ function stored(key) { try { return localStorage.getItem(key) === '1'; } catch {
 
 const app = {
   state: null,
+  // Which forces take a specialist detachment in the next game.
+  detach: { F: stored('detach-F'), V: stored('detach-V') },
   selected: null,
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
@@ -22,6 +24,11 @@ const app = {
   choosing: false, // the new game menu is open
   reportOpen: false,
 
+  setDetach(side, on) {
+    this.detach[side] = on;
+    try { localStorage.setItem(`detach-${side}`, on ? '1' : '0'); } catch { /* not kept */ }
+    this.refresh();
+  },
   chooseSide(open) { this.choosing = open; this.refresh(); },
   report(open) { this.reportOpen = open; this.refresh(); },
   waiting: false,
@@ -54,10 +61,12 @@ const app = {
   newGame(side) {
     this.pause();
     resetLog();
-    this.state = newState(side);
+    this.state = newState(side, this.detach);
     this.selected = this.replay = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
+    const forces = ['F', 'V'].filter(k => this.state.detach[k]).map(k => `${k === 'F' ? 'French' : 'Viet Minh'} ${DETACHMENTS[k].name} detachment`);
+    if (forces.length) log(this.state, 'Setup', `In this battle: ${forces.join(' and ')}.`);
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
     openGame(this.state);
     this.refresh();

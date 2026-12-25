@@ -228,3 +228,9 @@ can you also expand the cards when hovering over them in the map on strongpoints
 "can you look into possible card expansions to allow for more choice while still maintaining historical theme, asymmetrical balance?"
 
 Proposal only, no game changes: three detachments per side, chosen before the battle.
+
+## 2026-12-25 07:52 · about 17 min
+
+"these look good as a start, also allow map zoom out to 30%, at 50% show a compacted view of strongpoints but keep text/icons readable. for map detail move 100% detail to 80% and 140% to 120%"
+
+Done: zoom to 30%; short strongpoint cards at 50% and below; map detail from 80% and 120%; first two detachments (French Gunners, Viet Minh Heavy weapons), chosen in the New game menu, with six new paintings.

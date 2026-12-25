@@ -43,11 +43,14 @@ export function vietScore(state, id, p, plan) {
     if (id === 'pioneer') { score += p.def * 1.5 - 3; why = 'blowing the wire'; }
     if (id === 'observers') score += p.F.length * 2 - 2;
     if (GUNS.includes(id) && !p.F.length) score -= 4;
+    if (id === 'sniper') score += p.F.some(u => u.hp <= 2) ? 3 : 1;
+    if (id === 'gun75') score += p.F.length ? 2 : 0;
     return [score, why];
   }
   const wounded = p.F.filter(u => u.hp < u.maxHp).length;
   const table = {
     barrage: () => [p.F.length || p.def ? 3 + p.def : 0, 'breaking the defences'],
+    vmortar: () => [p.F.length * 2 - 1 + (p.def ? 1 : 0), 'softening them up'],
     katyusha: () => [p.F.length * 3 - 2, 'your units are packed together'],
     mine: () => [p.F.length * 4, 'the tunnel is under your bunkers'],
     nightdig: () => [p.sap < p.maxSap ? 6 : 0, 'advancing the saps'],
@@ -57,5 +60,5 @@ export function vietScore(state, id, p, plan) {
     feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
   };
   const [score, why] = table[id]?.() || [0, ''];
-  return [score + (plan.name === 'bombard' && ['barrage', 'katyusha', 'mine'].includes(id) ? 3 : 0) + (target ? 1 : 0), why];
+  return [score + (plan.name === 'bombard' && ['barrage', 'katyusha', 'vmortar', 'mine'].includes(id) ? 3 : 0) + (target ? 1 : 0), why];
 }

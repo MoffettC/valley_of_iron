@@ -9,7 +9,7 @@ const attack = units => units.reduce((n, u) => n + (u.hidden ? 2 : u.atk), 0);
 // Viet Minh cards played face-up in the last two turns.
 const seen = (state, ids) => state.played.filter(x => x.side === 'V' && x.turn >= state.turn - 1
   && ids.includes(x.id) && !CARDS[x.id].hidden && !CARDS[x.id].trap).length;
-const SHELLS = ['barrage', 'katyusha', 'mine', 'howitzer', 'leaflet'];
+const SHELLS = ['barrage', 'katyusha', 'mine', 'howitzer', 'leaflet', 'gun75', 'vmortar'];
 const DIGGING = ['sapper', 'nightdig'];
 const MASSED = ['regional', 'bodoi', 'wave'];
 
@@ -35,6 +35,9 @@ export function frenchScore(state, id, p, plan) {
       return [plan.name === 'counter-attack' && can && !c.hidden ? 4 + c.atk + key : 0, 'taking it back'];
     }
     const counter = ['clear the saps', 'break the wave'].includes(plan.name) && ['para', 'chaffee', 'bigeard', 'mortar'].includes(id) && p.V.length ? 2 : 0;
+    // Guns want something in front of them and something to shoot at.
+    if (id === 'bty105') return [p.F.length ? 2 + p.V.length * 2 + key : p.V.length - 2, 'ranging the guns'];
+    if (id === 'quad50') return [1 + key + (p.V.length >= 2 ? 5 : p.V.length) - p.F.length, 'covering the wire'];
     const empty = !p.F.length && open ? 6 : 0;
     const later = !open && !p.F.length ? 1 : 0;
     const rescue = p.claim?.side === 'V' && !p.F.length ? 5 : 0;
@@ -42,6 +45,7 @@ export function frenchScore(state, id, p, plan) {
     return [1 - rations + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
   }
   const table = {
+    spotter: () => (p.F.length ? p.V.filter(u => ['howitzer', 'gun75'].includes(u.id)).length * 4 + (seen(state, SHELLS) ? 3 : 0) + p.V.filter(u => u.hidden).length * 1.5 : 0),
     patrol: () => (p.sap ? 1.5 + p.sap : 0),
     salvage: () => (open && p.def < RULES.maxDef ? 3 + (p.V.length ? 1 : 0) : 0),
     strafe: () => p.V.length * 2,
@@ -59,7 +63,7 @@ export function frenchScore(state, id, p, plan) {
     scorched: () => (p.V.length > 2 ? 3 : 0),
   };
   const favoured = {
-    repair: ['wire', 'triage', 'galard', 'counterbty'],
+    repair: ['wire', 'triage', 'galard', 'counterbty', 'spotter'],
     'clear the saps': ['patrol', 'sally', 'flare', 'para', 'chaffee', 'bigeard'],
     'break the wave': ['strafe', 'mortar', 'napalm', 'trap', 'feign'],
   }[plan.name]?.includes(id);

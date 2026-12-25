@@ -1,4 +1,6 @@
 export const FLAVOUR = {
+  bty105: 'The gunners fired until the pits flooded.', quad50: 'Four barrels, one roar.', spotter: 'A small aircraft, a long look.',
+  gun75: 'Fired straight from the mouth of a tunnel.', vmortar: 'The thud arrives before the whistle.', sniper: 'Nobody stands up at noon.',
   volunteers: 'First jump, into a siege.', patrol: 'Quietly, out past the wire.', salvage: 'Nothing is left lying in the mud.', strafe: 'In low, under the cloud.',
   legion: '“March or die” is an old habit.', para: 'They jumped into the valley knowing few planes would fetch them.',
   chaffee: 'Flown in as parts and rebuilt on the airstrip.', mortar: 'Tubes glowing, crews counting rounds.',
@@ -21,6 +23,12 @@ export const FLAVOUR = {
 // Historical formations, one per physical card, so no two cards share one.
 // Ruses and tactics have none. Pairing a formation with a card is for flavour.
 export const UNITS = {
+  bty105: ['II/4 Colonial Artillery, 4th Battery', 'II/4 Colonial Artillery, 5th Battery'],
+  quad50: ['Quad-50 platoon, north section', 'Quad-50 platoon, south section'],
+  spotter: ['Air observation flight', 'Air observation flight, relief crew'],
+  gun75: ['Mountain guns, 675th Rgt', 'Mountain guns, 675th Rgt, 2nd section'],
+  vmortar: ['Heavy mortars hidden on the reverse slope.', 'The second salvo followed before the dust settled.'],
+  sniper: ['Marksmen, Division 312', 'Marksmen, Division 308'],
   volunteers: ['Volunteers, first draft', 'Volunteers, second draft', 'Volunteers, third draft'],
   legion: ['1/13 DBLE', '3/13 DBLE'],
   para: ['1st Foreign Parachutists (1 BEP)', '2nd Foreign Parachutists (2 BEP)'],

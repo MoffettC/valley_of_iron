@@ -39,6 +39,8 @@ export function matchupText(point, unit) {
     if (unit.id === 'legion' && point.hp > 0) lines.push('Modifier: takes 1 less damage per hit (a trench is still standing).');
     if (unit.id === 'bigeard') lines.push('Modifier: fires before the enemy can.');
     if (held) lines.push(...TRENCH_BUFFS.filter(b => point.hp >= b.need).map(b => `Trench buff, ${b.name}: ${b.text}.`));
+    if (unit.id === 'bty105') lines.push('Each turn: 2 damage to the front Viet Minh unit here. Cannot capture.');
+    if (unit.id === 'quad50') lines.push('Against 2 or more attacking infantry: 3 damage to them first.');
     if (unit.id === 'mortar') lines.push('Each turn: 1 damage to every Viet Minh unit here.');
     if (unit.id === 'engineer') lines.push(`Each new turn: +1 Defences here, up to ${RULES.maxDef}.`);
     if (unit.id === 'phantom') lines.push('At the next assault here, the strongest attacker hesitates.');
@@ -46,6 +48,8 @@ export function matchupText(point, unit) {
   } else {
     lines.push(point.owner === 'F' ? `ATTACKS: Defences first, then either the trenches or ${front ? names([front]) : 'no defender (point falls after a turn)'}` : `DEFENDS against: ${names(enemies)}`);
     if (GUNS.includes(unit.id)) lines.push('Gun: cannot capture, and takes French fire last.');
+    if (unit.id === 'gun75') lines.push('Before each assault: 2 damage to the front French unit, past Defences.');
+    if (unit.id === 'sniper') lines.push('Before each assault: 1 damage to the weakest French unit.');
     if (unit.id === 'howitzer') lines.push('Shells for 2 before each assault; adds no attack to the assault itself.');
     if (unit.id === 'bodoi' && point.sap >= RULES.sapClose) lines.push(`Modifier: +1 attack (saps at ${RULES.sapClose} or more).`);
     if (point.sap >= RULES.sapClose) lines.push(`Modifier: whole assault +${point.sap >= point.maxSap ? 3 : 1} (saps ${point.sap}/${point.maxSap}).`);
