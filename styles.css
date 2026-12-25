@@ -233,7 +233,6 @@ body{padding-bottom:190px}
 
 /* Staff map. */
 .map{background:radial-gradient(ellipse at 50% 45%,#4a5036 0,#343a29 70%,#2c3123);border:1px solid #cbbf9433;padding:10px;gap:22px 16px;overflow:hidden}
-.contour{stroke:#cbbf94;stroke-width:1px;opacity:.2}
 .road{stroke:#cbbf94;stroke-width:2px;stroke-dasharray:9 5;opacity:.3}
 .perimeter{stroke:#8fbbe6;stroke-width:2px;stroke-dasharray:2 7;stroke-linecap:round;opacity:.75}
 .wood{position:absolute;fill:#86a266;opacity:.38;pointer-events:none}
@@ -450,8 +449,7 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 /* Finer detail that fades in with zoom. */
 .lod{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .zoom-near .lod.near,.zoom-close .lod.close{opacity:1;visibility:visible}
-.lod .contour{opacity:.11}
-.lod .brook{stroke:#6f93a8;stroke-width:1.5;opacity:.38}
+.lod .lod .brook{stroke:#6f93a8;stroke-width:1.5;opacity:.38}
 .lod .footpath{stroke:#cbbf94;stroke-width:1.2;stroke-dasharray:4 5;opacity:.28}
 .bit{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;color:#cbbf94;opacity:.36}
 .bit svg{display:block;fill:currentColor}
@@ -464,8 +462,14 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 
 /* High ground under the strongpoints. */
 .hills{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
-.hills .height{fill:#c9a86a12;stroke:#dcc48a;stroke-width:1.2;opacity:.5}
-.hills .foot{stroke-width:2;stroke-dasharray:7 4}
+.hills .height,.hills .gold{fill:none;stroke:#cbbf94;stroke-width:1;stroke-linejoin:round}
+.hills .height{opacity:.2}
+.hills .height.index{opacity:.34;stroke-width:1.7}
+.hills .gold{stroke:#e6cc8c;opacity:.45}
+.hills .gold.index{stroke-width:2;opacity:.65}
+.hills .minor{opacity:0;transition:opacity .35s}
+.zoom-near .hills .height.minor{opacity:.09}
+.zoom-near .hills .gold.minor{opacity:.2}
 .hills text{font:13px 'Saira Stencil One',serif;letter-spacing:.08em;text-anchor:middle;text-transform:uppercase;paint-order:stroke;stroke:#343a29;stroke-width:4px}
 .hills .high{fill:#e8d29a}
 .hills .flat{fill:#cbbf94;opacity:.6}

@@ -1,27 +1,9 @@
-// The ground, drawn like a staff map: contours, woods, the river, the French perimeter and the Viet Minh lines of attack.
+// The ground, drawn like a staff map (the contours are in relief.js): woods, the river, the French perimeter and the Viet Minh lines of attack.
 // Simplified from the usual accounts of the siege; not to scale.
 import { lines, marks, outerMarks } from './decor.js';
 import { detail } from './detail.js';
 
 const svg = (cls, box, body, stretch = 'xMidYMid meet') => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${stretch}" aria-hidden="true">${body}</svg>`;
-
-// Rings of uneven height lines around a hill.
-function hill(x, y, rx, ry, rings, seed) {
-  return Array.from({ length: rings }, (_, k) => {
-    const f = 1 - k / (rings + 0.6);
-    const points = Array.from({ length: 12 }, (_, i) => {
-      const a = i / 12 * Math.PI * 2;
-      const wobble = 1 + 0.16 * Math.sin(a * 3 + seed + k * 0.4) + 0.09 * Math.cos(a * 5 + seed * 2);
-      return [x + Math.cos(a) * rx * f * wobble, y + Math.sin(a) * ry * f * wobble];
-    });
-    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(n => n.toFixed(1));
-    return `<path class="contour" d="M${mid(points[11], points[0])}${points.map((p, i) => `Q${p.map(n => n.toFixed(1))} ${mid(p, points[(i + 1) % 12])}`).join('')}Z"/>`;
-  }).join('');
-}
-
-const CONTOURS = [[8, 8, 17, 9, 4, 1], [92, 7, 16, 9, 4, 4], [50, 2, 14, 6, 3, 2], [96, 38, 14, 14, 5, 6],
-  [3, 48, 12, 13, 4, 3], [84, 62, 13, 8, 3, 5], [12, 88, 18, 9, 4, 7], [88, 92, 17, 10, 4, 8],
-  [28, 4, 10, 6, 3, 9], [72, 6, 9, 6, 3, 10], [2, 22, 9, 10, 4, 11], [98, 72, 10, 12, 4, 12], [2, 74, 8, 9, 3, 13], [50, 98, 15, 6, 3, 14], [68, 97, 9, 5, 3, 15]].map(h => hill(...h)).join('');
 
 // A clump of trees or scrub, placed in per cent of the map.
 const CROWN = 'M0-7a5 5 0 0 1 5 5a4 4 0 0 1-2 7H1v3h-2V5h-2a4 4 0 0 1-2-7a5 5 0 0 1 5-5z';
@@ -45,7 +27,6 @@ const ring = (step, seed) => {
   }
   return spots;
 };
-const OUTER_HILLS = ring(17, 1).map(([x, y, r, i]) => hill(x, y, 6 + r * 5, 4 + r * 4, r > 0.55 ? 4 : 3, i % 11)).join('');
 const OUTER_WOODS = ring(13, 500).filter(([, , r]) => r > 0.3).map(([x, y, r]) => wood(x.toFixed(1), y.toFixed(1), 5 + Math.round(r * 4))).join('');
 const OUTER_PATHS = '<path class="river" d="M55 0C60-7 50-12 56-22S50-36 55-48M58 100C64 107 54 113 60 122S52 138 58 150"/>'
   + '<path class="road" d="M30 0C28-7 20-11 18-22S8-36 6-48M42 100C40 108 30 112 28 122S18 138 16 150M100 13C110 9 118 6 126-2S142-8 150-14"/>';
@@ -58,14 +39,14 @@ const attack = (x, y, turn, label, note) => `<div class="axis" style="left:${x}%
 const MIRROR = 'matrix(-1 0 0 1 90 0)';
 
 export const terrain = () => svg('terrain', '0 0 100 100', `
-    ${CONTOURS}${OUTER_HILLS}${OUTER_PATHS}
+    ${OUTER_PATHS}
     <path class="river" d="M55 0C50 12 58 22 52 34S49 52 55 62S50 80 58 100"/>
     <path class="road" d="M30 0C34 14 46 24 45 40S41 66 48 76S46 90 42 100"/>
     <path class="perimeter" d="M22 36C34 25 66 24 80 34S88 58 74 65S38 71 24 62S12 45 22 36Z"/>
     <path class="perimeter" d="M36 80C44 74 60 74 66 82S62 97 50 97S30 88 36 80Z"/>
     <path class="strip-line" d="M36 27L46 66"/>
     ${lines()}`, 'none')
-  + detail(hill)
+  + detail()
   + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()
   + marks()
   + attack(9, '132px', '', 'Div. 308', '14–17 March')

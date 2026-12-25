@@ -44,11 +44,9 @@ const PATHS = 'M14 -6C20 6 30 10 34 24S24 46 12 52S-6 70 -20 74M70 -8C66 8 80 16
 const sheet = body => `<svg class="terrain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
 
 let cache;
-export function detail(hill) {
+export function detail() {
   if (cache) return cache;
-  // Extra height lines between the main hills.
-  const minor = scatter(31, 900).map(([x, y, r], i) => hill(x, y, 4 + r * 3, 3 + r * 2.5, 5, i % 13)).join('');
-  const near = sheet(`${minor}<path class="brook" d="${STREAMS}"/><path class="footpath" d="${PATHS}"/>`)
+  const near = sheet(`<path class="brook" d="${STREAMS}"/><path class="footpath" d="${PATHS}"/>`)
     + scatter(6.5, 40).filter(([, , r]) => r > 0.4).map(([x, y, r]) => (r > 0.72 ? SCRUB : GRASS)(x, y)).join('')
     + scatter(19, 300).filter(([, , r]) => r > 0.4).map(([x, y]) => PADDY(x, y)).join('');
   const close = scatter(7.5, 700).filter(([, , r]) => r > 0.5).map(([x, y, r], i) => {
