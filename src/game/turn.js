@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take } from './state.js';
+import { serve, draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
@@ -122,6 +122,7 @@ export function openGame(state) {
 
 // What each side left unspent and where the men stood, for the historian at the end.
 function record(state) {
+  state.points.forEach(p => [...p.F, ...p.V].forEach(u => serve(state, p, u)));
   (state.ledger ||= []).push({ turn: state.turn, ammo: state.ammo, supply: state.supply, weather: state.weather,
     points: state.points.map(p => ({ id: p.id, owner: p.owner, F: p.F.length, V: p.V.length, def: p.def, hp: p.hp })) });
 }

@@ -2,7 +2,7 @@
 import { CARDS, RANGED } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
-import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo } from './state.js';
+import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve } from './state.js';
 import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
 import { log } from './logger.js';
 
@@ -156,6 +156,7 @@ function spring(state, id, p) {
   p.traps.splice(p.traps.indexOf('feint'), 1);
   const moved = p.V.splice(0, 3 - to.V.length);
   to.V.push(...moved);
+  moved.forEach(u => serve(state, to, u));
   log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`);
 }
 
@@ -200,6 +201,7 @@ function apply(state, id, p, tag) {
   else {
     const unit = makeUnit(id, tag);
     unit.entered = state.turn;
+    serve(state, p, unit);
     if (id === 'paper') p.V.unshift(unit); else p[c.side].push(unit);
     if (p.claim && p.claim.side !== c.side) p.claim = null;
     arrive[id]?.(state, p);

@@ -134,3 +134,4 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - `RANGED` in cards.js (Counter-Battery, Napalm, Strafe, Barrage, Katyusha, Mortar Salvo, Howitzer, Mountain Gun) can be played on any strongpoint.
 - Viet Minh guns on a position not yet open do 1 damage, dig no saps and do not pin French units there.
 - To keep balance: Counter-Battery costs 1 (3 copies); the Gunners detachment keeps Wire and drops a third Volunteers instead.
+- The report has a chapter per contested strongpoint on the units that served there: invented stories in src/data/units.js, tracked through `state.served` (`serve()` in state.js).

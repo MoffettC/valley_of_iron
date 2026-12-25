@@ -1,7 +1,7 @@
 // Damage, assaults, saps and capture.
 import { CARDS, GUNS } from '../data/cards.js';
 import { RULES, POINTS } from '../data/strongpoints.js';
-import { pointInfo, holds, take, addAmmo, isOpen } from './state.js';
+import { pointInfo, holds, take, addAmmo, isOpen, serve } from './state.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -37,7 +37,8 @@ const SHELLING = /Mountain gun|Mortar Salvo|Artillery|Katyusha|Napalm|Mine|Count
 
 // Kept for the battle report.
 export function lose(state, p, u, by) {
-  (state.losses ||= []).push({ turn: state.turn, side: CARDS[u.id].side, id: u.id, title: u.title, point: p.id, by });
+  serve(state, p, u);
+  (state.losses ||= []).push({ turn: state.turn, side: CARDS[u.id].side, id: u.id, title: u.title, uid: u.uid, point: p.id, by });
 }
 
 // data.french marks a step of French fire, which playback waits on.

@@ -264,3 +264,21 @@ also look at the after action report and end report text, many points say they f
 ## 2026-12-25 08:41 · about 13 min (sent while the one above was in progress)
 
 "can you also look at the background map optimization, with the latest visual updates it is now lagging, what can we do to ensure movement is smooth and fps is high"
+
+## 2026-12-25 08:55 · about 7 min
+
+"fighter bomber and attack aircraft cards on french side should be allowed to be played on any strongpoint (same with artillery cards for both sides), recheck balance for this
+
+for this: It only affects Viet Minh assault units. French fire and Viet Minh units being counter-attacked are unchanged. I can apply it to those too if you want. do you think thematically and realistically it should be applied? would it be bad or good for gameplay, what is more intuitive to player"
+
+## 2026-12-25 09:00 · answered with the next one
+
+"any other performance optimizations you can make?"
+
+## 2026-12-25 09:01 · about 10 min, findings only
+
+"search for any other overall improvements to optimization or gameplay (keeping in mind asymmetrical balance, historical theme), make a list of suggestions. for balance test out optimal and suboptimal playstyles against each other as well to see if there are any interesting things to note, dont change anything yet but list your findings"
+
+## 2026-12-25 09:05 · about 5 min
+
+"the after action report should also include stories of the units that fought at each point as well to help expand thematic atmosphere"
