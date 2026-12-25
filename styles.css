@@ -209,7 +209,7 @@ body{padding-bottom:190px}
 @media(max-width:760px){.ammo small{display:none}}
 
 /* Header: one block per question, big figures first. */
-#hud{display:grid;grid-template-columns:auto minmax(200px,1.6fr) auto minmax(140px,1fr) auto;gap:0;align-items:stretch;padding:0}
+#hud{display:grid;grid-template-columns:auto minmax(200px,1.6fr) auto minmax(140px,1fr);gap:0;align-items:stretch;padding:0}
 .stat{display:flex;flex-direction:column;gap:1px;padding:6px 12px;border-right:1px solid #ffffff2a;min-width:0}
 .stat .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
 .stat small{font-size:12px;opacity:.7}
@@ -323,15 +323,17 @@ body.replaying{padding-bottom:340px}
 .replaying #hand,.replaying #hand-toggle{display:none}
 .replaying #banner{bottom:8px}
 
-/* Header buttons: one row. */
-.actions{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;padding:6px 10px}
+/* Header buttons: their own row, from the left, in groups. */
+.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;justify-content:flex-start;padding:5px 10px;border-top:1px solid #ffffff2a}
+.actions .group{display:flex;gap:5px;align-items:center}
+.actions .group+.group{padding-left:12px;border-left:1px solid #ffffff40}
 .actions button,.actions select{white-space:nowrap}
 .actions button:not(.primary),.actions .replay-menu{font-size:14px;padding:5px 9px}
 .new-game{position:relative}
-.side-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:13;display:flex;flex-direction:column;gap:5px;min-width:170px;padding:8px;background:var(--pan);border:2px solid var(--hi);box-shadow:0 6px 16px #000a}
-@media(max-width:1160px){#hud{grid-template-columns:auto minmax(0,1fr) auto auto}.actions{grid-column:1/-1;justify-content:flex-end;border-top:1px solid #ffffff2a}}
+.side-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:13;display:flex;flex-direction:column;gap:5px;min-width:170px;padding:8px;background:var(--pan);border:2px solid var(--hi);box-shadow:0 6px 16px #000a}
+@media(max-width:1160px){#hud{grid-template-columns:auto minmax(0,1fr) auto auto}}
 @media(max-width:860px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.sky-stat{display:none}}
-@media(max-width:560px){.actions{justify-content:flex-start}}
+@media(max-width:560px){.actions{gap:4px}.actions .group{gap:2px;flex-wrap:wrap}.actions .group+.group{padding-left:4px}}
 
 /* One corner for every number on a picture. */
 .corner{position:absolute;left:3px;bottom:5px;display:flex;gap:2px}
@@ -495,7 +497,7 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 .compact-hud .stat small,.compact-hud .chips{display:none}
 .compact-hud .stat small.label{display:inline;font-size:10px}
 .compact-hud .ammo>.chip{align-self:center}
-.compact-hud .actions{margin-left:auto;padding:3px 8px;border-top:0;gap:4px}
+.compact-hud .actions{order:-1;padding:3px 8px;border-top:0;gap:4px 8px}.compact-hud .actions .group+.group{padding-left:8px}
 .compact-hud .actions button,.compact-hud .actions .replay-menu,.compact-hud .actions button:not(.primary){font-size:13px;padding:2px 7px}
 .compact-hud .actions .primary{font-size:15px;padding:3px 12px}
 .compact-hud .alerts{width:100%;padding:2px 10px}

@@ -398,3 +398,7 @@ for yomi, lets do 1 main effort per turn. do you think this system is better tha
 ## 2026-12-25 12:28 · done with the 12:22 batch
 
 "still align the defensive dugouts and gun pits to historical locations approximately"
+
+## 2026-12-25 12:31 · about 8 min
+
+"can you align buttons in header to left side, and maybe reorganize them?"

@@ -107,6 +107,7 @@ pioneer needs French Defences.
 - Ammo in the top bar shows the expected total next turn. Sap and trench effects show on each strongpoint (hover for detail).
 - Turn replay: a stage tracker (your cards, French fire, enemy cards, assault, saps, new turn) highlights the current step.
 - The page does not scroll on desktop: only the map moves. Log and rules open from 📜 Log and ❓ Rules.
+- Header buttons sit on their own row, left, grouped: turn (End turn, Undo), playback (Replay, Auto-skip), game (New game, Record, Log, Rules).
 - 📒 Record explains every play style and lists those not yet played or faced.
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
   Restart start.bat after updating so server.py writes the new order.

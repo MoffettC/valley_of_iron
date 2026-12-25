@@ -133,7 +133,10 @@ function renderHud(app) {
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }
-  actions.append(end, undo, replayMenu(app), newGame, button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox')), button('📒 Record', showRecord), autoSkipBox(app, 'auto-skip'));
+  // Grouped by what they are for: this turn, playback, then the game and its books.
+  const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
+  actions.append(group(end, undo), group(replayMenu(app), autoSkipBox(app, 'auto-skip')),
+    group(newGame, button('📒 Record', showRecord), button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
     `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));
