@@ -1,4 +1,4 @@
-import { CARDS } from '../data/cards.js';
+import { CARDS, DETACHMENTS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { BEATS } from '../data/doctrines.js';
@@ -110,7 +110,16 @@ function renderHud(app) {
   newGame.append(toggle);
   if (app.choosing) {
     const menu = el('div', 'side-menu');
-    menu.append(el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
+    const forces = ['F', 'V'].map(side => {
+      const d = DETACHMENTS[side], label = el('label', 'detach');
+      const tick = Object.assign(el('input', ''), { type: 'checkbox', id: `detach-${side}`, checked: app.detach[side] });
+      tick.onchange = () => app.setDetach(side, tick.checked);
+      const text = el('span', '', `${side === 'F' ? 'French' : 'Viet Minh'}: ${d.name}`);
+      text.append(el('small', '', d.note));
+      label.append(tick, text);
+      return label;
+    });
+    menu.append(el('small', '', 'Detachments (either, both or neither)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }

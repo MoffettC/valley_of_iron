@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo } from './state.js';
-import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
+import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -29,12 +29,13 @@ export function blocked(state, id, p) {
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm', 'strafe'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
+  if (id === 'spotter' && p.spotter) return 'Spotter Planes are already watching that strongpoint.';
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
   if (id === 'patrol' && !p.sap) return 'No saps there to push back.';
   if (id === 'patrol' && p.V.some(u => u.id === 'd308' && !u.hidden)) return 'Division 308 Veterans hold the saps.';
   if (['wire', 'salvage'].includes(id) && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
-  if (['barrage', 'katyusha'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
+  if (['barrage', 'katyusha', 'vmortar'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
   if (id === 'scorched' && (state.turn < 5 || p.hp > 1)) return 'Only from turn 5, on a point with 1 trench or less.';
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
@@ -114,7 +115,14 @@ const actions = {
     sweep(state, p, 'V', 3, 'Scorched Earth');
   },
   barrage: (state, p) => barrage(state, 'Card effects', p),
+  spotter(state, p) { p.spotter = true; reveal(p.V); },
+  vmortar(state, p) {
+    if (spotted(state, 'Card effects', p) || dummyDraws(state, 'Card effects', p)) return;
+    p.def = Math.max(0, p.def - 1);
+    sweep(state, p, 'F', 1, 'Mortar Salvo');
+  },
   katyusha(state, p) {
+    if (spotted(state, 'Card effects', p)) return;
     if (dummyDraws(state, 'Card effects', p)) return;
     p.def = Math.max(0, p.def - 2);
     sweep(state, p, 'F', 2, 'Katyusha');
@@ -180,7 +188,7 @@ export function resolveCard(state, id, p, tag) {
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
   if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`,
-    { point: p.id, fx: ['barrage', 'katyusha', 'napalm', 'strafe', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
+    { point: p.id, fx: ['barrage', 'katyusha', 'vmortar', 'napalm', 'strafe', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
   if (bonus) counter(state, id, p);
 }
 function apply(state, id, p, tag) {

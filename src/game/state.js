@@ -1,5 +1,5 @@
 import { UNITS, QUOTES, FLAVOUR } from '../data/flavour.js';
-import { CARDS, DECKS, EARLY, RESUPPLY } from '../data/cards.js';
+import { CARDS, EARLY, deckFor, resupplyFor } from '../data/cards.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
 
 function buildDeck(list) {
@@ -12,7 +12,7 @@ export function draw(state, side, n) {
   while (n-- > 0 && state.hands[side].length < 10) {
     if (!state.decks[side].length) {
       if (side !== 'F') return;
-      state.decks.F = buildDeck(RESUPPLY);
+      state.decks.F = buildDeck(resupplyFor(state.detach?.F));
     }
     const id = state.decks[side].pop();
     state.hands[side].push(id);
@@ -29,10 +29,10 @@ export function take(state, side, index) {
   return state.names[side].splice(index, 1)[0];
 }
 
-export function newState(me = 'F') {
+export function newState(me = 'F', detach = {}) {
   const state = {
-    me, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
-    decks: { F: buildDeck(DECKS.F), V: buildDeck(DECKS.V) },
+    me, detach: { F: !!detach.F, V: !!detach.V }, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
+    decks: { F: buildDeck(deckFor('F', detach.F)), V: buildDeck(deckFor('V', detach.V)) },
     hands: { F: [], V: [] }, names: { F: [], V: [] }, drawn: {},
     points: POINTS.map(p => ({
       id: p.id, hp: p.hp, maxHp: p.hp, def: p.def, sap: 0, maxSap: p.sap,

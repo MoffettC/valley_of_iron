@@ -104,6 +104,7 @@ function lane(app, p, points) {
       </div>
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, access, p)}</div>
+      ${p.spotter ? '<div class="spotted">✈ Spotter Planes: the next enemy shelling misses</div>' : ''}
       <div class="trench" data-trench>
         <div class="works">
           <div style="flex:${p.maxHp}"><small class="bar-label">Trenches ${p.hp}/${p.maxHp} · ⓘ</small>

@@ -31,7 +31,7 @@ export function cleanUp(p) {
   p.V = p.V.filter(u => u.hp > 0);
 }
 
-const SHELLING = /Artillery|Katyusha|Napalm|Mine|Counter-Battery|Ranging/;
+const SHELLING = /Mountain gun|Mortar Salvo|Artillery|Katyusha|Napalm|Mine|Counter-Battery|Ranging/;
 
 // Kept for the battle report.
 export function lose(state, p, u, by) {
@@ -74,13 +74,34 @@ export function absorb(state, phase, p, amount) {
   return amount - blocked;
 }
 
+// Spotter planes have found the enemy guns: one shelling here goes wide.
+export function spotted(state, phase, p) {
+  if (!p.spotter) return false;
+  p.spotter = false;
+  log(state, phase, `Spotter Planes over ${name(p)}: the enemy shelling misses.`, { point: p.id, fx: 'block' });
+  return true;
+}
+
+// Direct fire from a gun or a marksman before the infantry go in.
+function support(state, phase, p) {
+  for (const u of ready(state, p.V)) {
+    if (u.id === 'howitzer') barrage(state, phase, p);
+    if (u.id === 'gun75' && p.F.length && !spotted(state, phase, p) && !dummyDraws(state, phase, p)) hit(state, phase, p, p.F.slice(0, 1), 2, 'Mountain gun');
+    if (u.id === 'sniper' && p.F.length) hit(state, phase, p, [[...p.F].sort((a, b) => a.hp - b.hp)[0]], 1, 'Sniper fire');
+  }
+}
+
 export function barrage(state, phase, p) {
+  if (spotted(state, phase, p)) return;
   if (dummyDraws(state, phase, p)) return;
   const left = absorb(state, phase, p, holds(state, 'beatrice') ? 1 : 2);
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
 
 export function mortar(state, p) {
+  ready(state, p.F).filter(u => u.id === 'bty105').forEach(() => {
+    if (p.V.length) hit(state, 'French guns', p, p.V.slice(0, 1), 2, '105mm Artillery', { french: true });
+  });
   if (ready(state, p.F).some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars', { french: true });
 }
 
@@ -112,6 +133,7 @@ function capture(state, p, side) {
   p.owner = side;
   p.since = state.turn;
   p.traps = [];
+  p.spotter = false;
   (state.captures ||= []).push({ turn: state.turn, point: p.id, side });
   log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`, { point: p.id, fx: 'capture', side });
   const next = side === 'V' ? shut.filter(x => x.after.includes(p.id)) : [];
@@ -153,7 +175,7 @@ export function vietAssault(state, p) {
   if (p.F.length || !p.V.some(canTake)) p.claim = null;
   if (!p.V.length) return;
   const phase = 'Viet Minh assault';
-  ready(state, p.V).filter(u => u.id === 'howitzer').forEach(() => barrage(state, phase, p));
+  support(state, phase, p);
   let attackers = ready(state, p.V).filter(u => !GUNS.includes(u.id) && (u.atk > 0 || u.id === 'paper'));
   if (!attackers.length) return;
   if (!p.F.length) return contest(state, p, 'V');
@@ -164,6 +186,12 @@ export function vietAssault(state, p) {
     const strongest = [...attackers].sort((a, b) => b.atk - a.atk)[0];
     attackers = attackers.filter(u => u !== strongest);
     log(state, phase, `Phantom Sortie at ${name(p)}: ${CARDS[strongest.id].name} hesitates.`);
+    if (!attackers.length) return;
+  }
+
+  if (attackers.length >= 2 && ready(state, p.F).some(u => u.id === 'quad50')) {
+    hit(state, phase, p, p.V.filter(u => attackers.includes(u)), 3, 'Quad .50s', { french: true });
+    attackers = attackers.filter(u => p.V.includes(u));
     if (!attackers.length) return;
   }
 
@@ -222,7 +250,7 @@ export function frenchAssault(state, p) {
     hit(state, phase, p, p.V, frenchFire(state, p.F), 'The counter-attack', { french: true });
     if (p.V.length) return hit(state, phase, p, p.F, reply, 'Viet Minh defenders');
   }
-  if (p.F.length) contest(state, p, 'F');
+  if (p.F.some(u => !GUNS.includes(u.id))) contest(state, p, 'F');
 }
 
 export function advanceSaps(state, p) {
