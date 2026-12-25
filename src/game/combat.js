@@ -31,27 +31,31 @@ export function cleanUp(p) {
   p.V = p.V.filter(u => u.hp > 0);
 }
 
-function damage(state, phase, p, u, amount, source) {
+const SHELLING = /Artillery|Katyusha|Napalm|Mine|Counter-Battery|Ranging/;
+
+// data.french marks a step of French fire, which playback waits on.
+function damage(state, phase, p, u, amount, source, data = {}) {
   if (u.id === 'legion' && p.hp > 0) amount -= 1;
   const dealt = Math.max(0, Math.min(u.hp, amount));
   u.hp -= dealt;
   u.hidden = false;
-  log(state, phase, `${source} deals ${dealt} damage to ${CARDS[u.id].name} at ${name(p)} (${u.hp}/${u.maxHp} HP left).`);
+  log(state, phase, `${source} deals ${dealt} damage to ${CARDS[u.id].name} at ${name(p)} (${u.hp}/${u.maxHp} HP left).`,
+    { ...data, point: p.id, fx: data.french ? 'fire' : SHELLING.test(source) ? 'shell' : 'hit', unit: CARDS[u.id].name, n: dealt });
   return dealt;
 }
 
 // Hits the front unit first and spills onto the next.
-export function hit(state, phase, p, units, amount, source) {
+export function hit(state, phase, p, units, amount, source, data) {
   for (const u of units) {
     if (amount <= 0) break;
-    amount -= damage(state, phase, p, u, amount, source) || 1;
+    amount -= damage(state, phase, p, u, amount, source, data) || 1;
   }
   cleanUp(p);
 }
 
 // Hits every unit on one side.
-export function sweep(state, p, side, amount, source, phase = 'Card effects') {
-  p[side].forEach(u => damage(state, phase, p, u, amount, source));
+export function sweep(state, p, side, amount, source, phase = 'Card effects', data) {
+  p[side].forEach(u => damage(state, phase, p, u, amount, source, data));
   cleanUp(p);
 }
 
@@ -59,7 +63,7 @@ export function absorb(state, phase, p, amount) {
   const blocked = Math.min(p.def, amount);
   if (blocked) {
     p.def -= blocked;
-    log(state, phase, `Defences at ${name(p)} block ${blocked} damage and are used up (${p.def} left).`);
+    log(state, phase, `Defences at ${name(p)} block ${blocked} damage and are used up (${p.def} left).`, { point: p.id, fx: 'block' });
   }
   return amount - blocked;
 }
@@ -71,7 +75,7 @@ export function barrage(state, phase, p) {
 }
 
 export function mortar(state, p) {
-  if (ready(state, p.F).some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars');
+  if (ready(state, p.F).some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars', { french: true });
 }
 
 // Positive steps push the saps back, negative steps advance them.
@@ -79,7 +83,7 @@ export function pushSaps(state, p, steps) {
   if (steps > 0 && p.V.some(u => u.id === 'd308')) return;
   const before = p.sap;
   p.sap = Math.max(0, Math.min(p.maxSap, p.sap - steps));
-  if (p.sap !== before) log(state, 'Sapping', `Saps at ${name(p)}: ${before} to ${p.sap} of ${p.maxSap}.`);
+  if (p.sap !== before) log(state, 'Sapping', `Saps at ${name(p)}: ${before} to ${p.sap} of ${p.maxSap}.`, { point: p.id, fx: 'dig' });
 }
 
 export const canTake = u => u.atk > 0 && !GUNS.includes(u.id);
@@ -91,14 +95,14 @@ function contest(state, p, side) {
     return;
   }
   p.claim = { side, turn: state.turn };
-  log(state, 'Control', `${name(p)} is undefended. ${side === 'V' ? 'The Viet Minh take it' : 'The French retake it'} next turn unless ${side === 'V' ? 'the French' : 'the Viet Minh'} return.`);
+  log(state, 'Control', `${name(p)} is undefended. ${side === 'V' ? 'The Viet Minh take it' : 'The French retake it'} next turn unless ${side === 'V' ? 'the French' : 'the Viet Minh'} return.`, { point: p.id, fx: 'warn' });
 }
 
 function capture(state, p, side) {
   p.claim = null;
   p.owner = side;
   p.traps = [];
-  log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`);
+  log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`, { point: p.id, fx: 'capture', side });
 }
 
 // A face-down card that stops an assault.
@@ -152,46 +156,45 @@ export function vietAssault(state, p) {
 
   const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';
   let attack = sapBonus(p, attackers);
-  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} attack the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)} with ${attack} damage.`);
+  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} attack the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)} with ${attack} damage.`, { point: p.id, fx: 'assault' });
   const fired = attackers;
 
   const first = ready(state, p.F).filter(u => u.id === 'bigeard');
   if (first.length) {
-    hit(state, phase, p, p.V, frenchFire(state, first), 'Bigeard’s opening fire');
+    hit(state, phase, p, p.V, frenchFire(state, first), 'Bigeard’s opening fire', { french: true });
     attackers = attackers.filter(u => p.V.includes(u));
     attack = sapBonus(p, attackers);
   }
   let reply = frenchFire(state, p.F.filter(u => u.id !== 'bigeard'));
+  const fire = reply ? [`units ${reply}`] : [];
   if (reply) {
-    if (p.hp >= 4) reply += 1;
-    if (p.id === 'claudine' && holds(state, 'eliane')) reply += 1;
-    if (fired.length >= 3) {
-      reply += 1;
-      log(state, phase, `The attackers are bunched together: French fire does 1 more.`);
-    }
-    if (aim === 'trenches') reply -= 1;
-    if (ready(state, p.V).some(u => u.id === 'hmg')) reply = Math.ceil(reply / 2);
+    if (p.hp >= 4) { reply += 1; fire.push('fire steps +1'); }
+    if (p.id === 'claudine' && holds(state, 'eliane')) { reply += 1; fire.push('Éliane heights +1'); }
+    if (fired.length >= 3) { reply += 1; fire.push('attackers bunched +1'); }
+    if (aim === 'trenches') { reply -= 1; fire.push('attackers hug the parapet −1'); }
+    if (ready(state, p.V).some(u => u.id === 'hmg')) { reply = Math.ceil(reply / 2); fire.push('halved by 12.7mm guns'); }
   }
 
   if (attackers.some(u => u.id === 'rr') && p.def) {
     p.def -= 1;
-    log(state, phase, `Recoilless Rifle wrecks 1 Defence at ${name(p)} (${p.def} left).`);
+    log(state, phase, `Recoilless Rifle wrecks 1 Defence at ${name(p)} (${p.def} left).`, { point: p.id, fx: 'shell' });
   }
   attack = absorb(state, phase, p, attack);
   if (aim === 'trenches' && attack > 0) {
     const broken = Math.min(p.hp, 2, Math.max(1, Math.floor(attack / 3)));
     p.hp -= broken;
-    log(state, phase, `The assault wrecks ${broken} French trench${broken > 1 ? 'es' : ''} at ${name(p)} (${p.hp}/${p.maxHp} left).`);
+    log(state, phase, `The assault wrecks ${broken} French trench${broken > 1 ? 'es' : ''} at ${name(p)} (${p.hp}/${p.maxHp} left).`, { point: p.id, fx: 'shell' });
     if (attackers.some(u => u.id === 'dac')) discardFrench(state, 'Night Commandos');
   } else if (aim === 'units') {
     if (attack > 0 && p.hp >= 2) {
       attack -= 1;
-      log(state, phase, `Trench cover at ${name(p)} stops 1 damage.`);
+      log(state, phase, `Trench cover at ${name(p)} stops 1 damage.`, { point: p.id, fx: 'block' });
     }
     hit(state, phase, p, p.F, attack, 'The assault');
   }
   // Guns stand at the back, so infantry take French fire first.
-  hit(state, phase, p, [...p.V].sort((a, b) => GUNS.includes(a.id) - GUNS.includes(b.id)), reply, 'French counter-fire');
+  if (reply > 0 && p.V.length) log(state, 'French fire', `French fire at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply });
+  hit(state, phase, p, [...p.V].sort((a, b) => GUNS.includes(a.id) - GUNS.includes(b.id)), reply, 'French counter-fire', { french: true });
   p.V = p.V.filter(u => u.id !== 'paper');
   if (!p.F.length && p.V.some(canTake)) contest(state, p, 'V');
 }
@@ -203,7 +206,7 @@ export function frenchAssault(state, p) {
   const phase = 'French counter-attack';
   if (p.V.length) {
     const reply = power(ready(state, p.V));
-    hit(state, phase, p, p.V, frenchFire(state, p.F), 'The counter-attack');
+    hit(state, phase, p, p.V, frenchFire(state, p.F), 'The counter-attack', { french: true });
     if (p.V.length) return hit(state, phase, p, p.F, reply, 'Viet Minh defenders');
   }
   if (p.F.length) contest(state, p, 'F');

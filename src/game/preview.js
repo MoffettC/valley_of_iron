@@ -135,10 +135,11 @@ export function ammoForecast(state) {
   });
   const clamp = n => Math.max(0, Math.min(RULES.ammoCap, n));
   const rations = upkeep(copy);
-  const total = weather => clamp(clamp(copy.ammo + airdropSize(copy, state.turn + 1, weather).total) - rations);
-  const drop = airdropSize(copy, state.turn + 1).total;
-  return { now: copy.ammo, drop, rations, total: total('Clear'), monsoon: total('Monsoon'),
-    short: rations > clamp(copy.ammo + drop) };
+  const after = weather => clamp(clamp(copy.ammo + airdropSize(copy, state.turn + 1, weather).total) - rations);
+  const total = weather => Math.max(RULES.minAmmo, after(weather));
+  const { total: drop, parts } = airdropSize(copy, state.turn + 1);
+  return { now: copy.ammo, drop, parts, rations, total: total('Clear'), monsoon: total('Monsoon'),
+    night: total('Clear') - after('Clear'), short: rations > clamp(copy.ammo + drop) };
 }
 
 // One line for the map: what the coming fight costs each side.

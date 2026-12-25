@@ -1,0 +1,40 @@
+// Short animations that show what a step did, drawn over the strongpoint it happened at.
+// Prototypes: each is plain markup plus a CSS animation, so they are easy to change.
+const add = (node, cls, html = '') => {
+  const fx = Object.assign(document.createElement('div'), { className: `fx ${cls}`, innerHTML: html });
+  fx.setAttribute('aria-hidden', 'true');
+  node.append(fx);
+  return fx;
+};
+const many = (n, html) => Array.from({ length: n }, (_, i) => html(i)).join('');
+
+const DRAW = {
+  // Tracers from the French side of the position up to the Viet Minh.
+  fire: () => many(9, i => `<i style="left:${8 + i * 10}%;animation-delay:${(i % 4) * 0.11}s"></i>`),
+  assault: () => many(3, i => `<b style="left:${16 + i * 26}%;animation-delay:${i * 0.12}s">▼</b>`),
+  shell: () => many(4, i => `<i style="left:${[18, 62, 38, 76][i]}%;top:${[36, 48, 66, 28][i]}%;animation-delay:${i * 0.18}s"></i>`),
+  hit: () => '<i></i>',
+  block: () => '<b>🛡</b>',
+  dig: () => '<i></i>',
+  warn: () => '<b>⚠</b>',
+  card: () => '<i></i>',
+  march: () => many(3, i => `<b style="animation-delay:${i * 0.15}s">➤</b>`),
+  heal: () => many(3, i => `<b style="left:${24 + i * 24}%;animation-delay:${i * 0.1}s">✚</b>`),
+};
+
+export function effects(map, entry) {
+  const { fx, point, n, unit, side } = entry.data || {};
+  if (fx === 'drop') {
+    return add(map, 'fx-drop', many(6, i => `<span style="left:${14 + i * 14}%;animation-delay:${i * 0.12}s">🪂</span>`));
+  }
+  const lane = point && map.querySelector(`[data-point="${point}"]`);
+  if (!lane) return;
+  if (fx === 'capture') add(lane, `fx-capture ${side}`, `<b>⚑</b><span>${side === 'V' ? 'Captured' : 'Retaken'}</span>`);
+  else if (DRAW[fx]) add(lane, `fx-${fx}`, DRAW[fx]());
+  if (n !== undefined && unit) add(lane, 'fx-num', `<b>−${n}</b> ${unit}`);
+  // Centre it in the space between the header and the playback pop-up.
+  const top = document.getElementById('hud').offsetHeight;
+  const bottom = innerHeight - document.getElementById('banner').offsetHeight - 16;
+  const box = lane.getBoundingClientRect();
+  scrollBy(0, box.top - top - Math.max(4, (bottom - top - box.height) / 2));
+}

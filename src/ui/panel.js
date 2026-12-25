@@ -3,7 +3,7 @@ import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
-import { frenchUnits, vietSupply, vietDraw } from '../game/state.js';
+import { frenchUnits, vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
 import { hideTip, showTip, emphasize } from './tooltip.js';
@@ -14,17 +14,35 @@ import { badged, ICON } from './art.js';
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
 
-// Stock now, and what it should be next turn once losses, rations and the air drop are counted.
-function ammoItem(s) {
-  const box = el('span', 'ammo');
-  box.append(el('span', '', `Ammo ${s.ammo}/${RULES.ammoCap}${s.short ? ' · SHORT: -1 attack' : ''}`));
-  if (s.over || s.turn >= RULES.turns) return box;
-  const f = ammoForecast(s);
-  const next = el('b', f.short ? 'warning' : 'next', `Next turn: ${f.total}${f.monsoon !== f.total ? ` (${f.monsoon} if monsoon)` : ''}${f.short ? ' ⚠ short' : ''}`);
-  const detail = el('small', '', `${f.now} stock + ${f.drop} drop − ${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`);
-  box.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
-  box.append(next, detail);
+const signed = n => (n > 0 ? `+${n}` : `−${-n}`);
+const block = (cls, label, ...nodes) => {
+  const box = el('div', `stat ${cls}`);
+  box.append(el('small', 'label', label), ...nodes);
   return box;
+};
+const chip = (text, tone = '') => el('span', `chip ${tone}`, text);
+
+// Stock now, what it should be next turn, and every reason for the difference.
+function ammoBlock(s) {
+  const now = el('div', 'big-num', `${s.ammo}`);
+  now.append(el('small', '', `/${RULES.ammoCap}`));
+  const nodes = [now];
+  if (s.short) nodes.push(chip('SHORT: units -1 attack', 'bad'));
+  if (!s.over && s.turn < RULES.turns) {
+    const f = ammoForecast(s);
+    const next = el('div', 'next', 'Next turn ');
+    next.append(el('b', '', `${f.total}`), f.monsoon !== f.total ? el('small', '', ` (${f.monsoon} if monsoon)`) : '');
+    const why = el('div', 'chips');
+    why.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
+    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? (s.turn + 1 < 8 ? 'air drop' : 'late-siege air drop') : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
+    if (f.rations) why.append(chip(`−${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`, 'bad'));
+    if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
+    if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
+    if (s.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden))) why.append(chip('37mm Flak: Airlift −1', 'bad'));
+    if (!holds(s, 'huguette')) why.append(chip('airstrip lost: Airlift −1', 'bad'));
+    nodes.push(next, why);
+  }
+  return block('ammo', 'Ammo', ...nodes);
 }
 
 const turns = () => [...new Set(entries.map(e => e.turn))];
@@ -41,29 +59,49 @@ function replayMenu(app) {
   return menu;
 }
 
+const SKY_NOTE = { Clear: '☀ Clear', Monsoon: '🌧 Monsoon', Fog: '🌫 Fog' };
+
 function renderHud(app) {
   const s = app.state, me = s.me, next = s.turn + 1;
-  const item = text => el('span', '', text);
+  const num = (value, small) => { const n = el('div', 'big-num', value); if (small) n.append(el('small', '', small)); return n; };
   const taken = s.points.filter(p => p.owner === 'V').length;
+  const claudine = s.points.find(p => p.id === 'claudine').owner === 'V';
+  const others = taken - (claudine ? 1 : 0);
+
+  const supply = me === 'F' ? ammoBlock(s)
+    : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn`));
+  const goal = block('goal', me === 'F' ? 'Viet Minh need' : 'You need',
+    el('div', `goal-line ${claudine ? 'done' : ''}`, `${claudine ? '✔' : '✖'} Claudine`),
+    el('div', 'goal-line', `+ others ${Math.min(others, RULES.othersWithClaudine)}/${RULES.othersWithClaudine}`));
+  const sky = block('sky-stat', 'Weather', el('div', 'mid-text', SKY_NOTE[s.weather]),
+    el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
+    el('small', '', `Next draw: French 1, Viet Minh ${vietDraw(next)}`));
+
+  const actions = el('div', 'actions');
+  const end = button(app.replay === null ? 'End turn ▶' : 'Back to live game', () => (app.replay === null ? app.endTurn() : app.showEntry(null)));
+  end.className = 'primary';
+  const undo = button(`↶ Undo${app.history.length ? ` (${app.history.length})` : ''}`, () => app.undo());
+  undo.disabled = !app.history.length || app.replay !== null || !!s.over;
+  undo.title = 'Take back your last move this turn (Ctrl+Z). Moves that reveal hidden units or draw cards stand.';
+  const small = el('div', 'small-actions');
+  small.append(replayMenu(app), button('New: French', () => app.newGame('F')), button('New: Viet Minh', () => app.newGame('V')));
+  actions.append(end, undo, small);
+
+  const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
+    `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));
+  const alerts = el('div', 'alerts');
+  alerts.append(...claims);
+
   document.getElementById('hud').replaceChildren(
-    el('h2', '', me === 'F' ? 'French' : 'Viet Minh'),
-    item(`Turn ${Math.min(s.turn, RULES.turns)}/${RULES.turns}`),
-    me === 'F' ? ammoItem(s) : item(`Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
-    item(`Weather: ${s.weather}`),
-    item(`Viet Minh hold ${taken} (need Claudine + ${RULES.othersWithClaudine})`),
-    item(`Next draw: French 1, Viet Minh ${vietDraw(next)}`),
-    item(`Enemy plan: ${s.aiPlan || 'unknown'}`),
-    ...s.points.filter(p => p.claim).map(p => el('b', 'warning',
-      `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`)),
-    button(app.replay === null ? 'End turn' : 'Back to live game', () => (app.replay === null ? app.endTurn() : app.showEntry(null))),
-    replayMenu(app),
-    button('New game: French', () => app.newGame('F')),
-    button('New game: Viet Minh', () => app.newGame('V')),
+    block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
+    supply, goal, sky, actions, ...(claims.length ? [alerts] : []),
   );
   const card = app.selected === null ? null : CARDS[s.hands[me][app.selected]];
+  const notice = app.notice;
+  app.notice = '';
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
-    : card ? `${card.name}: ${card.text || 'click a lit strongpoint to deploy.'}`
-      : 'Counters: Assault ▸ Deception ▸ Artillery ▸ Fortify ▸ Assault. Play a card that beats the enemy front unit, once a turn.';
+    : notice || (card ? `${card.name}: ${card.text || 'click a lit strongpoint to deploy.'}`
+      : 'Counters: Assault ▸ Deception ▸ Artillery ▸ Fortify ▸ Assault. Play a card that beats the enemy front unit, once a turn.');
 }
 
 // The hand is docked to the bottom of the window so it is in reach from anywhere on the map.
@@ -78,6 +116,7 @@ function renderHand(app) {
   dockToggle(app);
   const s = app.state;
   const funds = s.me === 'F' ? s.ammo : s.supply;
+  document.getElementById('hand').style.setProperty('--n', Math.max(2, s.hands[s.me].length));
   document.getElementById('hand').replaceChildren(...s.hands[s.me].map((id, i) => {
     const c = CARDS[id];
     const grounded = weatherBlock(s, id);
@@ -128,6 +167,8 @@ function turnButton(app, turn, by, label) {
 function renderBanner(app) {
   const banner = document.getElementById('banner');
   banner.hidden = app.replay === null;
+  // The hand steps aside so the map can be watched.
+  document.body.classList.toggle('replaying', !banner.hidden);
   if (banner.hidden) return;
   const e = entries[app.replay];
   const colour = /Viet|AI/i.test(e.phase) ? 'var(--v)' : 'var(--f)';
@@ -137,21 +178,28 @@ function renderBanner(app) {
   const body = el('div', 'body');
   const { names, order } = stages(app.state.me);
   const now = order.indexOf(e.stage);
+  const french = !!e.data.french;
   const tracker = el('ol', 'stages');
   tracker.append(...order.map((id, i) => {
-    const step = el('li', i === now ? 'on' : i < now ? 'done' : '', `${i < now ? '✓' : i + 1} ${names[id]}`);
+    const lit = i === now || (french && id === 'ffire');
+    const step = el('li', lit ? 'on' : i < now ? 'done' : '', `${i < now && !lit ? '✓' : i + 1} ${names[id]}`);
     if (i === now) step.setAttribute('aria-current', 'step');
     return step;
   }));
+  const hold = el('label', 'hold');
+  const tick = Object.assign(el('input', ''), { type: 'checkbox', id: 'hold-fire', checked: app.holdFire });
+  tick.onchange = () => { app.holdFire = tick.checked; if (!tick.checked && app.waiting) app.carryOn(); };
+  hold.append(tick, ' Pause at French fire');
   const strip = el('div', 'strip');
   strip.append(...POINTS.map(p => el('span', app.focus() === p.id ? 'on' : '', p.name)));
+  if (french) body.classList.add('french');
   body.append(tracker, el('small', '', `Turn ${e.turn} · ${e.phase} · step ${e.n + 1}/${entries.length}`), el('div', 'now', e.text), strip,
     button('◀ Back', () => app.step(-1)),
-    button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay))),
-    button('Next ▶', () => app.step(1)),
+    button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.waiting ? app.carryOn() : app.play(app.replay, app.end ?? null))),
+    Object.assign(button(app.waiting ? 'Next ▶ (French fire)' : 'Next ▶', () => app.step(1)), { className: app.waiting ? 'waiting' : '' }),
     turnButton(app, e.turn, -1, '⏮ Previous turn'),
     turnButton(app, e.turn, 1, 'Next turn ⏭'),
-    button('Close', () => app.showEntry(null)));
+    button('Close', () => app.showEntry(null)), hold);
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }

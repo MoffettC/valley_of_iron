@@ -28,9 +28,14 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Saps: at 3 the assault gets +1 (Bo Doi +1 more, Mine usable); at full track +2 more. Trenches and saps never reset on capture.
 - 3 attackers are bunched: French fire +1.
 - Capture: no French units and Viet Minh infantry present for a full turn. Guns cannot capture. French retake the same way.
-- French supply: stock caps at 12. Air drop 3 (turns 2-4), 2 (turns 5-8), 1 after; -1 if the Viet Minh hold 3+; -1 in monsoon.
+- French supply: stock caps at 12. Air drop 3 (turns 2-4), 2 (turns 5-7), 1 after; -1 if the Viet Minh hold 3+; -1 in monsoon.
+  Night drop: a turn never starts with less than 1 Ammo.
   Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
 - Viet Minh supply min(9, 4 + turn/2), draw 4 a turn. French draw 1.
+- Falling back (src/game/retreat.js): trenches 1 or less, Viet Minh infantry on the point and a wounded French unit there.
+  One unit a turn, 3 a game, inward only (FALLBACK in strongpoints.js; Isabelle is cut off). Costs 1 Ammo and 2 HP;
+  the unit cannot fire that turn. The computer French use it too.
+- Trench levels: Gabrielle 4, Anne-Marie 2, Béatrice 2, Huguette 3, Dominique 3, Claudine 4, Éliane 5, Isabelle 4.
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
 
 ## What the screen shows
@@ -43,20 +48,29 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
   Restart start.bat after updating so server.py writes the new order.
 
+- Top bar: turn, Ammo with next turn and each reason for the change, what the Viet Minh still need, weather, End turn and Undo.
+- Undo (button or Ctrl+Z) takes back moves in the current turn. A move that reveals something hidden or draws a card stands.
+- Turn playback stops at every French fire step until Next is clicked (untick "Pause at French fire" to stop that).
+  The hand is hidden during playback.
+- Animations (src/ui/fx.js, prototypes): tracers, assault arrows, bursts, damage numbers, sap digging, flags, parachutes.
+  Each log entry carries data.fx and data.point to drive them.
+- Map background (src/ui/terrain.js): contours, woods, river, French perimeter, Viet Minh division arrows. Not to scale.
+- Copy action log button above the log.
+
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
-- src/game: state, turn, combat, effects, preview, matchup, ai, aiFrench, aiViet, logger
-- src/ui: board (map), panel (top bar, docked hand, log), art, tooltip. BoardScene.js is unused.
+- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger
+- src/ui: board (map), terrain, fx, panel (top bar, docked hand, log), art, tooltip. BoardScene.js is unused.
 - src/art: painted card art. Add `<card id>.jpg` and list the id in PAINTED in src/ui/art.js.
 
-## Balance (checked 2026-12-24)
-AI against AI: Viet Minh win about 46-49%. Not yet balance-checked by human play.
-Tested 8 Viet Minh styles against 8 French styles: every style but one sits around 40-55% Viet Minh wins.
+## Balance (checked 2026-12-25)
+AI against AI: Viet Minh win about 46% (3000 games). Not yet balance-checked by human play.
+Against the default French AI: attacking only defenders wins about 35%, only trenches about 34%, choosing each time about 49%.
 Watch:
-- French who only reinforce the inner ring lose about 3 games in 4 (the outer line falls unopposed).
-- The outer line almost always falls by the end (80-90%). Claudine decides most games (falls about half the time).
-- About half of all games go the full 15 turns.
+- The outer line almost always falls by the end (80-95%, Isabelle about 67%). Claudine decides most games (falls about half the time).
 - Short sap tracks (3) give the whole +3 assault bonus at once.
+- The 8 by 8 style matrix has not been re-run since retreats and the night drop were added.
+Fixed 2026-12-25: from turn 9 the air drop (1) minus the shrinking drop zone (-1) left the French on 0 Ammo every turn.
 
 ## To do
 - Card art for the cards other than Legion, Paratroopers and Tirailleurs.

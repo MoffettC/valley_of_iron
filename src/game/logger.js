@@ -5,6 +5,9 @@ let gameId = newId();
 let sink = null; // set during previews, so they never touch the real log
 let stage = 'setup'; // which part of the turn is being played
 export const setStage = s => { if (!sink) stage = s; };
+export const getStage = () => stage;
+// Undo: drop everything logged since there were n entries.
+export function rewind(n, s) { entries.length = n; stage = s; }
 
 export function resetLog() {
   entries.length = 0;

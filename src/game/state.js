@@ -54,7 +54,7 @@ export const rollWeather = () => {
 };
 // French supplies come by air, and dwindle as the camp shrinks.
 export function airdropSize(state, turn, weather = 'Clear') {
-  const parts = [['drop', turn < 5 ? 3 : turn < 9 ? 2 : 1]];
+  const parts = [['drop', turn < 5 ? 3 : turn < 8 ? 2 : 1]];
   if (state.points.filter(p => p.owner === 'V').length >= 3) parts.push(['drop zone shrinking', -1]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);
   return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };

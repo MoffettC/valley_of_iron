@@ -21,7 +21,7 @@ export function playCard(state, index, point) {
   const title = tag.title;
   state[side === 'F' ? 'ammo' : 'supply'] -= cost;
   state.played.push({ turn: state.turn, side, id });
-  log(state, `${LABEL[side]} cards`, `${LABEL[side]} play ${CARDS[id].name}${title ? ` (${title})` : ''} at ${pointInfo(point.id).name} (cost ${cost}).`, { card: id });
+  log(state, `${LABEL[side]} cards`, `${LABEL[side]} play ${CARDS[id].name}${title ? ` (${title})` : ''} at ${pointInfo(point.id).name} (cost ${cost}).`, { card: id, point: point.id, fx: 'card' });
   resolveCard(state, id, point, tag);
   return '';
 }
@@ -30,7 +30,7 @@ export function moveToFront(state, point, index) {
   setStage('yours');
   const [unit] = point[state.me].splice(index, 1);
   point[state.me].unshift(unit);
-  log(state, `${LABEL[state.me]} orders`, `${unit.hidden ? 'A face-down card' : CARDS[unit.id].name} moves to the front at ${pointInfo(point.id).name}.`);
+  log(state, `${LABEL[state.me]} orders`, `${unit.hidden ? 'A face-down card' : CARDS[unit.id].name} moves to the front at ${pointInfo(point.id).name}.`, { point: point.id, fx: 'march' });
 }
 
 function checkWinner(state) {
@@ -59,9 +59,13 @@ function supplyFrench(state) {
   const need = upkeep(state);
   state.short = need > state.ammo;
   addAmmo(state, -need);
+  const night = Math.max(0, RULES.minAmmo - state.ammo);
+  addAmmo(state, night);
   log(state, 'Supply', `Air drop: +${drop.total} Ammo (${drop.parts.map(([l, n]) => `${l} ${n > 0 ? '+' : ''}${n}`).join(', ')}).`
     + (need ? ` Rations for units beyond the first ${RULES.freeUnits}: -${need}.` : '')
-    + (state.short ? ' Supplies have run out: French units fight with 1 less attack this turn.' : ` Stock ${state.ammo}/${RULES.ammoCap}.`));
+    + (night ? ` A night drop gets through: +${night}.` : '')
+    + (state.short ? ' Rations could not be met: French units fight with 1 less attack this turn.' : '')
+    + ` Stock ${state.ammo}/${RULES.ammoCap}.`, { fx: 'drop' });
 }
 
 // The French act first each turn, the Viet Minh second.
@@ -79,7 +83,7 @@ function regroup(state) {
       if (!to) break;
       const unit = p.V.pop();
       to.V.push(unit);
-      log(state, 'Viet Minh advance', `${unit.hidden ? 'A face-down unit' : CARDS[unit.id].name} moves from ${pointInfo(p.id).name} up to ${pointInfo(to.id).name}.`);
+      log(state, 'Viet Minh advance', `${unit.hidden ? 'A face-down unit' : CARDS[unit.id].name} moves from ${pointInfo(p.id).name} up to ${pointInfo(to.id).name}.`, { point: to.id, fx: 'march' });
     }
   }
 }
@@ -104,12 +108,12 @@ function vietPhase(state) {
   state.points.forEach(p => {
     if (p.owner !== 'F' || p.def >= RULES.maxDef || !p.F.some(u => u.id === 'engineer')) return;
     p.def += 1;
-    log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`);
+    log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`, { point: p.id, fx: 'heal' });
   });
   state.points.forEach(p => {
     if (p.owner !== 'F' || p.hp < 5 || !p.F.some(u => u.hp < u.maxHp)) return;
     p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
-    log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`);
+    log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
   });
   log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French draw 1. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
 }

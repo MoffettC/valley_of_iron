@@ -60,7 +60,7 @@ const arrive = {
   },
   pioneer(state, p) {
     p.def = 0;
-    log(state, 'Card effects', `Shock Pioneers destroy all Defences at ${name(p)}.`);
+    log(state, 'Card effects', `Shock Pioneers destroy all Defences at ${name(p)}.`, { point: p.id, fx: 'shell' });
   },
 };
 
@@ -166,7 +166,8 @@ export function resolveCard(state, id, p, tag) {
   apply(state, id, p, tag);
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
-  if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`);
+  if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`,
+    { point: p.id, fx: ['barrage', 'katyusha', 'napalm', 'mine', 'counterbty'].includes(id) ? 'shell' : 'card' });
   if (bonus) counter(state, id, p);
 }
 function apply(state, id, p, tag) {

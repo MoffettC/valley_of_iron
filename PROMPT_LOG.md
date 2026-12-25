@@ -98,3 +98,26 @@ Oldest first. Quoted text is as written; unquoted lines are short descriptions.
 40. Spatial map layout, keep saps and trenches on capture, longer sap tracks
 41. Strongpoint history text, multi-row hand, per-point saps and trenches, card decoration, weather effects, open/closed markers
 42. Sticky header, map distances, one-turn capture delay, clearer trench bars, git repo
+
+## 2026-12-24 23:46 · about 73 min
+"@f6960a44-attachment.txt when turn ends can you show 'french fire' step by step and not auto resolve
+
+can we add a french mechanic that allows units to move to adjacent strongpoints but only under certain circumstances (to keep balance) thematically this is to represent organized retreats
+
+can you update the header bar to make it more organized? update the text to emphasize important while still keeping useful secondary info
+
+can u update background to show simplified trees/vegetation, elevation lines? maybe historical lines of attack/defense like classical military maps
+
+can u add some simple animations during turns on the map to show what is going on? will revise further, just need some prototypes
+
+can u also add an undo action for the current turn to allow user to correct mistakes
+
+show why next drop of ammo in header is less or more (weather/card effect etc)
+
+Add a copy action log button
+
+at least on the browser format of the game can the cards not take the whole width? its okay to keep them closer together in the center of the screen
+
+can you increase isabelle trench level by 1 to keep in historical theme of it holding out for longer? may need to balance another area out in its place
+
+can you check logs and see why french could possibly be in a position where no more ammo is given consistently over many turns in this last game, may need to balance more, log attached:"

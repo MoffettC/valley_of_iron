@@ -4,6 +4,9 @@ import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } fro
 import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
 import { blocked, countering } from '../game/effects.js';
+import { retreatOptions } from '../game/retreat.js';
+import { terrain } from './terrain.js';
+import { effects } from './fx.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
@@ -11,15 +14,16 @@ import { unitText, trenchText, sapText, emphasize, showTip, hideTip } from './to
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
-function unit(app, u, index, acting) {
+function unit(app, u, index, acting, fallBack = []) {
   const c = CARDS[u.id], me = app.state.me, unknown = u.hidden && c.side !== me;
   const live = app.replay === null && !app.state.over;
   const moving = acting && !unknown && acting.includes(c.name);
   return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
-      : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.stun === app.state.turn ? ' · pinned' : ''}`
+      : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.marched === app.state.turn ? ' · fell back' : u.stun === app.state.turn ? ' · pinned' : ''}`
       + (c.text ? `<small class="ability">${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
+    + (fallBack.length ? `<span class="retreat">${fallBack.map(to => `<button data-back="${to.id}" title="Costs ${RULES.retreatCost} Ammo and ${RULES.retreatLoss} HP; cannot fire this turn">↩ Fall back to ${POINTS.find(i => i.id === to.id).name}</button>`).join('')}</span>` : '')
     + '</div>';
 }
 
@@ -76,7 +80,8 @@ function lane(app, p, points) {
   const playable = card && !blocked(app.state, card, p);
   const focused = app.focus() === p.id;
   const acting = focused ? entries[app.replay].text : '';
-  const units = side => p[side].map((u, i) => unit(app, u, i, acting));
+  const back = me === 'F' && app.replay === null && app.selected === null ? retreatOptions(app.state, p) : [];
+  const units = side => p[side].map((u, i) => unit(app, u, i, acting, side === 'F' ? back : []));
   const traps = side => p.traps.filter(t => CARDS[t].side === side).map(t => trapCard(app, t)).join('');
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
   const node = document.createElement('div');
@@ -110,6 +115,8 @@ function lane(app, p, points) {
   node.onclick = e => {
     const aim = e.target.closest('[data-aim]');
     if (aim) return app.aim(p.id, aim.dataset.aim);
+    const fall = e.target.closest('[data-back]');
+    if (fall) return app.fallBack(p.id, Number(fall.closest('[data-unit]').dataset.index), fall.dataset.back);
     const front = e.target.closest('[data-front]');
     if (front) return app.front(p.id, Number(front.closest('[data-unit]').dataset.index));
     app.clickPoint(p.id);
@@ -150,16 +157,12 @@ const SKY = {
   Fog: ['🌫', 'Fog', 'Night Sapper Dig goes 1 step further'],
 };
 
-const TERRAIN = `<svg class="terrain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-  <path class="river" d="M55 0C50 12 58 22 52 34S49 52 55 62S50 80 58 100"/>
-  <path class="strip-line" d="M36 27L46 66"/></svg>
-  <span class="place north">▲ North</span><span class="place airfield">Airstrip</span><span class="place stream">Nam Youm</span>`;
-
 export function renderBoard(app) {
   const points = app.view();
   const [icon, label, effect] = SKY[app.state.weather];
   const map = Object.assign(document.createElement('div'), { className: `map ${app.state.weather.toLowerCase()}`,
-    innerHTML: `${TERRAIN}<div class="sky" aria-hidden="true"></div><div class="forecast"><span>${icon}</span><div><b>${label}</b><br>${effect}</div></div>` });
+    innerHTML: `${terrain()}<div class="sky" aria-hidden="true"></div><div class="forecast"><span>${icon}</span><div><b>${label}</b><br>${effect}</div></div>` });
   map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
   document.getElementById('board').replaceChildren(map);
+  if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
 }
