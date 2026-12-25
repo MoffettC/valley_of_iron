@@ -115,3 +115,5 @@ Chosen in the New game menu; either, both or neither. Each swaps 6 cards, so the
 - Viet Minh Heavy weapons: 75mm Mountain Gun x2, 120mm Mortar Salvo x2, Sniper Team x2. Out: 2 Regional Infantry, Artillery Barrage, Feint Attack, Bamboo Artillery, Straw Garrison.
 - French win rate, computer vs computer, 1500 games each: base 52.7%, Gunners 50.8%, vs Heavy weapons 50.8%, Gunners vs Heavy weapons 45.5%. Not yet tested by a human.
 - Still to build: Colonial infantry and Air support (French), Assault regiments and Siege engineers (Viet Minh).
+
+Contour lines (src/ui/relief.js): all hills feed one height field, so lines merge and never cross. Strongpoint hills are added from the card positions in hills.js.
