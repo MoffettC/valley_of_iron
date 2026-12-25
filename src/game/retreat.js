@@ -3,7 +3,7 @@ import { CARDS, GUNS } from '../data/cards.js';
 import { charge, power, hit, lose, capture, ready, strike, sweep } from './combat.js';
 import { RULES, POINTS, ARMOUR, GAMBLE, CUT_OFF } from '../data/strongpoints.js';
 import { spend, hasGambled } from './gamble.js';
-import { pointInfo, isOpen, other, serve, freshLoss } from './state.js';
+import { pointInfo, isOpen, other, serve, freshLoss, room } from './state.js';
 import { log } from './logger.js';
 
 // Units march along the lines drawn on the map. Isabelle has none: it is cut off.
@@ -12,10 +12,13 @@ const POOL = { F: 'ammo', V: 'supply' };
 const WHO = { F: 'French', V: 'Viet Minh' };
 
 // Leaving a fight costs more, and men are hit on the way out.
-export function moveCost(p, side, unit) {
+export function moveCost(p, side, unit, turn) {
   // Distant guns do not pin men in place.
   const engaged = p[other(side)].some(u => !GUNS.includes(u.id));
   const armoured = ARMOUR.includes(unit?.id);
+  // The enemy's own smoke covers men leaving the turn after it is laid.
+  const hidden = side === 'F' && turn !== undefined && p.smoke === turn - 1;
+  if (engaged && hidden) return { engaged: false, cost: RULES.moveCost, loss: 0, smoked: true };
   if (engaged && armoured) return { engaged, cost: RULES.moveCost, loss: 1 };
   return { engaged, cost: engaged ? RULES.moveEngaged : RULES.moveCost, loss: engaged ? RULES['moveLoss' + side] : 0 };
 }
@@ -24,11 +27,11 @@ export function moveCost(p, side, unit) {
 export function moveOptions(state, p, side, index) {
   const unit = p[side][index];
   if (state.over || !unit || unit.entered === state.turn || unit.moved === state.turn || unit.stun === state.turn) return [];
-  if (state[POOL[side]] < moveCost(p, side, unit).cost) return [];
+  if (state[POOL[side]] < moveCost(p, side, unit, state.turn).cost) return [];
   return reach(state, p, side);
 }
 const reach = (state, p, side) => neighbours(p.id).map(id => state.points.find(x => x.id === id))
-  .filter(to => to[side].length < 3 && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
+  .filter(to => to[side].length < room(to, side) && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
 
 // A forced march is free and open to men who have already moved, at the risk of stragglers.
 export function forceOptions(state, p, side, index) {
@@ -40,7 +43,7 @@ export function forceOptions(state, p, side, index) {
 export function march(state, p, side, index, toId, forced = false, roll = Math.random()) {
   const to = (forced ? forceOptions : moveOptions)(state, p, side, index).find(x => x.id === toId);
   if (!to) return 'That unit cannot march there.';
-  const { engaged, cost: price, loss } = moveCost(p, side, p[side][index]);
+  const { engaged, cost: price, loss } = moveCost(p, side, p[side][index], state.turn);
   const cost = forced ? 0 : price;
   const [unit] = p[side].splice(index, 1);
   serve(state, p, unit);
@@ -183,6 +186,7 @@ function frenchMoveScore(state, { p, to, u }) {
   }
   // Pull a wounded veteran out of a crumbling position.
   if (engaged) {
+    if (p.smoke === state.turn - 1 && spare && p.V.length > p.F.length && p.id !== 'claudine') return 5 + (to.id === 'claudine' ? 3 : 0);
     if (p.hp > 1 || u.hp >= u.maxHp || p.id === 'claudine') return 0;
     return value(u) + (to.id === 'claudine' ? 3 : 0) + (to.F.length ? 0 : 2) - 1;
   }
@@ -214,7 +218,7 @@ export function aiMarch(state, side, plan) {
       .map(m => ({ ...m, score: side === 'F' ? frenchMoveScore(state, m) : vietMoveScore(state, plan, m) }))
       .sort((a, b) => b.score - a.score)[0];
     if (!best || best.score < 4) return;
-    if (state[POOL[side]] - moveCost(best.p, side, best.p[side][best.index]).cost < (side === 'F' ? 1 : 0)) return;
+    if (state[POOL[side]] - moveCost(best.p, side, best.p[side][best.index], state.turn).cost < (side === 'F' ? 1 : 0)) return;
     march(state, best.p, side, best.index, best.to.id);
   }
 }

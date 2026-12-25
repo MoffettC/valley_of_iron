@@ -1,6 +1,6 @@
 // Damage, assaults, saps and capture.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES, POINTS, GAMBLE } from '../data/strongpoints.js';
+import { RULES, POINTS, GAMBLE, SMOKE, SMOKE_RUSH } from '../data/strongpoints.js';
 import { pointInfo, holds, take, addAmmo, isOpen, serve } from './state.js';
 import { log } from './logger.js';
 
@@ -143,7 +143,8 @@ export function capture(state, p, side) {
   p.since = state.turn;
   p.traps = [];
   p.spotter = false;
-  p.held = p.night = undefined;
+  p.held = p.night = p.smoke = undefined;
+  if (side === 'F') p.wide = false;
   (state.captures ||= []).push({ turn: state.turn, point: p.id, side });
   log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`, { point: p.id, fx: 'capture', side });
   const next = side === 'V' ? shut.filter(x => x.after.includes(p.id)) : [];
@@ -183,11 +184,12 @@ function volley(state, p, attackers, aim, night) {
   if (p.hp >= 3) add(1, 'fire steps');
   if (p.id === 'claudine' && holds(state, 'eliane')) add(1, 'Éliane heights');
   if (ready(state, p.F).some(u => u.id === 'bigeard')) add(1, 'Bigeard directs it');
-  if (attackers.length >= 3) add(1, 'attackers bunched');
+  if (attackers.length >= 3 && !p.wide) add(1, 'attackers bunched');
   if (aim === 'trenches') add(-1, 'attackers hug the parapet');
   // Approach trenches carry the attackers across the open ground.
   const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
   if (cover) add(-Math.min(cover, reply), 'approach trenches');
+  if (p.smoke === state.turn && reply) add(-Math.min(SMOKE, reply), 'smoke');
   if (state.weather === 'Fog') add(-Math.min(1, reply), 'night fog');
   if (held) { reply *= 2; fire.push('point-blank volley ×2'); }
   if (night === 'surprise') { reply = Math.ceil(reply / 2); fire.push('halved by surprise'); }
@@ -209,7 +211,7 @@ function survivors(p, attackers, amount) {
 export function chooseAim(state, p) {
   if (!p.hp || !p.F.length) return 'units';
   const coming = ready(state, p.V).filter(u => !GUNS.includes(u.id));
-  const attack = sapBonus(p, survivors(p, coming, volley(state, p, coming, 'units').reply)) - p.def;
+  const attack = sapBonus(p, survivors(p, coming, volley(state, p, coming, 'units').reply)) + (p.smoke === state.turn ? SMOKE_RUSH : 0) - p.def;
   if (attack - 1 >= p.F[0].hp) return 'units';
   return p.hp >= 2 && attack >= 2 && (p.hp >= 4 || p.F[0].hp > 4) ? 'trenches' : 'units';
 }
@@ -256,7 +258,7 @@ export function vietAssault(state, p) {
     p.V = p.V.filter(u => u.id !== 'paper');
     return;
   }
-  let attack = sapBonus(p, attackers) + (night === 'surprise' ? GAMBLE.night.bonus : 0);
+  let attack = sapBonus(p, attackers) + (night === 'surprise' ? GAMBLE.night.bonus : 0) + (p.smoke === state.turn ? SMOKE_RUSH : 0);
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} strike ${name(p)} with ${attack} damage.`,
     { point: p.id, fx: 'assault', n: attack, by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V' });
 

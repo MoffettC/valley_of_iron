@@ -13,7 +13,7 @@ const SOURCES = [[/105mm/, 'bty105'], [/French mortars/, 'mortar'], [/Quad/, 'qu
 const SHOT = {
   barrage: 'shell', katyusha: 'rocket', vmortar: 'shell', howitzer: 'shell', gun75: 'shell', bty105: 'shell', mortar: 'shell', counterbty: 'shell', mine: 'blast',
   napalm: 'flame', strafe: 'plane', b26: 'plane', airdrop: 'chute', packet: 'chute', flare: 'flare', searchlight: 'flare',
-  nightdig: 'dig', sapper: 'dig', zigzag: 'dig', patrol: 'dig', porters: 'dig',
+  nightdig: 'dig', assembly: 'dig', smoke: 'smoke', sapper: 'dig', zigzag: 'dig', patrol: 'dig', porters: 'dig',
   triage: 'mend', galard: 'mend', commissar: 'mend', wire: 'wall', salvage: 'wall',
 };
 const el = (cls, html = '') => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
@@ -46,7 +46,7 @@ function scene(entry, me) {
     const foe = d.side === 'F' ? 'V' : 'F';
     const verb = d.fx === 'fire' ? `French fire · ${d.n}` : d.n !== undefined ? `Assault · ${d.n}` : `Assault on the ${d.aim === 'trenches' ? 'trenches' : 'defenders'}`;
     return { side: d.side, title: `${verb} at ${where}`,
-      body: row(d.by.slice(0, 3).map(id => face(id, d.side, '', d.fx === 'fire' ? 'firing' : 'charging')).join(''), 'by')
+      body: row(d.by.slice(0, 4).map(id => face(id, d.side, '', d.fx === 'fire' ? 'firing' : 'charging')).join(''), 'by')
         + flight(d.fx === 'fire' ? 'tracer' : 'march', 'across')
         + row(d.aim === 'trenches' ? '<div class="spot-works">Trenches</div>' : d.on.slice(0, 3).map(id => face(id || null, foe, '', 'under')).join(''), 'on') };
   }

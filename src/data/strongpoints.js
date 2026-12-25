@@ -14,6 +14,10 @@ export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, others
 // The outer line: holding it keeps the drop zones open.
 export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
 // Risk and reward orders: chances are out of 1.
+// Smoke Screen takes this much off French fire. Assembly Trenches make room for this many Viet Minh units.
+export const SMOKE = 3;
+export const SMOKE_RUSH = 2;
+export const PACKED = 4;
 export const GAMBLE = {
   march: { stragglers: 1 / 3, damage: 2 },
   barrage: { cost: 2, F: { good: 0.65, miss: 0.25 }, V: { good: 0.5, miss: 0.3 }, damage: 2 },

@@ -621,3 +621,5 @@ dialog.gamblebox .cost{margin:8px 0 4px;font-weight:700}
 dialog.gamblebox .result{margin:10px 0;font-size:17px}
 dialog.gamblebox .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 dialog.gamblebox button.plain{background:#c9bc96}
+
+.shot.smoke i{width:18px;height:18px;border-radius:50%;background:radial-gradient(#d8d5cc,#d8d5cc00 70%)}

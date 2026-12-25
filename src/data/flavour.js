@@ -19,6 +19,7 @@ export const FLAVOUR = {
   pioneer: 'Charges on bamboo poles.', d308: 'The Vanguard Division.', dac: 'Specialists of the night.',
   quak: 'A painted log draws real shells.', tunnel: 'The sound of digging, where none should be.',
   regional: 'Raised in the villages, many in number.', paper: 'A column of lanterns and noise.', straw: 'Helmets on sticks.',
+  smoke: 'Damp straw, green wood and a kind wind.', assembly: 'Room for one more company, a few metres from the wire.',
   porters: 'Bicycles bent under rice and shells.', nightdig: 'By morning the trench is closer.', wave: 'Bugles in the dark.',
   katyusha: 'The sky howls.', mine: 'A tonne of explosive beneath the hill.', leaflet: 'Paper falls softer than shells.',
   observers: 'One man with field glasses, many guns behind.', feint: 'Look left while they go right.',

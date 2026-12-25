@@ -1,6 +1,6 @@
 import { UNITS, QUOTES, FLAVOUR } from '../data/flavour.js';
 import { CARDS, EARLY, deckFor, resupplyFor, detachment } from '../data/cards.js';
-import { POINTS, RULES, OUTER_LINE } from '../data/strongpoints.js';
+import { POINTS, RULES, OUTER_LINE, PACKED } from '../data/strongpoints.js';
 
 function buildDeck(list) {
   // Shuffled. Early units are weighted towards the end, which is drawn first.
@@ -88,6 +88,8 @@ export function grade(state) {
   return held >= 4 ? 'Heroic' : held >= 2 ? 'Clear' : 'Narrow';
 }
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
+// Units one side can stand on a strongpoint.
+export const room = (p, side) => (side === 'V' && p.wide ? PACKED : 3);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
 export const vietSupply = turn => Math.min(19, 9 + turn);
 export const vietDraw = () => 6;
