@@ -104,6 +104,11 @@ function vietPhase(state) {
   state.weather = rollWeather();
   supplyFrench(state);
   draw(state, 'F', 1);
+  const extra = RULES.frenchHand - state.hands.F.length;
+  if (extra > 0) {
+    draw(state, 'F', extra);
+    log(state, 'Supply', `Reinforcement drop: the French are running low, and draw ${extra} more card${extra > 1 ? 's' : ''}.`, { fx: 'drop' });
+  }
   draw(state, 'V', vietDraw(state.turn));
   state.points.forEach(p => {
     if (p.owner !== 'F' || p.def >= RULES.maxDef || !p.F.some(u => u.id === 'engineer')) return;
@@ -115,7 +120,7 @@ function vietPhase(state) {
     p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
     log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
   });
-  log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French draw 1. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
+  log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French hand ${state.hands.F.length}. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
 }
 
 function enemyOpening(state) {

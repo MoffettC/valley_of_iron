@@ -59,11 +59,13 @@ export function pic(id, side) {
     + `style="color:${side === 'F' ? '#27425f' : '#6e2a1b'}" fill="currentColor"><path d="M0 34q16-6 32-2t32-3v11H0z" opacity=".25"/>${body}</svg>`;
 }
 
-// The picture with its numbers on it: kind top left, attack and HP along the bottom.
-export function badged(id, side, stats) {
+// The picture with its numbers gathered in one corner, so the drawing stays clear.
+export function badged(id, side, stats, cost) {
   const c = id && CARDS[id];
   const kind = !c ? ['?', 'Unknown'] : c.hidden || c.trap ? ['◈', 'Face-down'] : c.type === 'unit' ? ['♟', 'Unit'] : ['★', 'Action'];
   const badge = (cls, text, label) => `<em class="ic ${cls}" title="${label}">${text}</em>`;
-  return `<div class="pic">${pic(id, side)}${badge('kind', kind[0], kind[1])}`
-    + (stats ? badge('atk', `⚔${stats.atk}`, 'Attack') + badge('hp', `♥${stats.hp}`, 'Hit points') : '') + '</div>';
+  return `<div class="pic">${pic(id, side)}<span class="corner">`
+    + (cost === undefined ? '' : badge(`cost ${side}`, cost, 'Cost'))
+    + (stats ? badge('atk', `⚔${stats.atk}`, 'Attack') + badge('hp', `♥${stats.hp}`, 'Hit points') : '')
+    + badge('kind', kind[0], kind[1]) + '</span></div>';
 }

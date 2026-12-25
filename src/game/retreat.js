@@ -29,6 +29,25 @@ export function retreat(state, p, index, toId) {
   return '';
 }
 
+// An order that is always to hand: spend Ammo to fill sandbags, once a turn.
+export const canDig = (state, p) => !state.over && state.dug !== state.turn && p.owner === 'F' && p.F.length > 0
+  && p.def < RULES.maxDef && state.ammo >= RULES.digCost;
+
+export function digIn(state, p) {
+  if (!canDig(state, p)) return 'Your men cannot dig in there now.';
+  p.def += 1;
+  state.ammo -= RULES.digCost;
+  state.dug = state.turn;
+  log(state, 'French orders', `The garrison digs in at ${pointInfo(p.id).name}: +1 Defences (${p.def} now, cost ${RULES.digCost} Ammo).`, { point: p.id, fx: 'block' });
+  return '';
+}
+
+export function aiDig(state) {
+  const best = state.points.filter(p => canDig(state, p) && p.V.length)
+    .sort((a, b) => (b.id === 'claudine') - (a.id === 'claudine') || a.def - b.def)[0];
+  if (best && state.ammo >= RULES.digCost + 1) digIn(state, best);
+}
+
 // The computer saves its most valuable unit, preferably to the command post or an empty position.
 export function aiRetreat(state) {
   const value = u => CARDS[u.id].cost + u.hp / 2;

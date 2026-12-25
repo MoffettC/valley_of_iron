@@ -31,7 +31,9 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - French supply: stock caps at 12. Air drop 3 (turns 2-4), 2 (turns 5-7), 1 after; -1 if the Viet Minh hold 3+; -1 in monsoon.
   Night drop: a turn never starts with less than 1 Ammo.
   Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
-- Viet Minh supply min(9, 4 + turn/2), draw 4 a turn. French draw 1.
+- Viet Minh supply min(9, 4 + turn/2), draw 4 a turn. French draw 1, then are topped up to 4 cards ("Reinforcement drop").
+  When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
+- Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Falling back (src/game/retreat.js): trenches 1 or less, Viet Minh infantry on the point and a wounded French unit there.
   One unit a turn, 3 a game, inward only (FALLBACK in strongpoints.js; Isabelle is cut off). Costs 1 Ammo and 2 HP;
   the unit cannot fire that turn. The computer French use it too.
@@ -56,16 +58,22 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   Each log entry carries data.fx and data.point to drive them.
 - Map background (src/ui/terrain.js): contours, woods, river, French perimeter, Viet Minh division arrows. Not to scale.
 - Copy action log button above the log.
+- Header is one row on desktop. One New game button, which then asks French or Viet Minh.
+- Lines between neighbouring strongpoints (src/ui/links.js): blue if both French, red dashed if one is taken. Hidden on narrow screens.
+- Trenches and Defences each have their own bar. Cost, attack, HP and type icons sit in the bottom-left corner of card art.
+- Battle report at game end (src/ui/report.js, src/game/history.js): dates per turn (13 March to 7 May 1954),
+  strongpoints taken, units lost by type and formation, and a fictional history with invented officers. Copy report button.
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
-- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger
-- src/ui: board (map), terrain, fx, panel (top bar, docked hand, log), art, tooltip. BoardScene.js is unused.
+- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history
+- src/ui: board (map), terrain, fx, panel (top bar, docked hand, log), art, tooltip, links, report. BoardScene.js is unused.
 - src/art: painted card art. Add `<card id>.jpg` and list the id in PAINTED in src/ui/art.js.
 
 ## Balance (checked 2026-12-25)
-AI against AI: Viet Minh win about 46% (3000 games). Not yet balance-checked by human play.
-Against the default French AI: attacking only defenders wins about 35%, only trenches about 34%, choosing each time about 49%.
+AI against AI: Viet Minh win about 45% (3000 games). Not yet balance-checked by human play.
+Against the default French AI: Viet Minh playing default wins 45%, only defenders 37%, only trenches 35% (2000 games each).
+From turn 9, French turns with nothing to do fell from 27% to 3% with the hand top-up and Dig in (1200 games).
 Watch:
 - The outer line almost always falls by the end (80-95%, Isabelle about 67%). Claudine decides most games (falls about half the time).
 - Short sap tracks (3) give the whole +3 assault bonus at once.

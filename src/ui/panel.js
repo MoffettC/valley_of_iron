@@ -10,6 +10,7 @@ import { hideTip, showTip, emphasize } from './tooltip.js';
 import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
+import { renderReport } from './report.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -53,7 +54,7 @@ const lastOf = turn => entries.findLastIndex(e => e.turn === turn);
 function replayMenu(app) {
   const menu = el('select', 'replay-menu');
   menu.setAttribute('aria-label', 'Replay a turn');
-  menu.append(new Option('⟲ Replay a turn…', ''), ...turns().reverse().map(t => new Option(`Turn ${t}`, t)));
+  menu.append(new Option('⟲ Replay', ''), ...turns().reverse().map(t => new Option(`Turn ${t}`, t)));
   menu.value = app.replay === null ? '' : entries[app.replay].turn;
   menu.onchange = () => (menu.value ? app.playTurn(firstOf(Number(menu.value)), lastOf(Number(menu.value))) : app.showEntry(null));
   return menu;
@@ -78,14 +79,23 @@ function renderHud(app) {
     el('small', '', `Next draw: French 1, Viet Minh ${vietDraw(next)}`));
 
   const actions = el('div', 'actions');
-  const end = button(app.replay === null ? 'End turn ▶' : 'Back to live game', () => (app.replay === null ? app.endTurn() : app.showEntry(null)));
+  const end = app.replay !== null ? button('Back to live', () => app.showEntry(null))
+    : s.over ? button('📜 Battle report', () => app.report(true)) : button('End turn ▶', () => app.endTurn());
   end.className = 'primary';
   const undo = button(`↶ Undo${app.history.length ? ` (${app.history.length})` : ''}`, () => app.undo());
   undo.disabled = !app.history.length || app.replay !== null || !!s.over;
   undo.title = 'Take back your last move this turn (Ctrl+Z). Moves that reveal hidden units or draw cards stand.';
-  const small = el('div', 'small-actions');
-  small.append(replayMenu(app), button('New: French', () => app.newGame('F')), button('New: Viet Minh', () => app.newGame('V')));
-  actions.append(end, undo, small);
+  const newGame = el('div', 'new-game');
+  const toggle = button('New game ▾', () => app.chooseSide(!app.choosing));
+  toggle.setAttribute('aria-expanded', String(app.choosing));
+  newGame.append(toggle);
+  if (app.choosing) {
+    const menu = el('div', 'side-menu');
+    menu.append(el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
+      button('Cancel', () => app.chooseSide(false)));
+    newGame.append(menu);
+  }
+  actions.append(end, undo, replayMenu(app), newGame);
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
     `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));
@@ -124,7 +134,7 @@ function renderHand(app) {
     card.classList.add(s.me);
     const tag = s.names[s.me][i];
     const mods = conditions(s, id);
-    card.innerHTML = `<em class="pip" title="Cost">${c.cost}</em>${badged(id, s.me, c.type === 'unit' ? c : null)}`
+    card.innerHTML = badged(id, s.me, c.type === 'unit' ? c : null, c.cost)
       + (grounded ? `<span class="grounded">🌧 ✖ Monsoon</span>` : '')
       + `<b class="cname">${c.name}</b><span class="unitno">${tag.title}</span>`
       + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
@@ -231,6 +241,7 @@ function renderLog(app) {
 }
 
 export function renderPanels(app) {
+  renderReport(app);
   renderHud(app);
   renderBoard(app);
   renderHand(app);

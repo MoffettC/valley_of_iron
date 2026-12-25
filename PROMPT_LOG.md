@@ -121,3 +121,17 @@ at least on the browser format of the game can the cards not take the whole widt
 can you increase isabelle trench level by 1 to keep in historical theme of it holding out for longer? may need to balance another area out in its place
 
 can you check logs and see why french could possibly be in a position where no more ammo is given consistently over many turns in this last game, may need to balance more, log attached:"
+
+## 2026-12-25 00:58 · about 20 min
+
+"have one new game button that when clicked then gives option to start as french/viet side, also put all buttons in header on one row
+
+add lines between strongpoint cards to show which ones are adjacent
+
+can french defenses also get their own hp bar next to trench bar
+
+can you move card icons to one corner so illustration is more clear, also check if can generate more card illustrations
+
+the last game log, seems like french run out of cards to play or ammo too soon, can make the late game quite stale, is there a way to fix this so the french player still has options to play while still keeping tension? 
+
+give end game summary of how many units were lost, what kinds, when strongpoints were taken (assign each turn a date) etc, also give an in game fictional history of the battle to include flavor text as if a historian was reading what happened in the game as a real campaign, you generate fictional plans, counter plans, mistakes, feints, etc"

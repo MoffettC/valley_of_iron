@@ -1,5 +1,5 @@
 import { UNITS, QUOTES, FLAVOUR } from '../data/flavour.js';
-import { CARDS, DECKS, EARLY } from '../data/cards.js';
+import { CARDS, DECKS, EARLY, RESUPPLY } from '../data/cards.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
 
 function buildDeck(list) {
@@ -9,13 +9,17 @@ function buildDeck(list) {
 }
 
 export function draw(state, side, n) {
-  while (n-- > 0 && state.decks[side].length && state.hands[side].length < 10) {
+  while (n-- > 0 && state.hands[side].length < 10) {
+    if (!state.decks[side].length) {
+      if (side !== 'F') return;
+      state.decks.F = buildDeck(RESUPPLY);
+    }
     const id = state.decks[side].pop();
     state.hands[side].push(id);
     // names[side] runs parallel to hands[side]: the formation and quote on each copy.
     const copy = state.drawn[id] || 0;
     state.drawn[id] = copy + 1;
-    state.names[side].push({ title: UNITS[id]?.[copy] || '', quote: QUOTES[id]?.[copy] || FLAVOUR[id] || '' });
+    state.names[side].push({ title: UNITS[id]?.[copy] || (side === 'F' && copy && CARDS[id].type === 'unit' ? 'Replacements' : ''), quote: QUOTES[id]?.[copy] || FLAVOUR[id] || '' });
   }
 }
 

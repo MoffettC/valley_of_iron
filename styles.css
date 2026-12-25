@@ -206,7 +206,7 @@ body{padding-bottom:190px}
 @media(max-width:760px){.ammo small{display:none}}
 
 /* Header: one block per question, big figures first. */
-#hud{display:grid;grid-template-columns:auto minmax(220px,1.6fr) auto minmax(150px,1fr) auto;gap:0;align-items:stretch;padding:0}
+#hud{display:grid;grid-template-columns:auto minmax(200px,1.6fr) auto minmax(140px,1fr) auto;gap:0;align-items:stretch;padding:0}
 .stat{display:flex;flex-direction:column;gap:1px;padding:6px 12px;border-right:1px solid #ffffff2a;min-width:0}
 .stat .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
 .stat small{font-size:12px;opacity:.7}
@@ -226,14 +226,9 @@ body{padding-bottom:190px}
 .goal-line{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
 .goal-line.done{color:#ff9c86}
 .mid-text{font-size:19px;font-weight:600}
-.actions{display:grid;grid-template-columns:auto auto;gap:4px;align-content:center;padding:6px 10px}
 .actions .primary{font-size:19px;padding:7px 18px}
 .actions button:disabled{opacity:.4;cursor:default}
-.small-actions{grid-column:1/-1;display:flex;gap:4px}
-.small-actions button,.small-actions select{font-size:12px;padding:2px 7px;background:#0005;color:var(--ink);border:1px solid #ffffff30}
-.small-actions option{background:var(--pan)}
 .alerts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding:4px 10px;border-top:1px solid #ffffff2a}
-@media(max-width:860px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.sky-stat{display:none}.actions{grid-column:1/-1;border-top:1px solid #ffffff2a;grid-template-columns:auto auto 1fr}.small-actions{grid-column:auto;justify-content:flex-end;flex-wrap:wrap}}
 @media(max-width:560px){.stat{padding:4px 7px}.big-num{font-size:22px}.goal-line{font-size:14px}.chips{display:none}.small-actions{grid-column:1/-1;justify-content:flex-start}}
 
 /* Staff map. */
@@ -299,8 +294,59 @@ body{padding-bottom:190px}
 .fx-drop span{position:absolute;top:-40px;font-size:34px;animation:para 1.2s ease-in both}
 @keyframes para{to{transform:translateY(420px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fx *,.fx,#banner button.waiting{animation:none!important}.fx i,.fx-march,.fx-assault,.fx-heal,.fx-drop{display:none}}
-@media(max-width:560px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.stat small.label{font-size:9px}.who>small:last-child,.next small{display:none}.ammo{column-gap:6px}.ammo .next{font-size:12px}.ammo .next b{font-size:15px}.actions{padding:3px 7px;grid-template-columns:auto auto minmax(0,1fr)}.actions .primary{font-size:15px;padding:4px 10px}.small-actions{grid-column:auto;flex-wrap:nowrap;overflow-x:auto}.small-actions button{white-space:nowrap}.replay-menu{max-width:92px}}
+@media(max-width:560px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.stat small.label{font-size:9px}.who>small:last-child,.next small{display:none}.ammo{column-gap:6px}.ammo .next{font-size:12px}.ammo .next b{font-size:15px}.actions{padding:4px 6px;gap:3px}.actions button,.actions .replay-menu{font-size:13px;padding:3px 7px}.actions .primary{font-size:14px;padding:4px 8px}.replay-menu{max-width:92px}}
 @media(max-width:560px){.alerts{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}}
 body.replaying{padding-bottom:340px}
 .replaying #hand,.replaying #hand-toggle{display:none}
 .replaying #banner{bottom:8px}
+
+/* Header buttons: one row. */
+.actions{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;padding:6px 10px}
+.actions button,.actions select{white-space:nowrap}
+.actions button:not(.primary),.actions .replay-menu{font-size:14px;padding:5px 9px}
+.new-game{position:relative}
+.side-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:13;display:flex;flex-direction:column;gap:5px;min-width:170px;padding:8px;background:var(--pan);border:2px solid var(--hi);box-shadow:0 6px 16px #000a}
+@media(max-width:1160px){#hud{grid-template-columns:auto minmax(0,1fr) auto auto}.actions{grid-column:1/-1;justify-content:flex-end;border-top:1px solid #ffffff2a}}
+@media(max-width:860px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.sky-stat{display:none}}
+@media(max-width:560px){.actions{justify-content:flex-start}}
+
+/* One corner for every number on a picture. */
+.corner{position:absolute;left:3px;bottom:5px;display:flex;gap:2px}
+.corner .ic{position:static;display:grid;place-items:center;min-width:20px;height:19px;padding:0 4px;font-size:12px}
+.ic.cost{background:var(--f);font-size:13px}
+.ic.cost.V{background:var(--v)}
+.u .corner .ic{font-size:11px;height:17px}
+
+/* Trenches and Defences side by side. */
+.works{display:flex;gap:8px;align-items:flex-end}
+.works>div{min-width:0}
+.tr.defences i.on{background:repeating-linear-gradient(90deg,#d9b778 0 9px,#a9874f 9px 11px)}
+.dig{align-self:flex-start;font-size:13px;padding:2px 8px;background:#d9b778}
+
+/* Lines between neighbours. */
+.map{gap:44px 40px}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.links line{stroke-width:4px;stroke:#a9cdee;opacity:.85}
+.links line.open{stroke:#ff8a6a;stroke-dasharray:9 6}
+.links circle{fill:#a9cdee}
+.links circle.open{fill:#ff8a6a}
+.links line.lit{stroke:var(--hi);stroke-width:7px;opacity:1}
+.links circle.lit{fill:var(--hi)}
+.legend{position:absolute;right:8px;bottom:8px;font-size:12px;line-height:1.5;text-align:right;opacity:.85;pointer-events:none}
+.legend i{display:inline-block;width:22px;border-top:4px solid #a9cdee;vertical-align:middle;margin:0 5px 0 10px}
+.legend i.open{border-top:4px dashed #ff8a6a}
+@media(max-width:760px){.links,.legend{display:none}}
+
+/* Battle report. */
+#report{position:fixed;inset:0;z-index:30;overflow:auto;background:#000c;padding:16px}
+#report[hidden]{display:none}
+.reporting{overflow:hidden}
+#report .bar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 0 10px;z-index:1}
+#report .sheet{max-width:760px;margin:auto;background:var(--card);color:var(--cink);padding:20px 24px;font-size:16px;line-height:1.45}
+#report h2{font-size:30px;margin:0}
+#report h3{color:var(--cink);font-size:21px;border-bottom:2px solid #2a241866;margin:20px 0 8px}
+#report h4{margin:12px 0 4px;font-size:17px}
+#report p{margin:6px 0;max-width:68ch}
+#report .note{font-size:13px;opacity:.7;font-style:italic;margin-top:0}
+#report table{width:100%;border-collapse:collapse;font-size:14px}
+#report th,#report td{text-align:left;vertical-align:top;padding:3px 8px 3px 0;border-bottom:1px solid #2a241833}
