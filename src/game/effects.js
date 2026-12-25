@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
 import { draw, makeUnit, pointInfo, isOpen, other, holds, addAmmo } from './state.js';
-import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready } from './combat.js';
+import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -96,7 +96,9 @@ const actions = {
   scorched(state, p) {
     p.owner = 'V';
     p.claim = null;
+    p.F.forEach(u => lose(state, p, u, 'Scorched Earth'));
     p.F = [];
+    (state.captures ||= []).push({ turn: state.turn, point: p.id, side: 'V' });
     addAmmo(state, 3);
     sweep(state, p, 'V', 3, 'Scorched Earth');
   },

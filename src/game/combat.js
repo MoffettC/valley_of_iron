@@ -33,12 +33,18 @@ export function cleanUp(p) {
 
 const SHELLING = /Artillery|Katyusha|Napalm|Mine|Counter-Battery|Ranging/;
 
+// Kept for the battle report.
+export function lose(state, p, u, by) {
+  (state.losses ||= []).push({ turn: state.turn, side: CARDS[u.id].side, id: u.id, title: u.title, point: p.id, by });
+}
+
 // data.french marks a step of French fire, which playback waits on.
 function damage(state, phase, p, u, amount, source, data = {}) {
   if (u.id === 'legion' && p.hp > 0) amount -= 1;
   const dealt = Math.max(0, Math.min(u.hp, amount));
   u.hp -= dealt;
   u.hidden = false;
+  if (dealt && u.hp <= 0) lose(state, p, u, source);
   log(state, phase, `${source} deals ${dealt} damage to ${CARDS[u.id].name} at ${name(p)} (${u.hp}/${u.maxHp} HP left).`,
     { ...data, point: p.id, fx: data.french ? 'fire' : SHELLING.test(source) ? 'shell' : 'hit', unit: CARDS[u.id].name, n: dealt });
   return dealt;
@@ -102,6 +108,7 @@ function capture(state, p, side) {
   p.claim = null;
   p.owner = side;
   p.traps = [];
+  (state.captures ||= []).push({ turn: state.turn, point: p.id, side });
   log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`, { point: p.id, fx: 'capture', side });
 }
 

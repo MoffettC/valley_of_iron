@@ -65,3 +65,5 @@ export const GUNS = ['howitzer', 'quak'];
 export const EARLY = ['legion', 'para', 'tirail', 'chaffee'];
 export const DECKS = Object.fromEntries(['F', 'V'].map(side => [side,
   Object.fromEntries(Object.entries(CARDS).filter(([, c]) => c.side === side).map(([id, c]) => [id, c.copies]))]));
+// Flown in once the first stocks of cards are used up.
+export const RESUPPLY = { tirail: 2, para: 1, legion: 1, wire: 2, triage: 2, airdrop: 1, counterbty: 1, flare: 1 };

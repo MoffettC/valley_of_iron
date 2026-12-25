@@ -45,4 +45,5 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
   + attack(80, '84px', MIRROR, 'Div. 312', '13 March')
   + attack(89, '46%', MIRROR, 'Div. 316', '30 March')
   + attack(17, '84%', '', 'Div. 304', 'cuts off Isabelle')
-  + '<span class="place north">▲ North</span><span class="place airfield">Airstrip</span><span class="place stream">Nam Youm</span><span class="place wire">French perimeter</span>';
+  + '<span class="place north">▲ North</span><span class="place airfield">Airstrip</span><span class="place stream">Nam Youm</span><span class="place wire">French perimeter</span>'
+  + '<span class="legend"><i class="held"></i>Neighbours, both French<i class="open"></i>Neighbour taken<br>Isabelle is cut off: no neighbours</span>';

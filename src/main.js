@@ -1,7 +1,7 @@
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
-import { retreat } from './game/retreat.js';
+import { retreat, digIn } from './game/retreat.js';
 import { CARDS } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS } from './data/strongpoints.js';
@@ -15,6 +15,11 @@ const app = {
   timer: null, // set while a turn is playing itself out
   history: [], // what to go back to, one per action this turn
   holdFire: true, // playback waits at each step of French fire
+  choosing: false, // the new game menu is open
+  reportOpen: false,
+
+  chooseSide(open) { this.choosing = open; this.refresh(); },
+  report(open) { this.reportOpen = open; this.refresh(); },
   waiting: false,
 
   // Runs one player action and remembers how to take it back.
@@ -48,6 +53,7 @@ const app = {
     this.state = newState(side);
     this.selected = this.replay = null;
     this.history = [];
+    this.choosing = this.reportOpen = false;
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
     openGame(this.state);
     this.refresh();
@@ -116,6 +122,10 @@ const app = {
     this.act(() => moveToFront(this.state, this.point(id), index));
     this.refresh();
   },
+  dig(id) {
+    this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });
+    this.refresh();
+  },
   fallBack(id, index, to) {
     this.act(() => { setStage('yours'); return retreat(this.state, this.point(id), index, to); });
     this.refresh();
@@ -135,6 +145,8 @@ const app = {
     this.history = [];
     const from = entries.length;
     await endTurn(this.state);
+    // Shown once the last turn has played out.
+    if (this.state.over) this.reportOpen = true;
     this.play(Math.min(from, entries.length - 1));
   },
 };

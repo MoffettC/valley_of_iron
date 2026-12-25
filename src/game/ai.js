@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { pointInfo, take } from './state.js';
 import { blocked, costOf, resolveCard, countering } from './effects.js';
 import { log } from './logger.js';
-import { aiRetreat } from './retreat.js';
+import { aiRetreat, aiDig } from './retreat.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
 
@@ -40,6 +40,9 @@ export function playAI(state, side) {
     report.plays.push(`${secret ? 'a face-down card' : card.name} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}`);
     resolveCard(state, id, point, tag);
   }
-  if (side === 'F') aiRetreat(state);
+  if (side === 'F') {
+    aiRetreat(state);
+    aiDig(state);
+  }
   report.held = state.hands[side].length;
 }

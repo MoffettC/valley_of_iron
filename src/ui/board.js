@@ -4,7 +4,8 @@ import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } fro
 import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
 import { blocked, countering } from '../game/effects.js';
-import { retreatOptions } from '../game/retreat.js';
+import { retreatOptions, canDig } from '../game/retreat.js';
+import { links } from './links.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
 import { forecast } from '../game/preview.js';
@@ -102,10 +103,16 @@ function lane(app, p, points) {
       <div class="role">${role(info, points, p)}</div>
       <p class="story">${STORIES[p.id]}</p>
       <div class="trench" data-trench>
-        <small class="bar-label">French trenches ${p.hp}/${p.maxHp} · 🛡 Defences ${p.def}/${RULES.maxDef} · ⓘ</small>
-        <div class="tr">${segments(p.maxHp, p.hp, 'F')}</div>
+        <div class="works">
+          <div style="flex:${p.maxHp}"><small class="bar-label">Trenches ${p.hp}/${p.maxHp} · ⓘ</small>
+            <div class="tr">${segments(p.maxHp, p.hp, 'F')}</div></div>
+          <div style="flex:${RULES.maxDef}"><small class="bar-label">🛡 Defences ${p.def}/${RULES.maxDef}</small>
+            <div class="tr defences">${segments(RULES.maxDef, p.def, 'D')}</div></div>
+        </div>
         <div class="buffs">${buffs(p)}</div>
       </div>
+      ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
+        ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
       ${aimPicker(app, p)}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
@@ -115,6 +122,7 @@ function lane(app, p, points) {
   node.onclick = e => {
     const aim = e.target.closest('[data-aim]');
     if (aim) return app.aim(p.id, aim.dataset.aim);
+    if (e.target.closest('[data-dig]')) return app.dig(p.id);
     const fall = e.target.closest('[data-back]');
     if (fall) return app.fallBack(p.id, Number(fall.closest('[data-unit]').dataset.index), fall.dataset.back);
     const front = e.target.closest('[data-front]');
@@ -164,5 +172,6 @@ export function renderBoard(app) {
     innerHTML: `${terrain()}<div class="sky" aria-hidden="true"></div><div class="forecast"><span>${icon}</span><div><b>${label}</b><br>${effect}</div></div>` });
   map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
   document.getElementById('board').replaceChildren(map);
+  links(map, points);
   if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
 }
