@@ -60,6 +60,25 @@ function replayMenu(app) {
   return menu;
 }
 
+// The header can be squeezed to one line, which gives the map more room. The choice is remembered.
+const compactSaved = () => { try { return localStorage.getItem('hud-compact') === '1'; } catch { return false; } };
+document.body.classList.toggle('compact-hud', compactSaved());
+// The map window fills whatever the header leaves.
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--hud-h', `${Math.ceil(e.target.offsetHeight)}px`))
+  .observe(document.getElementById('hud'));
+
+function sizeToggle() {
+  const label = on => (on ? '▾ Expand header' : '▴ Compact header');
+  const toggle = button(label(document.body.classList.contains('compact-hud')), () => {
+    const on = document.body.classList.toggle('compact-hud');
+    toggle.textContent = label(on);
+    try { localStorage.setItem('hud-compact', on ? '1' : '0'); } catch { /* private window */ }
+  });
+  toggle.className = 'hud-size';
+  toggle.title = 'Make the header smaller or larger';
+  return toggle;
+}
+
 const SKY_NOTE = { Clear: '☀ Clear', Monsoon: '🌧 Monsoon', Fog: '🌫 Fog' };
 
 function renderHud(app) {
@@ -104,7 +123,7 @@ function renderHud(app) {
 
   document.getElementById('hud').replaceChildren(
     block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
-    supply, goal, sky, actions, ...(claims.length ? [alerts] : []),
+    supply, goal, sky, actions, ...(claims.length ? [alerts] : []), sizeToggle(),
   );
   const card = app.selected === null ? null : CARDS[s.hands[me][app.selected]];
   const notice = app.notice;
