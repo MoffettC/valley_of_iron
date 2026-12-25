@@ -1,5 +1,5 @@
-// The window onto the map: scroll or drag to move around, and resize the strongpoint cards.
-const MIN = 60, MAX = 160, STEP = 10;
+// The window onto the map: the wheel zooms, dragging moves around.
+const MIN = 50, MAX = 160, STEP = 10;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 function saved() {
@@ -8,20 +8,33 @@ function saved() {
 
 let wrap, port, size = saved();
 
-function resize(next) {
+// Zooms the map, keeping the spot at `at` (inside the window; the middle by default) where it is.
+function resize(next, at) {
   const old = size;
   size = Math.max(MIN, Math.min(MAX, next));
-  // Keep the same part of the map in the middle of the window.
-  const x = (port.scrollLeft + port.clientWidth / 2) / port.scrollWidth;
-  const y = (port.scrollTop + port.clientHeight / 2) / port.scrollHeight;
+  const ax = at ? at.x : port.clientWidth / 2, ay = at ? at.y : port.clientHeight / 2;
+  const x = (port.scrollLeft + ax) / port.scrollWidth;
+  const y = (port.scrollTop + ay) / port.scrollHeight;
   wrap.style.setProperty('--card', size / 100);
-  wrap.querySelector('input').value = size;
-  wrap.querySelector('output').textContent = `${size}%`;
+  wrap.querySelector('input').value = Math.round(size);
+  wrap.querySelector('output').textContent = `${Math.round(size)}%`;
   if (size !== old) {
-    port.scrollLeft = x * port.scrollWidth - port.clientWidth / 2;
-    port.scrollTop = y * port.scrollHeight - port.clientHeight / 2;
+    port.scrollLeft = x * port.scrollWidth - ax;
+    port.scrollTop = y * port.scrollHeight - ay;
   }
-  try { localStorage.setItem('card-size', size); } catch { /* private window */ }
+  try { localStorage.setItem('card-size', Math.round(size)); } catch { /* private window */ }
+}
+
+// The mouse wheel (or a trackpad) zooms towards the pointer. Narrow screens scroll the page as usual.
+function zoomable() {
+  port.addEventListener('wheel', e => {
+    if (!e.deltaY || matchMedia('(max-width:760px)').matches) return;
+    e.preventDefault();
+    document.getElementById('tip').hidden = true;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    const box = port.getBoundingClientRect();
+    resize(size * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
+  }, { passive: false });
 }
 
 // The opening view: centred, with the northern strongpoint near the top.
@@ -63,16 +76,16 @@ function draggable() {
 
 function build(board) {
   wrap = make('div', 'mapwrap');
-  const bar = make('div', 'mapbar', `<label for="card-size">Card size</label>
-    <button type="button" data-step="-${STEP}" aria-label="Smaller cards">−</button>
-    <input id="card-size" type="range" min="${MIN}" max="${MAX}" step="${STEP}">
-    <button type="button" data-step="${STEP}" aria-label="Larger cards">+</button>
+  const bar = make('div', 'mapbar', `<label for="card-size">Zoom</label>
+    <button type="button" data-step="-${STEP}" aria-label="Zoom out">−</button>
+    <input id="card-size" type="range" min="${MIN}" max="${MAX}" step="1">
+    <button type="button" data-step="${STEP}" aria-label="Zoom in">+</button>
     <output for="card-size"></output>
     <button type="button" data-reset>Reset</button>
-    <span>Drag or scroll to move around the map</span>`);
+    <span>Scroll to zoom · drag to move</span>`);
   port = make('div', 'viewport');
   port.tabIndex = 0;
-  port.setAttribute('aria-label', 'Map. Scroll or drag to move around.');
+  port.setAttribute('aria-label', 'Map. Scroll to zoom, drag to move around.');
   wrap.append(bar, port);
   bar.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
@@ -81,6 +94,7 @@ function build(board) {
   });
   bar.querySelector('input').addEventListener('input', e => resize(Number(e.target.value)));
   draggable();
+  zoomable();
   board.replaceChildren(wrap);
 }
 
