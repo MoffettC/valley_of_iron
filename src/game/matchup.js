@@ -2,7 +2,7 @@
 import { CARDS, GUNS } from '../data/cards.js';
 import { RULES, PERKS, TRENCH_BUFFS } from '../data/strongpoints.js';
 import { holds } from './state.js';
-import { canTake } from './combat.js';
+import { canTake, strike } from './combat.js';
 
 const names = units => units.map(u => (u.hidden ? 'unknown card' : CARDS[u.id].name)).join(', ') || 'nobody';
 
@@ -47,6 +47,7 @@ export function matchupText(point, unit) {
     if (point.V.some(u => u.id === 'hmg')) lines.push('Modifier: French counter-fire halved (Machine Gun).');
   } else {
     lines.push(point.owner === 'F' ? `ATTACKS: Defences first, then either the trenches or ${front ? names([front]) : 'no defender (point falls after a turn)'}` : `DEFENDS against: ${names(enemies)}`);
+    if (!GUNS.includes(unit.id) && strike(unit) < unit.atk) lines.push(`Wounded: attacks with ${strike(unit)} instead of ${unit.atk}.`);
     if (GUNS.includes(unit.id)) lines.push('Gun: cannot capture, and takes French fire last.');
     if (unit.id === 'gun75') lines.push('Before each assault: 2 damage to the front French unit, past Defences.');
     if (unit.id === 'sniper') lines.push('Before each assault: 1 damage to the weakest French unit.');

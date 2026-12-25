@@ -23,6 +23,10 @@ const node = (tag, attrs, text) => {
 };
 
 let watcher;
+// Sheets already worked out, so going back to a zoom level costs nothing.
+const sheets = [];
+// Working out the contours is the costly part. While the layout only shifts a little, the old lines are stretched to fit.
+const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 4));
 
 export function hills(map) {
   const sheet = node('svg', { class: 'hills relief', 'aria-hidden': 'true' });
@@ -43,27 +47,32 @@ export function hills(map) {
       for (const [dx, dy, size] of g.summits) {
         summits.push([(x + dx * hw * 0.8) / w * 100, (y + dy * hh * 0.7) / h * 100, rw * size / w * 100, rh * size / h * 100, 0.55 + size * 0.35]);
       }
-      if (g.summits.length) glow.push(node('ellipse', { cx: x, cy: y, rx: rw * 1.45, ry: rh * 1.45, fill: 'url(#high-glow)' }));
+      if (g.summits.length) glow.push(node('ellipse', { cx: x, cy: y, rx: rw * 1.3, ry: rh * 1.3, fill: 'url(#high-glow)' }));
       const low = y + hh + (g.summits.length ? hw * 0.3 : 18);
       labels.push(node('text', { x, y: low, class: g.summits.length ? 'high' : 'flat' }, `${g.summits.length ? '▲ ' : ''}${g.name}`));
     }
-    const lines = relief(w, h, summits);
-    const paths = cls => lines.map(l => node('path', { class: `${cls} ${l.kind}`, d: l.d }));
-    // The same lines are picked out in gold around the strongpoints that stand on hills.
+    let drawn = sheets.find(d => close(d.summits, summits) && Math.abs(w / h / d.ratio - 1) < 0.12);
+    if (!drawn) {
+      drawn = { summits, ratio: w / h, w, h, lines: relief(w, h, summits) };
+      sheets.unshift(drawn);
+      sheets.length = Math.min(sheets.length, 8);
+    }
+    // A warm patch under the strongpoints that stand on hills.
     const defs = node('defs', {});
     const fade = node('radialGradient', { id: 'high-glow' });
-    fade.append(node('stop', { offset: '45%', 'stop-color': '#fff' }), node('stop', { offset: '100%', 'stop-color': '#fff', 'stop-opacity': 0 }));
-    const mask = node('mask', { id: 'high-ground', maskUnits: 'userSpaceOnUse', x: -w, y: -h, width: w * 3, height: h * 3 });
-    mask.append(...glow);
-    defs.append(fade, mask);
-    const gold = node('g', { mask: 'url(#high-ground)' });
-    gold.append(...paths('gold'));
-    sheet.replaceChildren(defs, ...paths('height'), gold);
+    fade.append(node('stop', { offset: '35%', 'stop-color': '#e6cc8c', 'stop-opacity': 0.13 }), node('stop', { offset: '100%', 'stop-color': '#e6cc8c', 'stop-opacity': 0 }));
+    defs.append(fade);
+    // The patches are placed in today's pixels; the lines keep the size they were worked out at.
+    const lines = node('svg', { viewBox: `0 0 ${drawn.w} ${drawn.h}`, preserveAspectRatio: 'none', width: '100%', height: '100%', overflow: 'visible' });
+    lines.append(...drawn.lines.map(l => node('path', { class: `height ${l.kind}`, d: l.d, 'vector-effect': 'non-scaling-stroke' })));
+    sheet.replaceChildren(defs, ...glow, lines);
     names.replaceChildren(...labels);
   };
   draw();
+  let queued = 0;
+  const later = () => { queued ||= requestAnimationFrame(() => { queued = 0; draw(); }); };
   map.addEventListener('moved', draw);
   watcher?.disconnect();
-  watcher = new ResizeObserver(draw);
+  watcher = new ResizeObserver(later);
   [map, ...map.querySelectorAll('.lane')].forEach(n => watcher.observe(n));
 }

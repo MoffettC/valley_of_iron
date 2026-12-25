@@ -1,5 +1,5 @@
 // The end-of-game report: what it cost, when each strongpoint changed hands, and the story of it.
-import { tally, history, dateOf } from '../game/history.js';
+import { tally, history, dateOf, FATES } from '../game/history.js';
 import { entries } from '../game/logger.js';
 import { RULES } from '../data/strongpoints.js';
 
@@ -23,7 +23,7 @@ export function renderReport(app) {
   box.hidden = !open;
   if (!open) return;
 
-  const t = tally(s);
+  const t = tally(s, entries);
   const sheet = el('div', '', 'sheet');
   const bar = el('div', '', 'bar');
   const button = (label, action) => Object.assign(el('button', label), { type: 'button', onclick: action });
@@ -38,7 +38,7 @@ export function renderReport(app) {
 
   sheet.append(el('h3', 'Strongpoints'), table(['Strongpoint', 'What happened', 'At the end'], t.points.map(p => [
     p.name,
-    p.changes.length ? p.changes.map(c => `${c.side === 'V' ? 'Taken' : 'Retaken'} ${dateOf(c.turn)} (turn ${c.turn})`).join('; ') : 'Never changed hands',
+    p.changes.length ? p.changes.map(c => `${c.side === 'V' ? 'Taken' : 'Retaken'} ${dateOf(c.turn)} (turn ${c.turn}, ${FATES[c.fate.how]})`).join('; ') : 'Never changed hands',
     WHO[p.owner],
   ])));
 

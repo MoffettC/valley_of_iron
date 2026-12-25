@@ -1,8 +1,8 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
-import { CARDS } from '../data/cards.js';
+import { CARDS, GUNS } from '../data/cards.js';
 import { POINTS, RULES, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
-import { canTake } from '../game/combat.js';
+import { canTake, strike } from '../game/combat.js';
 import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
 import { moveOptions, moveCost, canDig } from '../game/retreat.js';
@@ -22,7 +22,7 @@ function unit(app, u, index, acting, movable = false) {
   const c = CARDS[u.id], me = app.state.me, unknown = u.hidden && c.side !== me;
   const live = app.replay === null && !app.state.over;
   const moving = acting && !unknown && acting.includes(c.name);
-  return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: u.atk, hp: `${u.hp}/${u.maxHp}` })}`
+  return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: c.side === 'V' && !GUNS.includes(u.id) ? strike(u) : u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
       : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.marched === app.state.turn ? ' · fell back' : u.stun === app.state.turn ? ' · pinned' : ''}`
       + (c.text ? `<small class="ability">${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))

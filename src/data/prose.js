@@ -4,6 +4,7 @@ export const HEADLINES = {
   retake: [x => `${x} won back`, x => `The French return to ${x}`, x => `Bayonets on ${x}`],
   breach: [x => `The parapet gives at ${x}`, x => `Satchel charges at ${x}`, x => `${x} is chewed open`, x => `Splintered timber at ${x}`, x => `Spades against ${x}`, x => `${x} crumbles`, x => `A gap in the wire at ${x}`, x => `${x} loses ground`],
   held: [x => `${x} holds`, x => `A long night at ${x}`, x => `${x} will not move`, x => `Stalemate below ${x}`, x => `Dawn finds ${x} still French`, x => `Turned back at ${x}`, x => `${x} stands`, x => `The slope under ${x}`],
+  last: [x => `Last stand on ${x}`, x => `To the last man at ${x}`, x => `The garrison of ${x} dies fighting`, x => `No survivors answer from ${x}`, x => `${x} fights to the end`],
   siege: [x => `Silence on ${x}`, x => `Shadows over ${x}`, x => `${x} on its own`, x => `Empty sandbags at ${x}`],
   quiet: [() => 'A day of digging', () => 'Patrols and waiting', () => 'The guns register', () => 'An uneasy pause', () => 'Fog in the valley', () => 'Maps and rumours'],
 };
@@ -51,12 +52,44 @@ export const WALKED = [
   (x, prize) => `${x} was not so much stormed as occupied. The men who should have held it had gone, or had never been sent, and ${prize} changed hands for the price of a walk.`,
   (x, prize) => `Infantry climbing towards ${x} expected fire and received none. Vessier’s relief order for ${prize} was still on his desk.`,
   x => `There was nobody left to argue for ${x}. A telephone rang in an empty dugout while the newcomers counted the abandoned stores.`,
-  (x, prize) => `The last sentries had been drawn off from ${x} to plug holes elsewhere, and ${prize} passed over without a volley.`,
   x => `A cook who had stayed behind on ${x} was the only prisoner. He asked whether anyone had brought salt.`,
   x => `Vessier learned that ${x} was lost when its frequency began broadcasting marching songs.`,
   x => `The wire at ${x} was intact and the gate stood open. Nobody has satisfactorily explained who was meant to shut it.`,
-  (x, prize) => `On paper a company still held ${x}. In fact it had been spent many hours before, and ${prize} went with the paperwork.`,
 ];
+// The garrison was marched away before the enemy arrived.
+export const WITHDRAWN = [
+  (x, prize) => `The last men had been drawn off from ${x} to stiffen the line elsewhere, and ${prize} passed over without a volley.`,
+  x => `${x} was given up by order. Its garrison was already digging in further back when the first scouts crept over the parapet.`,
+  (x, prize) => `Vessier chose the men over the ground: the garrison filed out of ${x}, and ${prize} went to whoever climbed up next.`,
+  x => `The attackers reached ${x} to find the stores burnt and the garrison gone, carrying their wounded with them.`,
+  x => `${x} was quiet when it changed hands. Those who had held it were watching from the next position, weapons loaded.`,
+  x => `A rearguard of empty helmets watched over ${x} while the real defenders slipped away in the dark.`,
+  x => `The radio set was the last thing carried down from ${x}. Nobody went back for the flag.`,
+  x => `Orders reached ${x} to fall back. They were obeyed, and not liked.`,
+];
+// The whole garrison killed; the ground not yet taken.
+export const LAST_STAND = [
+  (x, dead, prize) => `The ${dead} on ${x} fought until none could answer. Nobody relieved them before light, and ${prize} lay open.`,
+  (x, dead) => `There was no retreat from ${x}. The ${dead} held their firing bays until the last of them fell in one.`,
+  (x, dead) => `Radio operators heard the fight on ${x} grow thinner voice by voice. By dawn the ${dead} were silent, to the last man.`,
+  (x, dead, prize) => `The ${dead} paid for ${prize} with everything they had. When the firing stopped on ${x} there was no one left to count the cost.`,
+  (x, dead) => `On ${x} the ${dead} ran out of grenades, then of rounds, and went on with entrenching tools. None came down.`,
+  (x, dead) => `The relief for ${x} was still forming up when the ${dead} ceased to exist as a garrison.`,
+  (x, dead) => `Not one of the ${dead} on ${x} could be raised at the morning roll call.`,
+  (x, dead) => `${x} was strewn with the kit of the ${dead}, who had given no ground while any of them could stand.`,
+];
+// The flag goes up over a garrison already destroyed.
+export const OCCUPIED = [
+  (x, dead, prize) => `Viet Minh companies raised their flag over ${x} among the positions where the ${dead} had died, and took ${prize} with it.`,
+  (x, dead) => `No relief came for ${x}. The besiegers moved into trenches the ${dead} had held to the end.`,
+  (x, dead) => `The victors on ${x} buried the ${dead} where they lay, beside their own, before turning the parapet to face the other way.`,
+  (x, dead) => `It took the Viet Minh a full day to make ${x} their own. The ${dead} had left little standing to occupy.`,
+  (x, dead, prize) => `Vessier struck ${x} from the map. The ${dead} could not be replaced, and ${prize} could not be retaken.`,
+  (x, dead) => `Sappers clearing ${x} found the last positions of the ${dead} by the heaps of spent cases.`,
+  (x, dead) => `The sacrifice of the ${dead} had bought a day. On the next, ${x} passed to the men who had paid for it.`,
+  (x, dead) => `A red flag went up on ${x}. Below it, the ${dead} did not stir.`,
+];
+
 export const BLOWN = [
   (x, dead, prize) => `The guns decided ${x}. By the time the infantry arrived the ${dead} had been broken in their holes, and ${prize} was lost with them.`,
   (x, dead) => `Explosives did at ${x} what rifles had not. Survivors of the ${dead} spoke of earth moving underfoot before anyone saw an enemy.`,
@@ -98,7 +131,7 @@ export const STOOD = [
 ];
 export const EMPTIED = [
   x => `The night ended with ${x} empty of defenders. Unless somebody climbed back up, it was as good as gone.`,
-  x => `Headquarters lost touch with ${x}. The patrol sent to look reported no living Frenchman on the summit.`,
+  x => `Headquarters lost touch with ${x}. The patrol sent to look reported the summit abandoned.`,
   x => `By first light nobody answered the challenge on ${x}, and the besiegers had not yet noticed.`,
   x => `${x} stood unguarded at dawn, with a kettle still warm on somebody’s stove.`,
 ];

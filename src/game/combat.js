@@ -5,6 +5,8 @@ import { pointInfo, holds, take, addAmmo, isOpen } from './state.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
+// Wounded men hit less hard in an assault: attack falls with the share of health lost, never below 1.
+export const strike = u => (u.atk > 0 ? Math.max(1, Math.round(u.atk * u.hp / u.maxHp)) : 0);
 const power = units => units.reduce((sum, u) => sum + u.atk, 0);
 export const ready = (state, units) => units.filter(u => u.stun !== state.turn);
 // Short of supplies, every French unit fights with 1 less.
@@ -124,7 +126,10 @@ function contest(state, p, side) {
     return;
   }
   p.claim = { side, turn: state.turn };
-  log(state, 'Control', `${name(p)} is undefended. ${side === 'V' ? 'The Viet Minh take it' : 'The French retake it'} next turn unless ${side === 'V' ? 'the French' : 'the Viet Minh'} return.`, { point: p.id, fx: 'warn' });
+  const beaten = side === 'V' ? 'F' : 'V';
+  const wiped = (state.losses || []).some(l => l.turn === state.turn && l.point === p.id && l.side === beaten);
+  const what = wiped ? `The last ${beaten === 'F' ? 'French' : 'Viet Minh'} defenders of ${name(p)} have fallen.` : `${name(p)} is undefended.`;
+  log(state, 'Control', `${what} ${side === 'V' ? 'The Viet Minh take it' : 'The French retake it'} next turn unless ${side === 'V' ? 'the French' : 'the Viet Minh'} return.`, { point: p.id, fx: 'warn', claim: side });
 }
 
 function capture(state, p, side) {
@@ -159,7 +164,7 @@ function ambush(state, phase, p, attackers) {
   return true;
 }
 
-const sapBonus = (p, units) => units.reduce((n, u) => n + u.atk + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
+const sapBonus = (p, units) => units.reduce((n, u) => n + strike(u) + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
   + (units.some(u => u.atk > 0) ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
 
 // Defensive fire. It lands before the assault, so attackers it kills never strike.
@@ -185,8 +190,8 @@ const firingOrder = units => [...units].sort((a, b) => GUNS.includes(a.id) - GUN
 
 // Which attackers would still be standing after that fire.
 function survivors(p, attackers, amount) {
-  return firingOrder(p.V).filter(u => { const taken = Math.max(0, Math.min(u.hp, amount)); amount -= taken; return taken < u.hp; })
-    .filter(u => attackers.includes(u));
+  return firingOrder(p.V).map(u => { const taken = Math.max(0, Math.min(u.hp, amount)); amount -= taken; return [u, { ...u, hp: u.hp - taken }]; })
+    .filter(([u, after]) => after.hp > 0 && attackers.includes(u)).map(([, after]) => after);
 }
 
 // The computer goes for a unit it can kill, otherwise it strips the trenches that protect them.

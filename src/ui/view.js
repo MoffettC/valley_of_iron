@@ -31,6 +31,33 @@ function resize(next, at) {
   try { localStorage.setItem('card-size', Math.round(size)); } catch { /* private window */ }
 }
 
+// While the wheel or slider is moving, the drawn map is only stretched, which is cheap.
+// It is laid out and redrawn properly once, when the movement stops.
+let pending = null, timer;
+function gesture(next, at) {
+  const ground = port.firstElementChild;
+  pending ||= { at: at || { x: port.clientWidth / 2, y: port.clientHeight / 2 }, left: port.scrollLeft, top: port.scrollTop };
+  pending.size = Math.max(MIN, Math.min(MAX, next));
+  ground.style.transformOrigin = `${pending.left + pending.at.x}px ${pending.top + pending.at.y}px`;
+  ground.style.willChange = 'transform';
+  ground.style.transform = `scale(${pending.size / size})`;
+  wrap.querySelector('input').value = Math.round(pending.size);
+  wrap.querySelector('output').textContent = `${Math.round(pending.size)}%`;
+  clearTimeout(timer);
+  timer = setTimeout(commit, 220);
+}
+function commit() {
+  clearTimeout(timer);
+  if (!pending) return;
+  const { size: next, at, left, top } = pending;
+  pending = null;
+  const ground = port.firstElementChild;
+  ground.style.transform = ground.style.willChange = '';
+  port.scrollLeft = left;
+  port.scrollTop = top;
+  resize(next, at);
+}
+
 // The mouse wheel (or a trackpad) zooms towards the pointer. Narrow screens scroll the page as usual.
 function zoomable() {
   port.addEventListener('wheel', e => {
@@ -39,7 +66,7 @@ function zoomable() {
     document.getElementById('tip').hidden = true;
     const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
     const box = port.getBoundingClientRect();
-    resize(size * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
+    gesture((pending?.size ?? size) * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
   }, { passive: false });
 }
 
@@ -54,6 +81,7 @@ const centre = () => {
 function draggable() {
   let from = null, moved = false;
   port.addEventListener('pointerdown', e => {
+    commit();
     moved = false;
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,input,select,a')) return;
     // The browser's own scroll bars are not the map.
@@ -95,10 +123,11 @@ function build(board) {
   wrap.append(bar, port);
   bar.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
+    commit();
     if (step) resize(size + Number(step.dataset.step));
     if (e.target.closest('[data-reset]')) { resize(100); centre(); }
   });
-  bar.querySelector('input').addEventListener('input', e => resize(Number(e.target.value)));
+  bar.querySelector('input').addEventListener('input', e => gesture(Number(e.target.value)));
   draggable();
   zoomable();
   board.replaceChildren(wrap);
@@ -109,6 +138,7 @@ export function show(map, overlay, sky) {
   const board = document.getElementById('board');
   const first = !wrap?.isConnected;
   if (first) build(board);
+  commit();
   const { scrollLeft, scrollTop } = port;
   const ground = make('div', 'ground');
   ground.append(map);
