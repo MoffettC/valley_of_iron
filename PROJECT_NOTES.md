@@ -69,6 +69,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   Open country (.ground padding, outer hills and woods in terrain.js) surrounds the map on all sides.
   Grid, lines, hills and woods run to the edge of the scroll area (outerMarks in decor.js). Weather (.sky) covers the whole window.
   Zoom detail (src/ui/detail.js): streams, paddies, scrub from 100%; earthworks and place names from 140%.
+- Hills (src/ui/hills.js): rings wider than the card under Gabrielle, Béatrice, Anne-Marie, Dominique, Éliane; the rest say "Valley floor".
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.
