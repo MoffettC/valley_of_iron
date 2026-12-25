@@ -2,10 +2,11 @@ import { CARDS, DETACHMENTS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { BEATS } from '../data/doctrines.js';
-import { POINTS, RULES } from '../data/strongpoints.js';
+import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
 import { frenchUnits, vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
+import { canDrop, ODDS } from '../game/gamble.js';
 import { hideTip, showTip, emphasize } from './tooltip.js';
 import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
@@ -24,7 +25,7 @@ const block = (cls, label, ...nodes) => {
 const chip = (text, tone = '') => el('span', `chip ${tone}`, text);
 
 // Stock now, what it should be next turn, and every reason for the difference.
-function ammoBlock(s) {
+function ammoBlock(s, app) {
   const now = el('div', 'big-num', `${s.ammo}`);
   now.append(el('small', '', `/${RULES.ammoCap}`));
   const nodes = [now];
@@ -42,6 +43,12 @@ function ammoBlock(s) {
     if (s.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden))) why.append(chip('37mm Flak: Airlift −1', 'bad'));
     if (!holds(s, 'huguette')) why.append(chip('airstrip lost: Airlift −1', 'bad'));
     nodes.push(next, why);
+  }
+  if (app.replay === null && app.selected === null && canDrop(s)) {
+    const drop = button(`🎲 Night drop (${GAMBLE.drop.cost} Ammo)`, () => app.gamble('drop'));
+    drop.className = 'gamble';
+    drop.title = `Gamble, one a turn. ${ODDS.drop()}`;
+    nodes.push(drop);
   }
   return block('ammo', 'Ammo', ...nodes);
 }
@@ -88,7 +95,7 @@ function renderHud(app) {
   const claudine = s.points.find(p => p.id === 'claudine').owner === 'V';
   const others = taken - (claudine ? 1 : 0);
 
-  const supply = me === 'F' ? ammoBlock(s)
+  const supply = me === 'F' ? ammoBlock(s, app)
     : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn`));
   const goal = block('goal', me === 'F' ? 'Viet Minh need' : 'You need',
     el('div', `goal-line ${claudine ? 'done' : ''}`, `${claudine ? '✔' : '✖'} Claudine`),
@@ -241,6 +248,10 @@ function renderBanner(app) {
   const tick = Object.assign(el('input', ''), { type: 'checkbox', id: 'hold-fire', checked: app.holdFire });
   tick.onchange = () => app.prefer('holdFire', 'hold-fire', tick.checked);
   hold.append(tick, ' Pause at French fire');
+  const show = el('label', 'hold');
+  const cards = Object.assign(el('input', ''), { type: 'checkbox', id: 'show-cards', checked: app.spotlight });
+  cards.onchange = () => app.showCards(cards.checked);
+  show.append(cards, ' Card animations');
   const strip = el('div', 'strip');
   strip.append(...POINTS.map(p => el('span', app.focus() === p.id ? 'on' : '', p.name)));
   if (french) body.classList.add('french');
@@ -251,7 +262,7 @@ function renderBanner(app) {
     turnButton(app, e.turn, -1, '⏮ Previous turn'),
     turnButton(app, e.turn, 1, 'Next turn ⏭'),
     Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
-    hold, autoSkipBox(app, 'auto-skip-banner'));
+    hold, show, autoSkipBox(app, 'auto-skip-banner'));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }

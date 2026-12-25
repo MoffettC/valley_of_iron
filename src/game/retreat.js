@@ -1,7 +1,8 @@
 // Orders that use no card: marching between strongpoints, and digging in.
 import { CARDS, GUNS } from '../data/cards.js';
 import { charge, power, hit, lose, capture, ready, strike, sweep } from './combat.js';
-import { RULES, POINTS, ARMOUR } from '../data/strongpoints.js';
+import { RULES, POINTS, ARMOUR, GAMBLE } from '../data/strongpoints.js';
+import { spend, hasGambled } from './gamble.js';
 import { pointInfo, isOpen, other, serve, freshLoss } from './state.js';
 import { log } from './logger.js';
 
@@ -24,14 +25,23 @@ export function moveOptions(state, p, side, index) {
   const unit = p[side][index];
   if (state.over || !unit || unit.entered === state.turn || unit.moved === state.turn || unit.stun === state.turn) return [];
   if (state[POOL[side]] < moveCost(p, side, unit).cost) return [];
-  return neighbours(p.id).map(id => state.points.find(x => x.id === id))
-    .filter(to => to[side].length < 3 && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
+  return reach(state, p, side);
+}
+const reach = (state, p, side) => neighbours(p.id).map(id => state.points.find(x => x.id === id))
+  .filter(to => to[side].length < 3 && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
+
+// A forced march is free and open to men who have already moved, at the risk of stragglers.
+export function forceOptions(state, p, side, index) {
+  const unit = p[side][index];
+  if (state.over || !unit || hasGambled(state, side) || unit.entered === state.turn || unit.stun === state.turn) return [];
+  return reach(state, p, side);
 }
 
-export function march(state, p, side, index, toId) {
-  const to = moveOptions(state, p, side, index).find(x => x.id === toId);
+export function march(state, p, side, index, toId, forced = false, roll = Math.random()) {
+  const to = (forced ? forceOptions : moveOptions)(state, p, side, index).find(x => x.id === toId);
   if (!to) return 'That unit cannot march there.';
-  const { engaged, cost, loss } = moveCost(p, side, p[side][index]);
+  const { engaged, cost: price, loss } = moveCost(p, side, p[side][index]);
+  const cost = forced ? 0 : price;
   const [unit] = p[side].splice(index, 1);
   serve(state, p, unit);
   unit.moved = state.turn;
@@ -43,11 +53,14 @@ export function march(state, p, side, index, toId) {
     if (side === 'F') state.retreats = (state.retreats || 0) + 1;
   }
   state[POOL[side]] -= cost;
+  const straggled = forced && roll < GAMBLE.march.stragglers;
+  if (forced) spend(state, side);
+  if (straggled) unit.hp = Math.max(1, unit.hp - GAMBLE.march.damage);
   to[side].push(unit);
   serve(state, to, unit);
   if (to.claim && to.claim.side !== side) to.claim = null;
   const label = unit.hidden && state.me !== side ? 'A face-down unit' : CARDS[unit.id].name;
-  log(state, `${WHO[side]} orders`, `${label} ${engaged ? 'falls back' : 'marches'} from ${pointInfo(p.id).name} to ${pointInfo(to.id).name} (cost ${cost}${engaged ? `, ${unit.hp}/${unit.maxHp} HP` : ''}).`,
+  log(state, `${WHO[side]} orders`, `${label} ${forced ? 'force-marches' : engaged ? 'falls back' : 'marches'} from ${pointInfo(p.id).name} to ${pointInfo(to.id).name} (cost ${cost}${engaged || straggled ? `, ${unit.hp}/${unit.maxHp} HP` : ''}).${straggled ? ' Stragglers are lost on the way.' : ''}`,
     { point: to.id, from: p.id, fx: 'march', move: side });
   const flare = to.traps.indexOf('trap');
   if (side === 'V' && flare >= 0) {
@@ -192,6 +205,15 @@ export function aiMarch(state, side, plan) {
     if (state[POOL[side]] - moveCost(best.p, side, best.p[side][best.index]).cost < (side === 'F' ? 1 : 0)) return;
     march(state, best.p, side, best.index, best.to.id);
   }
+}
+
+// A march worth making that only a forced one can manage.
+export function aiForce(state, side, plan) {
+  const options = state.points.flatMap(p => p[side].flatMap((u, index) => (moveOptions(state, p, side, index).length ? []
+    : forceOptions(state, p, side, index).map(to => ({ p, to, u, index })))))
+    .map(m => ({ ...m, score: side === 'F' ? frenchMoveScore(state, m) : vietMoveScore(state, plan, m) }))
+    .sort((a, b) => b.score - a.score);
+  if (options[0]?.score >= 7) march(state, options[0].p, side, options[0].index, options[0].to.id, true);
 }
 
 export function aiDig(state) {

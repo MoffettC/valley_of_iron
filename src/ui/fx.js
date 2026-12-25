@@ -34,5 +34,6 @@ export function effects(map, entry) {
   else if (DRAW[fx]) add(lane, `fx-${fx}`, DRAW[fx]());
   if (n !== undefined && unit) add(lane, 'fx-num', `<b>−${n}</b> ${unit}`);
   // Centre it in the space between the header and the playback pop-up.
-  reveal(lane, document.getElementById('hud').offsetHeight, innerHeight - document.getElementById('banner').offsetHeight - 16);
+  // With a card shown in the middle, the strongpoint is brought in to the right of it.
+  reveal(lane, document.getElementById('hud').offsetHeight, innerHeight - document.getElementById('banner').offsetHeight - 16, document.querySelector('.spotlight') || entry.data.card || entry.data.by || entry.data.target ? 0.76 : 0.5);
 }

@@ -1,16 +1,19 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
 import { CARDS, GUNS } from '../data/cards.js';
-import { POINTS, RULES, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
+import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
-import { moveOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
+import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
+import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
 import { links } from './links.js';
 import { show } from './view.js';
 import { hills } from './hills.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
+import { scars } from './scars.js';
+import { spotlight, clearSpotlight } from './spotlight.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
@@ -75,6 +78,22 @@ function aimPicker(app, p) {
     + `<small class="aim-note">${aim === 'trenches' ? 'Break trenches. French fire back 1 less.' : 'Hit the units. Trench buffs stay.'}</small>`;
 }
 
+// The gambles open to the player at this strongpoint, and any already laid on it.
+function gambles(app, p) {
+  const s = app.state, me = s.me;
+  const bet = (kind, label) => `<button class="dig gamble" data-gamble="${kind}" title="Gamble, one a turn. ${ODDS[kind](s)}">🎲 ${label}</button>`;
+  return (canBarrage(s, p, me) ? bet('barrage', `Massed barrage (${GAMBLE.barrage.cost} ${me === 'F' ? 'Ammo' : 'supply'})`) : '')
+    + (me === 'F' && canHold(s, p) ? bet('hold', 'Hold fire') : '')
+    + (me === 'V' && canNight(s, p) ? bet('night', `Night assault (${GAMBLE.night.cost} supply)`) : '')
+    + (me === 'V' && canRush(s, p) ? bet('rush', `Rush the saps (${GAMBLE.rush.cost} supply)`) : '');
+}
+// Shown on the card while the gamble is waiting to be settled.
+function wagers(s, p) {
+  return (p.held === s.turn && s.me === 'F' ? '<div class="spotted">🎲 Holding fire: none this turn, double next turn</div>' : '')
+    + (p.held === s.turn - 1 && p.owner === 'F' ? '<div class="spotted">🎲 Held volley ready: French fire ×2 this turn</div>' : '')
+    + (p.night === s.turn ? '<div class="spotted">🎲 Night assault ordered</div>' : '');
+}
+
 function lane(app, p, points) {
   const info = POINTS.find(i => i.id === p.id);
   const held = p.owner === 'F';
@@ -85,11 +104,13 @@ function lane(app, p, points) {
   const acting = focused ? entries[app.replay].text : '';
   const live = app.replay === null && app.selected === null;
   const units = side => p[side].map((u, i) => unit(app, u, i, acting,
-    live && side === me && moveOptions(app.state, p, side, i).length ? p.id : false));
+    live && side === me && (moveOptions(app.state, p, side, i).length || forceOptions(app.state, p, side, i).length) ? p.id : false));
   // With a unit ordered to march, the places it can reach are picked out.
   const marching = app.moving && app.replay === null ? app.point(app.moving.id) : null;
   const walker = marching && marching[me][app.moving.index];
-  const reach = marching && moveOptions(app.state, marching, me, app.moving.index).some(x => x.id === p.id);
+  const normal = marching && moveOptions(app.state, marching, me, app.moving.index).some(x => x.id === p.id);
+  const forced = marching && forceOptions(app.state, marching, me, app.moving.index).some(x => x.id === p.id);
+  const reach = normal || forced;
   const traps = side => p.traps.filter(t => CARDS[t].side === side).map(t => trapCard(app, t)).join('');
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
   const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
@@ -108,6 +129,7 @@ function lane(app, p, points) {
       <img class="pointart" src="src/art/point_${p.id}.jpg" alt="" loading="eager">
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, access, p)}</div>
+      ${app.replay === null ? wagers(app.state, p) : ''}
       ${p.spotter ? '<div class="spotted">✈ Spotter Planes: the next enemy shelling misses</div>' : ''}
       <div class="trench" data-trench>
         <div class="works">
@@ -124,9 +146,13 @@ function lane(app, p, points) {
         ? `<button class="dig strike" data-counter title="Infantry from neighbouring strongpoints go in. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
       ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
         ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
-      ${reach ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker).engaged
+      ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker).engaged
         ? `, ${moveCost(marching, me, walker).loss} HP, and it cannot fight this turn (leaving a fight)` : ''}</div>` : ''}
+      ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
+      ${live ? gambles(app, p) : ''}
       ${aimPicker(app, p)}
+      ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Special condition: cut off. No units can march in or out, and if it is lost it can never be retaken.'
+        : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
     </div>
@@ -138,6 +164,9 @@ function lane(app, p, points) {
     if (e.target.closest('[data-dig]')) return app.dig(p.id);
     if (e.target.closest('[data-counter]')) return app.counter(p.id);
     if (e.target.closest('[data-extend]')) return app.sapOrder(p.id);
+    if (e.target.closest('[data-force]')) return app.forceMarch(p.id);
+    const bet = e.target.closest('[data-gamble]');
+    if (bet) return app.gamble(bet.dataset.gamble, p.id);
     const move = e.target.closest('[data-move]');
     if (move) return app.pickUp(p.id, Number(move.closest('[data-unit]').dataset.index));
     const front = e.target.closest('[data-front]');
@@ -208,5 +237,12 @@ export function renderBoard(app) {
   show(map, weather, sky);
   hills(map);
   links(map, points);
-  if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
+  const upto = app.replay ?? entries.length - 1;
+  scars(map, entries, upto, Math.min(1, ((entries[upto]?.turn || 1) - 1) / (RULES.turns - 1)));
+  if (app.replay === null) return clearSpotlight();
+  queueMicrotask(() => {
+    const entry = entries[app.replay ?? 0];
+    effects(map, entry);
+    if (app.spotlight) spotlight(entry, app.state.me, map); else clearSpotlight();
+  });
 }

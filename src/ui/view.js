@@ -163,13 +163,13 @@ export function show(map, overlay, sky) {
 }
 
 // Brings a strongpoint to the middle of the part of the window that can be seen.
-export function reveal(lane, top, bottom) {
+export function reveal(lane, top, bottom, across = 0.5) {
   const view = lane.closest('.viewport');
   if (view) {
     scrollBy(0, view.getBoundingClientRect().top - top - 4);
     const frame = view.getBoundingClientRect(), box = lane.getBoundingClientRect();
     const height = Math.min(frame.bottom, bottom) - Math.max(frame.top, top);
-    view.scrollBy(box.left + box.width / 2 - (frame.left + view.clientWidth / 2),
+    view.scrollBy(box.left + box.width / 2 - (frame.left + view.clientWidth * across),
       box.top - Math.max(frame.top, top) - Math.max(4, (height - box.height) / 2));
   }
   // On narrow screens the map is a plain column and the page itself scrolls.

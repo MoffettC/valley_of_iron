@@ -1,6 +1,6 @@
 // What every card does when it is played.
 import { CARDS, RANGED, GUNS } from '../data/cards.js';
-import { RULES } from '../data/strongpoints.js';
+import { RULES, CUT_OFF } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost } from './state.js';
 import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
@@ -31,6 +31,11 @@ export function blocked(state, id, p) {
     return from ? `The Viet Minh are consolidating: this opens on turn ${from}.` : 'Take a neighbouring strongpoint first.';
   }
   if (weatherBlock(state, id)) return weatherBlock(state, id);
+  // French reinforcements drop only onto ground they still hold. Lost points are retaken on foot.
+  if (c.side === 'F' && c.type === 'unit' && p.owner !== 'F') {
+    return CUT_OFF.includes(p.id) ? `${pointInfo(p.id).name} is cut off: once lost it cannot be retaken.`
+      : 'French units can only be placed on strongpoints you hold. March or counter-attack to retake it.';
+  }
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && !ranged && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm', 'strafe', 'b26'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
