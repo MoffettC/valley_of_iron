@@ -62,6 +62,8 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   The hand is hidden during playback.
 - Animations (src/ui/fx.js, prototypes): tracers, assault arrows, bursts, damage numbers, sap digging, flags, parachutes.
   Each log entry carries data.fx and data.point to drive them.
+- Map window (src/ui/view.js): the map is larger than the window. Scroll or drag it; a press that does not move is still a click.
+  Card size slider 60-160% (CSS --card, remembered in the browser). Off on narrow screens, where the map is a plain column.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.
@@ -80,7 +82,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
 - src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history, historian
-- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, report. BoardScene.js is unused.
+- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report. BoardScene.js is unused.
 - src/art: painted card art, one `<card id>.jpg` (512x320) for every card. A new card needs its own file.
 
 ## Balance (checked 2026-12-25, 10 turns)

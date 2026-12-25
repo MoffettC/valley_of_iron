@@ -7,6 +7,7 @@ import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
 import { retreatOptions, canDig } from '../game/retreat.js';
 import { links } from './links.js';
+import { show } from './view.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
 import { forecast } from '../game/preview.js';
@@ -171,9 +172,10 @@ export function renderBoard(app) {
   const points = app.view();
   const [icon, label, effect] = SKY[app.state.weather];
   const map = Object.assign(document.createElement('div'), { className: `map ${app.state.weather.toLowerCase()}`,
-    innerHTML: `${terrain()}<div class="sky" aria-hidden="true"></div><div class="forecast"><span>${icon}</span><div><b>${label}</b><br>${effect}</div></div>` });
+    innerHTML: `${terrain()}<div class="sky" aria-hidden="true"></div>` });
+  const weather = Object.assign(document.createElement('div'), { className: 'forecast', innerHTML: `<span>${icon}</span><div><b>${label}</b><br>${effect}</div>` });
   map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
-  document.getElementById('board').replaceChildren(map);
+  show(map, weather);
   links(map, points);
   if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
 }
