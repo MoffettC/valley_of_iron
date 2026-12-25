@@ -218,3 +218,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:39 · about 4 min
 
 "at 100 zoom level, can you also include hill indicators for the strongpoints at historical locations on background map? will these be covered by the strongpoint cards?"
+
+## 2026-12-25 07:41 · about 3 min
+
+"give an option to make the headerbar smaller with compact version or an expanded version, this allows more map view"
