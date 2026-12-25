@@ -7,6 +7,7 @@ import { aiMarch, aiDig, aiSap, aiCounter, aiForce } from './retreat.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
+import { adapt } from './adapt.js';
 
 const SIDES = {
   F: { label: 'French', pool: 'ammo', plan: frenchPlan, score: frenchScore },
@@ -27,7 +28,8 @@ export function playAI(state, side) {
     let best = null;
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
       if (blocked(state, id, point)) return;
-      const [score, why] = ai.score(state, id, point, plan);
+      const [raw, why] = ai.score(state, id, point, plan);
+      const score = adapt(state, side, id, point, raw);
       const total = score + (countering(state, id, point) ? 3 : 0) + Math.random();
       if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
     }));

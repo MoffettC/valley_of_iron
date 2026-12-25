@@ -34,4 +34,7 @@ function vietGamble(state) {
   if (rush) sapRush(state, rush);
 }
 
-export const aiGamble = (state, side) => (side === 'F' ? frenchGamble : vietGamble)(state);
+// Never quite predictable: now and then a good chance is let pass.
+export const aiGamble = (state, side) => {
+  if (Math.random() < 0.75) (side === 'F' ? frenchGamble : vietGamble)(state);
+};

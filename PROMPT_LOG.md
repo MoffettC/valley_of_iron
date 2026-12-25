@@ -352,3 +352,13 @@ lets rework counter attack mechanic, seems very hard to use and too costly, like
 ## 2026-12-25 11:19 · done with the 11:17 batch
 
 "include gambles in the popup (not mouse hover over, is that the right term?)"
+
+## 2026-12-25 11:43 · about 30 min
+
+"to help viet side more, can we give them lets say, smoke card which allows a buff to attacks (but also allows defenders to retreat better)? maybe allow a card or unit that enable them to stack 4 per strongpoint?"
+
+## 2026-12-25 11:45 · done with the 11:43 batch
+
+"lets do a AI pass too, do we keep logs of the user moves/actions vs the AI? can we update the code to factor this in to future games to improve ai in future matchups? do we keep track of user play styles/ai play styles, and which strats/playstyles have won or lost in logs?
+
+have you read yomi game design? https://www.sirlin.net/articles/designing-yomi"

@@ -1,6 +1,8 @@
 // The end-of-game report: what it cost, when each strongpoint changed hands, and the story of it.
 import { tally, history, dateOf, FATES } from '../game/history.js';
 import { grade } from '../game/state.js';
+import { summarise } from '../game/profile.js';
+import { styleName } from '../game/style.js';
 import { entries } from '../game/logger.js';
 import { RULES } from '../data/strongpoints.js';
 
@@ -36,6 +38,11 @@ export function renderReport(app) {
 
   const days = Math.min(s.turn, RULES.turns);
   sheet.append(el('h2', `${grade(s)} ${s.over} victory`), el('p', `${s.over === WHO[s.me] ? 'You won' : 'You lost'} as the ${WHO[s.me]}. The fighting ran from 13 March to ${dateOf(days)} 1954, over ${days} turns.`));
+  const game = summarise('now', entries);
+  if (game) {
+    const foe = s.me === 'F' ? 'V' : 'F';
+    sheet.append(el('p', `Your style this game: ${styleName(s.me, game.sides[s.me].style)}. The enemy set out to fight as: ${styleName(foe, game.approach)}. See 📒 Record for the running tally.`, 'note'));
+  }
 
   sheet.append(el('h3', 'Strongpoints'), table(['Strongpoint', 'What happened', 'At the end'], t.points.map(p => [
     p.name,
