@@ -434,3 +434,10 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 }
 @media(max-width:760px){.mapwrap{margin:6px 0 10px}.viewport,.hand-hidden .viewport,.replaying .viewport{height:auto;min-height:0}
   .viewport .map,.replaying .viewport .map{min-width:0;padding:10px;gap:22px}.mapbar{display:none}}
+
+/* Open country all round the map, to drag into. */
+.ground{--buffer:calc(280px + 360px * var(--card));width:max-content;min-width:100%;min-height:100%;padding:var(--buffer);overflow:hidden}
+.viewport{background:radial-gradient(ellipse at 50% 45%,#4a5036 0,#343a29 70%,#2c3123)}
+.viewport .map{background:none;overflow:visible;min-width:calc(100vw + 640px * var(--card));margin:0 auto}
+.viewport .terrain{overflow:visible}
+@media(max-width:760px){.ground{width:auto;padding:0;overflow:visible}.viewport{background:none}.viewport .map{min-width:0;overflow:hidden;background:#343a29}}

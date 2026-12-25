@@ -41,7 +41,7 @@ function zoomable() {
 const centre = () => {
   port.scrollLeft = (port.scrollWidth - port.clientWidth) / 2;
   const lane = port.querySelector('.lane');
-  port.scrollTop = lane ? lane.offsetTop - 60 : 0;
+  port.scrollTop = lane ? port.scrollTop + lane.getBoundingClientRect().top - port.getBoundingClientRect().top - 60 : 0;
 };
 
 // Dragging with the mouse moves the map. A short press is still an ordinary click.
@@ -104,7 +104,9 @@ export function show(map, overlay) {
   const first = !wrap?.isConnected;
   if (first) build(board);
   const { scrollLeft, scrollTop } = port;
-  port.replaceChildren(map);
+  const ground = make('div', 'ground');
+  ground.append(map);
+  port.replaceChildren(ground);
   wrap.querySelector(':scope > .forecast')?.remove();
   wrap.append(overlay);
   resize(size);

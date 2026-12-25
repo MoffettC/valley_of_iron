@@ -198,3 +198,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:28 · about 3 min
 
 "make mouse scroll zoom in or out, also card hover over strongpoint for unit card can be reduced in size a bit"
+
+## 2026-12-25 07:30 · about 3 min
+
+"can you add more map background buffer to the edges"
