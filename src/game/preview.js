@@ -2,7 +2,7 @@
 import { CARDS } from '../data/cards.js';
 import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
-import { mortar, frenchAssault, vietAssault, advanceSaps } from './combat.js';
+import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
 import { pointInfo, other } from './state.js';
 
 const summary = p => `${p.owner === 'F' ? 'French' : 'Viet Minh'} control, trenches ${p.hp}, Defences ${p.def}, saps ${p.sap}, units: ${p.F.length} French, ${p.V.length} Viet Minh`;
@@ -52,11 +52,13 @@ export function forecast(state, pointId) {
   const { copy, p } = visibleCopy(state, pointId);
   if (!p.V.length) return '';
   const total = units => units.reduce((n, u) => n + u.hp, 0);
+  const aim = state.me === 'V' ? p.aim : chooseAim(copy, p);
   const before = { f: total(p.F), v: total(p.V), t: p.hp, d: p.def, owner: p.owner };
   dryRun(() => resolve(copy, p));
   if (p.owner !== before.owner) return p.owner === 'V' ? 'Will fall' : 'Will be retaken';
   if (p.claim?.turn === copy.turn) return p.claim.side === 'V' ? 'Left undefended' : 'Left without Viet Minh';
   const parts = [['Defences', before.d - p.def], ['trench', before.t - p.hp], ['French HP', before.f - total(p.F)], ['Viet HP', before.v - total(p.V)]]
     .filter(([, n]) => n > 0).map(([label, n]) => `−${n} ${label}`);
-  return parts.join(', ') || 'No losses';
+  const plan = p.owner === 'F' ? `${aim === 'trenches' ? 'trenches' : 'units'} attacked: ` : '';
+  return plan + (parts.join(', ') || 'no losses');
 }

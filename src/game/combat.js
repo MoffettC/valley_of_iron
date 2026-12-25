@@ -1,12 +1,24 @@
 // Damage, assaults, saps and capture.
 import { CARDS, GUNS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { pointInfo, holds, take } from './state.js';
+import { pointInfo, holds, take, addAmmo } from './state.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
 const power = units => units.reduce((sum, u) => sum + u.atk, 0);
 export const ready = (state, units) => units.filter(u => u.stun !== state.turn);
+// Short of supplies, every French unit fights with 1 less.
+const frenchFire = (state, units) => ready(state, units).reduce((n, u) => n + Math.max(0, u.atk - (state.short ? 1 : 0)), 0);
+
+// A face-down Dummy Tanks card draws the shelling instead.
+export function dummyDraws(state, phase, p) {
+  const i = p.F.findIndex(u => u.id === 'dummy' && u.hidden);
+  if (i < 0) return false;
+  p.F.splice(i, 1);
+  addAmmo(state, 1);
+  log(state, phase, `Dummy Tanks at ${name(p)} draw the enemy fire: the shelling is wasted.`);
+  return true;
+}
 
 export function discardFrench(state, reason) {
   const lost = state.hands.F.at(-1);
@@ -53,12 +65,13 @@ export function absorb(state, phase, p, amount) {
 }
 
 export function barrage(state, phase, p) {
+  if (dummyDraws(state, phase, p)) return;
   const left = absorb(state, phase, p, holds(state, 'beatrice') ? 1 : 2);
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
 
 export function mortar(state, p) {
-  if (p.F.some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars');
+  if (ready(state, p.F).some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars');
 }
 
 // Positive steps push the saps back, negative steps advance them.
@@ -69,7 +82,7 @@ export function pushSaps(state, p, steps) {
   if (p.sap !== before) log(state, 'Sapping', `Saps at ${name(p)}: ${before} to ${p.sap} of ${p.maxSap}.`);
 }
 
-const canTake = u => u.atk > 0 && !GUNS.includes(u.id);
+export const canTake = u => u.atk > 0 && !GUNS.includes(u.id);
 
 // A strongpoint changes hands only after a full turn with no enemy unit on it.
 function contest(state, p, side) {
@@ -94,7 +107,7 @@ function ambush(state, phase, p, attackers) {
     const i = p.F.findIndex(u => u.id === id && u.hidden);
     if (i < 0) continue;
     p.F.splice(i, 1);
-    if (id === 'dummy') state.ammo += 1;
+    if (id === 'dummy') addAmmo(state, 1);
     log(state, phase, `${CARDS[id].name} at ${name(p)}: the assault is wasted.`);
     return true;
   }
@@ -107,12 +120,23 @@ function ambush(state, phase, p, attackers) {
   return true;
 }
 
+const sapBonus = (p, units) => units.reduce((n, u) => n + u.atk + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
+  + (units.length ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
+
+// The computer goes for a unit it can kill, otherwise it strips the trenches that protect them.
+export function chooseAim(state, p) {
+  if (!p.hp || !p.F.length) return 'units';
+  const attack = sapBonus(p, ready(state, p.V).filter(u => !GUNS.includes(u.id))) - p.def;
+  if (attack - 1 >= p.F[0].hp) return 'units';
+  return p.hp >= 3 || (p.F.length >= 2 && attack < 5) ? 'trenches' : 'units';
+}
+
 export function vietAssault(state, p) {
   if (p.owner === 'V') return;
   if (p.F.length || !p.V.some(canTake)) p.claim = null;
   if (!p.V.length) return;
   const phase = 'Viet Minh assault';
-  p.V.filter(u => u.id === 'howitzer').forEach(() => barrage(state, phase, p));
+  ready(state, p.V).filter(u => u.id === 'howitzer').forEach(() => barrage(state, phase, p));
   let attackers = ready(state, p.V).filter(u => !GUNS.includes(u.id) && (u.atk > 0 || u.id === 'paper'));
   if (!attackers.length) return;
   if (!p.F.length) return contest(state, p, 'V');
@@ -126,33 +150,45 @@ export function vietAssault(state, p) {
     if (!attackers.length) return;
   }
 
-  const bonus = u => (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0);
-  const total = units => units.reduce((n, u) => n + u.atk + bonus(u), 0)
-    + (units.length ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 1 : 0) + (p.hp === 0 ? 1 : 0) : 0);
-  let attack = total(attackers);
-  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} attack ${name(p)} with ${attack} damage.`);
+  const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';
+  let attack = sapBonus(p, attackers);
+  log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} attack the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)} with ${attack} damage.`);
+  const fired = attackers;
 
-  const first = p.F.filter(u => u.id === 'bigeard');
+  const first = ready(state, p.F).filter(u => u.id === 'bigeard');
   if (first.length) {
-    hit(state, phase, p, p.V, power(first), 'Bigeard’s opening fire');
-    attack = total(p.V.filter(u => attackers.includes(u)));
+    hit(state, phase, p, p.V, frenchFire(state, first), 'Bigeard’s opening fire');
+    attackers = attackers.filter(u => p.V.includes(u));
+    attack = sapBonus(p, attackers);
   }
-  let reply = power(ready(state, p.F).filter(u => u.id !== 'bigeard'));
-  if (p.id === 'claudine' && reply && holds(state, 'eliane')) reply += 1;
-  if (p.V.some(u => u.id === 'hmg')) reply = Math.ceil(reply / 2);
+  let reply = frenchFire(state, p.F.filter(u => u.id !== 'bigeard'));
+  if (reply) {
+    if (p.hp >= 4) reply += 1;
+    if (p.id === 'claudine' && holds(state, 'eliane')) reply += 1;
+    if (fired.length >= 3) {
+      reply += 1;
+      log(state, phase, `The attackers are bunched together: French fire does 1 more.`);
+    }
+    if (ready(state, p.V).some(u => u.id === 'hmg')) reply = Math.ceil(reply / 2);
+  }
 
-  if (p.V.some(u => u.id === 'rr') && p.def) {
+  if (attackers.some(u => u.id === 'rr') && p.def) {
     p.def -= 1;
     log(state, phase, `Recoilless Rifle wrecks 1 Defence at ${name(p)} (${p.def} left).`);
   }
   attack = absorb(state, phase, p, attack);
-  if (attack && p.hp > 0) {
-    p.hp -= 1;
-    attack -= 1;
-    log(state, phase, `1 damage destroys a French trench at ${name(p)} (${p.hp}/${p.maxHp} left).`);
-    if (p.V.some(u => u.id === 'dac')) discardFrench(state, 'Night Commandos');
+  if (aim === 'trenches' && attack > 0) {
+    const broken = Math.min(p.hp, 2, Math.max(1, Math.floor(attack / 3)));
+    p.hp -= broken;
+    log(state, phase, `The assault wrecks ${broken} French trench${broken > 1 ? 'es' : ''} at ${name(p)} (${p.hp}/${p.maxHp} left).`);
+    if (attackers.some(u => u.id === 'dac')) discardFrench(state, 'Night Commandos');
+  } else if (aim === 'units') {
+    if (attack > 0 && p.hp >= 2) {
+      attack -= 1;
+      log(state, phase, `Trench cover at ${name(p)} stops 1 damage.`);
+    }
+    hit(state, phase, p, p.F, attack, 'The assault');
   }
-  hit(state, phase, p, p.F, attack, 'The assault');
   // Guns stand at the back, so infantry take French fire first.
   hit(state, phase, p, [...p.V].sort((a, b) => GUNS.includes(a.id) - GUNS.includes(b.id)), reply, 'French counter-fire');
   p.V = p.V.filter(u => u.id !== 'paper');
@@ -166,7 +202,7 @@ export function frenchAssault(state, p) {
   const phase = 'French counter-attack';
   if (p.V.length) {
     const reply = power(ready(state, p.V));
-    hit(state, phase, p, p.V, power(ready(state, p.F)), 'The counter-attack');
+    hit(state, phase, p, p.V, frenchFire(state, p.F), 'The counter-attack');
     if (p.V.length) return hit(state, phase, p, p.F, reply, 'Viet Minh defenders');
   }
   if (p.F.length) contest(state, p, 'F');

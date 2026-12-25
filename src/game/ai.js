@@ -28,7 +28,8 @@ export function playAI(state, side) {
     if (!best) break;
     const { id, index, point } = best;
     const card = CARDS[id];
-    const title = take(state, side, index);
+    const tag = take(state, side, index);
+    const title = tag.title;
     state[ai.pool] -= costOf(id, point);
     state.played.push({ turn: state.turn, side, id });
     const secret = card.hidden || card.trap;
@@ -36,7 +37,7 @@ export function playAI(state, side) {
       `${ai.label} play ${secret ? 'a face-down card' : card.name}${!secret && title ? ` (${title})` : ''} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}.`,
       { card: id, plan: plan.name, score: Number(best.total.toFixed(1)), why: best.why });
     report.plays.push(`${secret ? 'a face-down card' : card.name} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}`);
-    resolveCard(state, id, point, title);
+    resolveCard(state, id, point, tag);
   }
   report.held = state.hands[side].length;
 }

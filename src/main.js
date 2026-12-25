@@ -57,6 +57,11 @@ const app = {
 
   point(id) { return this.state.points.find(p => p.id === id); },
 
+  aim(id, value) {
+    this.point(id).aim = value;
+    this.refresh();
+  },
+
   front(id, index) {
     moveToFront(this.state, this.point(id), index);
     save(this.state);

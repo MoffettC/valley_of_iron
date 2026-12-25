@@ -22,7 +22,7 @@ trap|Trip-Flares|T|1|0|0|1|Face-down. Next Viet Minh unit played here: 3 damage 
 phantom|Phantom Sortie|C|1|0|1|2|Face-down. At the next assault here, the strongest Viet Minh unit hesitates and does not attack.
 galard|Geneviève de Galard|A|2|0|0|1|Every French unit here returns to full HP.
 feign|Feigned Retreat|T|2|0|0|1|Face-down. Next assault: French take nothing, attackers take 3.
-scorched|Scorched Earth|A|1|0|0|1|From turn 7: give up a point on 1 HP. +3 Ammo, 3 damage to attackers.`,
+scorched|Scorched Earth|A|1|0|0|1|From turn 7: give up a point with 1 trench or less. +3 Ammo, 3 damage to attackers.`,
   V: `regional|Regional Infantry|U|1|2|2|10|Cheap, massed infantry.
 bodoi|Bo Doi Infantry|U|2|3|3|7|+1 attack once saps reach 3.
 sapper|Sapper Tunnelers|U|1|1|3|3|Saps here advance 2 steps a turn.

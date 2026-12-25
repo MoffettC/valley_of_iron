@@ -1,12 +1,13 @@
 import { CARDS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
-import { FLAVOUR } from '../data/flavour.js';
+import { conditions } from '../game/matchup.js';
+import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
-import { frenchIncome, vietSupply, vietDraw } from '../game/state.js';
+import { airdropSize, upkeep, frenchUnits, vietSupply, vietDraw } from '../game/state.js';
 import { entries } from '../game/logger.js';
-import { cardText, showTip, hideTip } from './tooltip.js';
+import { hideTip } from './tooltip.js';
 import { renderBoard } from './board.js';
-import { pic, ICON } from './art.js';
+import { badged, ICON } from './art.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -18,11 +19,13 @@ function renderHud(app) {
   document.getElementById('hud').replaceChildren(
     el('h2', '', me === 'F' ? 'French' : 'Viet Minh'),
     item(`Turn ${Math.min(s.turn, RULES.turns)}/${RULES.turns}`),
-    item(me === 'F' ? `Ammo ${s.ammo} (+${frenchIncome(next)} next turn)` : `Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
+    item(me === 'F' ? `Ammo ${s.ammo}/${RULES.ammoCap} · next drop about +${airdropSize(s, next).total} · rations ${upkeep(s) ? `-${upkeep(s)}` : 'free'} (${frenchUnits(s)} units, ${RULES.freeUnits} free)${s.short ? ' · SHORT: -1 attack' : ''}` : `Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
     item(`Weather: ${s.weather}`),
     item(`Viet Minh hold ${taken} (need Claudine + ${RULES.othersWithClaudine})`),
     item(`Next draw: French 1, Viet Minh ${vietDraw(next)}`),
     item(`Enemy plan: ${s.aiPlan || 'unknown'}`),
+    ...s.points.filter(p => p.claim).map(p => el('b', 'warning',
+      `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`)),
     button(app.replay === null ? 'End turn' : 'Back to live game', () => (app.replay === null ? app.endTurn() : app.showEntry(null))),
     button('New game: French', () => app.newGame('F')),
     button('New game: Viet Minh', () => app.newGame('V')),
@@ -33,18 +36,29 @@ function renderHud(app) {
       : 'Counters: Assault ▸ Deception ▸ Artillery ▸ Fortify ▸ Assault. Play a card that beats the enemy front unit, once a turn.';
 }
 
+// The hand is docked to the bottom of the window so it is in reach from anywhere on the map.
+function dockToggle(app) {
+  const button = document.getElementById('hand-toggle');
+  const s = app.state;
+  button.textContent = `${document.body.classList.contains('hand-hidden') ? '▲ Show' : '▼ Hide'} hand (${s.hands[s.me].length})`;
+  button.onclick = () => { document.body.classList.toggle('hand-hidden'); dockToggle(app); };
+}
+
 function renderHand(app) {
+  dockToggle(app);
   const s = app.state;
   const funds = s.me === 'F' ? s.ammo : s.supply;
   document.getElementById('hand').replaceChildren(...s.hands[s.me].map((id, i) => {
     const c = CARDS[id];
     const card = el('button', `c ${c.type} ${app.selected === i ? 'sel' : ''} ${funds < c.cost ? 'no' : ''}`);
     card.classList.add(s.me);
-    card.innerHTML = `<em class="pip" aria-hidden="true">${c.cost}</em>${pic(id, s.me)}<b>${c.name}</b><span class="unitno">${s.names[s.me][i] || ''}</span><span class="badge">${c.type === 'unit' ? (c.hidden ? '⚔ Face-down unit' : '⚔ Unit') : (c.trap ? '★ Face-down trap' : '★ Action')} · ${doctrine(id)}, `
-      + `cost ${c.cost}${c.type === 'unit' ? `, ${c.atk}/${c.hp}` : ''}</span><span>${c.text || ''}</span><i class="quote">${FLAVOUR[id] || ''}</i>`;
+    const tag = s.names[s.me][i];
+    const notes = [`${doctrine(id)} beats ${BEATS[doctrine(id)]}`, ...conditions(s, id)];
+    card.innerHTML = `<em class="pip" title="Cost">${c.cost}</em>${badged(id, s.me, c.type === 'unit' ? c : null)}<b>${c.name}</b><span class="unitno">${tag.title}</span>`
+      + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
+      + `<span>${c.text || ''}</span><span class="notes">${notes.join('<br>')}</span><i class="quote">${tag.quote}</i>`;
     card.onclick = () => app.select(i);
-    card.onmousemove = e => showTip(cardText(id, s, s.names[s.me][i]), e);
-    card.onmouseleave = hideTip;
+    card.onmouseenter = hideTip;
     return card;
   }));
 }

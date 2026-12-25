@@ -10,7 +10,7 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 5, sap: 6, def: 3, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 5, def: 2, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4 };
+export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5 };
 // Minor effects, active only while the French hold the strongpoint.
 export const PERKS = {
   huguette: 'Airstrip: Airlift gives 1 more Ammo.',
@@ -29,3 +29,14 @@ export const STORIES = {
   eliane: 'The hills east of the river. Éliane 2 was fought over for weeks until a mine blew its summit apart on 6 May. The crater is still there.',
   isabelle: 'Six kilometres south, with its own guns and a reserve airstrip. Cut off from late March, it ran short of water and shells and held until 7 May.',
 };
+// Numbered positions that made up each strongpoint.
+export const POSITIONS = {
+  gabrielle: 'one long hill', annemarie: '1–4', beatrice: '1–3', huguette: '1–7',
+  dominique: '1–5', claudine: '1–5', eliane: '1–4, 10–12', isabelle: '1–5',
+};
+// What standing French trenches give the units in them.
+export const TRENCH_BUFFS = [
+  { need: 2, name: 'Cover', text: 'assaults on your units do 1 less damage' },
+  { need: 4, name: 'Fire steps', text: 'French fire back with 1 more' },
+  { need: 5, name: 'Dugouts', text: 'French here heal 1 each turn' },
+];

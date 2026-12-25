@@ -1,12 +1,12 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
 import { CARDS } from '../data/cards.js';
-import { POINTS, RULES, PERKS, STORIES } from '../data/strongpoints.js';
+import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
-import { FLAVOUR } from '../data/flavour.js';
+import { canTake } from '../game/combat.js';
 import { blocked, countering } from '../game/effects.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
-import { pic } from './art.js';
+import { badged } from './art.js';
 import { unitText, showTip, hideTip } from './tooltip.js';
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
@@ -15,17 +15,17 @@ function unit(app, u, index, acting) {
   const c = CARDS[u.id], me = app.state.me, unknown = u.hidden && c.side !== me;
   const live = app.replay === null && !app.state.over;
   const moving = acting && !unknown && acting.includes(c.name);
-  return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${pic(unknown ? null : u.id, c.side)}`
+  return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
-      : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small><br>ATK ${u.atk} · HP ${u.hp}/${u.maxHp}${u.hidden ? ' · face-down' : ''}${u.stun === app.state.turn ? ' · pinned' : ''}`
-      + (c.text ? `<small class="ability">${c.text}</small>` : '') + (FLAVOUR[u.id] ? `<i class="quote">${FLAVOUR[u.id]}</i>` : ''))
+      : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.stun === app.state.turn ? ' · pinned' : ''}`
+      + (c.text ? `<small class="ability">${c.text}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
     + '</div>';
 }
 
 function trapCard(app, id) {
   const side = CARDS[id].side, mine = side === app.state.me;
-  return `<div class="u ${side}">${pic(mine ? id : null, side)}<b>${mine ? `${CARDS[id].name} (face-down)` : 'Face-down card'}</b></div>`;
+  return `<div class="u ${side}">${badged(mine ? id : null, side)}<b>${mine ? `${CARDS[id].name} (face-down)` : 'Face-down card'}</b></div>`;
 }
 
 const isClosed = (info, points) => info.after.length > 0 && !info.after.some(id => points.find(p => p.id === id).owner === 'V');
@@ -42,6 +42,21 @@ function role(info, points, p) {
   return `${title} · <b class="tag shut">🔒 Closed until ${needs}</b>`;
 }
 
+// What standing trenches are giving the French here, lit when active.
+const buffs = p => TRENCH_BUFFS.filter(b => p.maxHp >= b.need)
+  .map(b => {
+    const on = p.hp >= b.need && p.owner === 'F';
+    return `<span class="buff ${on ? 'on' : ''}">${on ? `✓ ${b.name}: ${b.text}` : `○ ${b.name} (needs ${b.need} trenches): off`}</span>`;
+  }).join('');
+
+// Shown to a Viet Minh player: what this strongpoint's assault goes for.
+function aimPicker(app, p) {
+  if (app.state.me !== 'V' || app.replay !== null || app.state.over || p.owner !== 'F' || !p.V.some(canTake)) return '';
+  const aim = p.aim === 'trenches' && p.hp ? 'trenches' : 'units';
+  const option = (id, label, off) => `<button data-aim="${id}" class="${aim === id ? 'on' : ''}" ${off ? 'disabled' : ''}>${label}</button>`;
+  return `<div class="aim">Assault: ${option('units', 'Defenders')}${option('trenches', 'Trenches', !p.hp)}</div>`;
+}
+
 function lane(app, p, points) {
   const info = POINTS.find(i => i.id === p.id);
   const held = p.owner === 'F';
@@ -55,23 +70,30 @@ function lane(app, p, points) {
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
   const node = document.createElement('div');
   node.dataset.point = p.id;
-  node.className = `lane ${held ? (isClosed(info, points) ? 'closed' : 'threat') : 'fall'} ${playable ? 'ok' : ''} ${focused ? 'hit' : ''}`;
+  const warning = !p.claim ? '' : p.claim.side === 'V'
+    ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
+  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (isClosed(info, points) ? 'closed' : 'threat') : 'fall'} ${playable ? 'ok' : ''} ${focused ? 'hit' : ''}`;
   node.innerHTML = `
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
+      ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
       <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap}</small>
       <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
-      <h2>${EMBLEM[p.id]}${info.name}</h2>
+      <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, points, p)}</div>
       <p class="story">${STORIES[p.id]}</p>
       <small class="bar-label">French trenches ${p.hp}/${p.maxHp} · 🛡 Defences ${p.def}/${RULES.maxDef}</small>
       <div class="tr">${segments(p.maxHp, p.hp, 'F')}</div>
+      <div class="buffs">${buffs(p)}</div>
+      ${aimPicker(app, p)}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
     </div>
     <div class="bot"><div class="slots">${units('F').join('')}${traps('F')}</div></div>`;
 
   node.onclick = e => {
+    const aim = e.target.closest('[data-aim]');
+    if (aim) return app.aim(p.id, aim.dataset.aim);
     const front = e.target.closest('[data-front]');
     if (front) return app.front(p.id, Number(front.closest('[data-unit]').dataset.index));
     app.clickPoint(p.id);

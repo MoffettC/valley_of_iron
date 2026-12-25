@@ -2,8 +2,8 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
-import { draw, makeUnit, pointInfo, isOpen, other, holds } from './state.js';
-import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench } from './combat.js';
+import { draw, makeUnit, pointInfo, isOpen, other, holds, addAmmo } from './state.js';
+import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready } from './combat.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -23,7 +23,11 @@ export function blocked(state, id, p) {
   if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
-  if (id === 'scorched' && (state.turn < 7 || p.hp > 1)) return 'Only from turn 7, on a point with 1 HP or less.';
+  if (id === 'wire' && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
+  if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
+  if (['barrage', 'katyusha'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
+  if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
+  if (id === 'scorched' && (state.turn < 7 || p.hp > 1)) return 'Only from turn 7, on a point with 1 trench or less.';
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
   if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
   if (id === 'leaflet' && p.def > 0 && !p.F.some(u => u.hp < u.maxHp)) return 'The French there are not shaken.';
@@ -60,7 +64,7 @@ const actions = {
   wire: (state, p) => { p.def = Math.min(RULES.maxDef, p.def + 3); },
   triage: (state, p) => p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
   galard: (state, p) => p.F.forEach(u => { u.hp = u.maxHp; }),
-  airdrop(state, p) { state.ammo += 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0); p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
+  airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0)); p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
   counterbty(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
     const target = [...p.V].sort((a, b) => b.atk - a.atk)[0];
@@ -80,7 +84,7 @@ const actions = {
       log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`);
       return sweep(state, p, 'F', 2, 'The collapse');
     }
-    hit(state, 'Card effects', p, p.V, p.F.reduce((n, u) => n + u.atk, 0), 'The sortie');
+    hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + Math.max(0, u.atk - (state.short ? 1 : 0)), 0), 'The sortie');
     pushSaps(state, p, 2);
   },
   flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },
@@ -89,11 +93,12 @@ const actions = {
     p.owner = 'V';
     p.claim = null;
     p.F = [];
-    state.ammo += 3;
+    addAmmo(state, 3);
     sweep(state, p, 'V', 3, 'Scorched Earth');
   },
   barrage: (state, p) => barrage(state, 'Card effects', p),
   katyusha(state, p) {
+    if (dummyDraws(state, 'Card effects', p)) return;
     p.def = Math.max(0, p.def - 2);
     sweep(state, p, 'F', 2, 'Katyusha');
   },
@@ -150,22 +155,22 @@ function counter(state, id, p) {
   cleanUp(p);
 }
 
-export function resolveCard(state, id, p, title) {
+export function resolveCard(state, id, p, tag) {
   spring(state, id, p);
   const bonus = countering(state, id, p);
   const before = snapshot(state, p);
-  apply(state, id, p, title);
+  apply(state, id, p, tag);
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
   if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`);
   if (bonus) counter(state, id, p);
 }
-function apply(state, id, p, title) {
+function apply(state, id, p, tag) {
   const c = CARDS[id];
   if (c.trap) p.traps.push(id);
   else if (c.type === 'action') actions[id]?.(state, p);
   else {
-    const unit = makeUnit(id, title);
+    const unit = makeUnit(id, tag);
     if (id === 'paper') p.V.unshift(unit); else p[c.side].push(unit);
     if (p.claim && p.claim.side !== c.side) p.claim = null;
     arrive[id]?.(state, p);
