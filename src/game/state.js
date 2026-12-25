@@ -1,6 +1,6 @@
-import { UNITS } from '../data/flavour.js';
+import { UNITS, QUOTES, FLAVOUR } from '../data/flavour.js';
 import { CARDS, DECKS, EARLY } from '../data/cards.js';
-import { POINTS } from '../data/strongpoints.js';
+import { POINTS, RULES } from '../data/strongpoints.js';
 
 function buildDeck(list) {
   // Shuffled. Early units are weighted towards the end, which is drawn first.
@@ -12,10 +12,10 @@ export function draw(state, side, n) {
   while (n-- > 0 && state.decks[side].length && state.hands[side].length < 10) {
     const id = state.decks[side].pop();
     state.hands[side].push(id);
-    // names[side] runs parallel to hands[side]: the formation on each copy.
+    // names[side] runs parallel to hands[side]: the formation and quote on each copy.
     const copy = state.drawn[id] || 0;
     state.drawn[id] = copy + 1;
-    state.names[side].push(UNITS[id]?.[copy] || '');
+    state.names[side].push({ title: UNITS[id]?.[copy] || '', quote: QUOTES[id]?.[copy] || FLAVOUR[id] || '' });
   }
 }
 
@@ -40,7 +40,7 @@ export function newState(me = 'F') {
   return state;
 }
 
-export const makeUnit = (id, title = '') => ({ id, title, atk: CARDS[id].atk, hp: CARDS[id].hp, maxHp: CARDS[id].hp, hidden: CARDS[id].hidden });
+export const makeUnit = (id, tag = {}) => ({ id, title: tag.title || '', quote: tag.quote || '', atk: CARDS[id].atk, hp: CARDS[id].hp, maxHp: CARDS[id].hp, hidden: CARDS[id].hidden });
 export const pointInfo = id => POINTS.find(p => p.id === id);
 export const holds = (state, id) => state.points.find(p => p.id === id).owner === 'F';
 export const isOpen = (state, id) => {
@@ -52,6 +52,15 @@ export const rollWeather = () => {
   const r = Math.random();
   return r < 0.5 ? 'Clear' : r < 0.75 ? 'Monsoon' : 'Fog';
 };
-export const frenchIncome = turn => (turn < 5 ? 3 : turn < 9 ? 2 : 1);
+// French supplies come by air, and dwindle as the camp shrinks.
+export function airdropSize(state, turn, weather = 'Clear') {
+  const parts = [['drop', turn < 4 ? 3 : turn < 7 ? 2 : 1]];
+  if (state.points.filter(p => p.owner === 'V').length >= 3) parts.push(['drop zone shrinking', -1]);
+  if (weather === 'Monsoon') parts.push(['monsoon', -1]);
+  return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };
+}
+export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
+export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);
+export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
 export const vietSupply = turn => Math.min(9, 4 + Math.floor(turn / 2));
 export const vietDraw = () => 4;

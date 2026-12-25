@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { draw, pointInfo, frenchIncome, vietSupply, vietDraw, other, rollWeather, isOpen, take } from './state.js';
+import { draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, isOpen, take } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
@@ -16,11 +16,12 @@ export function playCard(state, index, point) {
   const reason = blocked(state, id, point);
   if (reason) return reason;
   const cost = costOf(id, point);
-  const title = take(state, side, index);
+  const tag = take(state, side, index);
+  const title = tag.title;
   state[side === 'F' ? 'ammo' : 'supply'] -= cost;
   state.played.push({ turn: state.turn, side, id });
   log(state, `${LABEL[side]} cards`, `${LABEL[side]} play ${CARDS[id].name}${title ? ` (${title})` : ''} at ${pointInfo(point.id).name} (cost ${cost}).`, { card: id });
-  resolveCard(state, id, point, title);
+  resolveCard(state, id, point, tag);
   return '';
 }
 
@@ -47,6 +48,18 @@ function explain(state) {
   const held = state.points.filter(p => p.owner === 'V').map(p => pointInfo(p.id).name).join(', ') || 'none';
   log(state, 'Enemy reasoning', `${r.side} plan was ${r.plan} because ${r.why}. ${played} Cards kept back: ${r.held}. Strongpoints held by the Viet Minh after the turn: ${held}.`, r);
   state.aiReport = null;
+}
+
+// The air drop arrives, then the men in the line are fed. Too many of them and the stocks run out.
+function supplyFrench(state) {
+  const drop = airdropSize(state, state.turn, state.weather);
+  addAmmo(state, drop.total);
+  const need = upkeep(state);
+  state.short = need > state.ammo;
+  addAmmo(state, -need);
+  log(state, 'Supply', `Air drop: +${drop.total} Ammo (${drop.parts.map(([l, n]) => `${l} ${n > 0 ? '+' : ''}${n}`).join(', ')}).`
+    + (need ? ` Rations for units beyond the first ${RULES.freeUnits}: -${need}.` : '')
+    + (state.short ? ' Supplies have run out: French units fight with 1 less attack this turn.' : ` Stock ${state.ammo}/${RULES.ammoCap}.`));
 }
 
 // The French act first each turn, the Viet Minh second.
@@ -77,9 +90,9 @@ function vietPhase(state) {
   if (state.over) return;
   state.turn += 1;
   if (state.turn > RULES.turns) return checkWinner(state);
-  state.ammo += frenchIncome(state.turn);
   state.supply = vietSupply(state.turn);
   state.weather = rollWeather();
+  supplyFrench(state);
   draw(state, 'F', 1);
   draw(state, 'V', vietDraw(state.turn));
   state.points.forEach(p => {
@@ -87,7 +100,12 @@ function vietPhase(state) {
     p.def += 1;
     log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`);
   });
-  log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French gain ${frenchIncome(state.turn)} Ammo and draw 1. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
+  state.points.forEach(p => {
+    if (p.owner !== 'F' || p.hp < 5 || !p.F.some(u => u.hp < u.maxHp)) return;
+    p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
+    log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`);
+  });
+  log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French draw 1. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
 }
 
 function enemyOpening(state) {

@@ -14,13 +14,17 @@
 <details id="rules"><summary>How a fight works</summary><ol>
 <li>French mortars fire, then French units on captured points counter-attack.</li>
 <li>Howitzers shell the point before the assault.</li>
-<li>Viet Minh attack is added together. Defences block it first and are used up.</li>
-<li>1 damage left over destroys a trench. The rest hits French units, front one first.</li>
-<li>French fire back at the same time (Bigeard’s Battalion fires first). Infantry are hit before guns.</li>
-<li>A point left with no defenders changes hands a full turn later, unless someone returns. Saps then advance where Viet Minh units stand.</li>
+<li>The Viet Minh attack is added together and aimed at either the defenders or the trenches. Defences block it first and are used up.</li>
+<li>Attacking trenches: every 3 damage wrecks one (at least 1, at most 2 per assault). Defenders are not hit. With no trenches left, the assault gets +1.</li>
+<li>Attacking defenders: front one first. The sap track adds +1 at 3 saps and +2 more when full.</li>
+<li>Standing trenches also help the French: at 2 they stop 1 damage to the defenders, at 4 the French fire back with 1 more, at 5 they heal 1 each turn.</li>
+<li>French fire back at the same time (Bigeard’s Battalion fires first). 3 attackers are bunched and take 1 more.</li>
+<li>A point left with no defenders, with Viet Minh infantry on it, changes hands a full turn later unless someone returns.</li>
+<li>French supplies come by air and shrink over time. Each unit beyond 5 costs 1 Ammo a turn. Stocks cap at 12.</li>
 </ol></details>
 <main id="board"></main>
-<div class="scroll"><section id="hand"></section></div>
+<button id="hand-toggle" type="button"></button>
+<section id="hand" aria-label="Your hand"></section>
 <h2>Action log</h2>
 <div id="save-status">Logs save to src/logs</div>
 <div id="log"></div>

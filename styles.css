@@ -112,3 +112,39 @@ img.art{aspect-ratio:8/5;object-fit:cover}
 .ability{opacity:.9}
 .perk.off{opacity:.5}
 .tag.claim{color:var(--hi)}
+body{padding-bottom:190px}
+.pic{position:relative;flex:0 0 auto}
+.ic{position:absolute;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:3px 5px;border-radius:9px;background:#14170fe6;color:#fff;border:1px solid #ffffff55}
+.ic.kind{top:3px;left:3px}
+.ic.atk{bottom:5px;left:3px;background:#8a3520f0}
+.ic.hp{bottom:5px;right:3px;background:#2f5a38f0}
+#hand-toggle{position:fixed;right:12px;bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:12}
+#hand{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:170px;display:flex;justify-content:center;align-items:flex-start;gap:6px;padding:6px 8px 0;z-index:11;background:linear-gradient(#0000,#000a 30%)}
+#hand .c{flex:0 1 160px;min-width:0;height:370px;overflow:hidden;font-size:14px;transition:transform .15s,flex-basis .15s}
+#hand .c:hover,#hand .c:focus-visible{transform:translateY(-206px);flex-basis:210px;flex-shrink:0;z-index:2}
+#hand .c.sel{transform:translateY(-24px)}
+#hand .c.sel:hover{transform:translateY(-206px)}
+#hand .c .pip{z-index:1}
+#hand .c .art{max-height:96px}
+.notes{font-size:12px;margin-top:4px;opacity:.85}
+.c .notes br{display:inline}
+.hand-hidden #hand{display:none}
+.hand-hidden #hand-toggle{bottom:8px}
+.hand-hidden{padding-bottom:60px}
+#banner{bottom:214px}
+.hand-hidden #banner{bottom:48px}
+.posn{font:600 14px 'Barlow Condensed',sans-serif;opacity:.7}
+.buffs{display:flex;flex-direction:column;font-size:12px;margin-top:2px}
+.buff{opacity:.5}
+.buff.on{opacity:1;color:#a9cdee}
+.aim{display:flex;gap:4px;align-items:center;margin-top:5px;font-weight:600}
+.aim button{background:#0006;color:var(--ink);border:1px solid #ffffff40;padding:2px 9px;font-size:14px}
+.aim button.on{background:var(--v);border-color:#fff}
+.aim button:disabled{opacity:.4;cursor:default}
+.lane.warn{border:3px solid var(--hi);animation:alarm 1.4s ease-in-out infinite}
+@keyframes alarm{50%{box-shadow:0 0 18px 3px var(--hi)}}
+@media(prefers-reduced-motion:reduce){.lane.warn{animation:none}}
+.alert{background:var(--hi);color:var(--cink);font-weight:700;padding:4px 8px;margin:2px 0 4px;border-radius:3px}
+#hud .warning{background:var(--hi);color:var(--cink);padding:2px 8px;border-radius:3px}
+@media(max-width:760px){#hud{font-size:14px;gap:2px 10px;padding-block:4px}#hud button{padding:2px 8px;font-size:13px}#hand .c{overflow-y:auto}}
+@media(max-width:760px){#hand{justify-content:flex-start;overflow-x:auto}#hand .c{flex:0 0 132px;height:164px}#hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:none;flex-basis:132px}#hand .c.sel{transform:none}}
