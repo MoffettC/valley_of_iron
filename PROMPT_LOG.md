@@ -141,3 +141,7 @@ give end game summary of how many units were lost, what kinds, when strongpoints
 "keep the flavor text of the strongpoints only in the hover over popup
 
 also see if you can generate a few card illustrations"
+
+## 2026-12-25 01:28 · about 20 min
+
+"retry illustrations again"

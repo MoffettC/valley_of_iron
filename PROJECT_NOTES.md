@@ -82,4 +82,5 @@ Watch:
 Fixed 2026-12-25: from turn 9 the air drop (1) minus the shrinking drop zone (-1) left the French on 0 Ammo every turn.
 
 ## To do
-- Card art for the cards other than Legion, Paratroopers and Tirailleurs.
+- Card art for the remaining cards (11 have painted art, listed in PAINTED in src/ui/art.js).
+  Made with ComfyUI on the PC (Z-Image Turbo, 1024x640 scaled to 512x320, 8 steps, cfg 1).
