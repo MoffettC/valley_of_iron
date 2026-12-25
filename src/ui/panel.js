@@ -3,7 +3,7 @@ import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
-import { frenchUnits, vietSupply, vietDraw, holds } from '../game/state.js';
+import { vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
 import { canDrop, ODDS } from '../game/gamble.js';
@@ -29,7 +29,6 @@ function ammoBlock(s, app) {
   const now = el('div', 'big-num', `${s.ammo}`);
   now.append(el('small', '', `/${RULES.ammoCap}`));
   const nodes = [now];
-  if (s.short) nodes.push(chip('SHORT: units -1 attack', 'bad'));
   if (!s.over && s.turn < RULES.turns) {
     const f = ammoForecast(s);
     const next = el('div', 'next', 'Next turn ');
@@ -37,7 +36,6 @@ function ammoBlock(s, app) {
     const why = el('div', 'chips');
     why.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
     f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? 'air drop' : label}`, n > 0 ? 'good' : 'bad')));
-    if (f.rations) why.append(chip(`−${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`, 'bad'));
     if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
     if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
     if (s.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden))) why.append(chip('37mm Flak: Airlift −1', 'bad'));

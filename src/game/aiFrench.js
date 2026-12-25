@@ -1,7 +1,7 @@
 // French judgement, used when the player commands the Viet Minh and for balance testing.
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { isOpen, frenchUnits } from './state.js';
+import { isOpen } from './state.js';
 
 const missing = p => p.F.reduce((n, u) => n + u.maxHp - u.hp, 0);
 const attack = units => units.reduce((n, u) => n + (u.hidden ? 2 : u.atk), 0);
@@ -37,8 +37,7 @@ export function frenchScore(state, id, p, plan) {
     const empty = !p.F.length && open ? 6 : 0;
     const later = !open && !p.F.length ? 1 : 0;
     const rescue = p.claim?.side === 'V' && !p.F.length ? 5 : 0;
-    const rations = frenchUnits(state) >= RULES.freeUnits && !empty && !rescue ? 3 : 0;
-    return [1 - rations + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
+    return [1 + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
   }
   const table = {
     b26: () => (p.V.length ? 4 + p.V.length * 1.5 + (p.sap ? 1 : 0) : 0),

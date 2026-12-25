@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
-import { pointInfo, other, airdropSize, upkeep } from './state.js';
+import { pointInfo, other, airdropSize } from './state.js';
 import { RULES, TRENCH_BUFFS, STORIES } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
@@ -137,7 +137,8 @@ export function ammoForecast(state) {
   copy.points.forEach(p => {
     p.V = p.V.filter(u => !u.hidden);
     p.night = undefined;
-    if (state.me === 'V' && p.held === state.turn) p.held = undefined;
+    // Whether a held volley comes off is not known until it is fired.
+    p.held = undefined;
     p.traps = p.traps.filter(t => CARDS[t].side === 'F');
   });
   dryRun(() => {
@@ -147,12 +148,11 @@ export function ammoForecast(state) {
     copy.points.forEach(p => advanceSaps(copy, p));
   });
   const clamp = n => Math.max(0, Math.min(RULES.ammoCap, n));
-  const rations = upkeep(copy);
-  const after = weather => clamp(clamp(copy.ammo + airdropSize(copy, state.turn + 1, weather).total) - rations);
+  const after = weather => clamp(copy.ammo + airdropSize(copy, state.turn + 1, weather).total);
   const total = weather => Math.max(RULES.minAmmo, after(weather));
   const { total: drop, parts } = airdropSize(copy, state.turn + 1);
-  return { now: copy.ammo, drop, parts, rations, total: total('Clear'), monsoon: total('Monsoon'),
-    night: total('Clear') - after('Clear'), short: rations > 0 && rations >= clamp(copy.ammo + drop) };
+  return { now: copy.ammo, drop, parts, total: total('Clear'), monsoon: total('Monsoon'),
+    night: total('Clear') - after('Clear') };
 }
 
 // One line for the map: what the coming fight costs each side.

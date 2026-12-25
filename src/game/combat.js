@@ -9,10 +9,9 @@ const name = p => pointInfo(p.id).name;
 export const strike = u => (u.atk > 0 ? Math.max(1, Math.round(u.atk * u.hp / u.maxHp)) : 0);
 export const power = units => units.reduce((sum, u) => sum + u.atk, 0);
 // Men attacking out of their trenches hit less hard when wounded.
-export const charge = (state, units) => ready(state, units).reduce((n, u) => n + Math.max(0, strike(u) - (state.short ? 1 : 0)) + (u.id === 'moroc' ? 1 : 0), 0);
+export const charge = (state, units) => ready(state, units).reduce((n, u) => n + strike(u) + (u.id === 'moroc' ? 1 : 0), 0);
 export const ready = (state, units) => units.filter(u => u.stun !== state.turn);
-// Short of supplies, every French unit fights with 1 less.
-const frenchFire = (state, units) => ready(state, units).reduce((n, u) => n + Math.max(0, u.atk - (state.short ? 1 : 0)), 0);
+const frenchFire = (state, units) => ready(state, units).reduce((n, u) => n + u.atk, 0);
 
 // A face-down Dummy Tanks card draws the shelling instead.
 export function dummyDraws(state, phase, p) {
@@ -175,7 +174,8 @@ const sapBonus = (p, units) => units.reduce((n, u) => n + strike(u) + (u.id === 
 
 // Defensive fire. It lands before the assault, so attackers it kills never strike.
 function volley(state, p, attackers, aim, night) {
-  if (p.held === state.turn) return { reply: 0, fire: [] };
+  const held = p.held?.turn === state.turn ? p.held : null;
+  if (held && !held.good) return { reply: 0, fire: [] };
   let reply = frenchFire(state, p.F);
   const fire = reply ? [`units ${reply}`] : [];
   if (!reply) return { reply, fire };
@@ -189,7 +189,7 @@ function volley(state, p, attackers, aim, night) {
   const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
   if (cover) add(-Math.min(cover, reply), 'approach trenches');
   if (state.weather === 'Fog') add(-Math.min(1, reply), 'night fog');
-  if (p.held === state.turn - 1) { reply *= 2; fire.push('held volley ×2'); }
+  if (held) { reply *= 2; fire.push('point-blank volley ×2'); }
   if (night === 'surprise') { reply = Math.ceil(reply / 2); fire.push('halved by surprise'); }
   if (night === 'flares') add(GAMBLE.night.flares, 'flares');
   if (ready(state, p.V).some(u => u.id === 'hmg')) { reply = Math.ceil(reply / 2); fire.push('halved by 12.7mm guns'); }
@@ -245,7 +245,7 @@ export function vietAssault(state, p) {
   const { reply, fire } = volley(state, p, attackers, aim, night);
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} go for the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)}.`,
     { point: p.id, fx: 'assault', by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V', aim });
-  if (p.held === state.turn) log(state, 'French fire', `The French at ${name(p)} hold their fire.`, { point: p.id, fx: 'block' });
+  if (p.held?.turn === state.turn && !p.held.good) log(state, 'French fire', `The French at ${name(p)} hold their fire too long: they are overrun before they can shoot.`, { point: p.id, fx: 'warn' });
   if (reply > 0) {
     log(state, 'French fire', `French fire first at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply, by: p.F.slice(0, 3).map(u => u.id), on: attackers.map(u => u.id), side: 'F' });
     hit(state, phase, p, firingOrder(p.V), reply, 'French defensive fire', { french: true });

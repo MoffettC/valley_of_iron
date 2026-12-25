@@ -10,13 +10,14 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 4, sap: 5, def: 2, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, freeUnits: 4, minAmmo: 1, moveCost: 1, moveEngaged: 2, moveLossF: 2, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 2, counterBonus: 1, freshTurns: 1 };
+export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, counterReserve: true, freshTurns: 2, engagedStun: false };
 // The outer line: holding it keeps the drop zones open.
 export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
 // Risk and reward orders: chances are out of 1.
 export const GAMBLE = {
   march: { stragglers: 1 / 3, damage: 2 },
-  barrage: { cost: 2, good: 0.5, miss: 0.3, damage: 2 },
+  barrage: { cost: 2, F: { good: 0.65, miss: 0.25 }, V: { good: 0.5, miss: 0.3 }, damage: 2 },
+  hold: { good: 0.65 },
   drop: { cost: 1, good: 0.5, lost: 0.25, ammo: 4, enemy: 3 },
   night: { cost: 2, surprise: 0.6, bonus: 2, flares: 3 },
   rush: { cost: 2, steps: 2, collapse: 0.35, collapseWet: 0.5, damage: 2 },

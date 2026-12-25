@@ -17,16 +17,14 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 - Full game for either side: 10 turns, 8 strongpoints, decks plus 3 detachments a side, weather, counters,
-  marching, counter-attack order, supply and rations, gambles (4 a side), undo, turn replay, battle report with story.
+  marching, counter-attack order, air-drop supply, gambles (4 a side, chosen in a pop-up), undo, turn replay, battle report with story.
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
 
 ## To do, most useful first
-1. Human playtest of 10-turn balance (computer results in PROJECT_NOTES.md).
-2. Decide on French gambles: Hold fire and Massed barrage test slightly against the French; Viet Minh gambles pay off.
-3. Decide on rations: free unit limit 4 -> 3 (`RULES.freeUnits`) makes rations matter. Tested, not applied.
-4. Decide on counter-attack window: `RULES.freshTurns` 2 gives more chances to counter-attack. Tested, not applied.
-5. Test playstyles again (last run before the counter-attack order and gambles).
+1. Human playtest: 10-turn balance, the reworked counter-attack, falling back under fire, French gambles.
+2. Colonial infantry detachment tests strong (French 66%); consider trimming it.
+3. Test playstyles again (last run before the counter-attack order and gambles).
 
 ## Where things are
 | Change | File |
@@ -35,6 +33,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Cards and detachments | src/data/cards.js |
 | Combat / turn order | src/game/combat.js, turn.js |
 | March, counter-attack / gambles | src/game/retreat.js / gamble.js |
+| Gamble pop-up | src/ui/gamblebox.js |
 | Computer opponent | src/game/ai.js, aiFrench.js, aiViet.js, aiGamble.js |
 | Map and cards on it | src/ui/board.js, styles.css |
 | Top bar, hand, log | src/ui/panel.js |

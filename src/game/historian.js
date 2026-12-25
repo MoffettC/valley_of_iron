@@ -32,7 +32,6 @@ function habits(state, entries) {
     ruses: days.reduce((n, d) => n + d.ruses.length, 0),
     hoarded: ledger.filter(l => l.ammo >= 4).length,
     idleSupply: ledger.filter(l => l.supply >= 5).length,
-    short: days.filter(d => d.hungry).length,
     // Turns on which the French stood on fewer than half of the positions they still held.
     thin: ledger.filter(l => { const held = l.points.filter(p => p.owner === 'F'); return held.filter(p => p.F).length * 2 < held.length; }).length,
     guardedClaudine: ledger.filter(l => (l.points.find(p => p.id === 'claudine')?.F || 0) >= 2).length,
@@ -78,7 +77,6 @@ function frenchReview(h, won) {
     next.push('Spend the last points of each turn: Dig in, Night Patrol or a Salvage Party are nearly always worth it.');
   }
   if (h.thin >= 3) bad.push('For long stretches more than half of the French positions stood empty while the units crowded a few.');
-  if (h.short >= 3) next.push('Ammo ran low repeatedly. More than four units on the board costs rations, so do not deploy a fifth without a use for it.');
   if (!h.counters.F) next.push('No card was ever played to beat the enemy’s front unit. The wheel is Assault over Deception, over Artillery, over Fortify, over Assault.');
   if (!used(h.F, ['para', 'bigeard', 'chaffee', 'sally', 'patrol'])) next.push('Saps were left to creep. Paratroopers, Chaffee, Bigeard, a Sortie or a Night Patrol all push them back.');
   if (!used(h.F, ['counterbty', 'napalm', 'strafe'])) next.push('The guns and aircraft stayed silent. A strike on a crowded sap head often saves a position without risking a man.');

@@ -88,7 +88,6 @@ export function grade(state) {
   return held >= 4 ? 'Heroic' : held >= 2 ? 'Clear' : 'Narrow';
 }
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
-export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
-export const vietSupply = turn => Math.min(18, 8 + turn);
+export const vietSupply = turn => Math.min(19, 9 + turn);
 export const vietDraw = () => 6;
