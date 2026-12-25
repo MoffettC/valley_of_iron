@@ -95,7 +95,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 
 ## Balance (checked 2026-12-25, 10 turns, new movement and fire-first rules)
 
-- Computer vs computer, 1000 games each, French wins: base 51.4%, Gunners 53.0%, vs Heavy weapons 46.6%, Gunners vs Heavy weapons 48.4% (500 games each, with wounded attack).
+- Computer vs computer, 1000 games each, French wins: base 52.0%, Gunners 46.8%, vs Heavy weapons 45.0%, Gunners vs Heavy weapons 40.2% (600 games each, with wounded attack and long-range air and artillery).
 - Before the Viet Minh buffs the new rules gave the French about 80%. Buffs: approach trenches (3/5), close saps at 2 not 3, Regional and Bo Doi +1 HP. Wounding the attack then needed Regional and Bo Doi +1 attack, Bo Doi +1 HP again, and draw 6 (without them French won about 70%).
 - The French computer marches far less than the Viet Minh computer (under 1 vs about 12 a game), so a skilled French player may do better than these figures.
 - Not yet tested by a human.
@@ -128,3 +128,9 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Zooming stretches the drawn map (CSS transform) while the wheel or slider moves, then lays it out once (view.js). Do not resize on each wheel event.
 - Contour lines are cached and stretched; they are recalculated only when strongpoints move noticeably (hills.js).
 - Animate only transform and opacity (rain, warning glow). Zoom detail layers use display:none when not shown.
+
+## Aircraft and artillery
+
+- `RANGED` in cards.js (Counter-Battery, Napalm, Strafe, Barrage, Katyusha, Mortar Salvo, Howitzer, Mountain Gun) can be played on any strongpoint.
+- Viet Minh guns on a position not yet open do 1 damage, dig no saps and do not pin French units there.
+- To keep balance: Counter-Battery costs 1 (3 copies); the Gunners detachment keeps Wire and drops a third Volunteers instead.

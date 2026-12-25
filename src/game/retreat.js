@@ -12,7 +12,8 @@ const WHO = { F: 'French', V: 'Viet Minh' };
 
 // Leaving a fight costs more, and men are hit on the way out.
 export function moveCost(p, side) {
-  const engaged = p[other(side)].length > 0;
+  // Distant guns do not pin men in place.
+  const engaged = p[other(side)].some(u => !GUNS.includes(u.id));
   return { engaged, cost: engaged ? RULES.moveEngaged : RULES.moveCost, loss: engaged ? RULES['moveLoss' + side] : 0 };
 }
 

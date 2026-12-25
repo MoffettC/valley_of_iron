@@ -49,7 +49,7 @@ export function frenchScore(state, id, p, plan) {
     patrol: () => (p.sap ? 1.5 + p.sap : 0),
     salvage: () => (open && p.def < RULES.maxDef ? 3 + (p.V.length ? 1 : 0) : 0),
     strafe: () => p.V.length * 2,
-    wire: () => (open ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
+    wire: () => (open || p.V.length ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
     triage: () => missing(p) - 1,
     galard: () => missing(p) - 2,
     airdrop: () => (p.F.length ? 5 + missing(p) : 3),
@@ -67,6 +67,7 @@ export function frenchScore(state, id, p, plan) {
     'clear the saps': ['patrol', 'sally', 'flare', 'para', 'chaffee', 'bigeard'],
     'break the wave': ['strafe', 'mortar', 'napalm', 'trap', 'feign'],
   }[plan.name]?.includes(id);
-  const score = table[id]?.() || 0;
+  // A strike on lost ground breaks up the next assault, but matters less than one on the men in front.
+  const score = (table[id]?.() || 0) * (p.owner === 'V' && ['counterbty', 'napalm', 'strafe'].includes(id) ? 0.6 : 1);
   return [score > 0 && favoured ? score + 2 : score, favoured ? `to ${plan.name}` : 'answering the pressure'];
 }
