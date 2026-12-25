@@ -1,0 +1,61 @@
+// Viet Minh judgement. It never looks at what a face-down French card is.
+import { CARDS, GUNS } from '../data/cards.js';
+import { isOpen, pointInfo } from './state.js';
+
+const DEFENCE = ['wire', 'engineer', 'legion'];
+const STRIKES = ['counterbty', 'napalm', 'sally', 'mortar'];
+const recent = (state, ids) => state.played.filter(x => x.side === 'F' && x.turn >= state.turn - 1 && ids.includes(x.id)).length;
+
+// Lower = easier to take. Claudine counts for extra: it must fall to win.
+const strength = p => p.F.reduce((n, u) => n + (u.hidden ? 4 : u.hp), 0) + p.def + p.hp
+  - (p.id === 'claudine' ? 4 : 0) - p.sap - 2 * p.V.length;
+
+export function vietPlan(state) {
+  const open = state.points.filter(p => p.owner === 'F' && isOpen(state, p.id)).sort((a, b) => strength(a) - strength(b));
+  const units = open.reduce((n, p) => n + p.F.length, 0);
+  const defences = open.reduce((n, p) => n + p.def, 0);
+  let plan;
+  if (open.some(p => !p.F.length)) plan = { name: 'exploit', why: 'an open strongpoint has no defender' };
+  else if (recent(state, STRIKES)) plan = { name: 'deceive', why: 'you have been striking with guns and sorties, so it wants to waste the next one' };
+  else if (recent(state, DEFENCE) || defences > open.length * 2) plan = { name: 'bombard', why: `you are building up Defences (${defences} on open strongpoints)` };
+  else if (units > open.length * 1.5) plan = { name: 'sap', why: `you are dug in with ${units} units` };
+  else plan = { name: 'mass', why: `you are thinly held with ${units} units` };
+  plan.targets = open.slice(0, plan.name === 'mass' ? 2 : 3).map(p => p.id);
+  plan.why += `; aiming at ${plan.targets.map(id => pointInfo(id).name).join(', ') || 'nothing yet'}`;
+  return plan;
+}
+
+export function vietScore(state, id, p, plan) {
+  const c = CARDS[id];
+  if (p.owner === 'V') { // hold what has been taken
+    if (c.type === 'unit' && p.claim?.side === 'F') return [7 + c.hp / 2, 'stopping your counter-attack'];
+    const threatened = p.F.length || recent(state, ['legion', 'para', 'bigeard', 'chaffee']);
+    return c.type === 'unit' && threatened && p.V.length < 2 ? [3 + c.hp / 2, 'holding captured ground'] : [0, ''];
+  }
+  const target = plan.targets.includes(p.id) ? 3 : 0;
+  const masked = p.F.some(u => u.hidden) || p.traps.some(t => CARDS[t].side === 'F');
+  if (c.type === 'unit') {
+    if (c.hidden) return plan.name === 'deceive' && p.V.length ? [7 + target, 'bluff'] : [1 + target, 'bluff'];
+    let score = 2 + c.atk + target - p.V.length * 1.5 - (masked && c.cost > 1 ? 2 : 0);
+    let why = target ? 'pressing a chosen target' : 'spreading the siege';
+    if (!p.F.length && !GUNS.includes(id)) { score += 6; why = 'walking into an undefended position'; }
+    if (id === 'sapper' && plan.name === 'sap') { score += 3; why = 'digging toward your trenches'; }
+    if (id === 'pioneer') { score += p.def * 1.5 - 3; why = 'blowing the wire'; }
+    if (id === 'observers') score += p.F.length * 2 - 2;
+    if (GUNS.includes(id) && !p.F.length) score -= 4;
+    return [score, why];
+  }
+  const wounded = p.F.filter(u => u.hp < u.maxHp).length;
+  const table = {
+    barrage: () => [p.F.length || p.def ? 3 + p.def : 0, 'breaking the defences'],
+    katyusha: () => [p.F.length * 3 - 2, 'your units are packed together'],
+    mine: () => [p.F.length * 4, 'the tunnel is under your bunkers'],
+    nightdig: () => [p.sap < p.maxSap ? 6 : 0, 'advancing the saps'],
+    wave: () => [p.V.reduce((n, u) => n + u.atk, 0) - p.def - 1, 'rushing before you can react'],
+    porters: () => [8, 'bringing up supplies'],
+    leaflet: () => [state.hands.F.length ? 3 + wounded : 0, 'your men look shaken'],
+    feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
+  };
+  const [score, why] = table[id]?.() || [0, ''];
+  return [score + (plan.name === 'bombard' && ['barrage', 'katyusha', 'mine'].includes(id) ? 3 : 0) + (target ? 1 : 0), why];
+}

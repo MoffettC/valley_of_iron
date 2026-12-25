@@ -1,0 +1,63 @@
+// French judgement, used when the player commands the Viet Minh and for balance testing.
+import { CARDS } from '../data/cards.js';
+import { isOpen } from './state.js';
+
+const missing = p => p.F.reduce((n, u) => n + u.maxHp - u.hp, 0);
+const attack = units => units.reduce((n, u) => n + (u.hidden ? 2 : u.atk), 0);
+
+// Viet Minh cards played face-up in the last two turns.
+const seen = (state, ids) => state.played.filter(x => x.side === 'V' && x.turn >= state.turn - 1
+  && ids.includes(x.id) && !CARDS[x.id].hidden && !CARDS[x.id].trap).length;
+const SHELLS = ['barrage', 'katyusha', 'mine', 'howitzer', 'leaflet'];
+const DIGGING = ['sapper', 'nightdig'];
+const MASSED = ['regional', 'bodoi', 'wave'];
+
+export function frenchPlan(state) {
+  const threatened = state.points.filter(p => p.owner === 'F' && p.V.length).length;
+  const lost = state.points.filter(p => p.owner === 'V').length;
+  if (lost >= 2) return { name: 'counter-attack', why: `${lost} strongpoints are lost` };
+  if (seen(state, SHELLS)) return { name: 'repair', why: 'you have been shelling, so it is patching up and hunting your guns' };
+  if (seen(state, DIGGING)) return { name: 'clear the saps', why: 'your sappers are digging closer' };
+  if (seen(state, MASSED) > 2) return { name: 'break the wave', why: 'you are massing infantry' };
+  if (threatened > 1) return { name: 'hold', why: `${threatened} strongpoints are under attack` };
+  return { name: 'fortify', why: 'the front is still quiet' };
+}
+
+export function frenchScore(state, id, p, plan) {
+  const c = CARDS[id];
+  const key = p.id === 'claudine' ? 3 : 0;
+  const threat = attack(p.V);
+  const open = isOpen(state, p.id);
+  if (c.type === 'unit') {
+    if (p.owner === 'V') {
+      const can = attack(p.F) + c.atk >= p.V.reduce((n, u) => n + u.hp, 0) / 2;
+      return [plan.name === 'counter-attack' && can && !c.hidden ? 4 + c.atk + key : 0, 'taking it back'];
+    }
+    const counter = ['clear the saps', 'break the wave'].includes(plan.name) && ['para', 'chaffee', 'bigeard', 'mortar'].includes(id) && p.V.length ? 2 : 0;
+    const empty = !p.F.length && open ? 6 : 0;
+    const later = !open && !p.F.length ? 1 : 0;
+    const rescue = p.claim?.side === 'V' && !p.F.length ? 5 : 0;
+    return [1 + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
+  }
+  const table = {
+    wire: () => (open ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
+    triage: () => missing(p) - 1,
+    galard: () => missing(p) - 2,
+    airdrop: () => (p.F.length ? 5 + missing(p) : 3),
+    counterbty: () => (p.V.length ? 3 + Math.max(...p.V.map(u => u.atk)) : 0),
+    napalm: () => p.V.length * 3 - 2,
+    sally: () => (attack(p.F) >= 4 ? attack(p.F) - 1 : 0),
+    flare: () => (p.V.length ? 2 + p.sap + p.V.filter(u => u.hidden).length : 0),
+    searchlight: () => state.points.reduce((n, x) => n + x.V.filter(u => u.hidden).length, 0) * 1.5,
+    trap: () => (open && !p.traps.includes('trap') ? 3 + key : 0),
+    feign: () => (p.F.length && p.V.length > 1 ? 5 + p.V.length : 0),
+    scorched: () => (p.V.length > 2 ? 3 : 0),
+  };
+  const favoured = {
+    repair: ['wire', 'triage', 'galard', 'counterbty'],
+    'clear the saps': ['sally', 'flare', 'para', 'chaffee', 'bigeard'],
+    'break the wave': ['mortar', 'napalm', 'trap', 'feign'],
+  }[plan.name]?.includes(id);
+  const score = table[id]?.() || 0;
+  return [score > 0 && favoured ? score + 2 : score, favoured ? `to ${plan.name}` : 'answering the pressure'];
+}

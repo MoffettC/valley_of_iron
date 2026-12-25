@@ -1,0 +1,31 @@
+// after: the point can be attacked once ANY of these has fallen (empty = outer line).
+// x, y: position on a 900 x 640 map, north at the top (approximate, not to scale).
+export const POINTS = [
+  { id: 'gabrielle', name: 'Gabrielle', x: 450, y: 70,  hp: 4, sap: 4, def: 2, km: '≈4 km north', after: [] },
+  { id: 'annemarie', name: 'Anne-Marie', x: 180, y: 130, hp: 2, sap: 3, def: 1, km: '≈2 km north-west', after: [] },
+  { id: 'beatrice',  name: 'Béatrice',  x: 720, y: 130, hp: 3, sap: 3, def: 2, km: '≈2.5 km north-east', after: [] },
+  { id: 'huguette',  name: 'Huguette',  x: 250, y: 290, hp: 3, sap: 5, def: 2, km: '≈1 km west', after: ['annemarie', 'gabrielle'] },
+  { id: 'dominique', name: 'Dominique', x: 650, y: 270, hp: 3, sap: 4, def: 2, km: '≈1 km east', after: ['beatrice', 'gabrielle'] },
+  { id: 'claudine',  name: 'Claudine',  x: 420, y: 390, hp: 4, sap: 6, def: 3, km: '≈500 m south-west', after: ['huguette', 'dominique', 'eliane'] },
+  { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 5, sap: 6, def: 3, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
+  { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 5, def: 2, km: '≈6 km south', after: [] },
+];
+export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4 };
+// Minor effects, active only while the French hold the strongpoint.
+export const PERKS = {
+  huguette: 'Airstrip: Airlift gives 1 more Ammo.',
+  beatrice: 'High ground: Viet Minh shelling does 1 damage instead of 2.',
+  isabelle: 'Gun batteries: Counter-Battery does 1 more damage.',
+  eliane: 'The heights: French at Claudine fire back with 1 more attack.',
+};
+// Shown on each strongpoint.
+export const STORIES = {
+  gabrielle: 'The best-built position, on the northern hill, held by Algerian riflemen. Two regiments of Division 308 took it on the night of 14–15 March, and the counter-attack failed.',
+  annemarie: 'Held by Tai troops in the north-west. Shaken by the fall of its neighbours, most left their posts, and the French pulled back on 17 March.',
+  beatrice: 'Held by the 3/13 Foreign Legion. Division 312 overran it on 13 March, the first night of the siege, and the shock ran through the whole camp.',
+  huguette: 'Guarded the western side of the airstrip and was sapped trench by trench. When Huguette 1 fell on 22 April, supply drops became desperately hard.',
+  dominique: 'The eastern hills above the river. Two fell on 30 March, but gunners firing over open sights helped stop the rush on headquarters.',
+  claudine: 'South-west of headquarters, shielding the command post and its guns. It was among the last ground to give way, on 7 May.',
+  eliane: 'The hills east of the river. Éliane 2 was fought over for weeks until a mine blew its summit apart on 6 May. The crater is still there.',
+  isabelle: 'Six kilometres south, with its own guns and a reserve airstrip. Cut off from late March, it ran short of water and shells and held until 7 May.',
+};

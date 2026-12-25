@@ -1,0 +1,42 @@
+// Runs whichever side the player is not. Each card and strongpoint pair is scored, best first.
+import { CARDS } from '../data/cards.js';
+import { pointInfo, take } from './state.js';
+import { blocked, costOf, resolveCard, countering } from './effects.js';
+import { log } from './logger.js';
+import { vietPlan, vietScore } from './aiViet.js';
+import { frenchPlan, frenchScore } from './aiFrench.js';
+
+const SIDES = {
+  F: { label: 'French', pool: 'ammo', plan: frenchPlan, score: frenchScore },
+  V: { label: 'Viet Minh', pool: 'supply', plan: vietPlan, score: vietScore },
+};
+
+export function playAI(state, side) {
+  const ai = SIDES[side];
+  const plan = ai.plan(state);
+  state.aiPlan = plan.name;
+  log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
+  const report = state.aiReport = { side: ai.label, plan: plan.name, why: plan.why, plays: [], held: 0 };
+  for (let played = 0; played < 8; played++) {
+    let best = null;
+    state.hands[side].forEach((id, index) => state.points.forEach(point => {
+      if (blocked(state, id, point)) return;
+      const [score, why] = ai.score(state, id, point, plan);
+      const total = score + (countering(state, id, point) ? 3 : 0) + Math.random();
+      if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
+    }));
+    if (!best) break;
+    const { id, index, point } = best;
+    const card = CARDS[id];
+    const title = take(state, side, index);
+    state[ai.pool] -= costOf(id, point);
+    state.played.push({ turn: state.turn, side, id });
+    const secret = card.hidden || card.trap;
+    log(state, `${ai.label} cards`,
+      `${ai.label} play ${secret ? 'a face-down card' : card.name}${!secret && title ? ` (${title})` : ''} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}.`,
+      { card: id, plan: plan.name, score: Number(best.total.toFixed(1)), why: best.why });
+    report.plays.push(`${secret ? 'a face-down card' : card.name} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}`);
+    resolveCard(state, id, point, title);
+  }
+  report.held = state.hands[side].length;
+}
