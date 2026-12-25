@@ -1,5 +1,5 @@
 // The window onto the map: the wheel zooms, dragging moves around.
-const MIN = 30, MAX = 160, STEP = 10;
+const MIN = 30, MAX = 120, STEP = 10;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 function saved() {
