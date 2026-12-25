@@ -90,7 +90,14 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
 - Card spotlight (src/ui/spotlight.js): during playback the acting cards show left of the strongpoint with the effect
   between them. Card animations checkbox in the playback banner (remembered). Still under reduced motion.
 - Battle wear (src/ui/scars.js): craters, fires, wrecked trenches, wire, saps, graves, flags, parachutes and mud,
-  built from the action log, so replay shows the ground as it was. Hidden on narrow screens.
+  built from the action log, so replay shows the ground as it was. Hidden on narrow screens. Marks are per strongpoint, from
+  what happened there; faint French works ring every strongpoint from the start. No crosses.
+- When cards face each other in the spotlight the French card is on the right.
+
+## Arrival abilities
+Held until first contact (`firstContact` in effects.js, called after every change of position or saps), once each:
+para and bpvn need an enemy there; chaffee and bigeard need saps (and no Division 308); observers need French units or traps;
+pioneer needs French Defences.
 
 ## What the screen shows
 - Docked hand: hover a card to raise it. Cards grounded by weather (Napalm in monsoon) are greyed, marked, and cannot be picked up.
@@ -99,6 +106,8 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
 - Replay any turn: menu in the top bar, or ▶ Replay on a turn heading in the log.
 - Ammo in the top bar shows the expected total next turn. Sap and trench effects show on each strongpoint (hover for detail).
 - Turn replay: a stage tracker (your cards, French fire, enemy cards, assault, saps, new turn) highlights the current step.
+- The page does not scroll on desktop: only the map moves. Log and rules open from 📜 Log and ❓ Rules.
+- 📒 Record explains every play style and lists those not yet played or faced.
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
   Restart start.bat after updating so server.py writes the new order.
 
@@ -139,20 +148,21 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, with Smoke and Assembly)
+## Balance (checked 2026-12-25, abilities on first contact, Bigeard pushes 1)
 
 Computer vs computer, 600 games each (noise about 3 points), French win rate:
 
-| Pairing | French wins | Before these cards |
+| Pairing | French wins | Before |
 |---|---|---|
-| No detachments | 56% | 58% |
-| Gunners | 47% | 50% |
-| Colonial infantry | 63% | 66% |
-| Air support | 62% | 59% |
-| vs Heavy weapons | 54% | 58% |
-| vs Assault regiments | 49% | 52% |
-| vs Siege engineers | 54% | 53% |
+| No detachments | 58% | 56% |
+| Gunners | 53% | 46% |
+| Colonial infantry | 64% | 62% |
+| Air support | 61% | 58% |
+| vs Heavy weapons | 54% | 55% |
+| vs Assault regiments | 51% | 50% |
+| vs Siege engineers | 57% | 54% |
 
+- Waiting for contact helps the French: with Bigeard still pushing 2 they averaged about 58% against 54% before.
 - Assembly Trenches at cost 2 with no other benefit made the Viet Minh worse (French 62%): crowding is costly.
 - Computer approaches stay within about 4 points of balanced. Reading a habitual opponent gained it about 3 to 5 points in two
   of the tests and nothing in another.

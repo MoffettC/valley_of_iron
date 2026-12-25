@@ -362,3 +362,21 @@ lets rework counter attack mechanic, seems very hard to use and too costly, like
 "lets do a AI pass too, do we keep logs of the user moves/actions vs the AI? can we update the code to factor this in to future games to improve ai in future matchups? do we keep track of user play styles/ai play styles, and which strats/playstyles have won or lost in logs?
 
 have you read yomi game design? https://www.sirlin.net/articles/designing-yomi"
+
+## 2026-12-25 12:08 · about 15 min
+
+"instead of logs at the bottom, can we include a log button at the top which opens up a window with the logs instead, that way vertical scroll is just the map
+
+for animations, make sure if its card vs card, french card is always on the right side
+
+the cards have abilities that activate on play, however they really should only activate on first contact with enemy  (or when effect is first applicable? since u could play them on friendly targets), can you please update and recheck balance issues
+
+lets continue iterating on the yomi gameplay before iterating"
+
+## 2026-12-25 12:11 · done with the 12:08 batch
+
+"remove the cross battle artifacts on the map, replace with more craters, make the battle artifacts smaller and recede into background more, maybe include more defensive trenches/icons. are the artifacts dynamically generated according to which points are being attacked?"
+
+## 2026-12-25 12:17 · done with the 12:08 batch
+
+"for the war record explain what each playstyle is, as well as show ones that havent been played in a list (so user knows what else there is)"

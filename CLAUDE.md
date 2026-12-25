@@ -21,13 +21,14 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Viet Minh Smoke Screen and Assembly Trenches cards.
 - Computer opponent varies its approach and learns from finished games; war record screen (style.js, adapt.js, profile.js, record.js).
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.
+- Arrival abilities fire on first contact; log and rules are pop-ups; French card on the right in card-vs-card animations.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
 
 ## To do, most useful first
 1. Human playtest: 10-turn balance, the reworked counter-attack, falling back under fire, French gambles.
-2. Colonial infantry detachment tests strong (French 63%); consider trimming it.
+2. Colonial infantry detachment tests strong (French 64%); consider trimming it.
 3. Test playstyles again (last run before the counter-attack order and gambles).
-4. Suggested, not applied: secret per-strongpoint orders chosen by both sides at once (Sirlin's Yomi layers).
+4. Under discussion, do not implement until the owner agrees: secret per-strongpoint orders chosen by both sides at once (Sirlin's Yomi layers).
 
 ## Where things are
 | Change | File |

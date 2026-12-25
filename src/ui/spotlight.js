@@ -25,6 +25,11 @@ function face(id, side, caption = '', extra = '') {
     + `<figcaption><b>${c ? c.name : 'Face-down card'}</b>${caption ? `<small>${caption}</small>` : ''}</figcaption></figure>`;
 }
 const row = (cards, cls) => `<div class="spot-row ${cls}">${cards}</div>`;
+// When cards face each other the French stand on the right, whoever is acting.
+function faceOff(actor, kind, target, actorSide) {
+  if (actorSide !== 'F') return actor + flight(kind, 'across') + target;
+  return target + flight(kind, 'across back') + actor;
+}
 const flight = (kind, dir) => `<div class="shot ${kind} ${dir}">${Array.from({ length: 5 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>`;
 
 // What to show for one log entry, or nothing if it moved no card.
@@ -42,21 +47,25 @@ function scene(entry, me) {
       body: row(face(secret ? null : d.card, c.side, secret ? 'Decoy or real force' : c.text || c.type, `lead ${secret ? '' : SHOT[d.card] || 'deploy'}`), 'by')
         + flight(secret ? 'march' : SHOT[d.card] || 'march', 'down') + `<div class="spot-target">▼ ${where}</div>` };
   }
+  if (d.ability) {
+    return { side: d.side, title: `First contact at ${where}`,
+      body: row(face(d.ability, d.side, CARDS[d.ability].text, `lead ${SHOT[d.ability] || 'deploy'}`), 'by') };
+  }
   if (d.by) {
     const foe = d.side === 'F' ? 'V' : 'F';
     const verb = d.fx === 'fire' ? `French fire · ${d.n}` : d.n !== undefined ? `Assault · ${d.n}` : `Assault on the ${d.aim === 'trenches' ? 'trenches' : 'defenders'}`;
     return { side: d.side, title: `${verb} at ${where}`,
-      body: row(d.by.slice(0, 4).map(id => face(id, d.side, '', d.fx === 'fire' ? 'firing' : 'charging')).join(''), 'by')
-        + flight(d.fx === 'fire' ? 'tracer' : 'march', 'across')
-        + row(d.aim === 'trenches' ? '<div class="spot-works">Trenches</div>' : d.on.slice(0, 3).map(id => face(id || null, foe, '', 'under')).join(''), 'on') };
+      body: faceOff(row(d.by.slice(0, 4).map(id => face(id, d.side, '', d.fx === 'fire' ? 'firing' : 'charging')).join(''), 'by'),
+        d.fx === 'fire' ? 'tracer' : 'march',
+        row(d.aim === 'trenches' ? '<div class="spot-works">Trenches</div>' : d.on.slice(0, 3).map(id => face(id || null, foe, '', 'under')).join(''), 'on'), d.side) };
   }
   if (d.target && d.n) {
     const from = SOURCES.find(([re]) => re.test(d.source))?.[1];
     const victim = CARDS[d.target].side;
     return { side: victim === 'F' ? 'V' : 'F', title: `${d.source} at ${where}`,
-      body: (from ? row(face(from, CARDS[from].side, '', 'firing'), 'by') : '')
-        + flight(SHOT[from] || (d.fx === 'fire' ? 'tracer' : 'shell'), 'across')
-        + row(face(d.target, victim, '', 'struck') + `<b class="spot-num">−${d.n}</b>`, 'on') };
+      body: faceOff(from ? row(face(from, CARDS[from].side, '', 'firing'), 'by') : '',
+        SHOT[from] || (d.fx === 'fire' ? 'tracer' : 'shell'),
+        row(face(d.target, victim, '', 'struck') + `<b class="spot-num">−${d.n}</b>`, 'on'), victim === 'F' ? 'V' : 'F') };
   }
   return null;
 }

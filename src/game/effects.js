@@ -70,6 +70,29 @@ function decoy(state, p, ids) {
   return true;
 }
 
+// Arrival abilities are held until the first time they can do something, and work once.
+const contact = (p, u) => p[other(CARDS[u.id].side)].length > 0;
+const sapped = p => p.sap > 0 && !p.V.some(u => u.id === 'd308' && !u.hidden);
+const due = {
+  bpvn: contact, para: contact,
+  chaffee: sapped, bigeard: sapped,
+  observers: p => p.F.length > 0 || p.traps.some(t => CARDS[t].side === 'F'),
+  pioneer: p => p.owner === 'F' && p.def > 0,
+};
+
+export function firstContact(state) {
+  for (const p of state.points) {
+    for (const u of [...p.F, ...p.V]) {
+      if (!u.pending || u.hp <= 0 || !due[u.id](p, u)) continue;
+      u.pending = false;
+      const side = CARDS[u.id].side;
+      log(state, 'Card effects', `${CARDS[u.id].name} at ${name(p)}: first contact, the ability takes effect.`, { point: p.id, ability: u.id, side, fx: 'card' });
+      arrive[u.id](state, p);
+      cleanUp(p);
+    }
+  }
+}
+
 const arrive = {
   bpvn(state, p) { reveal(p.V); pushSaps(state, p, 1); },
   para(state, p) {
@@ -77,7 +100,7 @@ const arrive = {
     pushSaps(state, p, 1);
   },
   chaffee: (state, p) => pushSaps(state, p, 1),
-  bigeard: (state, p) => pushSaps(state, p, 2),
+  bigeard: (state, p) => pushSaps(state, p, 1),
   observers(state, p) {
     p.traps = p.traps.filter(t => CARDS[t].side !== 'F');
     sweep(state, p, 'F', 1, 'Forward Observers');
@@ -232,7 +255,7 @@ function apply(state, id, p, tag) {
     serve(state, p, unit);
     if (id === 'paper') p.V.unshift(unit); else p[c.side].push(unit);
     if (p.claim && p.claim.side !== c.side) p.claim = null;
-    arrive[id]?.(state, p);
+    if (arrive[id]) unit.pending = true;
     const t = p.traps.indexOf('trap');
     if (c.side === 'V' && t >= 0) {
       p.traps.splice(t, 1);
@@ -240,4 +263,5 @@ function apply(state, id, p, tag) {
     }
   }
   cleanUp(p);
+  firstContact(state);
 }

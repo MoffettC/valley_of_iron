@@ -8,9 +8,12 @@ const SYMBOLS = {
   fire: '<ellipse cy="7" rx="17" ry="8" fill="#120c07" opacity=".65"/><path d="M-8 7q-4-9 3-13q-1 6 3 6q-1-10 6-15q-2 8 3 11q4 5 0 11z" fill="#d5622a" opacity=".85"/><path d="M-3 7q-1-6 3-9q0 5 3 5q2 2 0 4z" fill="#f4bd4a"/>',
   smoke: '<g fill="#cfc8b4" opacity=".2"><circle cy="-6" r="7"/><circle cx="6" cy="-18" r="9"/><circle cx="1" cy="-33" r="12"/></g>',
   trench: '<path d="M-22 4l8-6 7 6 8-6" fill="none" stroke="#191710" stroke-width="5" opacity=".7"/><path d="M11 2l5 5M15-6l6 2M4 10l8 2" stroke="#b59a68" stroke-width="2" opacity=".75"/>',
-  wire: '<path d="M-18 3q4-9 8 0t8 0M4 6q4-9 8 0M-6-5l6 11M10-4l-5 9" fill="none" stroke="#c9c2aa" stroke-width="1.3" opacity=".55"/>',
+  wire: '<path d="M-18 3q4-9 8 0t8 0M4 6q4-9 8 0M-9-3v8M9-3v8" fill="none" stroke="#c9c2aa" stroke-width="1.3" opacity=".55"/>',
   sap: '<path d="M-24 8l10-7 6 6 10-9 6 6 12-8" fill="none" stroke="#a3452f" stroke-width="3" opacity=".8"/>',
-  dead: '<path d="M0-10V8M-6-5H6" stroke="#d8d0b8" stroke-width="2.4" opacity=".7"/><ellipse cy="9" rx="8" ry="2.5" fill="#14130d" opacity=".5"/>',
+  // French works: fire trenches with sandbag lips, dugouts and gun pits round every strongpoint.
+  works: '<path d="M-30 6h10v-7h11v7h11v-7h11v7h11v-7h8" fill="none" stroke="#17150e" stroke-width="5"/><path d="M-30 2h8M-9-5h9M13-5h9" stroke="#b59a68" stroke-width="1.6"/>',
+  dugout: '<path d="M-10 6v-7q10-9 20 0v7z" fill="#17150e" stroke="#b59a68" stroke-width="1.6"/><path d="M-3 6v-5h6v5" fill="#b59a68"/>',
+  pit: '<circle r="9" fill="#17150e" stroke="#b59a68" stroke-width="2.4" stroke-dasharray="5 2.5"/><path d="M-2 2L11-9" stroke="#cfc4a0" stroke-width="2.2"/>',
   chute: '<path d="M-10 0q10-15 20 0q-5-3-10 0q-5-3-10 0zM-10 0L0 12 10 0M0 0v12" fill="#d8d3c2" fill-opacity=".3" stroke="#d8d3c2" stroke-width="1" opacity=".65"/>',
   flag: '<path d="M-2 12V-12h16l-5 6 5 6H0V12z" fill="#b8402b" opacity=".85"/>',
   french: '<path d="M-2 12V-12h16v12H0V12z" fill="#4f7fb8" opacity=".85"/>',
@@ -21,14 +24,15 @@ function marksFor(e) {
   const d = e.data || {};
   if (!d.point) return d.fx === 'drop' ? [['chute', null]] : [];
   if (d.card === 'napalm') return [['fire', d.point], ['fire', d.point], ['smoke', d.point]];
-  if (d.fx === 'shell') return /wreck/.test(e.text) ? [['trench', d.point], ['crater', d.point]] : [['crater', d.point]];
+  if (d.fx === 'shell') return /wreck/.test(e.text) ? [['trench', d.point], ['crater', d.point], ['crater', d.point]] : [['crater', d.point], ['crater', d.point]];
   if (d.fx === 'assault') return d.n !== undefined ? [['wire', d.point]] : [];
   if (d.fx === 'capture') return [[d.side === 'V' ? 'flag' : 'french', d.point], ['fire', d.point], ['smoke', d.point], ['crater', d.point]];
   if (d.fx === 'dig') return /collapse|push|to|of/.test(e.text) ? [['sap', d.point]] : [];
-  if ((d.fx === 'hit' || d.fx === 'fire') && /\(0\//.test(e.text)) return [['dead', d.point]];
+  // A unit lost leaves another crater where it stood.
+  if ((d.fx === 'hit' || d.fx === 'fire') && /\(0\//.test(e.text)) return [['crater', d.point]];
   return [];
 }
-const LIMIT = { crater: 14, fire: 4, smoke: 3, trench: 5, wire: 5, sap: 5, dead: 8, flag: 1, french: 1, chute: 3 };
+const LIMIT = { crater: 34, fire: 4, smoke: 3, trench: 5, wire: 5, sap: 5, flag: 1, french: 1, chute: 3 };
 
 // All marks up to and including entry `upto`, capped per strongpoint so the map stays readable.
 function collect(entries, upto) {
@@ -60,14 +64,17 @@ function draw(map) {
     const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2, x = lane.offsetLeft + hw, y = lane.offsetTop + hh;
     if (kind === 'flag' || kind === 'french') return [x + hw + 18, y - hh + 20];
     // A ring round the card, where it can be seen.
-    const a = rand(seed) * Math.PI * 2, far = 16 + rand(seed + 1) * 90;
+    const a = rand(seed) * Math.PI * 2, far = 14 + rand(seed + 1) * 120;
     const cos = Math.cos(a), sin = Math.sin(a), edge = Math.min(hw / Math.abs(cos || 1e-6), hh / Math.abs(sin || 1e-6));
     return [x + cos * (edge + far), y + sin * (edge + far)];
   };
   // The whole valley churns into mud as the weeks pass.
   const mud = Array.from({ length: Math.round(wear * 46) }, (_, i) => `<ellipse cx="${(rand(i + 900) * 100).toFixed(1)}%" cy="${(rand(i + 1900) * 100).toFixed(1)}%" rx="${30 + rand(i + 2900) * 90}" ry="${14 + rand(i + 3900) * 34}"/>`).join('');
+  const use = (kind, [x, y], scale) => `<use href="#scar-${kind}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${scale.toFixed(2)})"/>`;
+  const works = [...boxes.keys()].flatMap((point, i) => ['works', 'works', 'works', 'works', 'dugout', 'dugout', 'pit']
+    .map((kind, k) => use(kind, where({ point, seed: 5000 + i * 37 + k * 11, kind }), 0.7 + rand(i * 9 + k) * 0.25))).join('');
   sheet.innerHTML = `<defs>${Object.entries(SYMBOLS).map(([id, body]) => `<g id="scar-${id}">${body}</g>`).join('')}</defs><g class="mud">${mud}</g>`
-    + marks.map(m => { const [x, y] = where(m); return `<use href="#scar-${m.kind}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(1.05 + rand(m.seed + 2) * 0.5).toFixed(2)})"/>`; }).join('');
+    + `<g class="works">${works}</g><g class="marks">${marks.map(m => use(m.kind, where(m), (m.kind === 'flag' || m.kind === 'french' ? 0.75 : 0.55) + rand(m.seed + 2) * 0.3)).join('')}</g>`;
 }
 
 export function scars(map, entries, upto, wear) {

@@ -4,6 +4,7 @@ import { GAMBLE, RULES } from '../data/strongpoints.js';
 import { absorb, spotted, dummyDraws, sweep, hit, canTake, pushSaps, ready } from './combat.js';
 import { pointInfo, isOpen, other, addAmmo } from './state.js';
 import { log } from './logger.js';
+import { firstContact } from './effects.js';
 
 const POOL = { F: 'ammo', V: 'supply' };
 const WHO = { F: 'French', V: 'Viet Minh' };
@@ -100,6 +101,7 @@ export function sapRush(state, p, roll = Math.random()) {
     pushSaps(state, p, 1);
     hit(state, 'Viet Minh orders', p, p.V.filter(canTake).slice(0, 1), GAMBLE.rush.damage, 'The collapse');
   }
+  firstContact(state);
   return '';
 }
 
