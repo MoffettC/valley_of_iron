@@ -1,9 +1,9 @@
 // What every card does when it is played.
-import { CARDS, RANGED } from '../data/cards.js';
+import { CARDS, RANGED, GUNS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
-import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve } from './state.js';
-import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
+import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost } from './state.js';
+import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -14,7 +14,10 @@ export const costOf = (id, point) => (id === 'tirail' && point.id === 'isabelle'
 
 // Cards the weather keeps out of the game this turn.
 export const weatherBlock = (state, id) =>
-  (['napalm', 'strafe'].includes(id) && state.weather === 'Monsoon' ? `Grounded by the monsoon: ${CARDS[id].name} cannot be played this turn.` : '');
+  (['napalm', 'strafe', 'b26'].includes(id) && state.weather === 'Monsoon' ? `Grounded by the monsoon: ${CARDS[id].name} cannot be played this turn.` : '');
+
+// Where the Viet Minh have infantry at work against a position open to them.
+export const digging = state => state.points.filter(p => p.owner === 'F' && isOpen(state, p.id) && p.V.some(u => !GUNS.includes(u.id)));
 
 // Returns why a card cannot be played here, or an empty string.
 export function blocked(state, id, p) {
@@ -30,7 +33,7 @@ export function blocked(state, id, p) {
   if (weatherBlock(state, id)) return weatherBlock(state, id);
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && !ranged && p.owner !== 'F') return 'You do not hold that strongpoint.';
-  if (['counterbty', 'napalm', 'strafe'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
+  if (['counterbty', 'napalm', 'strafe', 'b26'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
   if (id === 'spotter' && p.spotter) return 'Spotter Planes are already watching that strongpoint.';
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
   if (id === 'patrol' && !p.sap) return 'No saps there to push back.';
@@ -39,7 +42,10 @@ export function blocked(state, id, p) {
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (['barrage', 'katyusha', 'vmortar'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
-  if (id === 'scorched' && (state.turn < 5 || p.hp > 1)) return 'Only from turn 5, on a point with 1 trench or less.';
+  if (id === 'scorched' && (state.turn < 4 || p.hp > 1)) return 'Only from turn 4, on a point with 1 trench or less.';
+  if (id === 'commissar' && !p.V.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
+  if (id === 'zigzag' && !digging(state).includes(p)) return 'Needs your infantry at a strongpoint open to assault.';
+  if (id === 'bangalore' && (p.owner !== 'F' || p.sap < RULES.sapClose || !p.hp || !p.V.length)) return `Needs your men, saps at ${RULES.sapClose} or more, and a trench to wreck.`;
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
   if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
   if (id === 'leaflet' && p.def > 0 && !p.F.some(u => u.hp < u.maxHp)) return 'The French there are not shaken.';
@@ -56,6 +62,7 @@ function decoy(state, p, ids) {
 }
 
 const arrive = {
+  bpvn(state, p) { reveal(p.V); pushSaps(state, p, 1); },
   para(state, p) {
     if (p.V[0]) hit(state, 'Card effects', p, p.V.slice(0, 1), 1, 'Paratroopers landing');
     pushSaps(state, p, 1);
@@ -73,10 +80,19 @@ const arrive = {
 };
 
 const actions = {
+  b26(state, p) {
+    if (decoy(state, p, ['quak', 'straw'])) return;
+    hit(state, 'Card effects', p, p.V, flak(state) ? 2 : 3, 'B-26 bombs');
+    pushSaps(state, p, 1);
+  },
+  packet(state) { addAmmo(state, 2 - (flak(state) ? 1 : 0)); draw(state, 'F', 1); },
+  commissar: (state, p) => p.V.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
+  zigzag: state => digging(state).forEach(p => pushSaps(state, p, -1)),
+  bangalore(state, p) { p.hp = Math.max(0, p.hp - 2); },
   wire: (state, p) => { p.def = Math.min(RULES.maxDef, p.def + 3); },
-  triage: (state, p) => p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
-  galard: (state, p) => p.F.forEach(u => { u.hp = u.maxHp; }),
-  airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0)); p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
+  triage: (state, p) => p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + (airstripLost(state) ? 2 : 3)); }),
+  galard(state, p) { p.F.forEach(u => { u.hp = u.maxHp; }); draw(state, 'F', 1); },
+  airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0)); if (!airstripLost(state)) p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
   counterbty(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
     const target = [...p.V].sort((a, b) => b.atk - a.atk)[0];
@@ -96,7 +112,7 @@ const actions = {
       log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`);
       return sweep(state, p, 'F', 2, 'The collapse');
     }
-    hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + Math.max(0, u.atk - (state.short ? 1 : 0)), 0), 'The sortie');
+    hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + Math.max(0, strike(u) - (state.short ? 1 : 0)), 0), 'The sortie');
     pushSaps(state, p, 2);
   },
   flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },
@@ -113,7 +129,7 @@ const actions = {
     p.F.forEach(u => lose(state, p, u, 'Scorched Earth'));
     p.F = [];
     (state.captures ||= []).push({ turn: state.turn, point: p.id, side: 'V' });
-    addAmmo(state, 3);
+    addAmmo(state, 4);
     sweep(state, p, 'V', 3, 'Scorched Earth');
   },
   barrage: (state, p) => barrage(state, 'Card effects', p),

@@ -1,7 +1,7 @@
 // French judgement, used when the player commands the Viet Minh and for balance testing.
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { isOpen, frenchUnits } from './state.js';
+import { isOpen, frenchUnits, freshLoss } from './state.js';
 
 const missing = p => p.F.reduce((n, u) => n + u.maxHp - u.hp, 0);
 const attack = units => units.reduce((n, u) => n + (u.hidden ? 2 : u.atk), 0);
@@ -31,6 +31,10 @@ export function frenchScore(state, id, p, plan) {
   const open = isOpen(state, p.id);
   if (c.type === 'unit') {
     if (p.owner === 'V') {
+      const fresh = freshLoss(state, p);
+      if (fresh && !c.hidden && !['bty105', 'quad50'].includes(id) && attack(p.F) + c.atk + RULES.counterBonus >= p.V.reduce((n, u) => n + u.hp, 0) / 2) {
+        return [7 + c.atk + key, 'striking back at once'];
+      }
       const can = attack(p.F) + c.atk >= p.V.reduce((n, u) => n + u.hp, 0) / 2;
       return [plan.name === 'counter-attack' && can && !c.hidden ? 4 + c.atk + key : 0, 'taking it back'];
     }
@@ -45,29 +49,31 @@ export function frenchScore(state, id, p, plan) {
     return [1 - rations + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
   }
   const table = {
+    b26: () => (p.V.length ? 4 + p.V.length * 1.5 + (p.sap ? 1 : 0) : 0),
+    packet: () => (state.ammo < 5 ? 7 : 4),
     spotter: () => (p.F.length ? p.V.filter(u => ['howitzer', 'gun75'].includes(u.id)).length * 4 + (seen(state, SHELLS) ? 3 : 0) + p.V.filter(u => u.hidden).length * 1.5 : 0),
     patrol: () => (p.sap ? 1.5 + p.sap : 0),
     salvage: () => (open && p.def < RULES.maxDef ? 3 + (p.V.length ? 1 : 0) : 0),
     strafe: () => p.V.length * 2,
     wire: () => (open || p.V.length ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
     triage: () => missing(p) - 1,
-    galard: () => missing(p) - 2,
+    galard: () => (missing(p) >= 3 ? missing(p) : 0),
     airdrop: () => (p.F.length ? 5 + missing(p) : 3),
     counterbty: () => (p.V.length ? 3 + Math.max(...p.V.map(u => u.atk)) : 0),
     napalm: () => p.V.length * 3 - 2,
-    sally: () => (attack(p.F) >= 4 ? attack(p.F) - 1 : 0),
+    sally: () => (attack(p.F) >= 3 ? attack(p.F) + 1 : 0),
     flare: () => (p.V.length ? 2 + p.sap + p.V.filter(u => u.hidden).length : 0),
     searchlight: () => state.points.reduce((n, x) => n + x.V.filter(u => u.hidden).length, 0) * 1.5,
     trap: () => (open && !p.traps.includes('trap') ? 3 + key : 0),
     feign: () => (p.F.length && p.V.length > 1 ? 5 + p.V.length : 0),
-    scorched: () => (p.V.length > 2 ? 3 : 0),
+    scorched: () => (p.V.length >= 2 && p.hp <= 1 ? 4 : 0),
   };
   const favoured = {
     repair: ['wire', 'triage', 'galard', 'counterbty', 'spotter'],
     'clear the saps': ['patrol', 'sally', 'flare', 'para', 'chaffee', 'bigeard'],
-    'break the wave': ['strafe', 'mortar', 'napalm', 'trap', 'feign'],
+    'break the wave': ['strafe', 'b26', 'mortar', 'napalm', 'trap', 'feign'],
   }[plan.name]?.includes(id);
   // A strike on lost ground breaks up the next assault, but matters less than one on the men in front.
-  const score = (table[id]?.() || 0) * (p.owner === 'V' && ['counterbty', 'napalm', 'strafe'].includes(id) ? 0.6 : 1);
+  const score = (table[id]?.() || 0) * (p.owner === 'V' && ['counterbty', 'napalm', 'strafe', 'b26'].includes(id) ? 0.6 : 1);
   return [score > 0 && favoured ? score + 2 : score, favoured ? `to ${plan.name}` : 'answering the pressure'];
 }

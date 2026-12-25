@@ -1,8 +1,8 @@
 // Orders that use no card: marching between strongpoints, and digging in.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES, POINTS } from '../data/strongpoints.js';
-import { pointInfo, isOpen, other, serve } from './state.js';
-import { sweep } from './combat.js';
+import { charge, power, hit, lose, capture, ready, strike, sweep } from './combat.js';
+import { RULES, POINTS, ARMOUR } from '../data/strongpoints.js';
+import { pointInfo, isOpen, other, serve, freshLoss } from './state.js';
 import { log } from './logger.js';
 
 // Units march along the lines drawn on the map. Isabelle has none: it is cut off.
@@ -11,9 +11,11 @@ const POOL = { F: 'ammo', V: 'supply' };
 const WHO = { F: 'French', V: 'Viet Minh' };
 
 // Leaving a fight costs more, and men are hit on the way out.
-export function moveCost(p, side) {
+export function moveCost(p, side, unit) {
   // Distant guns do not pin men in place.
   const engaged = p[other(side)].some(u => !GUNS.includes(u.id));
+  const armoured = ARMOUR.includes(unit?.id);
+  if (engaged && armoured) return { engaged, cost: RULES.moveCost, loss: 1 };
   return { engaged, cost: engaged ? RULES.moveEngaged : RULES.moveCost, loss: engaged ? RULES['moveLoss' + side] : 0 };
 }
 
@@ -21,7 +23,7 @@ export function moveCost(p, side) {
 export function moveOptions(state, p, side, index) {
   const unit = p[side][index];
   if (state.over || !unit || unit.entered === state.turn || unit.moved === state.turn || unit.stun === state.turn) return [];
-  if (state[POOL[side]] < moveCost(p, side).cost) return [];
+  if (state[POOL[side]] < moveCost(p, side, unit).cost) return [];
   return neighbours(p.id).map(id => state.points.find(x => x.id === id))
     .filter(to => to[side].length < 3 && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
 }
@@ -29,12 +31,14 @@ export function moveOptions(state, p, side, index) {
 export function march(state, p, side, index, toId) {
   const to = moveOptions(state, p, side, index).find(x => x.id === toId);
   if (!to) return 'That unit cannot march there.';
-  const { engaged, cost, loss } = moveCost(p, side);
+  const { engaged, cost, loss } = moveCost(p, side, p[side][index]);
   const [unit] = p[side].splice(index, 1);
   serve(state, p, unit);
   unit.moved = state.turn;
   if (engaged) {
-    unit.stun = unit.marched = state.turn;
+    unit.marched = state.turn;
+    // Armour breaks away with its guns still working.
+    if (!ARMOUR.includes(unit.id)) unit.stun = state.turn;
     unit.hp = Math.max(1, unit.hp - loss);
     if (side === 'F') state.retreats = (state.retreats || 0) + 1;
   }
@@ -51,6 +55,77 @@ export function march(state, p, side, index, toId) {
     sweep(state, to, 'V', 3, 'Trip-Flares');
   }
   return '';
+}
+
+// The Viet Minh counterpart to digging in: porters and diggers push a sap forward, once a turn.
+export const canSap = (state, p) => !state.over && state.sapped !== state.turn && p.owner === 'F' && isOpen(state, p.id)
+  && p.V.some(u => !GUNS.includes(u.id)) && p.sap < p.maxSap && state.supply >= RULES.sapOrderCost;
+
+export function extendSaps(state, p) {
+  if (!canSap(state, p)) return 'Your men cannot dig forward there now.';
+  p.sap += 1;
+  state.supply -= RULES.sapOrderCost;
+  state.sapped = state.turn;
+  log(state, 'Viet Minh orders', `Porters and diggers push the saps at ${pointInfo(p.id).name} forward (${p.sap} of ${p.maxSap}, cost ${RULES.sapOrderCost} supply).`, { point: p.id, fx: 'dig' });
+  return '';
+}
+// The computer digs where the next step counts for most.
+export function aiSap(state) {
+  const best = state.points.filter(p => canSap(state, p))
+    .sort((a, b) => (b.sap + 1 === RULES.sapClose) - (a.sap + 1 === RULES.sapClose) || (b.id === 'claudine') - (a.id === 'claudine') || b.V.length - a.V.length)[0];
+  if (best) extendSaps(state, best);
+}
+
+// Counter-attack: the infantry of neighbouring strongpoints go back for a position lost last turn.
+const isInfantry = u => u.atk > 0 && !GUNS.includes(u.id);
+export function counterForce(state, p) {
+  return state.points.filter(x => x.owner === 'F' && neighbours(p.id).includes(x.id))
+    .flatMap(from => ready(state, from.F).filter(isInfantry).map(u => ({ u, from })))
+    .sort((a, b) => strike(b.u) - strike(a.u)).slice(0, 3);
+}
+export const canCounter = (state, p) => !state.over && state.struck !== state.turn && freshLoss(state, p)
+  && state.ammo >= RULES.counterCost && counterForce(state, p).length > 0;
+const counterStrength = (state, force) => charge(state, force.map(x => x.u)) + force.length * RULES.counterBonus;
+
+export function counterAttack(state, p) {
+  if (!canCounter(state, p)) return 'No counter-attack can be made there now.';
+  const force = counterForce(state, p), name = pointInfo(p.id).name, phase = 'French counter-attack';
+  state.ammo -= RULES.counterCost;
+  state.struck = state.turn;
+  log(state, 'French orders', `Counter-attack on ${name}: ${force.map(x => CARDS[x.u.id].name).join(', ')} go in (cost ${RULES.counterCost} Ammo).`, { point: p.id, fx: 'assault' });
+  hit(state, phase, p, p.V, counterStrength(state, force), 'The counter-attack', { french: true });
+  // Those still standing fire back at the men who came.
+  let reply = power(ready(state, p.V));
+  for (const { u, from } of force) {
+    if (reply <= 0) break;
+    const before = u.hp;
+    hit(state, phase, from, [u], reply, 'Viet Minh defenders');
+    reply -= before;
+  }
+  if (p.V.filter(isInfantry).length > 1) {
+    log(state, phase, `The counter-attack on ${name} is thrown back.`, { point: p.id, fx: 'warn' });
+    return '';
+  }
+  // A lone unit cannot hold what it has just taken.
+  p.V.forEach(u => lose(state, p, u, 'The counter-attack'));
+  p.V = [];
+  for (const { u, from } of force) {
+    if (u.hp <= 0 || !from.F.includes(u)) continue;
+    from.F.splice(from.F.indexOf(u), 1);
+    u.moved = state.turn;
+    p.F.push(u);
+    serve(state, p, u);
+  }
+  capture(state, p, 'F');
+  return '';
+}
+// The computer goes back when it expects no more than one unit to be left facing it.
+export function aiCounter(state) {
+  for (const p of state.points.filter(x => canCounter(state, x))) {
+    let left = counterStrength(state, counterForce(state, p));
+    const standing = p.V.filter(u => { const killed = left >= u.hp; left -= u.hp; return !killed && isInfantry(u); });
+    if (standing.length <= 1 && state.ammo > RULES.counterCost) return counterAttack(state, p);
+  }
 }
 
 // An order that is always to hand: spend Ammo to fill sandbags, once a turn.
@@ -77,7 +152,10 @@ function frenchMoveScore(state, { p, to, u }) {
   const open = isOpen(state, to.id);
   const engaged = p.V.length > 0;
   const spare = !engaged && (p.F.length >= 2 || !isOpen(state, p.id) || p.owner === 'V');
-  if (to.owner === 'V') return spare && attack(to.F) + u.atk >= to.V.reduce((n, x) => n + x.hp, 0) / 2 ? 5 + u.atk : 0;
+  if (to.owner === 'V') {
+    const fresh = freshLoss(state, to);
+    return spare && attack(to.F) + u.atk + (fresh ? RULES.counterBonus : 0) >= to.V.reduce((n, x) => n + x.hp, 0) / 2 ? (fresh ? 9 : 5) + u.atk : 0;
+  }
   // Pull a wounded veteran out of a crumbling position.
   if (engaged) {
     if (p.hp > 1 || u.hp >= u.maxHp || p.id === 'claudine') return 0;
@@ -111,7 +189,7 @@ export function aiMarch(state, side, plan) {
       .map(m => ({ ...m, score: side === 'F' ? frenchMoveScore(state, m) : vietMoveScore(state, plan, m) }))
       .sort((a, b) => b.score - a.score)[0];
     if (!best || best.score < 4) return;
-    if (state[POOL[side]] - moveCost(best.p, side).cost < (side === 'F' ? 1 : 0)) return;
+    if (state[POOL[side]] - moveCost(best.p, side, best.p[side][best.index]).cost < (side === 'F' ? 1 : 0)) return;
     march(state, best.p, side, best.index, best.to.id);
   }
 }

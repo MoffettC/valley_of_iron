@@ -18,12 +18,23 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
-        match = re.fullmatch(r"/log/(game-[0-9TZ-]+)", self.path)
+        match = re.fullmatch(r"/log(-append)?/(game-[0-9TZ-]+)", self.path)
         if not match or self.headers.get("Origin") not in ORIGINS:
             return self.send_error(403)
-        entries = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         LOGS.mkdir(parents=True, exist_ok=True)
-        name = match.group(1)
+        name = match.group(2)
+        if match.group(1):
+            # Only the new lines arrive: keep what is saved up to where they start.
+            try:
+                entries = json.loads((LOGS / f"{name}.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return self.send_error(409)
+            if not 0 <= body["from"] <= len(entries):
+                return self.send_error(409)
+            entries[body["from"]:] = body["entries"]
+        else:
+            entries = body
         (LOGS / f"{name}.json").write_text(json.dumps(entries), encoding="utf-8")
         # A short readable copy for quick bug checks, newest step first.
         lines, group = [], None

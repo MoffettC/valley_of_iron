@@ -1,5 +1,6 @@
 // Viet Minh judgement. It never looks at what a face-down French card is.
 import { CARDS, GUNS } from '../data/cards.js';
+import { digging } from './effects.js';
 import { isOpen, pointInfo } from './state.js';
 import { neighbours } from './retreat.js';
 
@@ -55,6 +56,9 @@ export function vietScore(state, id, p, plan) {
   }
   const wounded = p.F.filter(u => u.hp < u.maxHp).length;
   const table = {
+    commissar: () => [p.V.reduce((n, u) => n + Math.min(3, u.maxHp - u.hp), 0) - 1, 'rallying the men'],
+    zigzag: () => [digging(state).filter(x => x.sap < x.maxSap).length * 3, 'digging everywhere at once'],
+    bangalore: () => [4 + Math.min(2, p.hp) + (p.F.length ? 1 : 0), 'blowing gaps in the works'],
     barrage: () => [p.F.length || p.def ? 3 + p.def : 0, 'breaking the defences'],
     vmortar: () => [p.F.length * 2 - 1 + (p.def ? 1 : 0), 'softening them up'],
     katyusha: () => [p.F.length * 3 - 2, 'your units are packed together'],

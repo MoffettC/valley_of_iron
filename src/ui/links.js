@@ -17,11 +17,14 @@ function edge(a, b) {
   return [x + dx * t, y + dy * t];
 }
 
+// Set up once for a map; calling again only redraws with the new owners.
 export function links(map, points) {
+  if (map.redrawLinks) return map.redrawLinks(points);
   const svg = shape('svg', { class: 'links', 'aria-hidden': 'true' });
   map.append(svg);
   const lane = id => map.querySelector(`[data-point="${id}"]`);
-  const taken = id => points.find(p => p.id === id).owner === 'V';
+  let now = points;
+  const taken = id => now.find(p => p.id === id).owner === 'V';
   const pairs = POINTS.flatMap(p => p.after.map(from => [from, p.id]));
   const draw = () => {
     svg.replaceChildren(...pairs.flatMap(([a, b]) => {
@@ -31,6 +34,7 @@ export function links(map, points) {
         shape('circle', { cx: x1, cy: y1, r: 6, class: cls }), shape('circle', { cx: x2, cy: y2, r: 6, class: cls })];
     }));
   };
+  map.redrawLinks = next => { now = next; draw(); };
   draw();
   // Zooming can move the cards without changing their size.
   map.addEventListener('moved', draw);

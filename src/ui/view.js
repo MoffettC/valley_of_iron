@@ -1,9 +1,12 @@
 // The window onto the map: the wheel zooms, dragging moves around.
-const MIN = 30, MAX = 120, STEP = 10;
+// Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
+const MIN = 30, MAX = 120, BASE = 65, STEP = 10;
+const label = s => Math.round(s / BASE * 100);
+const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 function saved() {
-  try { return Number(localStorage.getItem('card-size')) || 100; } catch { return 100; }
+  try { return Number(localStorage.getItem('map-scale')) || BASE; } catch { return BASE; }
 }
 
 let wrap, port, size = saved();
@@ -21,14 +24,14 @@ function resize(next, at) {
   wrap.classList.toggle('zoom-close', Math.round(size) >= 120);
   // Far out, the strongpoints shrink to their essentials rather than to unreadable type.
   wrap.classList.toggle('compact', Math.round(size) <= 50);
-  wrap.querySelector('input').value = Math.round(size);
-  wrap.querySelector('output').textContent = `${Math.round(size)}%`;
+  wrap.querySelector('input').value = label(size);
+  wrap.querySelector('output').textContent = `${label(size)}%`;
   if (size !== old) {
     port.querySelector('.map')?.dispatchEvent(new Event('moved'));
     port.scrollLeft = x * port.scrollWidth - ax;
     port.scrollTop = y * port.scrollHeight - ay;
   }
-  try { localStorage.setItem('card-size', Math.round(size)); } catch { /* private window */ }
+  try { localStorage.setItem('map-scale', size); } catch { /* private window */ }
 }
 
 // While the wheel or slider is moving, the drawn map is only stretched, which is cheap.
@@ -41,8 +44,8 @@ function gesture(next, at) {
   ground.style.transformOrigin = `${pending.left + pending.at.x}px ${pending.top + pending.at.y}px`;
   ground.style.willChange = 'transform';
   ground.style.transform = `scale(${pending.size / size})`;
-  wrap.querySelector('input').value = Math.round(pending.size);
-  wrap.querySelector('output').textContent = `${Math.round(pending.size)}%`;
+  wrap.querySelector('input').value = label(pending.size);
+  wrap.querySelector('output').textContent = `${label(pending.size)}%`;
   clearTimeout(timer);
   timer = setTimeout(commit, 220);
 }
@@ -79,7 +82,9 @@ const centre = () => {
 
 // Dragging with the mouse moves the map. A short press is still an ordinary click.
 function draggable() {
-  let from = null, moved = false;
+  let from = null, moved = false, to = null;
+  // The mouse reports far more often than the screen redraws, so only the latest position is applied, once a frame.
+  const slide = () => { if (to) { port.scrollLeft = to.left; port.scrollTop = to.top; to = null; } };
   port.addEventListener('pointerdown', e => {
     commit();
     moved = false;
@@ -94,13 +99,17 @@ function draggable() {
     if (!(e.buttons & 1)) return stop();
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
     if (!moved && Math.hypot(dx, dy) < 6) return;
-    moved = true;
-    document.body.classList.add('panning');
-    document.getElementById('tip').hidden = true;
-    port.scrollLeft = from.left - dx;
-    port.scrollTop = from.top - dy;
+    if (!moved) {
+      moved = true;
+      document.body.classList.add('panning');
+      document.getElementById('tip').hidden = true;
+      // Keeps the drag going if the pointer leaves the window.
+      port.setPointerCapture?.(e.pointerId);
+    }
+    if (!to) requestAnimationFrame(slide);
+    to = { left: from.left - dx, top: from.top - dy };
   });
-  const stop = () => { from = null; document.body.classList.remove('panning'); };
+  const stop = () => { slide(); from = null; document.body.classList.remove('panning'); };
   addEventListener('pointerup', stop);
   addEventListener('pointercancel', stop);
   // Letting go after a drag must not play a card on whatever is underneath.
@@ -112,7 +121,7 @@ function build(board) {
   wrap = make('div', 'mapwrap');
   const bar = make('div', 'mapbar', `<label for="card-size">Zoom</label>
     <button type="button" data-step="-${STEP}" aria-label="Zoom out">−</button>
-    <input id="card-size" type="range" min="${MIN}" max="${MAX}" step="1">
+    <input id="card-size" type="range" min="${label(MIN)}" max="${label(MAX)}" step="1">
     <button type="button" data-step="${STEP}" aria-label="Zoom in">+</button>
     <output for="card-size"></output>
     <button type="button" data-reset>Reset</button>
@@ -124,10 +133,10 @@ function build(board) {
   bar.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     commit();
-    if (step) resize(size + Number(step.dataset.step));
-    if (e.target.closest('[data-reset]')) { resize(100); centre(); }
+    if (step) resize(size + scale(Number(step.dataset.step)));
+    if (e.target.closest('[data-reset]')) { resize(BASE); centre(); }
   });
-  bar.querySelector('input').addEventListener('input', e => gesture(Number(e.target.value)));
+  bar.querySelector('input').addEventListener('input', e => gesture(scale(Number(e.target.value))));
   draggable();
   zoomable();
   board.replaceChildren(wrap);
@@ -140,9 +149,12 @@ export function show(map, overlay, sky) {
   if (first) build(board);
   commit();
   const { scrollLeft, scrollTop } = port;
-  const ground = make('div', 'ground');
-  ground.append(map);
-  port.replaceChildren(ground);
+  // The same map is kept from turn to turn, so it is only put in once.
+  if (port.firstElementChild?.firstElementChild !== map) {
+    const ground = make('div', 'ground');
+    ground.append(map);
+    port.replaceChildren(ground);
+  }
   wrap.querySelectorAll(':scope > .forecast, :scope > .sky').forEach(el => el.remove());
   wrap.append(sky, overlay);
   resize(size);

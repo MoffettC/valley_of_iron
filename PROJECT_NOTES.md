@@ -32,18 +32,26 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - New Viet Minh units deploy on the outer line only (Gabrielle, Anne-Marie, Béatrice, Isabelle) and march inward. Éliane is an inner point.
 - 3 attackers are bunched: French fire +1.
 - Capture: no French units and Viet Minh infantry present for a full turn. Guns cannot capture. French retake the same way.
-- French supply: stock caps at 12. Air drop 3 every turn; -1 if the Viet Minh hold 3+; -1 in monsoon.
-  Night drop: a turn never starts with less than 1 Ammo.
-  Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
+- French supply: stock caps at 12. Air drop 2, +1 for every two outer strongpoints held (OUTER_LINE), -1 in monsoon.
+  Night drop: a turn never starts with less than 1 Ammo. Each French unit beyond 4 costs 1 Ammo a turn; if rations take all
+  the stock, French fight with -1 attack that turn.
 - Viet Minh supply min(18, 8 + turn), opening hand 7, draw 6 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
   When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
 - French support cards: Volunteer Jumpers (0 Ammo, 1 attack, 3 HP), Night Patrol (0, saps back 1),
   Salvage Party (1, +1 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there; not in monsoon).
-- Regional Infantry 4 attack / 4 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth from turn 5.
+- Regional Infantry 4 attack / 4 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth from turn 4 (+4 Ammo). Galard and Sally Sortie cost 1.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a fight costs 2,
-  2 HP (French) or 1 HP (Viet Minh), and the unit cannot fight that turn. Isabelle is cut off. Costs are in RULES (strongpoints.js).
+  2 HP (French) or 1 HP (Viet Minh), and the unit cannot fight that turn. Armour (ARMOUR: the Chaffee) breaks away for 1 Ammo and 1 HP and can still fight.
+  Isabelle is cut off. Costs are in RULES (strongpoints.js).
 - Trenches / saps per point: Gabrielle 3/3, Anne-Marie 1/3, Béatrice 1/3, Huguette 2/4, Dominique 2/3, Claudine 2/3, Éliane 4/5, Isabelle 3/4.
+- Counter-attack order (retreat.js): once a turn, on a strongpoint lost the turn before, 2 Ammo sends up to 3 infantry from
+  neighbouring French points, +1 attack each. It succeeds if no more than one Viet Minh infantry unit is left standing.
+- Wounds weaken attackers only (Viet Minh assaults and French counter-attacks, `charge()` in combat.js). Defenders fight at full strength.
+- Viet Minh order: once a turn, 2 supply pushes a sap one step where they have infantry.
+- Monsoon floods the works (dugouts do not heal, saps do not creep). Fog is a night assault (French defensive fire -1).
+- Huguette lost: the airstrip closes (no dugout or Airlift healing, Triage heals 2).
+- Victory grades (`grade()` in state.js): French Heroic (4+ held), Clear (2-3), Narrow; Viet Minh Decisive (by turn 8), Clear (9), Narrow (10).
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
 
 ## What the screen shows
@@ -64,7 +72,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Animations (src/ui/fx.js, prototypes): tracers, assault arrows, bursts, damage numbers, sap digging, flags, parachutes.
   Each log entry carries data.fx and data.point to drive them.
 - Map window (src/ui/view.js): the map is larger than the window. Scroll or drag it; a press that does not move is still a click.
-  Mouse wheel zooms towards the pointer (30-120%; 50% and below shows short strongpoint cards, CSS --card, remembered); scroll the page over the header or hand.
+  Mouse wheel zooms towards the pointer (30-120%, where 100% is the old 65% size; 50% and below shows compact strongpoint cards without art, remembered); scroll the page over the header or hand.
   Off on narrow screens, where the map is a plain column.
   The window runs edge to edge; controls float on it. On desktop the hand peeks 112px (--peek) and pops up on hover.
   Open country (.ground padding, outer hills and woods in terrain.js) surrounds the map on all sides.
@@ -91,13 +99,27 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
 - src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history, historian
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report. BoardScene.js is unused.
-- src/art: painted card art, one `<card id>.jpg` (512x320) for every card. A new card needs its own file.
+- src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, 10 turns, new movement and fire-first rules)
+## Balance (checked 2026-12-25, after counter-attack, supply and detachment changes)
 
-- Computer vs computer, 1000 games each, French wins: base 52.0%, Gunners 46.8%, vs Heavy weapons 45.0%, Gunners vs Heavy weapons 40.2% (600 games each, with wounded attack and long-range air and artillery).
-- Before the Viet Minh buffs the new rules gave the French about 80%. Buffs: approach trenches (3/5), close saps at 2 not 3, Regional and Bo Doi +1 HP. Wounding the attack then needed Regional and Bo Doi +1 attack, Bo Doi +1 HP again, and draw 6 (without them French won about 70%).
-- The French computer marches far less than the Viet Minh computer (under 1 vs about 12 a game), so a skilled French player may do better than these figures.
+Computer vs computer, 400 games each, French win rate:
+
+| Pairing | French wins |
+|---|---|
+| No detachments | 54% |
+| Gunners | 49% |
+| Colonial infantry | 53% |
+| Air support | 58% |
+| vs Heavy weapons | 51% |
+| vs Assault regiments | 51% |
+| vs Siege engineers | 58% |
+| Gunners vs Heavy weapons | 46% |
+
+- Before tuning, the new rules gave the French 68-71%.
+- Computer counter-attacks are rare (about 0.14 a game) and rations almost never run short. A human may use both more.
+- Viet Minh spend about 70% of their supply.
+- Playstyle tests were last run before the Counter-attack order was added.
 - Not yet tested by a human.
 
 ## To do
@@ -107,14 +129,14 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 Made with ComfyUI on the PC (Z-Image Turbo, 8 steps, cfg 1), cream border cropped, saved at 512x320.
 Style: flat gouache Art Deco war poster, sunburst sky, ochre/sienna/olive/teal/cream, no border or text.
 
-## Detachments (added 2026-12-25)
+## Detachments
 
-Chosen in the New game menu; either, both or neither. Each swaps 6 cards, so the deck stays the same size (src/data/cards.js, DETACHMENTS).
+Chosen in the New game menu, one a side or none. Each swaps cards so the deck stays the same size (src/data/cards.js, DETACHMENTS).
 
-- French Gunners: 105mm Battery x2, Quad .50s x2, Spotter Planes x2. Out: 2 Volunteer Jumpers, Wire, Triage, Night Patrol, Salvage Party.
-- Viet Minh Heavy weapons: 75mm Mountain Gun x2, 120mm Mortar Salvo x2, Sniper Team x2. Out: 2 Regional Infantry, Artillery Barrage, Feint Attack, Bamboo Artillery, Straw Garrison.
-- Current win rates are under Balance below.
-- Still to build: Colonial infantry and Air support (French), Assault regiments and Siege engineers (Viet Minh).
+- French: Gunners (105mm, Quad .50s, Spotters), Colonial infantry (Moroccan Tirailleurs, 5th Vietnamese Paratroops, Tirailleurs),
+  Air support (B-26 Invader, Flying Boxcars, Strafe).
+- Viet Minh: Heavy weapons (Mountain Gun, Mortar, Sniper), Assault regiments (Shock Pioneers, Political Commissar, Bo Doi),
+  Siege engineers (Zigzag Saps, Bangalore Torpedoes, Sapper Tunnelers).
 
 Contour lines (src/ui/relief.js): all hills feed one height field, so lines merge and never cross. Strongpoint hills are added from the card positions in hills.js.
 
@@ -124,6 +146,12 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - A strongpoint changes hands a turn after its last defender dies, so reports and stories read how it emptied (`fate()` in history.js): fought (garrison destroyed), withdrew, unheld or scorched.
 
 ## Map speed
+
+- The map node is kept between turns: terrain is drawn once and only changed strongpoints are redrawn (board.js).
+- Background symbols are stamped with SVG `<use>`; contour recalculation waits for idle time.
+- Drag scrolling is batched to one update per frame.
+- logger.js sends only new log lines (/log-append); restart start.bat after updating server.py.
+- Fonts: run `python get_fonts.py` once to keep them in src/fonts for offline play.
 
 - Zooming stretches the drawn map (CSS transform) while the wheel or slider moves, then lays it out once (view.js). Do not resize on each wheel event.
 - Contour lines are cached and stretched; they are recalculated only when strongpoints move noticeably (hills.js).

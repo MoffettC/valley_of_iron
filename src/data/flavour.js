@@ -1,4 +1,8 @@
 export const FLAVOUR = {
+  moroc: 'Men of the Atlas, masters of broken ground.', bpvn: 'Vietnamese paratroopers, fighting for their own side of the war.',
+  b26: 'Twin engines, a long run in, a stick of bombs.', packet: 'The big twin-boomed transports roll their loads out of the back.',
+  shock: 'Chosen to go first.', commissar: 'A quiet talk, a full ration, another night.',
+  zigzag: 'A hundred metres of new trench by dawn.', bangalore: 'A long tube of explosive, slid under the wire.',
   bty105: 'The gunners fired until the pits flooded.', quad50: 'Four barrels, one roar.', spotter: 'A small aircraft, a long look.',
   gun75: 'Fired straight from the mouth of a tunnel.', vmortar: 'The thud arrives before the whistle.', sniper: 'Nobody stands up at noon.',
   volunteers: 'First jump, into a siege.', patrol: 'Quietly, out past the wire.', salvage: 'Nothing is left lying in the mud.', strafe: 'In low, under the cloud.',
@@ -23,6 +27,14 @@ export const FLAVOUR = {
 // Historical formations, one per physical card, so no two cards share one.
 // Ruses and tactics have none. Pairing a formation with a card is for flavour.
 export const UNITS = {
+  moroc: ['1/4 Moroccan Tirailleurs', '2/1 Moroccan Tirailleurs', 'Moroccan Tirailleurs, relief draft'],
+  bpvn: ['5th Vietnamese Parachutists (5 BPVN)', '5 BPVN, 2nd company', '5 BPVN, 3rd company'],
+  b26: ['Bomber Group 1/19 Gascogne', 'Bomber Group 1/25 Tunisie'],
+  packet: ['Civil Air Transport', 'Transport Group Béarn'],
+  shock: ['Regiment 174, assault company', 'Regiment 98, assault company', 'Regiment 102, assault company'],
+  commissar: ['Political cadres, Division 316', 'Political cadres, Division 312'],
+  zigzag: ['Trench brigades, Division 308', 'Trench brigades, Division 312'],
+  bangalore: ['Demolition platoon, Regiment 174', 'Demolition platoon, Regiment 141'],
   bty105: ['II/4 Colonial Artillery, 4th Battery', 'II/4 Colonial Artillery, 5th Battery'],
   quad50: ['Quad-50 platoon, north section', 'Quad-50 platoon, south section'],
   spotter: ['Air observation flight', 'Air observation flight, relief crew'],
@@ -67,6 +79,14 @@ export const UNITS = {
 
 // One line per physical card, so two copies never read the same.
 export const QUOTES = {
+  moroc: ['Many had served since the Italian campaign.', 'They moved across the slope as if they had grown up on it.'],
+  bpvn: ['They jumped into the valley in March, after the guns had opened.', 'Some had families a few days’ walk away.'],
+  b26: ['Flak made every run lower than the last.', 'The crews flew from Haiphong and back before breakfast.'],
+  packet: ['American aircraft, civilian pilots, French cargo.', 'A load that landed outside the wire fed the other side.'],
+  shock: ['They rehearsed on a model of the hill.', 'Each man knew the bunker he was meant to reach.'],
+  commissar: ['The wounded were listened to, then asked to go on.', 'Letters from home were read aloud.'],
+  zigzag: ['Each night the trench crept closer.', 'Seen from the air, it looked like a tightening net.'],
+  bangalore: ['The first man carried the charge. The second carried another.', 'The wire went up in one long flash.'],
   volunteers: ['Some had never jumped before the night they jumped here.', 'Clerks and cooks asked to go. Many were accepted.', 'They came knowing how the battle was likely to end.'],
   patrol: ['A dozen men and shovels, filling in the night’s digging.', 'They went out to undo what the sappers had done.'],
   salvage: ['Half the drop fell outside the wire. Someone had to fetch it.', 'Sandbags, timber, anything that would stop a splinter.'],

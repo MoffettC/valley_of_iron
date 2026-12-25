@@ -6,6 +6,7 @@
 <meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954. Command the French garrison across eight strongpoints with trench lines, stacked units and face-down decoys.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,24 +14,28 @@
 <div id="message"></div>
 <main id="board"></main>
 <details id="rules"><summary>How a fight works</summary><ol>
-<li>French mortars and guns fire, then French units on captured points counter-attack.</li>
+<li>French mortars and guns fire, then French units on captured points counter-attack. </li>
+<li>Counter-attack: on a strongpoint lost last turn, spend 2 Ammo to send in up to 3 infantry from neighbouring strongpoints you hold, each with +1 attack. If no more than one Viet Minh unit is left standing, you retake it and your men stay.</li>
 <li>Howitzers, mountain guns and snipers fire before the assault. Quad .50s cut into 2 or more attackers.</li>
 <li>Aircraft and artillery reach any strongpoint: French strikes can hit captured ground, and Viet Minh shelling and guns can reach positions not yet open to assault. Guns there do only 1 damage, and dig no saps.</li>
 <li>Either side can bring a detachment (New game menu): it swaps 6 generic cards for 6 specialist ones.</li>
-<li>French fire lands first. Attackers it kills never strike, and wounded ones hit less hard (attack falls with lost health, never below 1); the survivors' attack is added together and aimed at either the defenders or the trenches. Defences block it first and are used up.</li>
+<li>French fire lands first. Attackers it kills never strike, and wounded attackers hit less hard (attack falls with lost health, never below 1; the same goes for French counter-attacks, but defenders always fight at full strength); the survivors' attack is added together and aimed at either the defenders or the trenches. Defences block it first and are used up.</li>
 <li>Attacking trenches: every 3 damage wrecks one (at least 1, at most 2 per assault). Defenders are not hit, and the attackers hug the parapet: French fire back with 1 less. With no trenches left, the assault gets +1.</li>
 <li>Attacking defenders: front one first. The sap track adds +1 at 2 saps and +2 more when full.</li>
 <li>Standing trenches also help the French: at 2 they stop 1 damage to the defenders, at 3 the French fire back with 1 more, at 4 they heal 1 each turn.</li>
 <li>Approach trenches carry attackers across open ground: French fire does 3 less at 2 saps and 5 less when the track is full. 3 attackers are bunched and take 1 more; Bigeard’s Battalion adds 1.</li>
 <li>A point left with no defenders, with Viet Minh infantry on it, changes hands a full turn later unless someone returns.</li>
+<li>Viet Minh may spend 2 supply once a turn to push a sap forward one step where they have infantry.</li>
+<li>Monsoon floods the works: the air drop and Airlift bring 1 less, aircraft are limited, dugouts do not heal and saps only move by Night Sapper Dig or the Extend saps order. Fog is a night assault: French defensive fire 1 less.</li>
+<li>If Huguette falls the airstrip closes: no healing from dugouts or Airlift, and Triage heals less.</li>
 <li>Claudine, the command post, has nowhere to fall back to: it is lost the moment its last defender falls.</li>
 <li>New Viet Minh units start on the outer line (Gabrielle, Anne-Marie, Béatrice or Isabelle) and march inward. Huguette, Dominique, Claudine and Éliane are inner points.</li>
 <li>After taking a strongpoint the Viet Minh wait one full turn before they can attack the positions behind it.</li>
-<li>The battle lasts 10 turns. The French win if the Viet Minh have not broken through by then.</li>
+<li>The battle lasts 10 turns. The French win if the Viet Minh have not broken through by then. A French win is Heroic with 4 or more strongpoints still held, Clear with 2 or 3, Narrow below that. A Viet Minh win is Decisive by turn 8, Clear on turn 9, Narrow on turn 10.</li>
 <li>The French draw 1 card a turn, and more if that leaves fewer than 5 in hand.</li>
 <li>Dig in: once a turn, spend 1 Ammo for +1 Defences at a strongpoint you hold with units in it.</li>
-<li>French supplies come by air, and shrink as the camp shrinks or in monsoon. Each unit beyond 5 costs 1 Ammo a turn. A night drop means you never start a turn with less than 1. Stocks cap at 12.</li>
-<li>Marching: once a turn each, a unit can move along a line on the map to a neighbouring strongpoint for 1 Ammo (French) or 1 supply (Viet Minh). With enemy units on the point it is leaving, it costs 2, it loses HP on the way (French 2, Viet Minh 1) and it cannot fight that turn. A unit cannot march on the turn it arrives. Isabelle is cut off.</li>
+<li>French supplies come by air: 2 Ammo, plus 1 for every two outer strongpoints still held, 1 less in monsoon. Each unit beyond 4 costs 1 Ammo a turn, and if rations take all you have, every French unit fights with 1 less attack. A night drop means you never start a turn with less than 1. Stocks cap at 12.</li>
+<li>Marching: once a turn each, a unit can move along a line on the map to a neighbouring strongpoint for 1 Ammo (French) or 1 supply (Viet Minh). With enemy units on the point it is leaving, it costs 2, it loses HP on the way (French 2, Viet Minh 1) and it cannot fight that turn. Armour (the Chaffee tank) breaks away for 1 Ammo and 1 HP, and can still fight. A unit cannot march on the turn it arrives. Isabelle is cut off.</li>
 </ol></details>
 <button id="hand-toggle" type="button"></button>
 <section id="hand" aria-label="Your hand"></section>

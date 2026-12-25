@@ -13,20 +13,29 @@ function scatter(step, seed) {
   return spots;
 }
 
-const icon = (x, y, w, h, body, label = '', cls = '') => `<div class="bit ${cls}" style="left:${x}%;top:${y}%">`
-  + `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>${label && `<small>${label}</small>`}</div>`;
+// Each kind of drawing is defined once and stamped where it is wanted, all in one drawing per layer.
+const INK = 'fill="none" stroke="currentColor" stroke-width="1.4"';
+const shapes = new Map();
+function icon(x, y, w, h, body, label = '', cls = '') {
+  if (!shapes.has(body)) shapes.set(body, `bit-shape-${shapes.size}`);
+  // Labelled places are centred on their drawing.
+  return `<use class="bit ${cls}${label ? ' named' : ''}" href="#${shapes.get(body)}" x="${x}%" y="${y}%" fill="currentColor"/>`
+    + (label ? `<text class="bit-name ${cls}" x="${x}%" y="${y}%" dx="${w / 2}" dy="${h + 10}">${label}</text>` : '');
+}
+const stamps = () => `<defs>${[...shapes].map(([body, id]) => `<g id="${id}">${body}</g>`).join('')}</defs>`;
+const layer = (cls, sheetBody, bits) => `<div class="lod ${cls}" aria-hidden="true">${sheetBody}<svg class="bits" width="100%" height="100%">${bits}</svg></div>`;
 
 // Near: what grows and is farmed there.
 const SCRUB = (x, y) => icon(x, y, 26, 14, '<circle cx="4" cy="9" r="3"/><circle cx="11" cy="5" r="2.5"/><circle cx="14" cy="11" r="2"/><circle cx="22" cy="7" r="3"/>', '', 'green');
-const GRASS = (x, y) => icon(x, y, 26, 10, '<path class="ink" d="M2 9l2-6M5 9V2M8 9l2-6M16 9l2-6M19 9V3M22 9l2-6"/>', '', 'green');
-const PADDY = (x, y) => icon(x, y, 46, 26, '<path class="ink" d="M2 4h20v9H2zM22 4h22v9H22zM6 13h24v11H6zM30 13h12v11H30z"/>');
+const GRASS = (x, y) => icon(x, y, 26, 10, `<path ${INK} d="M2 9l2-6M5 9V2M8 9l2-6M16 9l2-6M19 9V3M22 9l2-6"/>`, '', 'green');
+const PADDY = (x, y) => icon(x, y, 46, 26, `<path ${INK} d="M2 4h20v9H2zM22 4h22v9H22zM6 13h24v11H6zM30 13h12v11H30z"/>`);
 
 // Close: what the armies dug and left.
 const HUT = '<path d="M1 9l8-7 8 7v8H1z"/>';
-const FOXHOLES = '<path class="ink" d="M2 8a4 4 0 0 0 8 0M14 12a4 4 0 0 0 8 0M27 6a4 4 0 0 0 8 0M38 13a4 4 0 0 0 8 0"/>';
-const STAKES = '<path class="ink" d="M2 3l6 8M8 3l-6 8M16 3l6 8M22 3l-6 8M30 3l6 8M36 3l-6 8M5 7h28"/>';
-const PIT = '<circle class="ink" cx="11" cy="11" r="9"/><path class="ink" d="M7 15l8-8M13 7h3v3"/>';
-const DUGOUT = '<path class="ink" d="M2 14V6h24v8M7 6V2h14v4M11 14v-4h6v4"/>';
+const FOXHOLES = `<path ${INK} d="M2 8a4 4 0 0 0 8 0M14 12a4 4 0 0 0 8 0M27 6a4 4 0 0 0 8 0M38 13a4 4 0 0 0 8 0"/>`;
+const STAKES = `<path ${INK} d="M2 3l6 8M8 3l-6 8M16 3l6 8M22 3l-6 8M30 3l6 8M36 3l-6 8M5 7h28"/>`;
+const PIT = `<circle ${INK} cx="11" cy="11" r="9"/><path ${INK} d="M7 15l8-8M13 7h3v3"/>`;
+const DUGOUT = `<path ${INK} d="M2 14V6h24v8M7 6V2h14v4M11 14v-4h6v4"/>`;
 
 const PLACES = [
   [33, 12, 'Listening post'], [67, 15, 'Outpost wire'], [17, 27, 'Sunken track'], [79, 38, 'Forward observers'], [30, 45, 'Ford'],
@@ -46,12 +55,13 @@ const sheet = body => `<svg class="terrain" viewBox="0 0 100 100" preserveAspect
 let cache;
 export function detail() {
   if (cache) return cache;
-  const near = sheet(`<path class="brook" d="${STREAMS}"/><path class="footpath" d="${PATHS}"/>`)
-    + scatter(6.5, 40).filter(([, , r]) => r > 0.4).map(([x, y, r]) => (r > 0.72 ? SCRUB : GRASS)(x, y)).join('')
+  const nearSheet = sheet(`<path class="brook" d="${STREAMS}"/><path class="footpath" d="${PATHS}"/>`);
+  const near = scatter(6.5, 40).filter(([, , r]) => r > 0.4).map(([x, y, r]) => (r > 0.72 ? SCRUB : GRASS)(x, y)).join('')
     + scatter(19, 300).filter(([, , r]) => r > 0.4).map(([x, y]) => PADDY(x, y)).join('');
   const close = scatter(7.5, 700).filter(([, , r]) => r > 0.5).map(([x, y, r], i) => {
     const kind = i % WORKS.length;
     return icon(x, y, ...SIZES[kind], WORKS[kind], '', r > 0.8 ? 'red' : '');
-  }).join('') + PLACES.map(([x, y, name]) => icon(x, y, 12, 12, '<circle cx="6" cy="6" r="2.5"/><circle class="ink" cx="6" cy="6" r="5"/>', name)).join('');
-  return (cache = `<div class="lod near" aria-hidden="true">${near}</div><div class="lod close" aria-hidden="true">${close}</div>`);
+  }).join('') + PLACES.map(([x, y, name]) => icon(x, y, 12, 12, `<circle cx="6" cy="6" r="2.5"/><circle ${INK} cx="6" cy="6" r="5"/>`, name)).join('');
+  // The shapes are defined in the first layer; hidden layers can still be referred to.
+  return (cache = `<svg class="bit-defs" width="0" height="0" aria-hidden="true">${stamps()}</svg>${layer('near', nearSheet, near)}${layer('close', '', close)}`);
 }

@@ -1,8 +1,8 @@
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
-import { march, digIn } from './game/retreat.js';
-import { CARDS, DETACHMENTS } from './data/cards.js';
+import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
+import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS, STORIES } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
@@ -11,10 +11,15 @@ import { renderPanels } from './ui/panel.js';
 // Playback preferences, kept for this browser.
 function stored(key) { try { return localStorage.getItem(key) === '1'; } catch { return false; } }
 
+// The detachment chosen last time. Older saves only said yes or no.
+function pickedBefore(side) {
+  try { const v = localStorage.getItem(`detach-${side}`); return v === '1' ? DETACHMENTS[side][0].id : detachment(side, v)?.id || ''; } catch { return ''; }
+}
+
 const app = {
   state: null,
   // Which forces take a specialist detachment in the next game.
-  detach: { F: stored('detach-F'), V: stored('detach-V') },
+  detach: { F: pickedBefore('F'), V: pickedBefore('V') },
   selected: null,
   moving: null, // a unit waiting to be told where to march
   replay: null, // log entry number being viewed, or null for the live game
@@ -27,7 +32,7 @@ const app = {
 
   setDetach(side, on) {
     this.detach[side] = on;
-    try { localStorage.setItem(`detach-${side}`, on ? '1' : '0'); } catch { /* not kept */ }
+    try { localStorage.setItem(`detach-${side}`, on || '0'); } catch { /* not kept */ }
     this.refresh();
   },
   chooseSide(open) { this.choosing = open; this.refresh(); },
@@ -66,7 +71,7 @@ const app = {
     this.selected = this.replay = this.moving = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
-    const forces = ['F', 'V'].filter(k => this.state.detach[k]).map(k => `${k === 'F' ? 'French' : 'Viet Minh'} ${DETACHMENTS[k].name} detachment`);
+    const forces = ['F', 'V'].filter(k => this.state.detach[k]).map(k => `${k === 'F' ? 'French' : 'Viet Minh'} ${detachment(k, this.state.detach[k]).name} detachment`);
     if (forces.length) log(this.state, 'Setup', `In this battle: ${forces.join(' and ')}.`);
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
     openGame(this.state);
@@ -149,6 +154,12 @@ const app = {
   front(id, index) {
     this.act(() => moveToFront(this.state, this.point(id), index));
     this.refresh();
+  },
+  counter(id) {
+    this.act(() => { setStage('yours'); return counterAttack(this.state, this.point(id)); });
+  },
+  sapOrder(id) {
+    this.act(() => { setStage('yours'); return extendSaps(this.state, this.point(id)); });
   },
   dig(id) {
     this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });

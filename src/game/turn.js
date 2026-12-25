@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { serve, draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take } from './state.js';
+import { serve, draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
@@ -39,7 +39,7 @@ function checkWinner(state) {
   const broken = taken.some(p => p.id === 'claudine') && taken.length > RULES.othersWithClaudine;
   if (broken) state.over = 'Viet Minh';
   else if (state.turn > RULES.turns) state.over = 'French';
-  if (state.over) log(state, 'Result', `${state.over} win.`);
+  if (state.over) log(state, 'Result', `${state.over} win. ${grade(state)} victory.`);
 }
 
 // Why the computer played as it did, written once the turn has played out.
@@ -57,7 +57,8 @@ function supplyFrench(state) {
   const drop = airdropSize(state, state.turn, state.weather);
   addAmmo(state, drop.total);
   const need = upkeep(state);
-  state.short = need > state.ammo;
+  // Short when the rations take everything there is.
+  state.short = need > 0 && need >= state.ammo;
   addAmmo(state, -need);
   const night = Math.max(0, RULES.minAmmo - state.ammo);
   addAmmo(state, night);
@@ -102,6 +103,7 @@ function vietPhase(state) {
     log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`, { point: p.id, fx: 'heal' });
   });
   state.points.forEach(p => {
+    if (airstripLost(state) || state.weather === 'Monsoon') return;
     if (p.owner !== 'F' || p.hp < 4 || !p.F.some(u => u.hp < u.maxHp)) return;
     p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
     log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
