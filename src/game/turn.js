@@ -4,7 +4,7 @@ import { draw, pointInfo, airdropSize, upkeep, addAmmo, vietSupply, vietDraw, ot
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { playAI } from './ai.js';
-import { log, save } from './logger.js';
+import { log, save, setStage } from './logger.js';
 
 const LABEL = { F: 'French', V: 'Viet Minh' };
 
@@ -16,6 +16,7 @@ export function playCard(state, index, point) {
   const reason = blocked(state, id, point);
   if (reason) return reason;
   const cost = costOf(id, point);
+  setStage('yours');
   const tag = take(state, side, index);
   const title = tag.title;
   state[side === 'F' ? 'ammo' : 'supply'] -= cost;
@@ -26,6 +27,7 @@ export function playCard(state, index, point) {
 }
 
 export function moveToFront(state, point, index) {
+  setStage('yours');
   const [unit] = point[state.me].splice(index, 1);
   point[state.me].unshift(unit);
   log(state, `${LABEL[state.me]} orders`, `${unit.hidden ? 'A face-down card' : CARDS[unit.id].name} moves to the front at ${pointInfo(point.id).name}.`);
@@ -64,6 +66,7 @@ function supplyFrench(state) {
 
 // The French act first each turn, the Viet Minh second.
 function frenchPhase(state) {
+  setStage('ffire');
   state.points.forEach(p => mortar(state, p));
   state.points.forEach(p => frenchAssault(state, p));
 }
@@ -82,9 +85,12 @@ function regroup(state) {
 }
 
 function vietPhase(state) {
+  setStage('assault');
   state.points.forEach(p => vietAssault(state, p));
+  setStage('saps');
   state.points.forEach(p => advanceSaps(state, p));
   regroup(state);
+  setStage('wrap');
   explain(state);
   checkWinner(state);
   if (state.over) return;
@@ -109,6 +115,7 @@ function vietPhase(state) {
 }
 
 function enemyOpening(state) {
+  setStage('enemy');
   playAI(state, other(state.me));
   frenchPhase(state);
 }
@@ -122,6 +129,7 @@ export async function endTurn(state) {
   if (state.over) return;
   if (state.me === 'F') {
     frenchPhase(state);
+    setStage('enemy');
     playAI(state, 'V');
     vietPhase(state);
   } else {

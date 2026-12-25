@@ -11,6 +11,12 @@ This folder is the only source of truth. For every change: read the latest files
 then update the artifact https://claude.ai/code/artifact/5baff5a7-a262-4be5-bc36-5145b50e63c9
 (index.html, styles.css, src/**) with the same files, and commit to git.
 
+At the end of every request, add an entry to PROMPT_LOG.md: the prompt as written, the date and time,
+and how long it took.
+
+git push cannot run from Claude's session. Push from a terminal on this computer:
+`git push -u origin main`
+
 ## Rules
 - Play either side. 15 turns. Viet Minh win by holding Claudine plus 4 other strongpoints; otherwise French win.
 - 8 strongpoints on a map. Outer: Gabrielle, Anne-Marie, Béatrice, Isabelle. Inner: Huguette, Dominique, Éliane. Then Claudine.
@@ -26,6 +32,14 @@ then update the artifact https://claude.ai/code/artifact/5baff5a7-a262-4be5-bc36
   Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
 - Viet Minh supply min(9, 4 + turn/2), draw 4 a turn. French draw 1.
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
+
+## What the screen shows
+- Docked hand: hover a card to raise it. Cards grounded by weather (Napalm in monsoon) are greyed, marked, and cannot be picked up.
+- With a card picked up, hovering a strongpoint shows what changes when played, at the end of the turn, and later.
+- Trench bar: lists which buffs are on or lost; hover it for the full breakdown.
+- Turn replay: a stage tracker (your cards, French fire, enemy cards, assault, saps, new turn) highlights the current step.
+- Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
+  Restart start.bat after updating so server.py writes the new order.
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines

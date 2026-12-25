@@ -25,9 +25,14 @@ class Handler(SimpleHTTPRequestHandler):
         LOGS.mkdir(parents=True, exist_ok=True)
         name = match.group(1)
         (LOGS / f"{name}.json").write_text(json.dumps(entries), encoding="utf-8")
-        # A short readable copy for quick bug checks.
-        lines = [f"#{e['n']} T{e['turn']} [{e['phase']}] {e['text']} {json.dumps(e['data']) if e['data'] else ''}"
-                 for e in entries]
+        # A short readable copy for quick bug checks, newest step first.
+        lines, group = [], None
+        for e in reversed(entries):
+            key = (e['turn'], e.get('stage', ''))
+            if key != group:
+                group = key
+                lines.append(f"\n=== Turn {key[0]} : {key[1]} ===")
+            lines.append(f"#{e['n']} [{e['phase']}] {e['text']} {json.dumps(e['data']) if e['data'] else ''}")
         (LOGS / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
         self.send_response(204)
         self.end_headers()

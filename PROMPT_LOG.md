@@ -1,0 +1,89 @@
+# Prompt log
+
+Every request made for Valley of Iron and how long each took. Newest first.
+Claude adds an entry at the end of each request. Times are Pacific.
+
+"Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
+before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
+
+## 2026-12-24 22:41 · about 9 min
+> can you make sure project.md file is updated with latest changes
+>
+> also create another prompt log file, which will record all my prompts as well as how long it took each to complete
+>
+> when selecting a card and hovering of a strongpoint can you change the popup to indicate what will change, how, when if the card is played there
+>
+> can you also include somewere what the various status effects of trench level are doing to each strongpoint? maybe in hover over or on the strongpoint itself
+>
+> if a card cannot be played due to weather make sure to disable it with an icon and hover over message
+>
+> for hover card text can you add bold/italic/font size changes to emphasize important text vs less important, also revise spacing and text to make it more clear for user/dev to make text easier to read
+>
+> in the turn by turn popup, can we have visual of what stage the step is and have it highlight (similar to how strongpoints highlight per action as it goes step by step)
+>
+> double check the log, ensure that the latest steps are up top, including the logs within each smaller phase
+>
+> retry git command from previous step
+
+## 2026-12-24 22:13 · 24 min
+> ensure the new repo has all the updates
+>
+> lets also make the cards in hand be popup/hover over from bottom that way no matter what part of map im looking at i can access cards (open to improvements)
+>
+> can you also add attack/hp icons to the unit image, similar to how cost is displayed (and icon if card is unit/action/etc)
+>
+> thematically lets make another change, in combat viet can choose to attack the units or the trenches, the armor will still continue to be 'used' up as normal like before, but now the viet has more options. likewise capturing the point just requires no french units and 1 viet unit for 1 full turn uncontested (make sure to show ui warning for user) the french trenches instead will be able to give small buffs to the units there, so the viet player has a choice to attack the trenches to debuff or go straight for the french units
+>
+> its a big change so please playtest as well as make sure combat effects are being applied how a user would expect while still keeping things thematic to historical context
+>
+> for flavor text of cards at bottom, even for 2 of the same cards can you also make these unique, try and keep flavor text relevant to history, to the battle, to the unit, or something similar
+>
+> for french side also, is there a max limit of ammo? is it possible to run out? or will there always be ammo supplied? can we look into how supply shortages might work similar to how the french has supply issues especailly towards later of game. it could add an strategic choice for french to not deploy everything and to keep some units in reserve where as viet side wont have as much supply issues,  but must be careful about sweeping counterattacks, grouped units being targets by french firepower or running into too strong of defenses
+>
+> for each strongpoint in the title also include the number of hills it had (ie Hugette 1-5, etc)
+
+## Earlier requests · not recorded
+Oldest first. Quoted text is as written; unquoted lines are short descriptions.
+
+1. "design this game for a web ui game" (with a master prompt attached)
+2. "include several other gameplay elements: rock-paper-scissors balance including a fourth action to extend complexity, apply this to strategies and cards; include decoy attack and defend cards to add bluffing"
+3. "can you simplify the momentum and morale mechanics"
+4. "can you have 2 ais playtest this game against each other and test the viable strategies, ensure both sides have variable mulitple strategies to win, so that each playthrough is different"
+5. "still require viet capture 3 points, find a different balance mechanic. can you list the counters/summary of strategy for each type"
+6. "balance it out so subversion isnt the only valid strategy"
+7. "is there any other ways to improve thematic experience while maintaining asymmetrical fighting, keeping balance and diversity"
+8. "for the campaign phases is there a way to make sure it doesnt force a player into an optimal strategy"
+9. "lets implement the campaign phase then have ai test it against each other"
+10. "lets remove the phases, instead balance by adding or updating cards as needed while still maintaining asymmetry and balance"
+11. "look at the most recent played game, was this expected?" (game log pasted)
+12. "yes please go ahead"
+13. "can you update log to help with debugging and balancing. for ui also include graphics of what the player and ai does for each action"
+14. Game report attached
+15. "please go ahead with all four and retest"
+16. "please tune the 2 two lopsided matchups"
+17. "can we revamp the doctrine mechanic, make it more immersive and integrated with the cards? less tedious, while still making a difference but not so big it guarentees wins"
+18. "can you update ui to include pics in the cards of the units" and "apply illustrations to action cards too"
+19. Card preview popup when hovering a lane, and a check for stat and combat bugs
+20. "does armor repairing every turn make sense"
+21. Slow trench advance, ways for the French to push back, decisive battles around each capture
+22. "Continue"
+23. Hover popups, artillery limits, asymmetric unit counts, front-unit reorder, grouped logs, step-by-step resolution, flavor text, morale, last stand, playtest
+24. Several requests for semi-realistic card art through Hugging Face
+25. Phaser structure, ES modules, PROJECT_NOTES.md and an update list (attached)
+26. "please combine this new ruleset with the previous version, apply the new ruleset as updates, make sure to continue updating the game files in dir as that will be a repo and will be treated as such going forward for game development"
+27. Save logs to the `src/logs` folder; the disk files are to become the golden copy
+28. "continue on w your last tasks"
+29. "are there any other pending updates needed to be applied here or on disk files, is everything to update with what i asked"
+30. "yes please continue"
+31. "is the latest version in publish mode?"
+32. "how to run start.bat on folder"
+33. The sync rule: disk is the single source of truth, then update the artifact
+34. "can you keep the previous layout and ui look and feel?"
+35. Apply the remaining updates, no morale, Viet Minh need 4 plus Claudine, generate card art
+36. "check this list, is everything been applied?"
+37. "yes fix the bugs and finish partial items"
+38. Claudine on its own row, unit designations, remove last stand, sap bar, strongpoint effects
+39. Sap display reverted, unique unit designations per card
+40. Spatial map layout, keep saps and trenches on capture, longer sap tracks
+41. Strongpoint history text, multi-row hand, per-point saps and trenches, card decoration, weather effects, open/closed markers
+42. Sticky header, map distances, one-turn capture delay, clearer trench bars, git repo
