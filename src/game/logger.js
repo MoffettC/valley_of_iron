@@ -8,6 +8,7 @@ let saved = 0; // how many entries the server already has
 let appends = true; // false if an older server.py is still running
 export const setStage = s => { if (!sink) stage = s; };
 export const getStage = () => stage;
+export const getGameId = () => gameId;
 // Undo: drop everything logged since there were n entries.
 export function rewind(n, s) { entries.length = n; stage = s; saved = Math.min(saved, n); }
 

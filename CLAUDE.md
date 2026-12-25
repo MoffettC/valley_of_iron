@@ -18,13 +18,16 @@ Run `start.bat` (Python) for http://localhost:8000.
 ## Done
 - Full game for either side: 10 turns, 8 strongpoints, decks plus 3 detachments a side, weather, counters,
   marching, counter-attack order, air-drop supply, gambles (4 a side, chosen in a pop-up), undo, turn replay, battle report with story.
+- Viet Minh Smoke Screen and Assembly Trenches cards.
+- Computer opponent varies its approach and learns from finished games; war record screen (style.js, adapt.js, profile.js, record.js).
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
 
 ## To do, most useful first
 1. Human playtest: 10-turn balance, the reworked counter-attack, falling back under fire, French gambles.
-2. Colonial infantry detachment tests strong (French 66%); consider trimming it.
+2. Colonial infantry detachment tests strong (French 63%); consider trimming it.
 3. Test playstyles again (last run before the counter-attack order and gambles).
+4. Suggested, not applied: secret per-strongpoint orders chosen by both sides at once (Sirlin's Yomi layers).
 
 ## Where things are
 | Change | File |
@@ -35,6 +38,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | March, counter-attack / gambles | src/game/retreat.js / gamble.js |
 | Gamble pop-up | src/ui/gamblebox.js |
 | Computer opponent | src/game/ai.js, aiFrench.js, aiViet.js, aiGamble.js |
+| Its approach, learning, war record | src/game/style.js, adapt.js, profile.js, src/ui/record.js |
 | Map and cards on it | src/ui/board.js, styles.css |
 | Top bar, hand, log | src/ui/panel.js |
 | Playback animations / battle wear | src/ui/fx.js, spotlight.js / scars.js |

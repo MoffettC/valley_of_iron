@@ -1,7 +1,7 @@
 import { askGamble } from './ui/gamblebox.js';
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
-import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
+import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
@@ -9,6 +9,7 @@ import { lanePreview } from './game/preview.js';
 import { POINTS, STORIES } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import { renderPanels } from './ui/panel.js';
+import { remember, loadRecord, chooseApproach, tendencies, history } from './game/profile.js';
 
 // Playback preferences, kept for this browser.
 function stored(key) { try { return localStorage.getItem(key) === '1'; } catch { return false; } }
@@ -78,6 +79,12 @@ const app = {
     const forces = ['F', 'V'].filter(k => this.state.detach[k]).map(k => `${k === 'F' ? 'French' : 'Viet Minh'} ${detachment(k, this.state.detach[k]).name} detachment`);
     if (forces.length) log(this.state, 'Setup', `In this battle: ${forces.join(' and ')}.`);
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
+    // The computer picks how to fight, and reads how you have fought before. Neither is shown until the end.
+    const enemy = side === 'F' ? 'V' : 'F';
+    this.state.approach = chooseApproach(enemy);
+    this.state.read = tendencies(side);
+    const studied = history().filter(g => g.me === side).length;
+    log(this.state, 'Setup', studied ? `The enemy commander has studied ${studied} of your battle${studied > 1 ? 's' : ''}.` : 'The enemy commander knows nothing of you yet.', { approach: this.state.approach, me: side });
     openGame(this.state);
     this.refresh();
   },
@@ -240,6 +247,7 @@ const app = {
     this.history = [];
     const from = entries.length;
     await endTurn(this.state);
+    if (this.state.over) remember(getGameId(), entries);
     // Shown once the last turn has played out.
     if (this.state.over) this.reportOpen = true;
     if (this.autoSkip) this.showEntry(null);
@@ -272,4 +280,5 @@ document.getElementById('copy-log').onclick = async e => {
   setTimeout(() => { button.textContent = 'Copy action log'; }, 2500);
 };
 
+await loadRecord();
 app.newGame('F');

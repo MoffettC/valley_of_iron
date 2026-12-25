@@ -24,7 +24,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Consolidation: after a capture, the next points inward stay closed for one full turn (RULES.consolidate, gate() in state.js).
 - Claudine falls the moment its last defender dies; it needs no second turn.
 - 8 strongpoints on a map. Outer: Gabrielle, Anne-Marie, Béatrice, Isabelle. Inner: Huguette, Dominique, Éliane. Then Claudine.
-- At most 3 units per side per strongpoint.
+- At most 3 units per side per strongpoint (4 Viet Minh with Assembly Trenches).
 - Viet Minh choose per strongpoint to assault the Defenders or the Trenches. Defences block first and are used up.
   - Trenches: 1 broken per 3 damage (at least 1, at most 2). Defenders are not hit; French fire back with 1 less.
   - Defenders: front unit first. With no trenches left, the assault gets +1.
@@ -54,6 +54,23 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Huguette lost: the airstrip closes (no dugout or Airlift healing, Triage heals 2).
 - Victory grades (`grade()` in state.js): French Heroic (4+ held), Clear (2-3), Narrow; Viet Minh Decisive (by turn 8), Clear (9), Narrow (10).
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
+
+## Smoke and assembly (Viet Minh cards, 2026-12-25)
+- Smoke Screen (1 supply, 3 copies): for the coming assault there French fire is 3 less and the assault does +2. In the next
+  French turn their men can leave that point with no HP loss.
+- Assembly Trenches (1 supply, 2 copies): needs a sap. 4 Viet Minh units fit there, not counted as bunched, saps +1.
+  Lasts until the French retake it.
+
+## Computer opponent and war record (2026-12-25)
+- Each game the computer picks an approach (balanced, assault, guns, works, tricks: `style.js`). Approaches that have won against
+  this player are picked more often, and the one answering the player's habit a little more. It is shown only in the end report.
+- `adapt.js`: from the last 8 finished games it meets or avoids the player's favourite strongpoints, spreads out against a
+  gunner, and favours area, breaching or searching cards to match. It never reads the hand or face-down cards.
+- It takes an eligible gamble 3 times in 4, so it is not fully predictable.
+- `profile.js` keeps the record in localStorage (`voi-history`) and, through server.py, in `src/logs/history.json`.
+  "📒 Record" in the header shows it. Full step-by-step logs are still `src/logs/game-*.json` (start.bat only).
+- Design reference: Sirlin, "Designing Yomi" (hidden simultaneous choices, unequal payoffs). Not yet applied to the rules
+  themselves: a secret per-strongpoint "orders" choice for both sides is the main idea on the table.
 
 ## Gambles (src/game/gamble.js, odds in GAMBLE)
 One gamble a turn per side, plus forced march. Each side has four.
@@ -118,30 +135,28 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
-- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history, historian
-- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report. BoardScene.js is unused.
+- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, aiGamble, gamble, style, adapt, profile, logger, history, historian
+- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, after the counter-attack, march and gamble reworks)
+## Balance (checked 2026-12-25, with Smoke and Assembly)
 
 Computer vs computer, 600 games each (noise about 3 points), French win rate:
 
-| Pairing | French wins |
-|---|---|
-| No detachments | 58% |
-| Gunners | 50% |
-| Colonial infantry | 66% |
-| Air support | 59% |
-| vs Heavy weapons | 58% |
-| vs Assault regiments | 52% |
-| vs Siege engineers | 53% |
+| Pairing | French wins | Before these cards |
+|---|---|---|
+| No detachments | 56% | 58% |
+| Gunners | 47% | 50% |
+| Colonial infantry | 63% | 66% |
+| Air support | 62% | 59% |
+| vs Heavy weapons | 54% | 58% |
+| vs Assault regiments | 49% | 52% |
+| vs Siege engineers | 54% | 53% |
 
-- Removing rations and the reworks alone gave about 65% with no detachments; Viet Minh supply +1 brought it back.
-- Counter-attack used by the computer about 0.5 times a game (was 0.1).
-- French Hold to the wire is neutral when used every chance; Massed barrage loses about 4 points when spammed, so pick targets.
-- Colonial infantry is the strongest detachment.
-- Playstyle tests were last run before these changes.
-- Not yet tested by a human.
+- Assembly Trenches at cost 2 with no other benefit made the Viet Minh worse (French 62%): crowding is costly.
+- Computer approaches stay within about 4 points of balanced. Reading a habitual opponent gained it about 3 to 5 points in two
+  of the tests and nothing in another.
+- Playstyle tests were last run before the counter-attack rework. Smoke and Assembly are not yet tested by a human.
 
 ## To do
 See the list in CLAUDE.md.

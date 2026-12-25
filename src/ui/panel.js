@@ -12,6 +12,7 @@ import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
+import { showRecord } from './record.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -132,7 +133,7 @@ function renderHud(app) {
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }
-  actions.append(end, undo, replayMenu(app), newGame, autoSkipBox(app, 'auto-skip'));
+  actions.append(end, undo, replayMenu(app), newGame, button('📒 Record', showRecord), autoSkipBox(app, 'auto-skip'));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
     `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));

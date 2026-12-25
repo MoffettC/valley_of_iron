@@ -17,7 +17,25 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def add_history(self):
+        """One line of the war record per finished game."""
+        if self.headers.get("Origin") not in ORIGINS:
+            return self.send_error(403)
+        game = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        LOGS.mkdir(parents=True, exist_ok=True)
+        path = LOGS / "history.json"
+        try:
+            games = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            games = []
+        games = [g for g in games if g.get("id") != game.get("id")] + [game]
+        path.write_text(json.dumps(games[-100:]), encoding="utf-8")
+        self.send_response(204)
+        self.end_headers()
+
     def do_POST(self):
+        if self.path == "/history":
+            return self.add_history()
         match = re.fullmatch(r"/log(-append)?/(game-[0-9TZ-]+)", self.path)
         if not match or self.headers.get("Origin") not in ORIGINS:
             return self.send_error(403)
