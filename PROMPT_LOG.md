@@ -238,3 +238,7 @@ Done: zoom to 30%; short strongpoint cards at 50% and below; map detail from 80%
 ## 2026-12-25 08:10 · about 3 min
 
 "for the map background detail for elevation lines can you merge hills to make it more realistic to a real elevation map instead of having elevation lines overlap"
+
+## 2026-12-25 08:18 · about 1 min
+
+"make max zoom 120%"
