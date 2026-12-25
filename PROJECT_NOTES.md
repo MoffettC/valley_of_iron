@@ -1,5 +1,7 @@
 # Valley of Iron: project notes
 
+Resuming work? Read CLAUDE.md first (status and to-do). This file is the detail.
+
 Asymmetric card battler, Dien Bien Phu 1954. HTML/CSS board, ES modules, no build.
 
 ## Run
@@ -54,6 +56,24 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Victory grades (`grade()` in state.js): French Heroic (4+ held), Clear (2-3), Narrow; Viet Minh Decisive (by turn 8), Clear (9), Narrow (10).
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
 
+## Gambles (src/game/gamble.js, odds in GAMBLE)
+One gamble a turn per side, plus forced march. Each side has four.
+- French: Night air drop (1 Ammo: 50% +4, 25% lost, 25% Viet Minh +3 supply; not in monsoon), Hold fire (no fire this turn, double next).
+- Viet Minh: Night assault (2 supply: 60% surprise, +2 attack and French fire halved; else flares, fire +3; no sap cover),
+  Rush the saps (2 supply: +2 saps, or 35% collapse, 50% in monsoon).
+- Both: Massed barrage (2: 50% 2 damage each enemy, 30% miss, 20% 1 damage to own units), Forced march (free or second move, 1 in 3 loses 2 HP).
+- A gamble with a dice roll clears Undo.
+
+## Placement
+French units can only be played on strongpoints they hold; retake others by march or counter-attack.
+Isabelle cannot be marched into or out of, so once lost it stays lost (noted on its card).
+
+## Animations and battle wear
+- Card spotlight (src/ui/spotlight.js): during playback the acting cards show left of the strongpoint with the effect
+  between them. Card animations checkbox in the playback banner (remembered). Still under reduced motion.
+- Battle wear (src/ui/scars.js): craters, fires, wrecked trenches, wire, saps, graves, flags, parachutes and mud,
+  built from the action log, so replay shows the ground as it was. Hidden on narrow screens.
+
 ## What the screen shows
 - Docked hand: hover a card to raise it. Cards grounded by weather (Napalm in monsoon) are greyed, marked, and cannot be picked up.
 - With a card picked up, hovering a strongpoint shows what changes when played, at the end of the turn, and later.
@@ -101,29 +121,31 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, after counter-attack, supply and detachment changes)
+## Balance (checked 2026-12-25, with gambles and the placement rule)
 
-Computer vs computer, 400 games each, French win rate:
+Computer vs computer, 500 games each (noise about 3 points), French win rate:
 
 | Pairing | French wins |
 |---|---|
-| No detachments | 54% |
-| Gunners | 49% |
-| Colonial infantry | 53% |
+| No detachments | 57% |
+| Gunners | 48% |
+| Colonial infantry | 63% |
 | Air support | 58% |
-| vs Heavy weapons | 51% |
-| vs Assault regiments | 51% |
-| vs Siege engineers | 58% |
-| Gunners vs Heavy weapons | 46% |
+| vs Heavy weapons | 57% |
+| vs Assault regiments | 48% |
+| vs Siege engineers | 55% |
 
-- Before tuning, the new rules gave the French 68-71%.
-- Computer counter-attacks are rare (about 0.14 a game) and rations almost never run short. A human may use both more.
-- Viet Minh spend about 70% of their supply.
-- Playstyle tests were last run before the Counter-attack order was added.
+- Gambles spammed by one side (1000 games, baseline 54-58%): Viet Minh gain 3-6 points. French Hold fire and Massed barrage
+  lose a few points; Night drop helps a little. The French side of the gambles is the weaker one.
+- Counter-attack: possible 0.7 times a game, used 0.13 by the computer. Usual reason it is not possible: no neighbouring men.
+  `freshTurns` 2 (tested): possible 1.0, used 0.18, French 57%.
+- Rations: the French usually have 4 or fewer units, so `freeUnits` 4 rarely bites (0.6 Ammo a game).
+  Tested: 3 gives 1.75 a game, French 54%; 2 gives 3.0 a game, French 47%.
+- Playstyle tests were last run before the Counter-attack order and gambles.
 - Not yet tested by a human.
 
 ## To do
-- Human playtest of the 10-turn balance.
+See the list in CLAUDE.md.
 
 ## Card art
 Made with ComfyUI on the PC (Z-Image Turbo, 8 steps, cfg 1), cream border cropped, saved at 512x320.

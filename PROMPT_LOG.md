@@ -316,3 +316,29 @@ apply the gameplay and speed suggetions and then retest"
 ## 2026-12-25 10:13 · done with the 09:49 batch
 
 "for trenches popup ui, can you also add a section explaining defenses and benefits"
+
+## 2026-12-25 10:33 · about 45 min
+
+"lets implement these gamble ideas, do both viet and french have equal amount of gamble choices?
+
+retest these changes with counter attack and ration changes to see if they make sense"
+
+## 2026-12-25 10:58 · done with the 10:33 batch
+
+"french units can only be placed on existing strongpoints, except if isabelle is lost then it can never be retaken (make note of this on the strongpoint card as special condition). recheck game balance"
+
+## 2026-12-25 10:58 · answered during the 10:33 batch
+
+"also do you have the text of the book 'hell in a very small place' which is about dien bien phu?"
+
+## 2026-12-25 11:05 · done with the 10:33 batch
+
+"can you update card animations, for example show viet cards in center along with an action animation and the other card/position it is affecting (along side the step by step text update). look into various animation possibilities"
+
+## 2026-12-25 11:06 · done with the 10:33 batch
+
+"also as the game progresses we can add in map symbols in the background, to show attacks/defense, terrain being destroyed or worn out, fires, etc, that way by the end of the game the map looks more battle worn"
+
+## 2026-12-25 11:11 · about 10 min
+
+"update docs and progress, that way on new conversation claude will know what has been done, what is todo without having to reread everything"

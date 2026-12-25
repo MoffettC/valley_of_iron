@@ -13,6 +13,16 @@ export const POINTS = [
 export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, freeUnits: 4, minAmmo: 1, moveCost: 1, moveEngaged: 2, moveLossF: 2, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 2, counterBonus: 1, freshTurns: 1 };
 // The outer line: holding it keeps the drop zones open.
 export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
+// Risk and reward orders: chances are out of 1.
+export const GAMBLE = {
+  march: { stragglers: 1 / 3, damage: 2 },
+  barrage: { cost: 2, good: 0.5, miss: 0.3, damage: 2 },
+  drop: { cost: 1, good: 0.5, lost: 0.25, ammo: 4, enemy: 3 },
+  night: { cost: 2, surprise: 0.6, bonus: 2, flares: 3 },
+  rush: { cost: 2, steps: 2, collapse: 0.35, collapseWet: 0.5, damage: 2 },
+};
+// No line on the map reaches these: once lost, the French can never retake them.
+export const CUT_OFF = ['isabelle'];
 // Tanks pay less to break away from a fight.
 export const ARMOUR = ['chaffee'];
 // Minor effects, active only while the French hold the strongpoint.

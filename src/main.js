@@ -2,6 +2,7 @@ import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
+import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS, STORIES } from './data/strongpoints.js';
@@ -26,6 +27,8 @@ const app = {
   timer: null, // set while a turn is playing itself out
   history: [], // what to go back to, one per action this turn
   holdFire: stored('hold-fire'), // playback waits at each step of French fire
+  // Cards are shown in the middle of the screen during playback unless switched off.
+  spotlight: !stored('no-spotlight'),
   autoSkip: stored('auto-skip'), // go straight to the next turn without playing it back
   choosing: false, // the new game menu is open
   reportOpen: false,
@@ -93,7 +96,7 @@ const app = {
     showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[id]}</div>`, event);
   },
 
-  pause() { clearInterval(this.timer); this.timer = null; this.waiting = false; },
+  pause() { clearTimeout(this.timer); this.timer = null; this.waiting = false; },
   // True when playback should stop here until the player clicks on.
   holds(n) { return this.holdFire && !!entries[n]?.data.french; },
   // Steps through entries from n, then returns to the live board.
@@ -103,13 +106,16 @@ const app = {
     this.replay = n;
     this.end = end;
     if (this.holds(n)) { this.waiting = true; return this.refresh(); }
-    this.timer = setInterval(() => {
+    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by) ? 2200 : 1200; };
+    const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
       this.replay += 1;
       if (this.holds(this.replay)) { this.pause(); this.waiting = true; }
       this.refresh();
-    }, 1200);
+      if (this.timer) this.timer = setTimeout(tick, pace());
+    };
+    this.timer = setTimeout(tick, pace());
     this.refresh();
   },
   // On from a held French fire step.
@@ -117,6 +123,11 @@ const app = {
     const last = this.end ?? entries.length - 1;
     if (this.replay >= last) return this.showEntry(this.end === null ? null : last);
     this.play(this.replay + 1, this.end);
+  },
+  showCards(on) {
+    this.spotlight = on;
+    try { localStorage.setItem('no-spotlight', on ? '0' : '1'); } catch { /* not kept */ }
+    this.refresh();
   },
   playTurn(first, last) {
     this.selected = this.moving = null;
@@ -157,9 +168,39 @@ const app = {
   },
   counter(id) {
     this.act(() => { setStage('yours'); return counterAttack(this.state, this.point(id)); });
+    this.refresh();
   },
   sapOrder(id) {
     this.act(() => { setStage('yours'); return extendSaps(this.state, this.point(id)); });
+    this.refresh();
+  },
+  // Dice are thrown at once, so such a move cannot be taken back.
+  roll(fn) {
+    const from = entries.length;
+    setStage('yours');
+    const error = fn();
+    if (!error) {
+      this.history = [];
+      this.notice = entries.slice(from).map(e => e.text).filter(t => !t.includes('→')).join(' ');
+      save(this.state);
+    }
+    this.refresh();
+    return error;
+  },
+  gamble(kind, id) {
+    const p = id && this.point(id), me = this.state.me;
+    if (kind === 'drop') return this.roll(() => nightDrop(this.state));
+    if (kind === 'barrage') return this.roll(() => massedBarrage(this.state, p, me));
+    if (kind === 'rush') return this.roll(() => sapRush(this.state, p));
+    // These two are settled in the coming fight, so they can still be undone.
+    this.act(() => { setStage('yours'); return (kind === 'hold' ? holdVolley : nightAssault)(this.state, p); });
+    this.refresh();
+  },
+  forceMarch(toId) {
+    if (!this.moving || this.replay !== null) return;
+    const { id: from, index } = this.moving;
+    if (!this.roll(() => march(this.state, this.point(from), this.state.me, index, toId, true))) this.moving = null;
+    this.refresh();
   },
   dig(id) {
     this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });

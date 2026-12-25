@@ -1,7 +1,7 @@
 // French judgement, used when the player commands the Viet Minh and for balance testing.
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { isOpen, frenchUnits, freshLoss } from './state.js';
+import { isOpen, frenchUnits } from './state.js';
 
 const missing = p => p.F.reduce((n, u) => n + u.maxHp - u.hp, 0);
 const attack = units => units.reduce((n, u) => n + (u.hidden ? 2 : u.atk), 0);
@@ -30,14 +30,6 @@ export function frenchScore(state, id, p, plan) {
   const threat = attack(p.V);
   const open = isOpen(state, p.id);
   if (c.type === 'unit') {
-    if (p.owner === 'V') {
-      const fresh = freshLoss(state, p);
-      if (fresh && !c.hidden && !['bty105', 'quad50'].includes(id) && attack(p.F) + c.atk + RULES.counterBonus >= p.V.reduce((n, u) => n + u.hp, 0) / 2) {
-        return [7 + c.atk + key, 'striking back at once'];
-      }
-      const can = attack(p.F) + c.atk >= p.V.reduce((n, u) => n + u.hp, 0) / 2;
-      return [plan.name === 'counter-attack' && can && !c.hidden ? 4 + c.atk + key : 0, 'taking it back'];
-    }
     const counter = ['clear the saps', 'break the wave'].includes(plan.name) && ['para', 'chaffee', 'bigeard', 'mortar'].includes(id) && p.V.length ? 2 : 0;
     // Guns want something in front of them and something to shoot at.
     if (id === 'bty105') return [p.F.length ? 2 + p.V.length * 2 + key : p.V.length - 2, 'ranging the guns'];

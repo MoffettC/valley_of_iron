@@ -463,6 +463,10 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 
 .bit.named{opacity:.55}
 .dig.strike{background:#a9cdee;font-weight:700}
+.perk.special{color:#f0c36a;font-weight:700}
+.compact .lane .perk.special{display:block;font-size:10px}
+.dig.gamble,button.gamble{background:#e8d7f2;border:1px dashed #6b4a85}
+button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 .pointart{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;margin:4px 0 2px;border:1px solid #0006}
 .compact .pointart{display:none}
 .lane.fall .pointart{filter:saturate(.45) sepia(.35)}
@@ -542,3 +546,66 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 /* Nothing animates while the map is being dragged, so every frame goes to moving it. */
 .panning .sky,.panning .sky::before,.panning .lane.warn::after{animation-play-state:paused}
 .viewport{overscroll-behavior:contain;overflow-anchor:none}
+
+/* Battle wear on the ground, under the strongpoint cards. */
+svg.scars{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+svg.scars .mud{fill:#1d150b;opacity:.16}
+@media(max-width:760px){svg.scars{display:none}}
+/* Cards shown in the middle of the screen during playback. */
+.spotlight{position:fixed;left:50%;top:calc(var(--hud-h,96px) + 24px);translate:-72% 0;width:max-content;max-width:min(560px,56vw);padding:10px 14px;box-sizing:border-box;
+  background:#171a12ee;border:2px solid var(--f);border-radius:8px;box-shadow:0 12px 40px #000a;z-index:8;pointer-events:none;animation:spot-in .25s ease-out both}
+.spotlight.V{border-color:var(--v)}
+.spot-title{font:400 17px 'Saira Stencil One',serif;text-align:center;margin-bottom:6px}
+.spot-stage{display:flex;gap:8px;align-items:center;justify-content:center}
+.spot-stage:has(>.shot.down){flex-direction:column}
+.spot-row{display:flex;gap:6px;align-items:flex-start;position:relative}
+.spot-card{margin:0;width:104px;background:#e9dfc2;color:#1f1b12;border:3px solid var(--f);border-radius:6px;overflow:hidden;animation:deal .35s cubic-bezier(.2,1.4,.4,1) both;position:relative}
+.spot-card.V{border-color:var(--v)}
+.spot-card.lead{width:230px}
+.spot-card .art{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.spot-card .back{display:grid;place-items:center;aspect-ratio:16/10;font-size:34px;color:#e9dfc2;background:repeating-linear-gradient(45deg,#6e2a1b 0 8px,#571f13 8px 16px)}
+.spot-card.F .back{background:repeating-linear-gradient(45deg,#27425f 0 8px,#1d3248 8px 16px)}
+.spot-card figcaption{padding:3px 6px;font-size:12px;line-height:1.25}
+.spot-card figcaption small{display:block;font-size:11px;margin-top:2px}
+.spot-card:not(.lead) figcaption b{font-size:11px}
+.spot-card.charging{animation:deal .3s both,lunge .7s .45s ease-in-out 2}
+.spot-card.firing{animation:deal .3s both,recoil .22s .45s 4}
+.spot-card.struck,.spot-card.under{animation:deal .3s both,shake .3s .85s 2,sear .7s .85s}
+.spot-card.deploy{animation:flip .55s ease-out both}
+.spot-card.plane .art,.spot-card.shell .art,.spot-card.rocket .art,.spot-card.flame .art{animation:zoom 1.6s ease-out both}
+.spot-num{position:absolute;left:50%;top:20%;translate:-50% 0;font:400 44px/1 'Saira Stencil One',serif;color:#ff6a48;text-shadow:0 0 6px #000,0 2px 3px #000;animation:number .9s .8s both}
+.spot-works{font:400 14px 'Saira Stencil One',serif;border:3px dashed var(--f);border-radius:6px;padding:22px 12px;animation:shake .3s .85s 2}
+.spot-target{font:400 16px 'Saira Stencil One',serif;animation:rise-in .4s .5s both}
+.shot{position:relative;width:74px;height:56px;flex:none}
+.shot.down{width:56px;height:30px;rotate:90deg}
+.shot i{position:absolute;left:0;top:calc(10px + var(--i) * 8px);opacity:0;animation:fly .7s calc(.4s + var(--i) * .08s) ease-in 2}
+.shot.tracer i{width:18px;height:2px;background:linear-gradient(90deg,#0000,#fff);box-shadow:0 0 6px #8fd0ff}
+.shot.shell i,.shot.blast i{width:11px;height:8px;border-radius:50%;background:radial-gradient(#fff,#ffb23d 50%,#d6451f);box-shadow:0 0 8px #ff9a3d}
+.shot.rocket i{width:26px;height:3px;background:linear-gradient(90deg,#0000,#ff6a2a,#ffe08a)}
+.shot.flame i{width:16px;height:16px;border-radius:50% 0 50% 50%;background:radial-gradient(#ffe08a,#e8641f 55%,#0000 72%)}
+.shot.plane i::before{content:'✈';font-size:24px;color:#cfe0f2}
+.shot.plane i:nth-child(n+3),.shot.chute i:nth-child(n+4){display:none}
+.shot.chute i::before{content:'🪂';font-size:18px}
+.shot.flare i::before{content:'✦';font-size:20px;color:#ffe9a0;text-shadow:0 0 10px #ffd54a}
+.shot.mend i::before{content:'✚';font-size:20px;color:#a7e08c}
+.shot.wall i::before{content:'▦';font-size:18px;color:#d9b778}
+.shot.dig i::before{content:'⛏';font-size:18px}
+.shot.march i::before{content:'➤';font-size:18px;color:var(--hi)}
+.spot-link{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9;pointer-events:none}
+.spot-link path{fill:none;stroke:var(--hi);stroke-width:3;stroke-dasharray:10 8;animation:march-line .8s linear infinite}
+.spot-link circle{fill:none;stroke:var(--hi);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1s ease-out infinite}
+@keyframes spot-in{from{opacity:0;scale:.94}}
+@keyframes deal{from{opacity:0;transform:translateY(24px) rotate(-6deg) scale(.8)}}
+@keyframes flip{from{opacity:0;transform:perspective(600px) rotateY(90deg) scale(.9)}}
+@keyframes lunge{50%{transform:translateX(12px) rotate(3deg)}}
+@keyframes recoil{50%{transform:translateX(-5px)}}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
+@keyframes sear{30%{filter:brightness(1.5) sepia(1) saturate(4) hue-rotate(-30deg)}}
+@keyframes zoom{from{transform:scale(1.35)}}
+@keyframes number{0%{opacity:0;scale:2}40%{opacity:1;scale:1}}
+@keyframes rise-in{from{opacity:0;transform:translateY(-8px)}}
+@keyframes fly{10%{opacity:1}90%{opacity:1}100%{opacity:0;translate:60px 0}}
+@keyframes march-line{to{stroke-dashoffset:-36}}
+@keyframes ping{from{transform:scale(.5)}to{transform:scale(2);opacity:0}}
+@media(max-width:760px){.spotlight{left:50%;translate:-50% 0;max-width:94vw}.spot-link{display:none}.spot-card{width:74px}.spot-card.lead{width:170px}.shot{width:40px}}
+@media(prefers-reduced-motion:reduce){.spotlight,.spotlight *{animation:none!important}.shot,.spot-link{display:none}}

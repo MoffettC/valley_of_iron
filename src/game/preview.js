@@ -17,6 +17,8 @@ function visibleCopy(state, pointId) {
   const unknown = p[foe].some(u => u.hidden) || p.traps.some(t => CARDS[t].side === foe);
   p[foe] = p[foe].filter(u => !u.hidden);
   p.traps = p.traps.filter(t => CARDS[t].side !== foe);
+  // Dice are not rolled in a preview, and the enemy's orders stay secret.
+  copy.points.forEach(x => { x.night = undefined; if (foe === 'F' && x.held === copy.turn) x.held = undefined; });
   return { copy, p, unknown };
 }
 
@@ -122,6 +124,8 @@ export function lanePreview(state, pointId, cardIndex = null) {
   out.push(section(`${id ? '②' : '①'} End of this turn`, changes(before, after, state.me), how));
   const later = ongoing(p, id, copy);
   if (later.length) out.push(`<h5>${id ? '③' : '②'} Later</h5>${items(later, 'diff')}`);
+  const real = state.points.find(x => x.id === pointId);
+  if (state.me === 'V' && real.night === state.turn) out.push('<div class="foot"><b>Night assault ordered: the figures above do not include its dice.</b></div>');
   out.push(`<div class="foot">Assumes the enemy adds nothing.${unknown ? ' <b>A face-down enemy card here could change this.</b>' : ''}</div>`);
   return out.join('');
 }
@@ -132,6 +136,8 @@ export function ammoForecast(state) {
   const copy = structuredClone(state);
   copy.points.forEach(p => {
     p.V = p.V.filter(u => !u.hidden);
+    p.night = undefined;
+    if (state.me === 'V' && p.held === state.turn) p.held = undefined;
     p.traps = p.traps.filter(t => CARDS[t].side === 'F');
   });
   dryRun(() => {
