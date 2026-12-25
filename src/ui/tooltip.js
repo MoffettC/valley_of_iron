@@ -1,4 +1,5 @@
-import { CARDS } from '../data/cards.js';
+import { CARDS, GUNS } from '../data/cards.js';
+import { strike } from '../game/combat.js';
 import { matchupText, conditions } from '../game/matchup.js';
 import { BEATS, doctrine } from '../data/doctrines.js';
 import { FLAVOUR } from '../data/flavour.js';
@@ -30,7 +31,7 @@ export const cardView = (id, body) => `<div class="bigart">${pic(id, CARDS[id].s
 export function unitText(id, unit, point, state) {
   const lines = matchupText(point, unit).split('\n').filter(Boolean)
     .map(l => `<li>${l.replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</li>`).join('');
-  return cardView(id, `${cardText(id, state, unit)}<h5>Right now</h5><div class="stats"><span>⚔ <b>${unit.atk}</b></span><span>♥ <b>${unit.hp}/${unit.maxHp}</b></span></div><ul>${lines}</ul>`);
+  return cardView(id, `${cardText(id, state, unit)}<h5>Right now</h5><div class="stats"><span>⚔ <b>${CARDS[id].side === 'V' && !GUNS.includes(id) ? strike(unit) : unit.atk}</b></span><span>♥ <b>${unit.hp}/${unit.maxHp}</b></span></div><ul>${lines}</ul>`);
 }
 
 // What the trench level at one strongpoint is doing, and what losing more would cost.

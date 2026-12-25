@@ -37,7 +37,7 @@ function changes(a, b, me) {
   const out = [];
   const num = (label, x, y, note = '') => { if (x !== y) out.push(`${label} <b>${x} → ${y}</b>${note}`); };
   if (a.owner !== b.owner) out.push(`<b class="big">${WHO[b.owner]} take the strongpoint</b>`);
-  if (b.claim && b.claim.side !== a.claim?.side) out.push(`<b class="big">${b.claim.side === 'V' ? 'Undefended: falls next turn' : 'French retake it next turn'}</b>`);
+  if (b.claim && b.claim.side !== a.claim?.side) out.push(`<b class="big">${b.claim.side === 'V' ? 'No defenders left: falls next turn' : 'French retake it next turn'}</b>`);
   if (a.claim && !b.claim && a.owner === b.owner) out.push('The pending capture is <b>cancelled</b>');
   for (const side of ['F', 'V']) {
     for (const u of b[side]) {
@@ -158,7 +158,7 @@ export function forecast(state, pointId) {
   const before = { f: total(p.F), v: total(p.V), t: p.hp, d: p.def, owner: p.owner };
   dryRun(() => resolve(copy, p));
   if (p.owner !== before.owner) return p.owner === 'V' ? 'Will fall' : 'Will be retaken';
-  if (p.claim?.turn === copy.turn) return p.claim.side === 'V' ? 'Left undefended' : 'Left without Viet Minh';
+  if (p.claim?.turn === copy.turn) return p.claim.side === 'V' ? (before.f ? 'Garrison wiped out' : 'Left undefended') : 'Left without Viet Minh';
   const parts = [['Defences', before.d - p.def], ['trench', before.t - p.hp], ['French HP', before.f - total(p.F)], ['Viet HP', before.v - total(p.V)]]
     .filter(([, n]) => n > 0).map(([label, n]) => `−${n} ${label}`);
   const plan = p.owner === 'F' ? `${aim === 'trenches' ? 'trenches' : 'units'} attacked: ` : '';

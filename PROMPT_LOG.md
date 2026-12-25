@@ -254,3 +254,13 @@ lets look at how unit movement works between strongpoints, french units should b
 likewise new viet units should be required to be placed on outer strongpoints before being moved to inner strongpoints (do we consider elaine an outer or inner point? is there a cost to moving viet units?
 
 these changes most likely favor french, so viet side will need some buffs, please do research before applying changes"
+
+## 2026-12-25 08:41 · about 13 min
+
+"wounded survivors at full attack; wounds should weaken them too
+
+also look at the after action report and end report text, many points say they fell undefended but that is because all the units there died defending before capture, please update the reports and take this into account for stories as well as post game analysis in the report"
+
+## 2026-12-25 08:41 · about 13 min (sent while the one above was in progress)
+
+"can you also look at the background map optimization, with the latest visual updates it is now lagging, what can we do to ensure movement is smooth and fps is high"

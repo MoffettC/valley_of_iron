@@ -35,11 +35,11 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - French supply: stock caps at 12. Air drop 3 every turn; -1 if the Viet Minh hold 3+; -1 in monsoon.
   Night drop: a turn never starts with less than 1 Ammo.
   Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
-- Viet Minh supply min(18, 8 + turn), opening hand 7, draw 5 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
+- Viet Minh supply min(18, 8 + turn), opening hand 7, draw 6 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
   When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
 - French support cards: Volunteer Jumpers (0 Ammo, 1 attack, 3 HP), Night Patrol (0, saps back 1),
   Salvage Party (1, +1 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there; not in monsoon).
-- Regional Infantry 3 attack / 4 HP, Bo Doi 4 / 5, Sapper Tunnelers attack 2. Scorched Earth from turn 5.
+- Regional Infantry 4 attack / 4 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth from turn 5.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a fight costs 2,
   2 HP (French) or 1 HP (Viet Minh), and the unit cannot fight that turn. Isabelle is cut off. Costs are in RULES (strongpoints.js).
@@ -95,8 +95,8 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 
 ## Balance (checked 2026-12-25, 10 turns, new movement and fire-first rules)
 
-- Computer vs computer, 1000 games each, French wins: base 53.6%, Gunners 50.8%, vs Heavy weapons 49.6%, Gunners vs Heavy weapons 47.6%.
-- Before the Viet Minh buffs the new rules gave the French about 80%. Buffs: approach trenches (3/5), close saps at 2 not 3, Regional and Bo Doi +1 HP.
+- Computer vs computer, 1000 games each, French wins: base 51.4%, Gunners 53.0%, vs Heavy weapons 46.6%, Gunners vs Heavy weapons 48.4% (500 games each, with wounded attack).
+- Before the Viet Minh buffs the new rules gave the French about 80%. Buffs: approach trenches (3/5), close saps at 2 not 3, Regional and Bo Doi +1 HP. Wounding the attack then needed Regional and Bo Doi +1 attack, Bo Doi +1 HP again, and draw 6 (without them French won about 70%).
 - The French computer marches far less than the Viet Minh computer (under 1 vs about 12 a game), so a skilled French player may do better than these figures.
 - Not yet tested by a human.
 
@@ -117,3 +117,14 @@ Chosen in the New game menu; either, both or neither. Each swaps 6 cards, so the
 - Still to build: Colonial infantry and Air support (French), Assault regiments and Siege engineers (Viet Minh).
 
 Contour lines (src/ui/relief.js): all hills feed one height field, so lines merge and never cross. Strongpoint hills are added from the card positions in hills.js.
+
+## Wounded units and capture reports
+
+- A wounded Viet Minh assault unit's attack falls with its lost health (never below 1): `strike()` in combat.js. It does not change French fire or Viet Minh defenders.
+- A strongpoint changes hands a turn after its last defender dies, so reports and stories read how it emptied (`fate()` in history.js): fought (garrison destroyed), withdrew, unheld or scorched.
+
+## Map speed
+
+- Zooming stretches the drawn map (CSS transform) while the wheel or slider moves, then lays it out once (view.js). Do not resize on each wheel event.
+- Contour lines are cached and stretched; they are recalculated only when strongpoints move noticeably (hills.js).
+- Animate only transform and opacity (rain, warning glow). Zoom detail layers use display:none when not shown.

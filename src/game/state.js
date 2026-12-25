@@ -74,4 +74,4 @@ export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length
 export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
 export const vietSupply = turn => Math.min(18, 8 + turn);
-export const vietDraw = () => 5;
+export const vietDraw = () => 6;

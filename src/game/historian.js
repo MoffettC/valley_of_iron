@@ -2,7 +2,7 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { HISTORIAN } from '../data/chronicle.js';
-import { day, dateOf, name, list, words } from './history.js';
+import { day, fate, dateOf, name, list, words } from './history.js';
 
 const OUTER = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
 const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : `${words(n)} times`);
@@ -12,7 +12,7 @@ function habits(state, entries) {
   const ledger = state.ledger || [];
   const days = ledger.map(l => day(state, entries, l.turn));
   const fell = (state.captures || []).filter(c => c.side === 'V');
-  const defendersAt = c => ledger.find(l => l.turn === c.turn)?.points.find(p => p.id === c.point)?.F || 0;
+  const ended = how => fell.filter(c => fate(state, entries, c).how === how).map(c => c.point);
   const plays = side => days.flatMap(d => d[side]);
   const counters = { F: 0, V: 0 };
   let actor = 'F';
@@ -24,7 +24,9 @@ function habits(state, entries) {
   const claudine = fell.find(c => c.point === 'claudine');
   return {
     fell, claudine, counters,
-    walked: fell.filter(c => c.point !== 'claudine' && !defendersAt(c)).map(c => c.point),
+    walked: ended('unheld'),
+    overrun: ended('fought'),
+    withdrawn: ended('withdrew'),
     digs: entries.filter(e => /digs in at/.test(e.text)).length,
     retreats: state.retreats || 0,
     ruses: days.reduce((n, d) => n + d.ruses.length, 0),
@@ -52,6 +54,13 @@ function frenchReview(h, won) {
   if (h.counters.F >= 3) good.push(`French orders answered the enemy’s method ${times(h.counters.F)}, each time picking the reply that beat what stood in front.`);
   if (h.retreats) good.push(`Men were brought back ${times(h.retreats)} instead of being left to be counted as missing.`);
   if (h.lossV > h.lossF * 2) good.push(`The exchange was lopsided: ${words(h.lossV)} enemy formations destroyed for ${words(h.lossF)} French.`);
+  const was = ids => (ids.length === 1 ? 'was' : 'were');
+  if (h.overrun.length) {
+    good.push(`The ${h.overrun.length === 1 ? 'garrison' : 'garrisons'} of ${names(h.overrun)} fought until nobody was left. Kervella does not call that a failure of courage, and it bought days.`);
+    bad.push(`${names(h.overrun)} ${was(h.overrun)} lost with every defender killed: no relief arrived and nobody was brought out.`);
+    next.push('Reinforce a threatened strongpoint before its last defender dies, or march the survivors out while you can. A march costs 1 Ammo, or 2 from under fire.');
+  }
+  if (h.withdrawn.length) good.push(`${names(h.withdrawn)} ${was(h.withdrawn)} given up with the garrison brought out alive to fight again.`);
   if (h.walked.length) {
     bad.push(`${names(h.walked)} ${h.walked.length === 1 ? 'was' : 'were'} taken with nobody in the trenches. In her phrase, ground was given away that had not been asked for.`);
     next.push('Keep at least one unit in every strongpoint the enemy can reach, even a cheap one. Volunteer Jumpers cost no Ammo and will hold a position for a turn.');
@@ -81,6 +90,7 @@ function frenchReview(h, won) {
 function vietReview(h, won) {
   const good = [], bad = [], next = [];
   const wide = h.fronts.filter(n => n >= 3).length, narrow = h.fronts.filter(n => n <= 1).length;
+  if (h.overrun.length) good.push(`You destroyed the ${h.overrun.length === 1 ? 'garrison' : 'garrisons'} of ${list(h.overrun.map(name))} where ${h.overrun.length === 1 ? 'it' : 'they'} stood.`);
   if (h.walked.length) good.push(`You found the unguarded ground at ${list(h.walked.map(name))} and took it before anyone noticed.`);
   if (wide >= 3) good.push(`Attacks went in on three or more positions on ${words(wide)} days, more than one reserve could answer.`);
   if (used(h.V, ['nightdig', 'sapper', 'mine'])) good.push('The spade was used as a weapon. Kervella gives the sappers a chapter to themselves.');
@@ -111,6 +121,7 @@ export function verdict(state, entries) {
   const viet = state.over === 'Viet Minh';
   const why = viet ? [
     h.walked.length > 1 ? 'The decisive weakness, in my reading, was dispersal. Vessier tried to be present on eight hills with a garrison sized for five, and Lam simply walked onto the ones he could not fill.'
+      : h.overrun.length >= 3 ? 'Lam won by destroying garrisons where they stood. Vessier could replace neither the men nor the ground, and each position lost this way made the next one weaker.'
       : 'Lam won by refusing to hurry where the wire was good and hurrying very much where it was not. Each position he took opened the next.',
     `A fictional signal of ${dateOf(Math.max(1, (h.claudine?.turn || RULES.turns) - 2))} shows Vessier asking Hanoi for one more parachute battalion. Hanoi, I am afraid, was holding it for an inspection.`,
     'The besiegers also accepted delay. After every gain they stopped to bring up ammunition and dig, and so were never caught in the open by a counter-stroke.',
