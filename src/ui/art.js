@@ -46,8 +46,7 @@ const ALIAS = { legion: 'leg', tirail: 'alg', chaffee: 'tank', mortar: 'mor', en
   porters: 'por', mine: 'und', leaflet: 'prop' };
 
 // Painted pictures in src/art. Everything else uses the silhouettes above.
-const PAINTED = ['legion', 'para', 'tirail', 'chaffee', 'mortar', 'engineer',
-  'bodoi', 'regional', 'sapper', 'hmg', 'howitzer'];
+const PAINTED = Object.keys(CARDS); // every card has src/art/<id>.jpg
 // New cards borrow an older silhouette.
 Object.assign(ALIAS, { volunteers: 'vol', patrol: 'sally', salvage: 'sand', strafe: 'nap', phantom: 'phan', galard: 'gal', tunnel: 'ftun', observers: 'obs' });
 

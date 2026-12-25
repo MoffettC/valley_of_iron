@@ -8,13 +8,17 @@ import { POINTS, STORIES } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import { renderPanels } from './ui/panel.js';
 
+// Playback preferences, kept for this browser.
+function stored(key) { try { return localStorage.getItem(key) === '1'; } catch { return false; } }
+
 const app = {
   state: null,
   selected: null,
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
   history: [], // what to go back to, one per action this turn
-  holdFire: true, // playback waits at each step of French fire
+  holdFire: stored('hold-fire'), // playback waits at each step of French fire
+  autoSkip: stored('auto-skip'), // go straight to the next turn without playing it back
   choosing: false, // the new game menu is open
   reportOpen: false,
 
@@ -109,6 +113,14 @@ const app = {
     this.replay = Math.max(0, Math.min(entries.length - 1, this.replay + by));
     this.refresh();
   },
+  prefer(key, name, on) {
+    this[key] = on;
+    try { localStorage.setItem(name, on ? '1' : '0'); } catch { /* not kept */ }
+    if (key === 'holdFire' && !on && this.waiting) this.carryOn(); else this.refresh();
+  },
+  // Stop watching and go back to the live board.
+  skip() { this.showEntry(null); },
+
   select(i) { this.selected = this.selected === i ? null : i; this.refresh(); },
   showEntry(n) { this.pause(); this.replay = n; this.refresh(); },
 
@@ -148,7 +160,8 @@ const app = {
     await endTurn(this.state);
     // Shown once the last turn has played out.
     if (this.state.over) this.reportOpen = true;
-    this.play(Math.min(from, entries.length - 1));
+    if (this.autoSkip) this.showEntry(null);
+    else this.play(Math.min(from, entries.length - 1));
   },
 };
 

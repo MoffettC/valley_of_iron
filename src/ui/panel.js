@@ -35,7 +35,7 @@ function ammoBlock(s) {
     next.append(el('b', '', `${f.total}`), f.monsoon !== f.total ? el('small', '', ` (${f.monsoon} if monsoon)`) : '');
     const why = el('div', 'chips');
     why.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
-    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? (s.turn + 1 < 5 ? 'air drop' : 'late-siege air drop') : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
+    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? 'air drop' : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
     if (f.rations) why.append(chip(`−${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`, 'bad'));
     if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
     if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
@@ -95,7 +95,7 @@ function renderHud(app) {
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }
-  actions.append(end, undo, replayMenu(app), newGame);
+  actions.append(end, undo, replayMenu(app), newGame, autoSkipBox(app, 'auto-skip'));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
     `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));
@@ -173,6 +173,15 @@ function turnButton(app, turn, by, label) {
   return b;
 }
 
+function autoSkipBox(app, id) {
+  const label = el('label', 'hold autoskip');
+  label.title = 'Go straight to your next turn without the step by step playback';
+  const tick = Object.assign(el('input', ''), { type: 'checkbox', id, checked: app.autoSkip });
+  tick.onchange = () => app.prefer('autoSkip', 'auto-skip', tick.checked);
+  label.append(tick, el('span', '', 'Auto-skip'));
+  return label;
+}
+
 // Pop-up for watching a turn or stepping back through old actions.
 function renderBanner(app) {
   const banner = document.getElementById('banner');
@@ -198,7 +207,7 @@ function renderBanner(app) {
   }));
   const hold = el('label', 'hold');
   const tick = Object.assign(el('input', ''), { type: 'checkbox', id: 'hold-fire', checked: app.holdFire });
-  tick.onchange = () => { app.holdFire = tick.checked; if (!tick.checked && app.waiting) app.carryOn(); };
+  tick.onchange = () => app.prefer('holdFire', 'hold-fire', tick.checked);
   hold.append(tick, ' Pause at French fire');
   const strip = el('div', 'strip');
   strip.append(...POINTS.map(p => el('span', app.focus() === p.id ? 'on' : '', p.name)));
@@ -209,7 +218,8 @@ function renderBanner(app) {
     Object.assign(button(app.waiting ? 'Next ▶ (French fire)' : 'Next ▶', () => app.step(1)), { className: app.waiting ? 'waiting' : '' }),
     turnButton(app, e.turn, -1, '⏮ Previous turn'),
     turnButton(app, e.turn, 1, 'Next turn ⏭'),
-    button('Close', () => app.showEntry(null)), hold);
+    Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
+    hold, autoSkipBox(app, 'auto-skip-banner'));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }

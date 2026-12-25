@@ -157,3 +157,32 @@ decorate map background more, with more movement arrows, defenses, and other map
 "yes lets remake all the art cards into the style like rwi1pi.png
 
 also check late game french, seems lack of draw power is causing game to be quite boring (while also being stifling like history), however we need to loosen up to allow french player more options otherwise there isnt enough to do, maybe be able to draw more cards, or more variety of cards?"
+
+## 2026-12-25 02:28 · about 4 h 50 min, most of it waiting for the PC to reconnect
+
+"15 turns is kind of long, can we tune it down to 10? will need to do another balance pass on everything for the shortened game
+
+also continue on until the rest of the card art is done or i ran out of credits, make sure to include older cards that might already have existing art and might need an update
+
+why is there pause at french fire step
+
+after capturing a point, the viet must wait one full turn before being able to attack the next adjacent points
+
+add skip button the turn by turn action, and autoskip option
+
+look at this log, even mid game i kind of ran out of options to do as french"
+
+## 2026-12-25 02:48 · about 25 min, saved 07:20
+
+"the end of battle report is okay, but the date by date section summaries can use more work and include more fictional wartime story elements. fictional officer and enlisted stories are good. try and weave stories on why spots were defended, attacked, lost, won, etc. you can also include a fictional historian going over why one side lost/another won based on in game strategies while using fictional elements/reasons why decisions were made. it can also help the player learn what they could have done better if they lost or what they did right when winning. can also include alternate strategies that might have been better next time. make sure to try and not repeat wording elements. if possible try and reuse fictional people throughout the campaign to tell a story of some kind."
+
+## 2026-12-25 02:58 · about 10 min, saved 07:20
+
+"can you include even more map background elements? or any more flavor graphics based on historical planning/topography/military movements
+
+can you also expand the cards when hovering over them in the map on strongpoints, that way to get a good look at the card art"
+
+
+## 2026-12-25 07:14 · about 8 min
+
+"please continue"

@@ -3,6 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { POINTS, RULES, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
+import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
 import { retreatOptions, canDig } from '../game/retreat.js';
 import { links } from './links.js';
@@ -11,7 +12,7 @@ import { effects } from './fx.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
-import { unitText, trenchText, sapText, emphasize, showTip, hideTip } from './tooltip.js';
+import { unitText, cardText, cardView, trenchText, sapText, emphasize, showTip, hideTip } from './tooltip.js';
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
@@ -30,18 +31,17 @@ function unit(app, u, index, acting, fallBack = []) {
 
 function trapCard(app, id) {
   const side = CARDS[id].side, mine = side === app.state.me;
-  return `<div class="u ${side}">${badged(mine ? id : null, side)}<b>${mine ? `${CARDS[id].name} (face-down)` : 'Face-down card'}</b></div>`;
+  return `<div class="u ${side}"${mine ? ` data-trap="${id}"` : ''}>${badged(mine ? id : null, side)}<b>${mine ? `${CARDS[id].name} (face-down)` : 'Face-down card'}</b></div>`;
 }
 
-const isClosed = (info, points) => info.after.length > 0 && !info.after.some(id => points.find(p => p.id === id).owner === 'V');
-
 // Which line a strongpoint is on, and whether it can be attacked yet.
-function role(info, points, p) {
+function role(info, access, p) {
   const held = p.owner === 'F';
   const title = `${!info.after.length ? 'Outer line' : info.id === 'claudine' ? 'Command post' : 'Inner line'} · ${info.km}`;
   if (p.claim) return `${title} · <b class="tag claim">⏳ ${p.claim.side === 'V' ? 'Viet Minh take' : 'French retake'} it next turn</b>`;
   if (!held) return `${title} · <b class="tag taken">⚑ Viet Minh</b>`;
-  if (!isClosed(info, points)) return `${title} · <b class="tag open">⚔ Open to assault</b>`;
+  if (access.open) return `${title} · <b class="tag open">⚔ Open to assault</b>`;
+  if (access.from) return `${title} · <b class="tag shut">⏳ Viet Minh consolidating: opens turn ${access.from}</b>`;
   const needs = info.id === 'claudine' ? 'an inner point falls'
     : `${info.after.map(id => POINTS.find(i => i.id === id).name).join(' or ')} falls`;
   return `${title} · <b class="tag shut">🔒 Closed until ${needs}</b>`;
@@ -85,11 +85,12 @@ function lane(app, p, points) {
   const units = side => p[side].map((u, i) => unit(app, u, i, acting, side === 'F' ? back : []));
   const traps = side => p.traps.filter(t => CARDS[t].side === side).map(t => trapCard(app, t)).join('');
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
+  const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
   const node = document.createElement('div');
   node.dataset.point = p.id;
   const warning = !p.claim ? '' : p.claim.side === 'V'
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
-  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (isClosed(info, points) ? 'closed' : 'threat') : 'fall'} ${playable ? 'ok' : ''} ${focused ? 'hit' : ''}`;
+  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable ? 'ok' : ''} ${focused ? 'hit' : ''}`;
   node.innerHTML = `
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
@@ -100,7 +101,7 @@ function lane(app, p, points) {
         <div class="buffs">${sapBuffs(p)}</div>
       </div>
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
-      <div class="role">${role(info, points, p)}</div>
+      <div class="role">${role(info, access, p)}</div>
       <div class="trench" data-trench>
         <div class="works">
           <div style="flex:${p.maxHp}"><small class="bar-label">Trenches ${p.hp}/${p.maxHp} · ⓘ</small>
@@ -133,6 +134,8 @@ function lane(app, p, points) {
     if (card) return app.hoverPoint(p.id, e);
     if (e.target.closest('[data-sap]')) return showTip(sapText(p), e);
     if (e.target.closest('[data-trench]')) return showTip(trenchText(p), e);
+    const trap = e.target.closest('[data-trap]');
+    if (trap) return showTip(cardView(trap.dataset.trap, cardText(trap.dataset.trap, app.state)), e);
     const tile = e.target.closest('[data-unit]');
     if (!tile) return app.hoverPoint(p.id, e);
     const u = p[tile.dataset.unit][Number(tile.dataset.index)];

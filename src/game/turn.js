@@ -116,7 +116,7 @@ function vietPhase(state) {
     log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`, { point: p.id, fx: 'heal' });
   });
   state.points.forEach(p => {
-    if (p.owner !== 'F' || p.hp < 5 || !p.F.some(u => u.hp < u.maxHp)) return;
+    if (p.owner !== 'F' || p.hp < 4 || !p.F.some(u => u.hp < u.maxHp)) return;
     p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
     log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
   });
@@ -134,8 +134,15 @@ export function openGame(state) {
   if (state.me === 'V') enemyOpening(state);
 }
 
+// What each side left unspent and where the men stood, for the historian at the end.
+function record(state) {
+  (state.ledger ||= []).push({ turn: state.turn, ammo: state.ammo, supply: state.supply, weather: state.weather,
+    points: state.points.map(p => ({ id: p.id, owner: p.owner, F: p.F.length, V: p.V.length, def: p.def, hp: p.hp })) });
+}
+
 export async function endTurn(state) {
   if (state.over) return;
+  record(state);
   if (state.me === 'F') {
     frenchPhase(state);
     setStage('enemy');

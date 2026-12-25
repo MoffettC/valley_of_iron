@@ -18,29 +18,31 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 `git push -u origin main`
 
 ## Rules
-- Play either side. 15 turns. Viet Minh win by holding Claudine plus 4 other strongpoints; otherwise French win.
+- Play either side. 10 turns. Viet Minh win by holding Claudine plus 4 other strongpoints; otherwise French win.
+- Consolidation: after a capture, the next points inward stay closed for one full turn (RULES.consolidate, gate() in state.js).
+- Claudine falls the moment its last defender dies; it needs no second turn.
 - 8 strongpoints on a map. Outer: Gabrielle, Anne-Marie, Béatrice, Isabelle. Inner: Huguette, Dominique, Éliane. Then Claudine.
 - At most 3 units per side per strongpoint.
 - Viet Minh choose per strongpoint to assault the Defenders or the Trenches. Defences block first and are used up.
   - Trenches: 1 broken per 3 damage (at least 1, at most 2). Defenders are not hit; French fire back with 1 less.
   - Defenders: front unit first. With no trenches left, the assault gets +1.
-- French trench buffs: 2+ Cover (-1 damage to defenders), 4+ Fire steps (+1 French fire), 5 Dugouts (heal 1 a turn).
+- French trench buffs: 2+ Cover (-1 damage to defenders), 3+ Fire steps (+1 French fire), 4+ Dugouts (heal 1 a turn).
 - Saps: at 3 the assault gets +1 (Bo Doi +1 more, Mine usable); at full track +2 more. Trenches and saps never reset on capture.
 - 3 attackers are bunched: French fire +1.
 - Capture: no French units and Viet Minh infantry present for a full turn. Guns cannot capture. French retake the same way.
-- French supply: stock caps at 12. Air drop 3 (turns 2-4), 2 after; -1 if the Viet Minh hold 3+; -1 in monsoon.
+- French supply: stock caps at 12. Air drop 3 every turn; -1 if the Viet Minh hold 3+; -1 in monsoon.
   Night drop: a turn never starts with less than 1 Ammo.
   Each French unit beyond 5 costs 1 Ammo a turn. If stocks cannot cover it, French fight with -1 attack that turn.
-- Viet Minh supply min(11, 5 + turn/2), draw 4 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
+- Viet Minh supply min(18, 8 + turn), opening hand 7, draw 5 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
   When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
 - French support cards: Volunteer Jumpers (0 Ammo, 1 attack, 3 HP), Night Patrol (0, saps back 1),
   Salvage Party (1, +1 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there; not in monsoon).
-- Regional Infantry 3 HP, Bo Doi 4 HP.
+- Regional Infantry 3 attack / 3 HP, Bo Doi 4 / 4, Sapper Tunnelers attack 2. Scorched Earth from turn 5.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Falling back (src/game/retreat.js): trenches 1 or less, Viet Minh infantry on the point and a wounded French unit there.
   One unit a turn, 3 a game, inward only (FALLBACK in strongpoints.js; Isabelle is cut off). Costs 1 Ammo and 2 HP;
   the unit cannot fire that turn. The computer French use it too.
-- Trench levels: Gabrielle 4, Anne-Marie 2, Béatrice 2, Huguette 3, Dominique 3, Claudine 4, Éliane 5, Isabelle 4.
+- Trenches / saps per point: Gabrielle 3/3, Anne-Marie 1/3, Béatrice 1/3, Huguette 2/4, Dominique 2/3, Claudine 2/3, Éliane 4/5, Isabelle 3/4.
 - Weather, card counters (src/data/doctrines.js), strongpoint perks (PERKS). No morale, no Last Stand.
 
 ## What the screen shows
@@ -55,37 +57,43 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 
 - Top bar: turn, Ammo with next turn and each reason for the change, what the Viet Minh still need, weather, End turn and Undo.
 - Undo (button or Ctrl+Z) takes back moves in the current turn. A move that reveals something hidden or draws a card stands.
-- Turn playback stops at every French fire step until Next is clicked (untick "Pause at French fire" to stop that).
+- Turn playback can stop at every French fire step (checkbox, off by default). Skip button ends the playback; Auto-skip
+  turns it off altogether. Both choices are remembered in the browser.
   The hand is hidden during playback.
 - Animations (src/ui/fx.js, prototypes): tracers, assault arrows, bursts, damage numbers, sap digging, flags, parachutes.
   Each log entry carries data.fx and data.point to drive them.
+- Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
+  siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
+- Hovering a unit on a strongpoint shows a large view of its painting beside its details.
 - Map background (src/ui/terrain.js): contours, woods, river, French perimeter, Viet Minh division arrows. Not to scale.
 - Copy action log button above the log.
 - Strongpoint history text shows only in the hover popup (not on the map cards).
 - Header is one row on desktop. One New game button, which then asks French or Viet Minh.
 - Lines between neighbouring strongpoints (src/ui/links.js): blue if both French, red dashed if one is taken. Hidden on narrow screens.
 - Trenches and Defences each have their own bar. Cost, attack, HP and type icons sit in the bottom-left corner of card art.
-- Battle report at game end (src/ui/report.js, src/game/history.js): dates per turn (13 March to 7 May 1954),
-  strongpoints taken, units lost by type and formation, and a fictional history with invented officers. Copy report button.
+- Battle report at game end (src/ui/report.js): dates per turn, strongpoints taken, units lost by type and formation, then a
+  fictional history: a recurring invented cast, one dated chapter per turn, their fates, and a historian's verdict with what
+  went well, what cost the game and what to try next time. No sentence template is used twice in one report. Copy report button.
+  - src/data/chronicle.js: the cast and their lines. src/data/prose.js: the other sentences.
+  - src/game/history.js builds the chapters; src/game/historian.js the verdict; state.ledger (turn.js) records each turn.
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
-- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history
+- src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history, historian
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, report. BoardScene.js is unused.
-- src/art: painted card art. Add `<card id>.jpg` and list the id in PAINTED in src/ui/art.js.
+- src/art: painted card art, one `<card id>.jpg` (512x320) for every card. A new card needs its own file.
 
-## Balance (checked 2026-12-25)
-AI against AI: Viet Minh win about 47-50% (1000-3000 games). Not yet balance-checked by human play.
-Against the default French AI: Viet Minh playing default wins 49%, only defenders 39%, only trenches 33% (2000 games each).
-From turn 9, French turns with nothing to play: 28% before the support cards, about 10% after. Playable cards per
-late turn went from 1.4 to 2.5, cards played from 0.9 to 1.4. Ammo was the main limit, more than cards in hand.
-Watch:
-- The outer line almost always falls by the end (80-95%, Isabelle about 67%). Claudine decides most games (falls about half the time).
-- Short sap tracks (3) give the whole +3 assault bonus at once.
-- The 8 by 8 style matrix has not been re-run since retreats, the night drop and the support cards were added.
-Fixed 2026-12-25: from turn 9 the air drop (1) minus the shrinking drop zone (-1) left the French on 0 Ammo every turn.
+## Balance (checked 2026-12-25, 10 turns)
+AI against AI only; needs human playtesting.
+- 3000 games: Viet Minh win about 48% and finish around turn 9; they hold 6.3 strongpoints on average.
+- Default AIs, 1000 games: French seat 49% French wins; Viet Minh seat 59% French wins.
+- Viet Minh styles (2000 games each): default 46%, only defenders 47%, only trenches 46%.
+- French from turn 5: Ammo 2.8, playable cards 3.4, played 2.2, turns with nothing to play 2%.
+Watch: Claudine decides most games. The values were tuned as a set; change one at a time and re-run.
 
 ## To do
-- Card art for the remaining cards (11 have flat Art Deco poster art, listed in PAINTED in src/ui/art.js).
-  Made with ComfyUI on the PC (Z-Image Turbo, 1024x640 scaled to 512x320, 8 steps, cfg 1).
-  Style: flat gouache Art Deco war poster, sunburst sky, ochre/sienna/olive/teal/cream, no border or text.
+- Human playtest of the 10-turn balance.
+
+## Card art
+Made with ComfyUI on the PC (Z-Image Turbo, 8 steps, cfg 1), cream border cropped, saved at 512x320.
+Style: flat gouache Art Deco war poster, sunburst sky, ochre/sienna/olive/teal/cream, no border or text.

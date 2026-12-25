@@ -80,7 +80,7 @@ function ongoing(p, id, state) {
   const out = [];
   if (id && LATER[id]) out.push(LATER[id]);
   if (p.owner === 'F' && p.F.some(u => u.id === 'engineer') && id !== 'engineer' && p.def < RULES.maxDef) out.push('Next turn: Engineers add 1 Defence.');
-  if (p.owner === 'F' && p.hp >= 5 && p.F.some(u => u.hp < u.maxHp)) out.push('Next turn: Dugouts heal French units 1 HP.');
+  if (p.owner === 'F' && p.hp >= 4 && p.F.some(u => u.hp < u.maxHp)) out.push('Next turn: Dugouts heal French units 1 HP.');
   if (p.claim) out.push(`Turn ${state.turn + 1}: changes hands unless an enemy unit returns.`);
   return out;
 }
