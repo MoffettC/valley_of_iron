@@ -282,3 +282,37 @@ for this: It only affects Viet Minh assault units. French fire and Viet Minh uni
 ## 2026-12-25 09:05 · about 5 min
 
 "the after action report should also include stories of the units that fought at each point as well to help expand thematic atmosphere"
+
+## 2026-12-25 09:49 · about 43 min (this and the seven below were worked on together)
+
+"i see only apply wounds to attacks only then
+
+apply the gameplay and speed suggetions and then retest"
+
+## 2026-12-25 09:49 · done with the 09:49 batch
+
+"make the 65% view considered the default 100% viewpoint"
+
+## 2026-12-25 09:50 · done with the 09:49 batch
+
+"also for tanks, they should be able to move around with slightly less penalty (armor)"
+
+## 2026-12-25 09:51 · suggestions only, with the 09:49 batch
+
+"also add in some minor gamble mechanics for risk/reward moves, dont apply but list suggestions"
+
+## 2026-12-25 10:02 · done with the 09:49 batch
+
+"can you also apply the other 2 decks"
+
+## 2026-12-25 10:07 · done with the 09:49 batch
+
+"can you also generate strongpoint card illustrations (dont show on compact view)"
+
+## 2026-12-25 10:12 · done with the 09:49 batch
+
+"on drag scrolling, the map seems to jitter, is there any improvements for this too"
+
+## 2026-12-25 10:13 · done with the 09:49 batch
+
+"for trenches popup ui, can you also add a section explaining defenses and benefits"

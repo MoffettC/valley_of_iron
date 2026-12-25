@@ -7,7 +7,9 @@ import { log } from './logger.js';
 const name = p => pointInfo(p.id).name;
 // Wounded men hit less hard in an assault: attack falls with the share of health lost, never below 1.
 export const strike = u => (u.atk > 0 ? Math.max(1, Math.round(u.atk * u.hp / u.maxHp)) : 0);
-const power = units => units.reduce((sum, u) => sum + u.atk, 0);
+export const power = units => units.reduce((sum, u) => sum + u.atk, 0);
+// Men attacking out of their trenches hit less hard when wounded.
+export const charge = (state, units) => ready(state, units).reduce((n, u) => n + Math.max(0, strike(u) - (state.short ? 1 : 0)) + (u.id === 'moroc' ? 1 : 0), 0);
 export const ready = (state, units) => units.filter(u => u.stun !== state.turn);
 // Short of supplies, every French unit fights with 1 less.
 const frenchFire = (state, units) => ready(state, units).reduce((n, u) => n + Math.max(0, u.atk - (state.short ? 1 : 0)), 0);
@@ -135,7 +137,7 @@ function contest(state, p, side) {
   log(state, 'Control', `${what} ${side === 'V' ? 'The Viet Minh take it' : 'The French retake it'} next turn unless ${side === 'V' ? 'the French' : 'the Viet Minh'} return.`, { point: p.id, fx: 'warn', claim: side });
 }
 
-function capture(state, p, side) {
+export function capture(state, p, side) {
   const shut = POINTS.filter(x => !isOpen(state, x.id));
   p.claim = null;
   p.owner = side;
@@ -184,6 +186,7 @@ function volley(state, p, attackers, aim) {
   // Approach trenches carry the attackers across the open ground.
   const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
   if (cover) add(-Math.min(cover, reply), 'approach trenches');
+  if (state.weather === 'Fog') add(-Math.min(1, reply), 'night fog');
   if (ready(state, p.V).some(u => u.id === 'hmg')) { reply = Math.ceil(reply / 2); fire.push('halved by 12.7mm guns'); }
   return { reply, fire };
 }
@@ -275,14 +278,17 @@ export function frenchAssault(state, p) {
   const phase = 'French counter-attack';
   if (p.V.length) {
     const reply = power(ready(state, p.V));
-    hit(state, phase, p, p.V, frenchFire(state, p.F), 'The counter-attack', { french: true });
+    hit(state, phase, p, p.V, charge(state, p.F), 'The counter-attack', { french: true });
     if (p.V.length) return hit(state, phase, p, p.F, reply, 'Viet Minh defenders');
   }
-  if (p.F.some(u => !GUNS.includes(u.id))) contest(state, p, 'F');
+  if (!p.F.some(u => !GUNS.includes(u.id))) return;
+  contest(state, p, 'F');
 }
 
 export function advanceSaps(state, p) {
   // Guns can fire on a position that is not yet open, but no one can dig towards it.
   if (p.owner !== 'F' || !p.V.length || p.sapStopped === state.turn || !isOpen(state, p.id)) return;
+  // A monsoon floods the approach trenches: only a deliberate night dig gets them any further.
+  if (state.weather === 'Monsoon') return;
   pushSaps(state, p, -Math.max(...p.V.map(u => CARDS[u.id].sap)));
 }

@@ -1,6 +1,6 @@
 // Explains who a unit fights and what is changing its numbers right now.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES, PERKS, TRENCH_BUFFS } from '../data/strongpoints.js';
+import { RULES, ARMOUR, PERKS, TRENCH_BUFFS } from '../data/strongpoints.js';
 import { holds } from './state.js';
 import { canTake, strike } from './combat.js';
 
@@ -15,14 +15,18 @@ export function conditions(state, id) {
   const flak = state.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden));
   if (id === 'airdrop' && state.weather === 'Monsoon') lines.push('Monsoon: Airlift gives 1 less Ammo.');
   if (id === 'airdrop' && flak) lines.push('37mm Flak on the board: Airlift gives 1 less Ammo.');
+  if ((id === 'airdrop' || id === 'triage') && !holds(state, 'huguette')) lines.push('The airstrip is lost: the wounded cannot be flown out.');
   if (id === 'napalm' && state.weather === 'Monsoon') lines.push('Monsoon: Napalm cannot be played.');
   if (id === 'strafe' && state.weather === 'Monsoon') lines.push('Monsoon: the fighter-bombers cannot fly.');
   if (id === 'napalm' && flak) lines.push('37mm Flak on the board: Napalm does 1 damage instead of 2.');
+  if (id === 'b26' && state.weather === 'Monsoon') lines.push('Monsoon: the bombers cannot fly.');
+  if (id === 'b26' && flak) lines.push('37mm Flak on the board: the B-26 raid does 2 damage instead of 3.');
+  if (id === 'packet' && flak) lines.push('37mm Flak on the board: the drop brings 1 less Ammo.');
   if (id === 'nightdig' && state.weather === 'Fog') lines.push('Fog: saps advance 3 instead of 2.');
   return lines;
 }
 
-export function matchupText(point, unit) {
+export function matchupText(point, unit, state) {
   const perk = point.owner === 'F' && PERKS[point.id] ? `\n${PERKS[point.id]}` : '';
   const french = CARDS[unit.id].side === 'F';
   const enemies = french ? point.V : point.F;
@@ -35,6 +39,8 @@ export function matchupText(point, unit) {
     lines.push(held ? `FIGHTS BACK against: ${names(enemies)}` : `COUNTER-ATTACKS: ${names(enemies)}`);
     if (held) lines.push('All French attack here is added together and hits the Viet Minh front unit first, spilling over.');
     lines.push(`Attacked by: ${names(point.V.filter(u => u.atk > 0))}`);
+    if (!held && !GUNS.includes(unit.id) && strike(unit) < unit.atk) lines.push(`Wounded: counter-attacks with ${strike(unit)} instead of ${unit.atk}.`);
+    if (ARMOUR.includes(unit.id)) lines.push('Armour: leaves a fight for 1 Ammo and 1 HP, and can still fight.');
     if (point.F[0] === unit) lines.push('Front unit: takes damage first.');
     if (unit.id === 'legion' && point.hp > 0) lines.push('Modifier: takes 1 less damage per hit (a trench is still standing).');
     if (unit.id === 'bigeard') lines.push('Modifier: French fire here does 1 more.');

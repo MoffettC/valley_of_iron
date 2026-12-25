@@ -22,13 +22,16 @@ const node = (tag, attrs, text) => {
   return n;
 };
 
-let watcher;
+let watcher, settle;
 // Sheets already worked out, so going back to a zoom level costs nothing.
 const sheets = [];
 // Working out the contours is the costly part. While the layout only shifts a little, the old lines are stretched to fit.
-const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 4));
+const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 7));
 
+// Set up once for a map; its own listeners keep it in step after that.
 export function hills(map) {
+  if (map.hasHills) return;
+  map.hasHills = true;
   const sheet = node('svg', { class: 'hills relief', 'aria-hidden': 'true' });
   const names = node('svg', { class: 'hills', 'aria-hidden': 'true' });
   map.prepend(sheet); // under the rivers, woods and labels
@@ -51,12 +54,20 @@ export function hills(map) {
       const low = y + hh + (g.summits.length ? hw * 0.3 : 18);
       labels.push(node('text', { x, y: low, class: g.summits.length ? 'high' : 'flat' }, `${g.summits.length ? '▲ ' : ''}${g.name}`));
     }
-    let drawn = sheets.find(d => close(d.summits, summits) && Math.abs(w / h / d.ratio - 1) < 0.12);
-    if (!drawn) {
-      drawn = { summits, ratio: w / h, w, h, lines: relief(w, h, summits) };
-      sheets.unshift(drawn);
+    const work = () => {
+      const made = { summits, ratio: w / h, w, h, lines: relief(w, h, summits) };
+      sheets.unshift(made);
       sheets.length = Math.min(sheets.length, 8);
+      return made;
+    };
+    let drawn = sheets.find(d => close(d.summits, summits) && Math.abs(w / h / d.ratio - 1) < 0.18);
+    if (!drawn && sheets.length) {
+      // Show the last lines stretched for now, and work out new ones when the game is not busy.
+      drawn = sheets[0];
+      clearTimeout(settle);
+      settle = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { work(); draw(); }, { timeout: 2000 }), 600);
     }
+    drawn ||= work();
     // A warm patch under the strongpoints that stand on hills.
     const defs = node('defs', {});
     const fade = node('radialGradient', { id: 'high-glow' });

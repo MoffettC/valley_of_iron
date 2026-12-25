@@ -35,7 +35,7 @@ function ammoBlock(s) {
     next.append(el('b', '', `${f.total}`), f.monsoon !== f.total ? el('small', '', ` (${f.monsoon} if monsoon)`) : '');
     const why = el('div', 'chips');
     why.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
-    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? 'air drop' : label === 'drop zone shrinking' ? 'Viet hold 3+' : label}`, n > 0 ? 'good' : 'bad')));
+    f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? 'air drop' : label}`, n > 0 ? 'good' : 'bad')));
     if (f.rations) why.append(chip(`−${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`, 'bad'));
     if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
     if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
@@ -111,15 +111,19 @@ function renderHud(app) {
   if (app.choosing) {
     const menu = el('div', 'side-menu');
     const forces = ['F', 'V'].map(side => {
-      const d = DETACHMENTS[side], label = el('label', 'detach');
-      const tick = Object.assign(el('input', ''), { type: 'checkbox', id: `detach-${side}`, checked: app.detach[side] });
-      tick.onchange = () => app.setDetach(side, tick.checked);
-      const text = el('span', '', `${side === 'F' ? 'French' : 'Viet Minh'}: ${d.name}`);
-      text.append(el('small', '', d.note));
-      label.append(tick, text);
+      const label = el('label', 'detach'), pick = el('select', ''), note = el('small', '');
+      pick.id = `detach-${side}`;
+      pick.append(new Option('No detachment', ''), ...DETACHMENTS[side].map(d => new Option(d.name, d.id)));
+      pick.value = app.detach[side];
+      const describe = () => { note.textContent = DETACHMENTS[side].find(d => d.id === pick.value)?.note || 'The standard deck.'; };
+      pick.onchange = () => { app.setDetach(side, pick.value); };
+      describe();
+      const text = el('span', '', side === 'F' ? 'French' : 'Viet Minh');
+      text.append(pick, note);
+      label.append(text);
       return label;
     });
-    menu.append(el('small', '', 'Detachments (either, both or neither)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
+    menu.append(el('small', '', 'Detachments (one a side, or none)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }

@@ -1,6 +1,6 @@
 import { UNITS, QUOTES, FLAVOUR } from '../data/flavour.js';
-import { CARDS, EARLY, deckFor, resupplyFor } from '../data/cards.js';
-import { POINTS, RULES } from '../data/strongpoints.js';
+import { CARDS, EARLY, deckFor, resupplyFor, detachment } from '../data/cards.js';
+import { POINTS, RULES, OUTER_LINE } from '../data/strongpoints.js';
 
 function buildDeck(list) {
   // Shuffled. Early units are weighted towards the end, which is drawn first.
@@ -31,7 +31,7 @@ export function take(state, side, index) {
 
 export function newState(me = 'F', detach = {}) {
   const state = {
-    me, detach: { F: !!detach.F, V: !!detach.V }, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
+    me, detach: { F: detachment('F', detach.F)?.id || '', V: detachment('V', detach.V)?.id || '' }, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
     decks: { F: buildDeck(deckFor('F', detach.F)), V: buildDeck(deckFor('V', detach.V)) },
     hands: { F: [], V: [] }, names: { F: [], V: [] }, drawn: {},
     points: POINTS.map(p => ({
@@ -69,12 +69,23 @@ export const rollWeather = () => {
   const r = Math.random();
   return r < 0.5 ? 'Clear' : r < 0.75 ? 'Monsoon' : 'Fog';
 };
-// French supplies come by air, and dwindle as the camp shrinks or the monsoon closes in.
+// French supplies come by air. The outer strongpoints guard the drop zones: the more are held, the more arrives.
 export function airdropSize(state, _turn, weather = 'Clear') {
-  const parts = [['drop', 3]];
-  if (state.points.filter(p => p.owner === 'V').length >= 3) parts.push(['drop zone shrinking', -1]);
+  const parts = [['drop', RULES.dropBase]];
+  const outer = Math.floor(state.points.filter(p => OUTER_LINE.includes(p.id) && p.owner === 'F').length / 2);
+  if (outer) parts.push(['outer line held', outer]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);
   return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };
+}
+// Without the airstrip the wounded cannot be flown out, and no one gets better.
+export const airstripLost = state => state.points.find(p => p.id === 'huguette').owner === 'V';
+// A strongpoint only just lost can be struck back before the Viet Minh dig in.
+export const freshLoss = (state, p) => p.owner === 'V' && p.since !== undefined && state.turn - p.since <= RULES.freshTurns;
+// How clear a victory it was, judged when the battle ends.
+export function grade(state) {
+  if (state.over === 'Viet Minh') return state.turn <= 8 ? 'Decisive' : state.turn === 9 ? 'Clear' : 'Narrow';
+  const held = state.points.filter(p => p.owner === 'F').length;
+  return held >= 4 ? 'Heroic' : held >= 2 ? 'Clear' : 'Narrow';
 }
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);

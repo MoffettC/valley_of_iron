@@ -5,7 +5,7 @@ import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
-import { moveOptions, moveCost, canDig } from '../game/retreat.js';
+import { moveOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
 import { links } from './links.js';
 import { show } from './view.js';
 import { hills } from './hills.js';
@@ -88,16 +88,15 @@ function lane(app, p, points) {
     live && side === me && moveOptions(app.state, p, side, i).length ? p.id : false));
   // With a unit ordered to march, the places it can reach are picked out.
   const marching = app.moving && app.replay === null ? app.point(app.moving.id) : null;
+  const walker = marching && marching[me][app.moving.index];
   const reach = marching && moveOptions(app.state, marching, me, app.moving.index).some(x => x.id === p.id);
   const traps = side => p.traps.filter(t => CARDS[t].side === side).map(t => trapCard(app, t)).join('');
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
   const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
-  const node = document.createElement('div');
-  node.dataset.point = p.id;
   const warning = !p.claim ? '' : p.claim.side === 'V'
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
-  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''}`;
-  node.innerHTML = `
+  const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''}` };
+  node.html = `
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
       ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
@@ -106,6 +105,7 @@ function lane(app, p, points) {
         <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
         <div class="buffs">${sapBuffs(p)}</div>
       </div>
+      <img class="pointart" src="src/art/point_${p.id}.jpg" alt="" loading="eager">
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, access, p)}</div>
       ${p.spotter ? '<div class="spotted">✈ Spotter Planes: the next enemy shelling misses</div>' : ''}
@@ -120,8 +120,12 @@ function lane(app, p, points) {
       </div>
       ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
         ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
-      ${reach ? `<div class="march-here">⇄ March here: ${moveCost(marching, me).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me).engaged
-        ? `, ${moveCost(marching, me).loss} HP, and it cannot fight this turn (leaving a fight)` : ''}</div>` : ''}
+      ${me === 'F' && app.replay === null && app.selected === null && canCounter(app.state, p)
+        ? `<button class="dig strike" data-counter title="Infantry from neighbouring strongpoints go in. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
+      ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
+        ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
+      ${reach ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker).engaged
+        ? `, ${moveCost(marching, me, walker).loss} HP, and it cannot fight this turn (leaving a fight)` : ''}</div>` : ''}
       ${aimPicker(app, p)}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
@@ -132,6 +136,8 @@ function lane(app, p, points) {
     const aim = e.target.closest('[data-aim]');
     if (aim) return app.aim(p.id, aim.dataset.aim);
     if (e.target.closest('[data-dig]')) return app.dig(p.id);
+    if (e.target.closest('[data-counter]')) return app.counter(p.id);
+    if (e.target.closest('[data-extend]')) return app.sapOrder(p.id);
     const move = e.target.closest('[data-move]');
     if (move) return app.pickUp(p.id, Number(move.closest('[data-unit]').dataset.index));
     const front = e.target.closest('[data-front]');
@@ -154,6 +160,14 @@ function lane(app, p, points) {
   return node;
 }
 
+let board;
+// Puts a strongpoint's latest state on its card, touching the drawing only if it changed.
+function paint(el, { className, html, onclick, onmouseover, onmouseleave }) {
+  el.querySelectorAll(':scope > .fx').forEach(n => n.remove());
+  if (el.drawn !== html) el.innerHTML = el.drawn = html;
+  Object.assign(el, { className, onclick, onmouseover, onmouseleave });
+}
+
 // Rough geography of the valley, north at the top: the Nam Youm river and the airstrip.
 // A small drawing for each strongpoint.
 const emblem = d => `<svg class="emblem" viewBox="0 0 32 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -172,19 +186,25 @@ const EMBLEM = Object.fromEntries(Object.entries({
 
 const SKY = {
   Clear: ['☀', 'Clear', 'no weather effect'],
-  Monsoon: ['🌧', 'Monsoon', 'Airlift 1 less Ammo, no Napalm'],
-  Fog: ['🌫', 'Fog', 'Night Sapper Dig goes 1 step further'],
+  Monsoon: ['🌧', 'Monsoon', 'Trenches flood: air drop and Airlift −1, no Napalm, no healing in dugouts, saps stall'],
+  Fog: ['🌫', 'Fog', 'Night assault: French defensive fire reply −1, Night Sapper Dig +1 step'],
 };
 
 export function renderBoard(app) {
   const points = app.view();
   const [icon, label, effect] = SKY[app.state.weather];
-  const map = Object.assign(document.createElement('div'), { className: `map ${app.state.weather.toLowerCase()}`,
-    innerHTML: terrain() });
+  // The ground is drawn once and kept; only the strongpoints are brought up to date.
+  if (!board?.isConnected) {
+    board = Object.assign(document.createElement('div'), { innerHTML: terrain() });
+    board.append(...POINTS.map(i => { const el = document.createElement('div'); el.dataset.point = i.id; return el; }));
+  }
+  const map = board;
+  map.className = `map ${app.state.weather.toLowerCase()}`;
+  map.querySelectorAll('.fx-drop').forEach(n => n.remove());
+  POINTS.forEach(i => paint(map.querySelector(`:scope > [data-point="${i.id}"]`), lane(app, points.find(p => p.id === i.id), points)));
   // The weather covers the whole window on the map, however far it is zoomed or dragged.
   const sky = Object.assign(document.createElement('div'), { className: `sky ${app.state.weather.toLowerCase()}`, ariaHidden: 'true' });
   const weather = Object.assign(document.createElement('div'), { className: 'forecast', innerHTML: `<span>${icon}</span><div><b>${label}</b><br>${effect}</div>` });
-  map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
   show(map, weather, sky);
   hills(map);
   links(map, points);

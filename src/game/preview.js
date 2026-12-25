@@ -85,7 +85,7 @@ function ongoing(p, id, state) {
   const out = [];
   if (id && LATER[id]) out.push(LATER[id]);
   if (p.owner === 'F' && p.F.some(u => u.id === 'engineer') && id !== 'engineer' && p.def < RULES.maxDef) out.push('Next turn: Engineers add 1 Defence.');
-  if (p.owner === 'F' && p.hp >= 4 && p.F.some(u => u.hp < u.maxHp)) out.push('Next turn: Dugouts heal French units 1 HP.');
+  if (p.owner === 'F' && state.weather !== 'Monsoon' && state.points.find(x => x.id === 'huguette').owner === 'F' && p.hp >= 4 && p.F.some(u => u.hp < u.maxHp)) out.push('Next turn: Dugouts heal French units 1 HP.');
   if (p.claim) out.push(`Turn ${state.turn + 1}: changes hands unless an enemy unit returns.`);
   return out;
 }
@@ -146,7 +146,7 @@ export function ammoForecast(state) {
   const total = weather => Math.max(RULES.minAmmo, after(weather));
   const { total: drop, parts } = airdropSize(copy, state.turn + 1);
   return { now: copy.ammo, drop, parts, rations, total: total('Clear'), monsoon: total('Monsoon'),
-    night: total('Clear') - after('Clear'), short: rations > clamp(copy.ammo + drop) };
+    night: total('Clear') - after('Clear'), short: rations > 0 && rations >= clamp(copy.ammo + drop) };
 }
 
 // One line for the map: what the coming fight costs each side.

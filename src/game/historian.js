@@ -78,7 +78,7 @@ function frenchReview(h, won) {
     next.push('Spend the last points of each turn: Dig in, Night Patrol or a Salvage Party are nearly always worth it.');
   }
   if (h.thin >= 3) bad.push('For long stretches more than half of the French positions stood empty while the units crowded a few.');
-  if (h.short >= 3) next.push('Ammo ran low repeatedly. More than five units on the board costs rations, so do not deploy a sixth without a use for it.');
+  if (h.short >= 3) next.push('Ammo ran low repeatedly. More than four units on the board costs rations, so do not deploy a fifth without a use for it.');
   if (!h.counters.F) next.push('No card was ever played to beat the enemy’s front unit. The wheel is Assault over Deception, over Artillery, over Fortify, over Assault.');
   if (!used(h.F, ['para', 'bigeard', 'chaffee', 'sally', 'patrol'])) next.push('Saps were left to creep. Paratroopers, Chaffee, Bigeard, a Sortie or a Night Patrol all push them back.');
   if (!used(h.F, ['counterbty', 'napalm', 'strafe'])) next.push('The guns and aircraft stayed silent. A strike on a crowded sap head often saves a position without risking a man.');

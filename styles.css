@@ -407,7 +407,7 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 .mapbar span{opacity:.65;margin-left:8px}
 .viewport{overflow:auto;height:calc(100vh - 330px);min-height:420px;border:1px solid #cbbf9455;cursor:grab;background:#2c3123}
 .hand-hidden .viewport,.replaying .viewport{height:calc(100vh - 150px)}
-.panning,.panning .viewport,.panning .lane,.panning .lane *{cursor:grabbing!important;user-select:none}
+.panning,.panning .viewport{cursor:grabbing!important;user-select:none}
 .viewport .map{width:max-content;min-width:calc(100% + 360px);min-height:100%;box-sizing:border-box;margin:0;border:0;justify-content:center;
   grid-template-columns:repeat(6,calc((var(--lane) - var(--gap)) / 2));gap:110px var(--gap);padding:70px 190px 120px}
 .viewport .lane>*{zoom:var(--card)}
@@ -454,13 +454,18 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 .zoom-near .lod.near,.zoom-close .lod.close{display:block}
 .lod .lod .brook{stroke:#6f93a8;stroke-width:1.5;opacity:.38}
 .lod .footpath{stroke:#cbbf94;stroke-width:1.2;stroke-dasharray:4 5;opacity:.28}
-.bit{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;color:#cbbf94;opacity:.36}
-.bit svg{display:block;fill:currentColor}
-.bit .ink{fill:none;stroke:currentColor;stroke-width:1.4}
+.bits{position:absolute;inset:0;overflow:visible}
+.bit-defs{position:absolute}
+.bit{color:#cbbf94;opacity:.36}
+.bit-name{font-size:10px;letter-spacing:.07em;text-transform:uppercase;text-anchor:middle;fill:#cbbf94;opacity:.55}
 .bit.green{color:#86a266;opacity:.45}
 .bit.red{color:#e2916f}
-.bit small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
-.bit:has(small){opacity:.55}
+
+.bit.named{opacity:.55}
+.dig.strike{background:#a9cdee;font-weight:700}
+.pointart{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;margin:4px 0 2px;border:1px solid #0006}
+.compact .pointart{display:none}
+.lane.fall .pointart{filter:saturate(.45) sepia(.35)}
 @media(max-width:760px){.lod{display:none}}
 
 /* High ground under the strongpoints. */
@@ -527,8 +532,13 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 /* Specialist detachments */
 .side-menu{width:max-content;max-width:min(300px,86vw)}
 .side-menu .detach{display:flex;gap:7px;align-items:flex-start;font-size:14px;cursor:pointer}
+.side-menu .detach select{display:block;width:100%;margin:2px 0;font:600 14px 'Barlow Condensed',sans-serif;background:var(--card);color:var(--cink);border:0;padding:3px 6px}
+.side-menu .detach>span{flex:1}
 .side-menu .detach small{display:block;opacity:.75;font-size:11px}
 .spotted{font-size:12px;color:var(--hi);border:1px dashed currentColor;padding:2px 5px;text-align:center}
 
 /* While the map is dragged nothing on it needs to react to the pointer. */
-.panning .ground{pointer-events:none}
+.panning .ground{pointer-events:none;will-change:transform}
+/* Nothing animates while the map is being dragged, so every frame goes to moving it. */
+.panning .sky,.panning .sky::before,.panning .lane.warn::after{animation-play-state:paused}
+.viewport{overscroll-behavior:contain;overflow-anchor:none}

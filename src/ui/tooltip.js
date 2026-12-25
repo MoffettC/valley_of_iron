@@ -3,7 +3,7 @@ import { strike } from '../game/combat.js';
 import { matchupText, conditions } from '../game/matchup.js';
 import { BEATS, doctrine } from '../data/doctrines.js';
 import { FLAVOUR } from '../data/flavour.js';
-import { TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
+import { TRENCH_BUFFS, SAP_BUFFS, RULES } from '../data/strongpoints.js';
 import { pointInfo } from '../game/state.js';
 import { pic } from './art.js';
 
@@ -29,9 +29,20 @@ export function cardText(id, state, tag = {}) {
 export const cardView = (id, body) => `<div class="bigart">${pic(id, CARDS[id].side)}</div><div class="info">${body}</div>`;
 
 export function unitText(id, unit, point, state) {
-  const lines = matchupText(point, unit).split('\n').filter(Boolean)
+  const lines = matchupText(point, unit, state).split('\n').filter(Boolean)
     .map(l => `<li>${l.replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</li>`).join('');
   return cardView(id, `${cardText(id, state, unit)}<h5>Right now</h5><div class="stats"><span>⚔ <b>${CARDS[id].side === 'V' && !GUNS.includes(id) ? strike(unit) : unit.atk}</b></span><span>♥ <b>${unit.hp}/${unit.maxHp}</b></span></div><ul>${lines}</ul>`);
+}
+
+// Defences are the wire, mines and sandbags in front of the trenches: a shield that wears away.
+function defenceText(p) {
+  return `<h5>🛡 Defences ${p.def}/${RULES.maxDef}</h5><ul>`
+    + (p.def ? `<li>✓ The next <b>${p.def} damage</b> from an assault or shelling here is stopped.</li>`
+      : '<li class="off">✖ None: every point of damage reaches your men or your trenches.</li>')
+    + '<li>Each point stops <b>1 damage</b>, then is <b>used up</b>. They do not return by themselves.</li>'
+    + `<li>Unlike trenches, they protect only against damage: no extra fire, no healing.</li>`
+    + `<li><b>Build:</b> Dig in (+1, ${RULES.digCost} Ammo), Wire and Mines (+3), Salvage Party (+1), Combat Engineers (+1 each turn).</li>`
+    + '<li><b>Lost to:</b> Recoilless Rifle (1 extra), Mortar Salvo (1), Katyusha (2), Shock Pioneers (all).</li></ul>';
 }
 
 // What the trench level at one strongpoint is doing, and what losing more would cost.
@@ -43,10 +54,11 @@ export function trenchText(p) {
   });
   return `<h4>${pointInfo(p.id).name}: trenches ${p.hp}/${p.maxHp}</h4>`
     + (p.owner === 'V' ? '<div class="stop">Viet Minh hold it: no French trench buffs.</div>' : `<ul>${rows.join('')}</ul>`)
+    + defenceText(p)
     + `<h5>Also tied to trenches</h5><ul>`
     + `<li class="${p.hp > 0 ? '' : 'off'}">Foreign Legion takes 1 less damage (1 or more trenches)</li>`
     + `<li class="${p.hp === 0 ? '' : 'off'}">Viet Minh assault +1 (no trenches left)</li>`
-    + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 5)</li></ul>`;
+    + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 4)</li></ul>`;
 }
 
 // What the sap track at one strongpoint is doing, and how to change it.
@@ -56,7 +68,8 @@ export function sapText(p) {
     : `<li class="off">○ <b>${b.name}</b>: ${b.need(p) - p.sap} more to go (${b.text}).</li>`));
   return `<h4>${pointInfo(p.id).name}: saps ${p.sap}/${p.maxSap}</h4>`
     + (p.owner === 'V' ? '<div class="stop">Already taken: saps have no effect here.</div>' : `<ul>${rows.join('')}</ul>`)
-    + '<h5>Advance</h5><ul><li><b>+1</b> at the end of a turn with a Viet Minh unit here</li>'
+    + '<h5>Advance</h5><ul><li><b>+1</b> at the end of a turn with a Viet Minh unit here (not in monsoon)</li>'
+    + `<li><b>+1</b> Extend saps order: ${RULES.sapOrderCost} supply, once a turn</li>`
     + '<li><b>+2</b> with Sapper Tunnelers</li><li><b>Night Sapper Dig</b>: +2 at once (+3 in fog)</li></ul>'
     + '<h5>Pushed back by</h5><ul><li>Paratroopers, Chaffee, Napalm: <b>−1</b></li><li>Bigeard, Sally Sortie: <b>−2</b></li>'
     + '<li>Star Shells stop the digging for a turn</li><li>Division 308 Veterans prevent any push back</li></ul>';

@@ -10,10 +10,14 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 4, sap: 5, def: 2, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, moveCost: 1, moveEngaged: 2, moveLossF: 2, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1 };
+export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, freeUnits: 4, minAmmo: 1, moveCost: 1, moveEngaged: 2, moveLossF: 2, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, counterCost: 2, counterBonus: 1, freshTurns: 1 };
+// The outer line: holding it keeps the drop zones open.
+export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
+// Tanks pay less to break away from a fight.
+export const ARMOUR = ['chaffee'];
 // Minor effects, active only while the French hold the strongpoint.
 export const PERKS = {
-  huguette: 'Airstrip: Airlift gives 1 more Ammo.',
+  huguette: 'Airstrip: Airlift gives 1 more Ammo. If it falls the wounded cannot be flown out.',
   beatrice: 'High ground: Viet Minh shelling does 1 damage instead of 2.',
   isabelle: 'Gun batteries: Counter-Battery does 1 more damage.',
   eliane: 'The heights: French at Claudine fire back with 1 more attack.',

@@ -1,5 +1,11 @@
 // Invented stories about the units that served at a strongpoint. u is the formation, x the place.
 export const UNIT_STORIES = {
+  moroc: [(u, x) => `The ${u} improved every trench they were given at ${x} and then dug one more behind it, without explaining for whom.`,
+    (u, x) => `At ${x} a sergeant of the ${u} counted his cartridges each evening aloud, in three languages, so that nobody could claim not to have heard.`],
+  bpvn: [(u, x) => `The ${u} reached ${x} by night drop. Several of them spoke the besiegers' dialect and lay listening to their trenches until morning.`,
+    (u, x) => `A corporal of the ${u} wrote a letter at ${x} to a village he did not name, and gave it to a medic who was not leaving either.`],
+  shock: [(u, x) => `The ${u} had walked over a scale model of ${x} made of bamboo and river mud until each squad could find its bunker blindfold.`,
+    (u, x) => `Before going forward the ${u} ate their rice cold and left their letters with the cook, who was to post them if nobody asked for them back.`],
   legion: [(u, x) => `The legionnaires of ${u} dug at ${x} without being told twice. An old corporal is said to have shaved every morning, under fire or not, so that the young ones would not think things were serious.`,
     (u, x) => `${u} held its stretch of ${x} with men from a dozen countries who shared one language of orders and very little else. At night they argued about football in three of them.`,
     (u, x) => `A sergeant of ${u} kept a list at ${x} of who owed him cigarettes. He refused to cross off the dead, on the grounds that it was bad for discipline.`],
