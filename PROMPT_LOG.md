@@ -194,3 +194,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:26 · about 4 min
 
 "can you make the view port bigger of the map? if needed increase the map size as well and expand the background if needed"
+
+## 2026-12-25 07:28 · about 3 min
+
+"make mouse scroll zoom in or out, also card hover over strongpoint for unit card can be reduced in size a bit"
