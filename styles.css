@@ -396,3 +396,19 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 #tip.withart{width:min(440px,calc(100vw - 16px))}
 #tip .bigart .art{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:2px solid #2a2418;background:#d9cfae;margin-bottom:6px}
 @media(min-width:900px){#tip.withart:not([hidden]){width:760px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:12px;align-items:start}}
+/* The map is larger than its window; card size is set by --card. */
+.mapwrap{position:relative;--card:1;--lane:calc(380px * var(--card));--gap:140px;margin:6px 0 10px}
+.mapbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin-bottom:4px}
+.mapbar button{font:inherit;padding:1px 10px;cursor:pointer}
+.mapbar input{width:130px;accent-color:var(--hi)}
+.mapbar output{min-width:40px;font-variant-numeric:tabular-nums}
+.mapbar span{opacity:.65;margin-left:8px}
+.viewport{overflow:auto;height:calc(100vh - 330px);min-height:420px;border:1px solid #cbbf9455;cursor:grab;background:#2c3123}
+.hand-hidden .viewport,.replaying .viewport{height:calc(100vh - 150px)}
+.panning,.panning .viewport,.panning .lane,.panning .lane *{cursor:grabbing!important;user-select:none}
+.viewport .map{width:max-content;min-width:calc(100% + 360px);min-height:100%;box-sizing:border-box;margin:0;border:0;justify-content:center;
+  grid-template-columns:repeat(6,calc((var(--lane) - var(--gap)) / 2));gap:110px var(--gap);padding:70px 190px 120px}
+.viewport .lane>*{zoom:var(--card)}
+.mapwrap>.forecast{top:34px;right:20px;pointer-events:none}
+@media(max-width:760px){.mapbar{display:none}.viewport{height:auto!important;min-height:0;overflow:visible;cursor:auto;border:0}
+  .viewport .map{width:auto;min-width:0;padding:10px;display:flex;gap:22px}.viewport .lane>*{zoom:1}.mapwrap>.forecast{position:static;width:max-content;margin-bottom:6px}}
