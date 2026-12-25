@@ -190,3 +190,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:22 · about 6 min
 
 "can you make the map view bigger while still keeping the strongpoints the same card size, allow user to scroll around map or also click and drag to move around map. also allow card resizing if user wants to make strongpoints smaller or bigger on map"
+
+## 2026-12-25 07:26 · about 4 min
+
+"can you make the view port bigger of the map? if needed increase the map size as well and expand the background if needed"

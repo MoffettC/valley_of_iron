@@ -64,6 +64,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   Each log entry carries data.fx and data.point to drive them.
 - Map window (src/ui/view.js): the map is larger than the window. Scroll or drag it; a press that does not move is still a click.
   Card size slider 60-160% (CSS --card, remembered in the browser). Off on narrow screens, where the map is a plain column.
+  The window runs edge to edge; controls float on it. On desktop the hand peeks 112px (--peek) and pops up on hover.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.
