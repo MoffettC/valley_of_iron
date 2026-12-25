@@ -4,6 +4,7 @@ import { BEATS, doctrine } from '../data/doctrines.js';
 import { FLAVOUR } from '../data/flavour.js';
 import { TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { pointInfo } from '../game/state.js';
+import { pic } from './art.js';
 
 // Makes the parts of a rule that matter stand out: its trigger and its numbers.
 export const emphasize = text => text
@@ -23,10 +24,13 @@ export function cardText(id, state, tag = {}) {
     + (quote ? `<div class="flavour">${quote}</div>` : '');
 }
 
+// A large look at a card: its painting beside its details.
+export const cardView = (id, body) => `<div class="bigart">${pic(id, CARDS[id].side)}</div><div class="info">${body}</div>`;
+
 export function unitText(id, unit, point, state) {
   const lines = matchupText(point, unit).split('\n').filter(Boolean)
     .map(l => `<li>${l.replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</li>`).join('');
-  return `${cardText(id, state, unit)}<h5>Right now</h5><div class="stats"><span>⚔ <b>${unit.atk}</b></span><span>♥ <b>${unit.hp}/${unit.maxHp}</b></span></div><ul>${lines}</ul>`;
+  return cardView(id, `${cardText(id, state, unit)}<h5>Right now</h5><div class="stats"><span>⚔ <b>${unit.atk}</b></span><span>♥ <b>${unit.hp}/${unit.maxHp}</b></span></div><ul>${lines}</ul>`);
 }
 
 // What the trench level at one strongpoint is doing, and what losing more would cost.
@@ -41,7 +45,7 @@ export function trenchText(p) {
     + `<h5>Also tied to trenches</h5><ul>`
     + `<li class="${p.hp > 0 ? '' : 'off'}">Foreign Legion takes 1 less damage (1 or more trenches)</li>`
     + `<li class="${p.hp === 0 ? '' : 'off'}">Viet Minh assault +1 (no trenches left)</li>`
-    + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 7)</li></ul>`;
+    + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 5)</li></ul>`;
 }
 
 // What the sap track at one strongpoint is doing, and how to change it.
@@ -60,6 +64,7 @@ export function sapText(p) {
 export function showTip(text, event) {
   const tip = document.getElementById('tip');
   tip.innerHTML = text;
+  tip.classList.toggle('withart', text.startsWith('<div class="bigart">'));
   tip.hidden = false;
   tip.style.left = `${Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8))}px`;
   tip.style.top = `${Math.max(8, Math.min(event.clientY + 14, innerHeight - tip.offsetHeight - 8))}px`;

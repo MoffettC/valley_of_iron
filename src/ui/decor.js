@@ -26,7 +26,10 @@ const PADDY = [[33, 71], [57, 73], [36, 40], [62, 26], [12, 66]].map(([x, y]) =>
   [0, 1, 2, 3].map(i => `M${x + i * 1.5},${y}l-2.2,2.4`).join('') + `M${x - 3},${y + 2.8}h7.5`).join('');
 
 // Lines stretched with the map.
-export const lines = () => SIEGE.map(p => line('siege', zigzag(p))).join('')
+const GRID = [20, 40, 60, 80].map(n => `M${n},0V100M0,${n}H100`).join('');
+
+export const lines = () => line('grid', GRID) + line('flight', 'M100 74C86 80 70 82 52 76M100 90C84 92 68 80 58 62')
+  + line('supply', 'M100 3C86 5 74 10 70 20S84 30 88 40') + SIEGE.map(p => line('siege', zigzag(p))).join('')
   + COMMS.map(p => line('comms', zigzag(p, 0.5, 1.3))).join('')
   + line('paddy', PADDY)
   + line('barbed', 'M20 36C32 22 68 21 83 33S91 60 76 68S36 75 21 65S9 46 20 36Z')
@@ -64,7 +67,38 @@ const GUNS = [[92, 28, 'v', 'Div. 351 guns'], [95, 32, 'v'], [93, 57, 'v'], [95,
 
 const COMPASS = '<circle cx="32" cy="32" r="22"/><path d="M32 2L37 27L32 32L27 27zM62 32L37 37L32 32L37 27zM32 62L27 37L32 32L37 37zM2 32L27 27L32 32L27 37z"/>';
 
-export const marks = () => MOVES + GUNS
+// Supply, air defence, high ground and the units of both sides.
+const BIKE = [0, 26, 52].map(x => `<g transform="translate(${x} 0)"><circle cx="5" cy="17" r="4.5"/><circle cx="18" cy="17" r="4.5"/>`
+  + '<path d="M5 17l5-8h7l1 8M10 9l3 8M15 6h4M7 7h9"/></g>').join('');
+const porters = (x, y, label) => mark(x, y, 'porters line', 76, 24, BIKE, label);
+const flak = (x, y, label = '') => mark(x, y, 'flak line', 58, 58, '<circle class="range" cx="29" cy="29" r="27"/><path d="M29 38V14M24 38l5-10 5 10M20 40h18M24 16l5-6 5 6"/>', label);
+const peak = (x, y, name) => mark(x, y, 'peak', 20, 14, '<path d="M10 1l9 12H1z"/>', name);
+const plane = (x, y, deg, label, cls = 'aircraft') => mark(x, y, cls, 36, 36,
+  `<path transform="rotate(${deg} 18 18)" d="M17 2h2l2 12 13 7v3l-13-4-1 9 5 4v2l-7-2-7 2v-2l5-4-1-9-13 4v-3l13-7z"/>`, label);
+const PLUS = '<path d="M10 2h8v8h8v8h-8v8h-8v-8H2v-8h8z"/>';
+const TANK = '<path d="M4 14h30l-3 7H8zM11 8h13l3 6H9zM26 10h11v2H26z"/>';
+const CRATES = '<path d="M2 12h11v10H2zM15 12h11v10H15zM8 2h11v10H8zM28 12h9v10h-9z"/>';
+const CAVE = '<path d="M2 22Q18-4 34 22zM13 22q5-12 10 0z" fill-rule="evenodd"/>';
+const unitMark = (x, y, name) => mark(x, y, 'regiment line', 30, 20, '<path d="M2 3h26v14H2zM2 3l26 14M28 3L2 17"/>', name);
+const note = (x, y, cls, title, text) => `<div class="deco note ${cls}" style="left:${x}%;top:${y}%"><b>${title}</b>${text}</div>`;
+
+const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 29, 'Rice for 50,000')
+  + flak(31.5, 3.5, '367th AA') + flak(84, 27) + flak(4, 63.5, 'Flak belt') + flak(86, 79)
+  + peak(31, 0.6, 'Doc Lap') + peak(95, 17.5, 'Hill 633') + peak(62, 61, 'Hill A1') + peak(75, 89, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
+  + unitMark(92, 2.5, '165th Rgt') + unitMark(66.5, 27, '141st Rgt') + unitMark(2, 49, '36th Rgt') + unitMark(8, 66, '88th Rgt')
+  + unitMark(21, 70, '102nd Rgt') + unitMark(91, 71, '98th Rgt') + unitMark(79, 75, '174th Rgt') + unitMark(25, 91, '57th Rgt')
+  + mark(52, 48.5, 'aid', 28, 28, PLUS, 'Aid post') + mark(44, 80, 'dump', 40, 24, CRATES, 'Ammunition')
+  + mark(39, 74, 'tanks', 40, 24, TANK, 'Chaffee squadron') + mark(52, 71, 'tanks', 40, 24, CRATES, 'Quartermaster')
+  + mark(86, 40.5, 'casemate', 36, 24, CAVE, 'Guns in casemates') + mark(94, 45, 'casemate', 36, 24, CAVE)
+  + plane(36, 30, 118, 'Burnt-out Dakota', 'wreck') + plane(72, 82, 250, 'Air drop from Hanoi') + plane(79, 84, 250, '')
+  + note(84, 33, 'v', 'Muong Phang →', 'General Giap’s headquarters')
+  + note(3, 3.5, 'v', 'Phase I', '13–17 March: the northern hills')
+  + note(2.5, 56.5, 'v', 'Phase II', '30 March: the battle of the five hills')
+  + note(36, 68.5, 'v', 'Phase III', '1–7 May: the last assault')
+  + note(2.5, 74, 'title', 'Vallée de Diên Biên Phu', 'Situation sketch · March–May 1954<br>Not to scale')
+  + note(67, 93.5, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
+
+export const marks = () => MOVES + GUNS + EXTRA()
   + village(18, 3, 'Ban Keo') + village(66.5, 1.5, 'Him Lam') + village(56, 24, 'Ban Ten') + village(55, 65, 'Muong Thanh') + village(20, 95, 'Hong Cum')
   + zone(37, 21, 'Drop zone Natasha') + zone(60, 74, 'Drop zone Simone')
   + craters(27, 21) + craters(72, 49) + craters(18, 69) + craters(46, 72) + craters(34, 78)

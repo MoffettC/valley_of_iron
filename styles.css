@@ -371,3 +371,28 @@ body.replaying{padding-bottom:340px}
 #report .note{font-size:13px;opacity:.7;font-style:italic;margin-top:0}
 #report table{width:100%;border-collapse:collapse;font-size:14px}
 #report th,#report td{text-align:left;vertical-align:top;padding:3px 8px 3px 0;border-bottom:1px solid #2a241833}
+
+/* Playback preferences */
+.actions .autoskip{display:flex;align-items:center;gap:4px;font:600 13px 'Barlow Condensed',sans-serif;white-space:nowrap;cursor:pointer}
+.autoskip input{margin:0}
+#report ul{margin:6px 0;padding-left:20px;max-width:68ch}
+#report li{margin:4px 0}
+@media(max-width:560px){.actions .autoskip{gap:2px}.actions .autoskip span{font-size:0}.actions .autoskip span::after{content:'⏭';font-size:15px}.actions .replay-menu{max-width:76px}}
+#report .bar{background:#1d1f19;margin:0 -16px;padding:8px 16px}
+@media(max-width:560px){.actions{gap:2px}.actions button:not(.primary),.actions .replay-menu{padding:3px 5px}.actions .replay-menu{max-width:64px}}
+.terrain .grid{stroke:#cbbf94;stroke-width:1;opacity:.09}
+.terrain .flight{stroke:#a9cdee;stroke-width:1.5;stroke-dasharray:2 8;opacity:.4}
+.terrain .supply{stroke:#e2916f;stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round;opacity:.5}
+.deco.line svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.deco.flak .range{stroke-dasharray:3 4;stroke-width:1}
+.deco.porters,.deco.flak,.deco.regiment,.deco.casemate{color:#e2916f}
+div.deco.aid,div.deco.dump,div.deco.tanks,div.deco.wreck,div.deco.aircraft{color:#a9cdee}
+div.deco.aid{color:#f0d9cf;opacity:.55}
+div.deco.note{display:block;max-width:170px;font-size:11px;line-height:1.3;opacity:.55;border-left:2px solid currentColor;padding:1px 0 1px 7px}
+.deco.note b{display:block;font:400 14px 'Saira Stencil One',serif}
+.deco.note.v{color:#ff9c86}.deco.note.f{color:#a9cdee}
+div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor;outline-offset:2px;padding:7px 10px;max-width:250px;opacity:.65;text-align:center}
+.deco.note.title b{font-size:18px}
+#tip.withart{width:min(440px,calc(100vw - 16px))}
+#tip .bigart .art{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:2px solid #2a2418;background:#d9cfae;margin-bottom:6px}
+@media(min-width:900px){#tip.withart:not([hidden]){width:760px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:12px;align-items:start}}

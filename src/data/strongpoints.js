@@ -1,16 +1,16 @@
 // after: the point can be attacked once ANY of these has fallen (empty = outer line).
 // x, y: position on a 900 x 640 map, north at the top (approximate, not to scale).
 export const POINTS = [
-  { id: 'gabrielle', name: 'Gabrielle', x: 450, y: 70,  hp: 4, sap: 4, def: 2, km: '≈4 km north', after: [] },
-  { id: 'annemarie', name: 'Anne-Marie', x: 180, y: 130, hp: 2, sap: 3, def: 1, km: '≈2 km north-west', after: [] },
-  { id: 'beatrice',  name: 'Béatrice',  x: 720, y: 130, hp: 2, sap: 3, def: 2, km: '≈2.5 km north-east', after: [] },
-  { id: 'huguette',  name: 'Huguette',  x: 250, y: 290, hp: 3, sap: 5, def: 2, km: '≈1 km west', after: ['annemarie', 'gabrielle'] },
-  { id: 'dominique', name: 'Dominique', x: 650, y: 270, hp: 3, sap: 4, def: 2, km: '≈1 km east', after: ['beatrice', 'gabrielle'] },
-  { id: 'claudine',  name: 'Claudine',  x: 420, y: 390, hp: 4, sap: 6, def: 3, km: '≈500 m south-west', after: ['huguette', 'dominique', 'eliane'] },
-  { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 5, sap: 6, def: 3, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
-  { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 4, sap: 5, def: 2, km: '≈6 km south', after: [] },
+  { id: 'gabrielle', name: 'Gabrielle', x: 450, y: 70,  hp: 3, sap: 3, def: 1, km: '≈4 km north', after: [] },
+  { id: 'annemarie', name: 'Anne-Marie', x: 180, y: 130, hp: 1, sap: 3, def: 0, km: '≈2 km north-west', after: [] },
+  { id: 'beatrice',  name: 'Béatrice',  x: 720, y: 130, hp: 1, sap: 3, def: 1, km: '≈2.5 km north-east', after: [] },
+  { id: 'huguette',  name: 'Huguette',  x: 250, y: 290, hp: 2, sap: 4, def: 1, km: '≈1 km west', after: ['annemarie', 'gabrielle'] },
+  { id: 'dominique', name: 'Dominique', x: 650, y: 270, hp: 2, sap: 3, def: 1, km: '≈1 km east', after: ['beatrice', 'gabrielle'] },
+  { id: 'claudine',  name: 'Claudine',  x: 420, y: 390, hp: 2, sap: 3, def: 0, km: '≈500 m south-west', after: ['huguette', 'dominique', 'eliane'] },
+  { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 4, sap: 5, def: 2, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
+  { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 15, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, retreatTrench: 1, retreatCost: 1, retreatLoss: 2, retreatMax: 3, frenchHand: 5, digCost: 1 };
+export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, retreatTrench: 1, retreatCost: 1, retreatLoss: 2, retreatMax: 3, frenchHand: 5, digCost: 1 };
 // Where the French can fall back to: always inward, towards the command post. Isabelle is cut off.
 export const FALLBACK = {
   gabrielle: ['huguette', 'dominique'], annemarie: ['huguette'], beatrice: ['dominique', 'eliane'],
@@ -42,8 +42,8 @@ export const POSITIONS = {
 // What standing French trenches give the units in them.
 export const TRENCH_BUFFS = [
   { need: 2, name: 'Cover', text: 'assaults on your units do 1 less damage' },
-  { need: 4, name: 'Fire steps', text: 'French fire back with 1 more' },
-  { need: 5, name: 'Dugouts', text: 'French here heal 1 each turn' },
+  { need: 3, name: 'Fire steps', text: 'French fire back with 1 more' },
+  { need: 4, name: 'Dugouts', text: 'French here heal 1 each turn' },
 ];
 // What the Viet Minh sap track gives their assaults. The full track is each strongpoint's own length.
 export const SAP_BUFFS = [

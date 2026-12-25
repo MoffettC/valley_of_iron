@@ -22,14 +22,14 @@ trap|Trip-Flares|T|1|0|0|1|Face-down. Next Viet Minh unit played here: 3 damage 
 phantom|Phantom Sortie|C|1|0|1|2|Face-down. At the next assault here, the strongest Viet Minh unit hesitates and does not attack.
 galard|Geneviève de Galard|A|2|0|0|1|Every French unit here returns to full HP.
 feign|Feigned Retreat|T|2|0|0|1|Face-down. Next assault: French take nothing, attackers take 3.
-scorched|Scorched Earth|A|1|0|0|1|From turn 7: give up a point with 1 trench or less. +3 Ammo, 3 damage to attackers.
+scorched|Scorched Earth|A|1|0|0|1|From turn 5: give up a point with 1 trench or less. +3 Ammo, 3 damage to attackers.
 volunteers|Volunteer Jumpers|U|0|1|3|3|Costs no Ammo. Untried men who parachuted in to share the siege.
 patrol|Night Patrol|A|0|0|0|2|Saps here are pushed back 1.
 salvage|Salvage Party|A|1|0|0|2|+1 Defences here, draw 1.
 strafe|Fighter-Bomber Strafe|A|1|0|0|2|1 damage to every Viet Minh unit here. Grounded by the monsoon.`,
-  V: `regional|Regional Infantry|U|1|2|3|10|Cheap, massed infantry.
-bodoi|Bo Doi Infantry|U|2|3|4|7|+1 attack once saps reach 3.
-sapper|Sapper Tunnelers|U|1|1|3|3|Saps here advance 2 steps a turn.
+  V: `regional|Regional Infantry|U|1|3|3|10|Cheap, massed infantry.
+bodoi|Bo Doi Infantry|U|2|4|4|7|+1 attack once saps reach 3.
+sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
 howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture.
 rr|Recoilless Rifle|U|2|3|3|1|Its attack also wrecks 1 extra Defence.

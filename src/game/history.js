@@ -1,12 +1,14 @@
 // Turns the record of one game into a dated tally and an invented history of it.
 import { CARDS } from '../data/cards.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
+import { CAST, STAFF } from '../data/chronicle.js';
+import { HEADLINES, PLANS, REASONS, PRIZE, WALKED, BLOWN, STORMED, RUSED, CHEWED, SANDBAGS, STOOD, EMPTIED } from '../data/prose.js';
+import { verdict } from './historian.js';
 
-const name = id => POINTS.find(p => p.id === id).name;
-const list = items => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const name = id => POINTS.find(p => p.id === id).name;
+export const list = items => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 
-// Fifteen turns span the siege: 13 March to 7 May 1954.
+// The turns span the siege: 13 March to 7 May 1954.
 export function dateOf(turn) {
   const t = Math.min(turn, RULES.turns);
   const day = new Date(Date.UTC(1954, 2, 13 + Math.round((t - 1) * 55 / (RULES.turns - 1))));
@@ -31,16 +33,8 @@ export function tally(state) {
   return { F: bySide('F'), V: bySide('V'), totals: { F: losses.filter(l => l.side === 'F').length, V: losses.filter(l => l.side === 'V').length }, points };
 }
 
-const RUSE = /assault is wasted|Feigned Retreat|Phantom Sortie|Feint Attack|collapses on the sortie|strike is wasted|shelling is wasted/;
-const VIET_PLANS = {
-  exploit: 'to pour men into any position left thinly manned',
-  mass: 'to overwhelm a garrison that could not be everywhere at once',
-  bombard: 'to let the guns unpick the wire and sandbags before the infantry moved',
-  deceive: 'to show the French a great deal that was not there',
-};
-
 // The same game always reads the same way, and no line is used twice.
-function picker(seed) {
+export function picker(seed) {
   let n = seed + 1;
   const used = new Set();
   return options => {
@@ -52,101 +46,156 @@ function picker(seed) {
   };
 }
 
-const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const times = n => COUNT[n] || String(n);
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+export const words = n => WORDS[n] || String(n);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const unitsOf = ids => list([...new Set(ids.map(id => CARDS[id].name))].slice(0, 3));
 
-// Invented officers, so that no real person is given invented words or orders.
-const LAM = 'Tran Van Lam';
-const VESSIER = 'Lieutenant-Colonel Armand Vessier';
+// Everything that happened on one turn, gathered from the record.
+export function day(state, entries, turn) {
+  const span = entries.filter(e => e.turn === turn);
+  const count = test => span.filter(test);
+  const assaults = {};
+  count(e => e.data.fx === 'assault').forEach(e => { assaults[e.data.point] = e; });
+  const played = side => count(e => e.phase === `${side} cards` && e.data.card && e.data.point)
+    .map(e => ({ id: e.data.card, point: e.data.point }));
+  return {
+    turn, span, assaults,
+    weather: state.ledger?.find(l => l.turn === turn)?.weather || 'Clear',
+    before: state.ledger?.find(l => l.turn === turn)?.points || [],
+    captures: (state.captures || []).filter(c => c.turn === turn),
+    losses: (state.losses || []).filter(l => l.turn === turn),
+    plan: span.find(e => e.phase === 'Viet Minh plan')?.data?.name,
+    F: played('French'), V: played('Viet Minh'),
+    blocked: count(e => e.data.fx === 'block' && /block/.test(e.text)).map(e => e.data.point),
+    wrecked: count(e => /wrecks? \d+ French trench/.test(e.text)).map(e => e.data.point),
+    ruses: count(e => /assault is wasted|Feigned Retreat|Phantom Sortie|Feint Attack|collapses on the sortie|strike is wasted|shelling is wasted/.test(e.text)),
+    retreats: count(e => e.phase === 'French orders' && /falls back/.test(e.text)),
+    claims: count(e => e.phase === 'Control' && /is undefended/.test(e.text)).map(e => e.data.point),
+    hungry: count(e => /could not be met|night drop gets through/.test(e.text)).length,
+  };
+}
 
-function chapter(state, entries, from, to, pick, first) {
-  const span = entries.filter(e => e.turn >= from && e.turn <= to);
-  if (!span.length) return null;
+// Each kind of sentence is used at most once in a report, whatever place it names.
+function teller(seed) {
+  const pick = picker(seed), used = new Set();
+  return (key, lines, ...args) => {
+    const fresh = lines.map((line, i) => `${key}${i}`).filter(id => !used.has(id));
+    if (!fresh.length) return '';
+    const id = pick(fresh);
+    used.add(id);
+    return lines[Number(id.slice(key.length))](...args);
+  };
+}
+
+// The fighting of one day, told as headline, account and reason.
+function account(state, d, say) {
+  const fell = d.captures.filter(c => c.side === 'V').map(c => c.point);
+  const back = d.captures.filter(c => c.side === 'F').map(c => c.point);
+  const hit = Object.keys(d.assaults);
+  const standing = hit.filter(id => !fell.includes(id) && !d.claims.includes(id));
+  const stood = standing.find(id => d.wrecked.includes(id)) || standing.find(id => d.blocked.includes(id)) || standing[0];
+  const main = fell[0] || back[0] || stood || d.claims[0];
+  const kind = fell.length ? 'fall' : back.length ? 'retake' : stood ? (d.wrecked.includes(stood) ? 'breach' : 'held') : main ? 'siege' : 'quiet';
+  const headline = say(kind, HEADLINES[kind], fell.length ? list(fell.map(name)) : main ? name(main) : '')
+    || (main ? `${name(main)} again` : 'Another quiet day');
   const out = [];
-  const captures = (state.captures || []).filter(c => c.turn >= from && c.turn <= to);
-  const losses = (state.losses || []).filter(l => l.turn >= from && l.turn <= to);
 
-  const plan = span.find(e => e.phase === 'Viet Minh plan')?.data?.name;
-  const attacked = {};
-  span.filter(e => e.data.fx === 'assault').forEach(e => { attacked[e.data.point] = (attacked[e.data.point] || 0) + 1; });
-  const focus = Object.keys(attacked).sort((a, b) => attacked[b] - attacked[a]).slice(0, 2).map(name);
-  if (focus.length) {
-    const aim = VIET_PLANS[plan] || 'to keep up the pressure';
-    out.push(first
-      ? `A memorandum dated ${dateOf(from)}, from ${LAM}, a staff officer at Viet Minh headquarters, proposed ${aim}. The weight fell on ${list(focus)}.`
-      : pick([`${LAM}’s next plan set out ${aim}, this time against ${list(focus)}.`,
-        `By ${dateOf(from)} ${LAM} had redrawn his arrows. He now meant ${aim}, and ${list(focus)} took the weight of it.`,
-        `Notes kept by ${LAM} show a change of emphasis towards ${list(focus)}. His intention was ${aim}.`]));
-    const who = first ? `${VESSIER}, the garrison’s chief of operations,` : 'Vessier';
-    out.push(pick([
-      `${who} answered with a counter-plan: hold ${focus[0]} long enough to make the price unbearable, and trust the wire elsewhere.`,
-      `${who} read the digging correctly, or thought he did, and argued for thickening ${focus[0]} at the expense of quieter sectors.`,
-      `In the command dugout ${who} chalked a ring round ${focus[0]}. Not everyone at the table agreed.`,
-    ]));
+  // Several positions lost on one day share one account of the empty ones.
+  const empty = fell.filter(id => !d.before.find(p => p.id === id)?.F && !d.losses.some(l => l.point === id && l.side === 'F'));
+  if (empty.length > 1) out.push(say('many', [
+    x => `${x} were found deserted and simply occupied. One relief column could not be in ${empty.length === 2 ? 'two' : 'several'} places, and so went to none.`,
+    x => `In a single morning the garrison discovered that ${x} had nobody left to defend them.`,
+    x => `${x} went together, without a fight worth the name, while headquarters was still debating which to reinforce.`], list(empty.map(name))));
+  else if (empty.length) out.push(say('walk', WALKED, name(empty[0]), PRIZE[empty[0]]));
+  for (const id of fell.filter(x => !empty.includes(x))) {
+    const dead = d.losses.filter(l => l.point === id && l.side === 'F');
+    const who = dead.length ? unitsOf(dead.map(l => l.id)) : 'last defenders';
+    const blown = dead.some(l => /Artillery|Katyusha|Mine|Ranging/.test(l.by));
+    out.push(say(blown ? 'blown' : 'storm', blown ? BLOWN : STORMED, name(id), who, PRIZE[id]) || say('walk', WALKED, name(id), PRIZE[id]));
+  }
+  for (const id of back) out.push(say('back', [
+    x => `A counter-attack that Hanoi had not dared to hope for put the tricolour back on ${x}. It was, said one signaller, the only good message he sent all month.`,
+    x => `The French went back up ${x} with fixed bayonets and found their own blankets where they had left them.`,
+    x => `${x} changed owners again before breakfast, to the astonishment of both.`], name(id)));
+
+  if (stood && !fell.length) {
+    const sent = d.F.filter(c => c.point === stood && CARDS[c.id].type === 'unit' && !CARDS[c.id].hidden).map(c => c.id);
+    if (sent.length) out.push(say('why', REASONS, name(stood), unitsOf(sent), PRIZE[stood]));
+    const ruse = d.span.some(e => e.data.point === stood && /assault is wasted|Feigned Retreat|Phantom Sortie/.test(e.text));
+    const [key, lines] = ruse ? ['ruse', RUSED] : d.wrecked.includes(stood) ? ['chew', CHEWED] : d.blocked.includes(stood) ? ['bags', SANDBAGS] : ['stood', STOOD];
+    out.push(say(key, lines, name(stood)) || say('stood', STOOD, name(stood)));
   }
 
-  // Positions that fell on the same day are told together.
-  for (const turn of [...new Set(captures.map(c => c.turn))]) {
-    for (const side of ['V', 'F']) {
-      const taken = captures.filter(c => c.turn === turn && c.side === side).map(c => c.point);
-      if (!taken.length) continue;
-      const names = list(taken.map(name));
-      if (side === 'F') { out.push(`On ${dateOf(turn)}, against every expectation at Viet Minh headquarters, the French took ${names} back.`); continue; }
-      const dead = [...new Set(losses.filter(l => taken.includes(l.point) && l.side === 'F').map(l => CARDS[l.id].name))];
-      out.push(`On ${dateOf(turn)} ${names} fell. ${dead.length ? `The ${list(dead)} had been spent in the defence.` : pick([
-        'No garrison was left to contest the ground, an omission the post-war inquiry would return to more than once.',
-        'The ground was walked into rather than stormed: the relief that had been promised never set out.',
-        'A runner sent to order reinforcements forward did not arrive in time, and no second runner was sent.',
-        'The reserve earmarked for the sector was still arguing about the route when the sappers walked in.'])}`);
+  if (main && (hit.length || fell.length)) {
+    const plan = state.me === 'V' || !PLANS[d.plan] ? 'own' : d.plan;
+    out.push(say(plan, PLANS[plan], name(main)) || say('own', PLANS.own, name(main)));
+  }
+  const lost = d.claims.filter(id => !fell.includes(id));
+  if (!d.captures.length && lost.length) out.push(say('emptied', EMPTIED, name(lost[0])));
+  if (d.retreats.length) out.push(say('retreat', [
+    x => `Rather than die where they stood, a party filed back towards ${x} under covering fire.`,
+    x => `The order to fall back on ${x} was obeyed slowly, with the wounded in the middle.`,
+    x => `Men came stumbling into ${x} after dark, carrying a machine gun they had refused to leave behind.`], name(d.retreats[0].data.point)));
+  if (d.hungry) out.push(say('hungry', [
+    () => 'A parachute load of ammunition drifted into the enemy lines, and the quartermaster was heard to weep with rage.',
+    () => 'Shells were counted out by hand that morning. One battery was allowed four rounds a gun.',
+    () => 'The radio to Hanoi carried a single repeated request, for cartridges, and received a single answer, about the weather.',
+    () => 'Men emptied the pouches of the dead before daylight; there was nowhere else to find rounds.']));
+  if (!out.filter(Boolean).length) out.push(say('quiet', [
+    () => 'Neither side pressed. The Viet Minh lengthened their trenches by lamplight and the French listened to them do it.',
+    () => 'Mortar bombs fell at intervals, more out of habit than purpose, while both staffs redrew their maps.',
+    () => 'It was quiet enough to hear frogs in the river, which the older hands disliked intensely.',
+    () => 'Reinforcement returns, ration returns, a court of inquiry into a missing generator: the paper war went on.']));
+  return { headline, text: out.filter(Boolean) };
+}
+
+// Follows the invented people through the days, in turn.
+function storyteller(state) {
+  const order = ['dubreuil', 'duc', 'hamadi', 'hoa', 'merit'];
+  const firstFall = (state.captures || []).find(c => c.side === 'V')?.point;
+  const lastV = state.ledger?.[0]?.points.find(p => p.V)?.id;
+  const posts = { dubreuil: firstFall && !['isabelle', 'claudine'].includes(firstFall) ? firstFall : 'gabrielle',
+    hamadi: 'isabelle', merit: 'claudine' };
+  posts.duc = firstFall || lastV || 'beatrice';
+  const fallen = id => (state.captures || []).find(c => c.side === 'V' && c.point === posts[id])?.turn;
+  const seen = {}, told = {};
+  let next = 0;
+  const line = (id, turn) => {
+    const who = CAST[id], at = fallen(id), post = name(posts[id] || 'claudine');
+    if (who.fall && at !== undefined && turn >= at) {
+      if (!told[id]) { told[id] = true; return who.fall.replaceAll('{post}', post); }
+      return who.after?.[(seen[`${id}+`] = (seen[`${id}+`] ?? -1) + 1)]?.replaceAll('{post}', post);
     }
-  }
-
-  const ruses = span.filter(e => RUSE.test(e.text));
-  if (ruses.length) {
-    const where = [...new Set(ruses.map(e => e.data.point).filter(Boolean))].map(name);
-    const n = times(ruses.length), s = ruses.length === 1 ? '' : 's';
-    out.push(pick([
-      `Deception did its share${where.length ? ` at ${list(where.slice(0, 2))}` : ''}: on ${n} occasion${s} an attack or a barrage was spent on something that was not what it seemed.`,
-      `Both staffs later admitted to being fooled. The record shows ${n} occasion${s} when effort was thrown at shadows${where.length ? `, notably at ${where[0]}` : ''}.`,
-      `Feints and dummies earned their keep, with ${n} wasted blow${s} set down in the war diaries.`,
-    ]));
-  }
-  const back = span.filter(e => e.phase === 'French orders' && /falls back/.test(e.text));
-  if (back.length) out.push(`The French made ${times(back.length)} fighting withdrawal${back.length === 1 ? '' : 's'}, bringing men inward to ${list([...new Set(back.map(e => name(e.data.point)))])} rather than losing them where they stood.`);
-  const hungry = span.filter(e => /could not be met|night drop gets through/.test(e.text)).length;
-  if (hungry > 1) out.push(pick([
-    'Supply became the true enemy. Parachutes drifted into the wrong lines, and quartermasters counted rounds by hand.',
-    'The garrison lived from one night drop to the next. A surviving ration return lists tinned meat, plasma and very little else.',
-    'Ammunition was rationed by the clip. One battery log records a fire mission refused for want of shells.']));
-  if (!captures.length && losses.length) out.push(`No position changed hands, but ${plural(losses.length, 'unit')} ceased to exist as fighting formations.`);
-  return out.length ? out : ['Little moved. Both sides dug, watched and waited.'];
+    return who.before[(seen[id] = (seen[id] ?? -1) + 1)]?.replaceAll('{post}', post);
+  };
+  return turn => {
+    // A post that has just fallen takes the story first.
+    const urgent = order.find(id => CAST[id].fall && !told[id] && fallen(id) !== undefined && turn >= fallen(id));
+    if (urgent) return line(urgent, turn);
+    for (let k = 0; k < order.length; k++) {
+      const text = line(order[next++ % order.length], turn);
+      if (text) return text;
+    }
+    return '';
+  };
 }
 
 export function history(state, entries) {
-  const pick = picker((state.losses?.length || 0) * 31 + (state.captures?.length || 0) * 17 + entries.length);
+  const say = teller((state.losses?.length || 0) * 31 + (state.captures?.length || 0) * 17 + entries.length);
   const last = Math.min(state.turn, RULES.turns);
-  const won = state.over === 'Viet Minh';
-  const t = tally(state);
-  const first = (state.captures || []).find(c => c.side === 'V');
-  const chapters = [
-    ['The first nights', 1, 5], ['The tightening ring', 6, 10], ['The last weeks', 11, RULES.turns],
-  ].filter(([, from]) => from <= last)
-    .map(([title, from, to], i) => ({ title, dates: `${dateOf(from)} to ${dateOf(Math.min(to, last))}`, text: chapter(state, entries, from, to, pick, i === 0) }))
-    .filter(c => c.text);
-
-  const lost = t.points.filter(p => p.owner === 'V').map(p => p.name);
-  chapters.push({
-    title: won ? 'The fall' : 'The camp that held',
-    dates: dateOf(last),
-    text: [
-      won ? `By ${dateOf(last)} the Viet Minh held Claudine and ${lost.length - 1} other strongpoints, and the command post could no longer be defended. Firing stopped that evening.`
-        : `On ${dateOf(last)} the French still ${lost.includes('Claudine') ? 'held enough of the ring to deny the besiegers their victory' : 'held Claudine'}. ${lost.length ? `${list(lost)} had gone, but the camp had not.` : 'Not one strongpoint had been lost.'} The monsoon and the diplomats did the rest.`,
-      first ? `Historians of this campaign that never was tend to date the turning point to ${dateOf(first.turn)} and the loss of ${name(first.point)}. ${won ? 'After it the initiative never really returned to the garrison.' : 'It taught the garrison what not to do twice.'}`
-        : 'Historians of this campaign that never was still argue over why the ring never broke.',
-      `The invented inquiry’s verdict: ${won
-        ? pick(['the garrison was spread too widely and reinforced too late.', 'the French defended yesterday’s threat while the next one was being dug.', 'no single order lost the valley; a dozen small hesitations did.'])
-        : pick(['the besiegers struck too many positions at once and finished too few.', 'patience in the trenches was not matched by patience at headquarters, and assaults went in half ready.', 'the French survived by giving ground they could spare and keeping the ground they could not.'])}`,
-    ],
-  });
-  return chapters;
+  const won = state.over === 'Viet Minh' ? 'V' : 'F';
+  const story = storyteller(state);
+  const chapters = [{ title: 'Those you will meet', dates: 'All of them invented', text: [],
+    list: [...Object.values(CAST).map(c => `${c.name}, ${c.role}.`), `${STAFF.F} and ${STAFF.V}, who plan against each other.`] }];
+  for (let turn = 1; turn <= last; turn++) {
+    const d = day(state, entries, turn);
+    if (!d.span.length) continue;
+    const { headline, text } = account(state, d, say);
+    const vignette = story(turn);
+    chapters.push({ title: `${dateOf(turn)}: ${headline}`, dates: `Turn ${turn} · ${d.weather.toLowerCase()} weather`,
+      text: vignette ? [...text, vignette] : text });
+  }
+  chapters.push({ title: 'Afterwards', dates: 'What became of them', text: Object.values(CAST).map(c => c.ending[won]) });
+  return [...chapters, ...verdict(state, entries)];
 }

@@ -2,7 +2,7 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
-import { draw, makeUnit, pointInfo, isOpen, other, holds, addAmmo } from './state.js';
+import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo } from './state.js';
 import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose } from './combat.js';
 import { log } from './logger.js';
 
@@ -21,7 +21,10 @@ export function blocked(state, id, p) {
   const c = CARDS[id];
   const supply = c.side === 'F' ? state.ammo : state.supply;
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
-  if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) return 'Take a neighbouring strongpoint first.';
+  if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) {
+    const { from } = gate(state.points, p.id, state.turn);
+    return from ? `The Viet Minh are consolidating: this opens on turn ${from}.` : 'Take a neighbouring strongpoint first.';
+  }
   if (weatherBlock(state, id)) return weatherBlock(state, id);
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
@@ -33,7 +36,7 @@ export function blocked(state, id, p) {
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (['barrage', 'katyusha'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
-  if (id === 'scorched' && (state.turn < 7 || p.hp > 1)) return 'Only from turn 7, on a point with 1 trench or less.';
+  if (id === 'scorched' && (state.turn < 5 || p.hp > 1)) return 'Only from turn 5, on a point with 1 trench or less.';
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
   if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
   if (id === 'leaflet' && p.def > 0 && !p.F.some(u => u.hp < u.maxHp)) return 'The French there are not shaken.';

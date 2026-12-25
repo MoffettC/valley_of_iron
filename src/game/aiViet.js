@@ -32,7 +32,7 @@ export function vietScore(state, id, p, plan) {
     const threatened = p.F.length || recent(state, ['legion', 'para', 'bigeard', 'chaffee']);
     return c.type === 'unit' && threatened && p.V.length < 2 ? [3 + c.hp / 2, 'holding captured ground'] : [0, ''];
   }
-  const target = plan.targets.includes(p.id) ? 3 : 0;
+  const target = (plan.targets.includes(p.id) ? 3 : 0) + (p.id === 'claudine' ? 6 : 0);
   const masked = p.F.some(u => u.hidden) || p.traps.some(t => CARDS[t].side === 'F');
   if (c.type === 'unit') {
     if (c.hidden) return plan.name === 'deceive' && p.V.length ? [7 + target, 'bluff'] : [1 + target, 'bluff'];

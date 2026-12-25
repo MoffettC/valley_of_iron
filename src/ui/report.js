@@ -1,6 +1,7 @@
 // The end-of-game report: what it cost, when each strongpoint changed hands, and the story of it.
 import { tally, history, dateOf } from '../game/history.js';
 import { entries } from '../game/logger.js';
+import { RULES } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
 const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
@@ -32,7 +33,7 @@ export function renderReport(app) {
   });
   bar.append(copy, button('New game: French', () => app.newGame('F')), button('New game: Viet Minh', () => app.newGame('V')), button('Close', () => app.report(false)));
 
-  const days = Math.min(s.turn, 15);
+  const days = Math.min(s.turn, RULES.turns);
   sheet.append(el('h2', `${s.over} victory`), el('p', `${s.over === WHO[s.me] ? 'You won' : 'You lost'} as the ${WHO[s.me]}. The fighting ran from 13 March to ${dateOf(days)} 1954, over ${days} turns.`));
 
   sheet.append(el('h3', 'Strongpoints'), table(['Strongpoint', 'What happened', 'At the end'], t.points.map(p => [
@@ -48,9 +49,14 @@ export function renderReport(app) {
       : el('p', 'No units lost.'));
   }
 
-  sheet.append(el('h3', 'A history of the battle'), el('p', 'Fiction written from your game. The officers (Tran Van Lam, Armand Vessier), their plans, documents and verdicts are invented.', 'note'));
+  sheet.append(el('h3', 'A history of the battle'), el('p', 'Fiction written from your game. Every person, document and verdict in it is invented.', 'note'));
   for (const c of history(s, entries)) {
     sheet.append(el('h4', c.title), el('p', c.dates, 'note'), ...c.text.map(p => el('p', p)));
+    if (c.list) {
+      const items = el('ul');
+      items.append(...c.list.map(x => el('li', x)));
+      sheet.append(items);
+    }
   }
   box.replaceChildren(bar, sheet);
   box.scrollTop = 0;

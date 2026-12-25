@@ -1,7 +1,7 @@
 // Damage, assaults, saps and capture.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES } from '../data/strongpoints.js';
-import { pointInfo, holds, take, addAmmo } from './state.js';
+import { RULES, POINTS } from '../data/strongpoints.js';
+import { pointInfo, holds, take, addAmmo, isOpen } from './state.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
@@ -96,6 +96,8 @@ export const canTake = u => u.atk > 0 && !GUNS.includes(u.id);
 
 // A strongpoint changes hands only after a full turn with no enemy unit on it.
 function contest(state, p, side) {
+  // The command post has nowhere to fall back to: it goes the moment its last defender does.
+  if (p.id === 'claudine' && side === 'V') return capture(state, p, side);
   if (p.claim?.side === side) {
     if (p.claim.turn < state.turn) capture(state, p, side);
     return;
@@ -105,11 +107,15 @@ function contest(state, p, side) {
 }
 
 function capture(state, p, side) {
+  const shut = POINTS.filter(x => !isOpen(state, x.id));
   p.claim = null;
   p.owner = side;
+  p.since = state.turn;
   p.traps = [];
   (state.captures ||= []).push({ turn: state.turn, point: p.id, side });
   log(state, 'Control', `${name(p)} is ${side === 'V' ? 'captured by the Viet Minh' : 'recaptured by the French'}.`, { point: p.id, fx: 'capture', side });
+  const next = side === 'V' ? shut.filter(x => x.after.includes(p.id)) : [];
+  if (next.length) log(state, 'Control', `The Viet Minh consolidate. ${next.map(x => x.name).join(' and ')} can be attacked from turn ${state.turn + 1 + RULES.consolidate}.`, { point: p.id, fx: 'warn' });
 }
 
 // A face-down card that stops an assault.
@@ -175,7 +181,7 @@ export function vietAssault(state, p) {
   let reply = frenchFire(state, p.F.filter(u => u.id !== 'bigeard'));
   const fire = reply ? [`units ${reply}`] : [];
   if (reply) {
-    if (p.hp >= 4) { reply += 1; fire.push('fire steps +1'); }
+    if (p.hp >= 3) { reply += 1; fire.push('fire steps +1'); }
     if (p.id === 'claudine' && holds(state, 'eliane')) { reply += 1; fire.push('Éliane heights +1'); }
     if (fired.length >= 3) { reply += 1; fire.push('attackers bunched +1'); }
     if (aim === 'trenches') { reply -= 1; fire.push('attackers hug the parapet −1'); }

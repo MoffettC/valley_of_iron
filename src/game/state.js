@@ -31,7 +31,7 @@ export function take(state, side, index) {
 
 export function newState(me = 'F') {
   const state = {
-    me, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 4, aiPlan: '',
+    me, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
     decks: { F: buildDeck(DECKS.F), V: buildDeck(DECKS.V) },
     hands: { F: [], V: [] }, names: { F: [], V: [] }, drawn: {},
     points: POINTS.map(p => ({
@@ -40,25 +40,32 @@ export function newState(me = 'F') {
     })),
   };
   draw(state, 'F', 8);
-  draw(state, 'V', 4);
+  draw(state, 'V', 7);
   return state;
 }
 
 export const makeUnit = (id, tag = {}) => ({ id, title: tag.title || '', quote: tag.quote || '', atk: CARDS[id].atk, hp: CARDS[id].hp, maxHp: CARDS[id].hp, hidden: CARDS[id].hidden });
 export const pointInfo = id => POINTS.find(p => p.id === id);
 export const holds = (state, id) => state.points.find(p => p.id === id).owner === 'F';
-export const isOpen = (state, id) => {
+// Whether the Viet Minh can attack a strongpoint. After taking a neighbour they need a full turn
+// to consolidate. `from` is the turn it opens, while they are still waiting.
+export function gate(points, id, turn) {
   const after = pointInfo(id).after;
-  return !after.length || after.some(a => state.points.find(p => p.id === a).owner === 'V');
-};
+  if (!after.length) return { open: true };
+  const taken = points.filter(p => after.includes(p.id) && p.owner === 'V');
+  if (!taken.length) return { open: false };
+  const from = Math.min(...taken.map(p => (p.since === undefined ? 0 : p.since + 1 + RULES.consolidate)));
+  return turn >= from ? { open: true } : { open: false, from };
+}
+export const isOpen = (state, id) => gate(state.points, id, state.turn).open;
 export const other = side => (side === 'F' ? 'V' : 'F');
 export const rollWeather = () => {
   const r = Math.random();
   return r < 0.5 ? 'Clear' : r < 0.75 ? 'Monsoon' : 'Fog';
 };
-// French supplies come by air, and dwindle as the camp shrinks.
-export function airdropSize(state, turn, weather = 'Clear') {
-  const parts = [['drop', turn < 5 ? 3 : 2]];
+// French supplies come by air, and dwindle as the camp shrinks or the monsoon closes in.
+export function airdropSize(state, _turn, weather = 'Clear') {
+  const parts = [['drop', 3]];
   if (state.points.filter(p => p.owner === 'V').length >= 3) parts.push(['drop zone shrinking', -1]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);
   return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };
@@ -66,5 +73,5 @@ export function airdropSize(state, turn, weather = 'Clear') {
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
-export const vietSupply = turn => Math.min(11, 5 + Math.floor(turn / 2));
-export const vietDraw = () => 4;
+export const vietSupply = turn => Math.min(18, 8 + turn);
+export const vietDraw = () => 5;
