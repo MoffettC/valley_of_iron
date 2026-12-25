@@ -16,6 +16,9 @@ function resize(next, at) {
   const x = (port.scrollLeft + ax) / port.scrollWidth;
   const y = (port.scrollTop + ay) / port.scrollHeight;
   wrap.style.setProperty('--card', size / 100);
+  // Zooming in brings out finer detail on the ground.
+  wrap.classList.toggle('zoom-near', size >= 115);
+  wrap.classList.toggle('zoom-close', size >= 140);
   wrap.querySelector('input').value = Math.round(size);
   wrap.querySelector('output').textContent = `${Math.round(size)}%`;
   if (size !== old) {

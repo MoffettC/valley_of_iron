@@ -206,3 +206,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:33 · about 4 min
 
 "the backround map decorations cutoff and dont extend to map edges, also the weather affect on map should be redone according to map size"
+
+## 2026-12-25 07:35 · about 3 min
+
+"on zooming into map, can the map background details get more detailed a bit (not too much, but since theres more space on certain zoom levels you can include more detail)"
