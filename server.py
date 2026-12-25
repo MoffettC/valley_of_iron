@@ -1,0 +1,38 @@
+"""Local game server: serves this folder and saves game logs to src/logs."""
+import json
+import re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+LOGS = ROOT / "src" / "logs"
+PORT = 8000
+ORIGINS = {f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"}
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Always load the newest code after an edit.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def do_POST(self):
+        match = re.fullmatch(r"/log/(game-[0-9TZ-]+)", self.path)
+        if not match or self.headers.get("Origin") not in ORIGINS:
+            return self.send_error(403)
+        entries = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        LOGS.mkdir(parents=True, exist_ok=True)
+        name = match.group(1)
+        (LOGS / f"{name}.json").write_text(json.dumps(entries), encoding="utf-8")
+        # A short readable copy for quick bug checks.
+        lines = [f"#{e['n']} T{e['turn']} [{e['phase']}] {e['text']} {json.dumps(e['data']) if e['data'] else ''}"
+                 for e in entries]
+        (LOGS / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
+        self.send_response(204)
+        self.end_headers()
+
+
+if __name__ == "__main__":
+    print(f"Valley of Iron: http://localhost:{PORT}\nLogs are saved to {LOGS}")
+    ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(ROOT))).serve_forever()

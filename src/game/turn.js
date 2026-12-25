@@ -1,0 +1,114 @@
+import { CARDS } from '../data/cards.js';
+import { RULES } from '../data/strongpoints.js';
+import { draw, pointInfo, frenchIncome, vietSupply, vietDraw, other, rollWeather, isOpen, take } from './state.js';
+import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
+import { blocked, costOf, resolveCard } from './effects.js';
+import { playAI } from './ai.js';
+import { log, save } from './logger.js';
+
+const LABEL = { F: 'French', V: 'Viet Minh' };
+
+// The player's own card.
+export function playCard(state, index, point) {
+  const side = state.me;
+  const id = state.hands[side][index];
+  if (state.over) return 'The game is over.';
+  const reason = blocked(state, id, point);
+  if (reason) return reason;
+  const cost = costOf(id, point);
+  const title = take(state, side, index);
+  state[side === 'F' ? 'ammo' : 'supply'] -= cost;
+  state.played.push({ turn: state.turn, side, id });
+  log(state, `${LABEL[side]} cards`, `${LABEL[side]} play ${CARDS[id].name}${title ? ` (${title})` : ''} at ${pointInfo(point.id).name} (cost ${cost}).`, { card: id });
+  resolveCard(state, id, point, title);
+  return '';
+}
+
+export function moveToFront(state, point, index) {
+  const [unit] = point[state.me].splice(index, 1);
+  point[state.me].unshift(unit);
+  log(state, `${LABEL[state.me]} orders`, `${unit.hidden ? 'A face-down card' : CARDS[unit.id].name} moves to the front at ${pointInfo(point.id).name}.`);
+}
+
+function checkWinner(state) {
+  if (state.over) return;
+  const taken = state.points.filter(p => p.owner === 'V');
+  const broken = taken.some(p => p.id === 'claudine') && taken.length > RULES.othersWithClaudine;
+  if (broken) state.over = 'Viet Minh';
+  else if (state.turn > RULES.turns) state.over = 'French';
+  if (state.over) log(state, 'Result', `${state.over} win.`);
+}
+
+// Why the computer played as it did, written once the turn has played out.
+function explain(state) {
+  const r = state.aiReport;
+  if (!r) return;
+  const played = r.plays.length ? `It played ${r.plays.join('; ')}.` : 'It played no cards: nothing was affordable or worth it.';
+  const held = state.points.filter(p => p.owner === 'V').map(p => pointInfo(p.id).name).join(', ') || 'none';
+  log(state, 'Enemy reasoning', `${r.side} plan was ${r.plan} because ${r.why}. ${played} Cards kept back: ${r.held}. Strongpoints held by the Viet Minh after the turn: ${held}.`, r);
+  state.aiReport = null;
+}
+
+// The French act first each turn, the Viet Minh second.
+function frenchPhase(state) {
+  state.points.forEach(p => mortar(state, p));
+  state.points.forEach(p => frenchAssault(state, p));
+}
+
+// Spare units on an undefended captured point move up to the next French one.
+function regroup(state) {
+  for (const p of state.points.filter(x => x.owner === 'V' && !x.F.length)) {
+    while (p.V.length > 1) {
+      const to = state.points.filter(x => x.owner === 'F' && isOpen(state, x.id) && x.V.length < 3).sort((a, b) => a.V.length - b.V.length)[0];
+      if (!to) break;
+      const unit = p.V.pop();
+      to.V.push(unit);
+      log(state, 'Viet Minh advance', `${unit.hidden ? 'A face-down unit' : CARDS[unit.id].name} moves from ${pointInfo(p.id).name} up to ${pointInfo(to.id).name}.`);
+    }
+  }
+}
+
+function vietPhase(state) {
+  state.points.forEach(p => vietAssault(state, p));
+  state.points.forEach(p => advanceSaps(state, p));
+  regroup(state);
+  explain(state);
+  checkWinner(state);
+  if (state.over) return;
+  state.turn += 1;
+  if (state.turn > RULES.turns) return checkWinner(state);
+  state.ammo += frenchIncome(state.turn);
+  state.supply = vietSupply(state.turn);
+  state.weather = rollWeather();
+  draw(state, 'F', 1);
+  draw(state, 'V', vietDraw(state.turn));
+  state.points.forEach(p => {
+    if (p.owner !== 'F' || p.def >= RULES.maxDef || !p.F.some(u => u.id === 'engineer')) return;
+    p.def += 1;
+    log(state, 'New turn', `Combat Engineers repair 1 Defence at ${pointInfo(p.id).name} (${p.def} now).`);
+  });
+  log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French gain ${frenchIncome(state.turn)} Ammo and draw 1. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
+}
+
+function enemyOpening(state) {
+  playAI(state, other(state.me));
+  frenchPhase(state);
+}
+
+// Run once when a game starts: the French AI deploys before a Viet Minh player moves.
+export function openGame(state) {
+  if (state.me === 'V') enemyOpening(state);
+}
+
+export async function endTurn(state) {
+  if (state.over) return;
+  if (state.me === 'F') {
+    frenchPhase(state);
+    playAI(state, 'V');
+    vietPhase(state);
+  } else {
+    vietPhase(state);
+    if (!state.over) enemyOpening(state);
+  }
+  await save(state);
+}

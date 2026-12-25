@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Valley of Iron</title>
+<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954. Command the French garrison across eight strongpoints with trench lines, stacked units and face-down decoys.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="hud"></header>
+<div id="message"></div>
+<details id="rules"><summary>How a fight works</summary><ol>
+<li>French mortars fire, then French units on captured points counter-attack.</li>
+<li>Howitzers shell the point before the assault.</li>
+<li>Viet Minh attack is added together. Defences block it first and are used up.</li>
+<li>1 damage left over destroys a trench. The rest hits French units, front one first.</li>
+<li>French fire back at the same time (Bigeard’s Battalion fires first). Infantry are hit before guns.</li>
+<li>A point left with no defenders changes hands a full turn later, unless someone returns. Saps then advance where Viet Minh units stand.</li>
+</ol></details>
+<main id="board"></main>
+<div class="scroll"><section id="hand"></section></div>
+<h2>Action log</h2>
+<div id="save-status">Logs save to src/logs</div>
+<div id="log"></div>
+<div id="banner" role="status" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+// What every card does when it is played.
+import { CARDS } from '../data/cards.js';
+import { RULES } from '../data/strongpoints.js';
+import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
+import { draw, makeUnit, pointInfo, isOpen, other, holds } from './state.js';
+import { barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench } from './combat.js';
+import { log } from './logger.js';
+
+const name = p => pointInfo(p.id).name;
+const reveal = units => units.forEach(u => { u.hidden = false; });
+const flak = state => state.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden));
+
+export const costOf = (id, point) => (id === 'tirail' && point.id === 'isabelle' ? 0 : CARDS[id].cost);
+
+// Returns why a card cannot be played here, or an empty string.
+export function blocked(state, id, p) {
+  const c = CARDS[id];
+  const supply = c.side === 'F' ? state.ammo : state.supply;
+  if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
+  if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) return 'Take a neighbouring strongpoint first.';
+  if (id === 'napalm' && state.weather === 'Monsoon') return 'No Napalm in the monsoon.';
+  if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
+  if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
+  if (['counterbty', 'napalm'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
+  if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
+  if (id === 'scorched' && (state.turn < 7 || p.hp > 1)) return 'Only from turn 7, on a point with 1 HP or less.';
+  if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
+  if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
+  if (id === 'leaflet' && p.def > 0 && !p.F.some(u => u.hp < u.maxHp)) return 'The French there are not shaken.';
+  return '';
+}
+
+// A face-down Viet Minh decoy swallows a French strike.
+function decoy(state, p, ids) {
+  const i = p.V.findIndex(u => u.hidden && ids.includes(u.id));
+  if (i < 0) return false;
+  log(state, 'Card effects', `${CARDS[p.V[i].id].name} at ${name(p)}: the French strike is wasted.`);
+  p.V.splice(i, 1);
+  return true;
+}
+
+const arrive = {
+  para(state, p) {
+    if (p.V[0]) hit(state, 'Card effects', p, p.V.slice(0, 1), 1, 'Paratroopers landing');
+    pushSaps(state, p, 1);
+  },
+  chaffee: (state, p) => pushSaps(state, p, 1),
+  bigeard: (state, p) => pushSaps(state, p, 2),
+  observers(state, p) {
+    p.traps = p.traps.filter(t => CARDS[t].side !== 'F');
+    sweep(state, p, 'F', 1, 'Forward Observers');
+  },
+  pioneer(state, p) {
+    p.def = 0;
+    log(state, 'Card effects', `Shock Pioneers destroy all Defences at ${name(p)}.`);
+  },
+};
+
+const actions = {
+  wire: (state, p) => { p.def = Math.min(RULES.maxDef, p.def + 3); },
+  triage: (state, p) => p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
+  galard: (state, p) => p.F.forEach(u => { u.hp = u.maxHp; }),
+  airdrop(state, p) { state.ammo += 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0); p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
+  counterbty(state, p) {
+    if (decoy(state, p, ['quak', 'straw'])) return;
+    const target = [...p.V].sort((a, b) => b.atk - a.atk)[0];
+    if (!target) return;
+    hit(state, 'Card effects', p, [target], holds(state, 'isabelle') ? 4 : 3, 'Counter-Battery');
+  },
+  napalm(state, p) {
+    if (decoy(state, p, ['quak', 'straw'])) return;
+    sweep(state, p, 'V', flak(state) ? 1 : 2, 'Napalm');
+    pushSaps(state, p, 1);
+  },
+  sally(state, p) {
+    if (decoy(state, p, ['straw'])) return;
+    const trapdoor = p.V.findIndex(u => u.hidden && u.id === 'tunnel');
+    if (trapdoor >= 0) {
+      p.V.splice(trapdoor, 1);
+      log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`);
+      return sweep(state, p, 'F', 2, 'The collapse');
+    }
+    hit(state, 'Card effects', p, p.V, p.F.reduce((n, u) => n + u.atk, 0), 'The sortie');
+    pushSaps(state, p, 2);
+  },
+  flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },
+  searchlight(state) { state.points.forEach(p => reveal(p.V)); draw(state, 'F', 1); },
+  scorched(state, p) {
+    p.owner = 'V';
+    p.claim = null;
+    p.F = [];
+    state.ammo += 3;
+    sweep(state, p, 'V', 3, 'Scorched Earth');
+  },
+  barrage: (state, p) => barrage(state, 'Card effects', p),
+  katyusha(state, p) {
+    p.def = Math.max(0, p.def - 2);
+    sweep(state, p, 'F', 2, 'Katyusha');
+  },
+  nightdig: (state, p) => pushSaps(state, p, state.weather === 'Fog' ? -3 : -2),
+  wave: (state, p) => vietAssault(state, p),
+  porters(state) { state.supply += 2; draw(state, 'V', 1); },
+  mine(state, p) {
+    p.hp = Math.max(0, p.hp - 1);
+    sweep(state, p, 'F', 5, 'Underground Mine');
+  },
+  leaflet: state => discardFrench(state, 'Leaflet Drop'),
+};
+
+// Logs what a card changed, so effects like Wire or Triage are visible.
+const snapshot = (state, p) => ({
+  'French Ammo': state.ammo, 'Viet Minh supply': state.supply,
+  'French cards in hand': state.hands.F.length, 'Viet Minh cards in hand': state.hands.V.length,
+  Defences: p.def, Saps: p.sap, Trenches: p.hp,
+  French: p.F.map(u => `${CARDS[u.id].name} ${u.hp}`).join(', ') || 'none',
+});
+
+// A Viet Minh trap: units slip away just before the French card lands.
+function spring(state, id, p) {
+  if (CARDS[id].side !== 'F' || !p.traps.includes('feint') || !p.V.length) return;
+  const to = state.points.filter(x => x !== p && x.owner === 'F' && isOpen(state, x.id) && x.V.length < 3)
+    .sort((a, b) => a.V.length - b.V.length)[0];
+  if (!to) return;
+  p.traps.splice(p.traps.indexOf('feint'), 1);
+  const moved = p.V.splice(0, 3 - to.V.length);
+  to.V.push(...moved);
+  log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`);
+}
+
+// Once a turn per side: playing a card that beats the face-up front enemy earns a bonus.
+export function countering(state, id, p) {
+  const side = CARDS[id].side, foe = p[other(side)][0];
+  return state.countered[side] !== state.turn && foe && !foe.hidden && BEATS[doctrine(id)] === doctrine(foe.id);
+}
+
+function counter(state, id, p) {
+  const side = CARDS[id].side, enemy = p[other(side)], type = doctrine(id);
+  state.countered[side] = state.turn;
+  log(state, 'Counter', `${COUNTERS[type][0]}! ${type} beats ${doctrine(enemy[0]?.id)} at ${name(p)}: ${COUNTERS[type][1]}.`);
+  if (type === 'Assault') reveal(enemy);
+  if (type === 'Deception' && enemy[0]) enemy[0].stun = state.turn;
+  if (type === 'Artillery') {
+    if (side === 'V' && p.def > 0) p.def -= 1;
+    else hit(state, 'Counter', p, enemy.slice(0, 1), 1, 'Ranging shot');
+  }
+  if (type === 'Fortify') {
+    if (side === 'F') p.def = Math.min(RULES.maxDef, p.def + 1);
+    else if (p.V[0]) { p.V[0].hp += 1; p.V[0].maxHp += 1; }
+  }
+  cleanUp(p);
+}
+
+export function resolveCard(state, id, p, title) {
+  spring(state, id, p);
+  const bonus = countering(state, id, p);
+  const before = snapshot(state, p);
+  apply(state, id, p, title);
+  const after = snapshot(state, p);
+  const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
+  if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`);
+  if (bonus) counter(state, id, p);
+}
+function apply(state, id, p, title) {
+  const c = CARDS[id];
+  if (c.trap) p.traps.push(id);
+  else if (c.type === 'action') actions[id]?.(state, p);
+  else {
+    const unit = makeUnit(id, title);
+    if (id === 'paper') p.V.unshift(unit); else p[c.side].push(unit);
+    if (p.claim && p.claim.side !== c.side) p.claim = null;
+    arrive[id]?.(state, p);
+    const t = p.traps.indexOf('trap');
+    if (c.side === 'V' && t >= 0) {
+      p.traps.splice(t, 1);
+      sweep(state, p, 'V', 3, 'Trip-Flares');
+    }
+  }
+  cleanUp(p);
+}

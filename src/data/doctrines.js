@@ -1,0 +1,15 @@
+// Card counters: each type beats the next one. Assault > Deception > Artillery > Fortify > Assault.
+const GROUPS = {
+  Assault: 'regional bodoi pioneer d308 wave para chaffee tirail bigeard sally scorched',
+  Artillery: 'mortar counterbty napalm searchlight observers howitzer aa rr katyusha barrage',
+  Fortify: 'legion engineer wire airdrop galard triage sapper hmg porters nightdig mine',
+};
+export const BEATS = { Assault: 'Deception', Deception: 'Artillery', Artillery: 'Fortify', Fortify: 'Assault' };
+export const doctrine = id => Object.keys(GROUPS).find(k => GROUPS[k].split(' ').includes(id)) || 'Deception';
+
+export const COUNTERS = {
+  Assault: ['Overrun', 'reveals face-down units at that strongpoint'],
+  Deception: ['Misdirection', 'the front enemy unit is pinned for this turn'],
+  Artillery: ['Ranging shot', 'cracks 1 Defence, or 1 damage to the front enemy unit'],
+  Fortify: ['Hold the line', '+1 Defences for the French, +1 HP to the front Viet Minh unit'],
+};
