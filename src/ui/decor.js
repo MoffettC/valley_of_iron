@@ -25,11 +25,21 @@ const COMMS = [[[50, 63], [47, 72], [50, 80]], [[36, 50], [42, 42], [40, 33], [4
 const PADDY = [[33, 71], [57, 73], [36, 40], [62, 26], [12, 66]].map(([x, y]) =>
   [0, 1, 2, 3].map(i => `M${x + i * 1.5},${y}l-2.2,2.4`).join('') + `M${x - 3},${y + 2.8}h7.5`).join('');
 
+const OUTER_SIEGE = [
+  [[99, 24], [108, 20], [118, 22], [130, 17]], [[1, 27], [-9, 24], [-20, 28], [-32, 25]], [[1, 57], [-10, 60], [-22, 56]],
+  [[99, 74], [110, 78], [122, 75], [136, 80]], [[1, 74], [-12, 77], [-24, 73]], [[84, 1], [92, -8], [104, -12]],
+  [[30, 2], [24, -10], [12, -15]], [[30, 99], [24, 110], [12, 114]], [[74, 99], [82, 111], [96, 114]],
+];
+
 // Lines stretched with the map.
 const GRID = [20, 40, 60, 80].map(n => `M${n},0V100M0,${n}H100`).join('');
 
 export const lines = () => line('grid', GRID) + line('flight', 'M100 74C86 80 70 82 52 76M100 90C84 92 68 80 58 62')
   + line('supply', 'M100 3C86 5 74 10 70 20S84 30 88 40') + SIEGE.map(p => line('siege', zigzag(p))).join('')
+  + OUTER_SIEGE.map(p => line('siege', zigzag(p))).join('')
+  + line('flight', 'M100 74C114 70 130 72 150 66M100 90C116 94 132 92 150 98')
+  + line('supply', 'M100 3C112 1 128-8 150-12')
+  + line('track', 'M100 16C114 18 130 12 150 14M0 62C-14 60-30 66-48 62')
   + COMMS.map(p => line('comms', zigzag(p, 0.5, 1.3))).join('')
   + line('paddy', PADDY)
   + line('barbed', 'M20 36C32 22 68 21 83 33S91 60 76 68S36 75 21 65S9 46 20 36Z')
@@ -97,6 +107,16 @@ const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 2
   + note(36, 68.5, 'v', 'Phase III', '1–7 May: the last assault')
   + note(2.5, 74, 'title', 'Vallée de Diên Biên Phu', 'Situation sketch · March–May 1954<br>Not to scale')
   + note(67, 93.5, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
+
+// Positions beyond the map, in the open country round it.
+export const outerMarks = () => [
+  village(-22, 12, 'Ban Na Loi'), village(118, 56, 'Ban Hong Lech'), village(24, -20, 'Ban Tau'), village(70, 119, 'Ban Pa Pet'), village(-18, 78, 'Ban Kho Lai'),
+  gun(112, 18, 'v'), gun(116, 21, 'v'), gun(-15, 38, 'v'), gun(-18, 41, 'v'), gun(63, -12, 'v'),
+  porters(-30, 4, 'Supply columns'), porters(112, -10, 'Trucks from Tuan Giao'), flak(122, 40), flak(-26, 56), flak(40, 118),
+  unitMark(120, 82, 'Reserve regiment'), unitMark(-24, 96, 'Laos screen'), unitMark(46, -24, 'Lai Chau column'),
+  peak(-28, 26, 'Hill 1145'), peak(128, 28, 'Hill 1188'), peak(86, -22, 'Hill 936'), peak(14, 122, 'Hill 812'), peak(116, 104, 'Hill 754'),
+  move(-20, 20, 14, 'v', 96), move(112, 36, 176, 'v', 96), move(80, -14, 112, 'v', 80), move(-16, 66, -10, 'v', 90), move(114, 68, 190, 'v', 90),
+].join('');
 
 export const marks = () => MOVES + GUNS + EXTRA()
   + village(18, 3, 'Ban Keo') + village(66.5, 1.5, 'Him Lam') + village(56, 24, 'Ban Ten') + village(55, 65, 'Muong Thanh') + village(20, 95, 'Hong Cum')
