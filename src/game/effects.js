@@ -21,6 +21,7 @@ export function blocked(state, id, p) {
   const c = CARDS[id];
   const supply = c.side === 'F' ? state.ammo : state.supply;
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
+  if (c.side === 'V' && c.type === 'unit' && pointInfo(p.id).after.length) return 'New units gather on the outer line first, then march inward.';
   if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) {
     const { from } = gate(state.points, p.id, state.turn);
     return from ? `The Viet Minh are consolidating: this opens on turn ${from}.` : 'Take a neighbouring strongpoint first.';
@@ -197,6 +198,7 @@ function apply(state, id, p, tag) {
   else if (c.type === 'action') actions[id]?.(state, p);
   else {
     const unit = makeUnit(id, tag);
+    unit.entered = state.turn;
     if (id === 'paper') p.V.unshift(unit); else p[c.side].push(unit);
     if (p.claim && p.claim.side !== c.side) p.claim = null;
     arrive[id]?.(state, p);

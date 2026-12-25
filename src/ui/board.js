@@ -5,7 +5,7 @@ import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
 import { gate } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
-import { retreatOptions, canDig } from '../game/retreat.js';
+import { moveOptions, moveCost, canDig } from '../game/retreat.js';
 import { links } from './links.js';
 import { show } from './view.js';
 import { hills } from './hills.js';
@@ -18,7 +18,7 @@ import { unitText, cardText, cardView, trenchText, sapText, emphasize, showTip, 
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
-function unit(app, u, index, acting, fallBack = []) {
+function unit(app, u, index, acting, movable = false) {
   const c = CARDS[u.id], me = app.state.me, unknown = u.hidden && c.side !== me;
   const live = app.replay === null && !app.state.over;
   const moving = acting && !unknown && acting.includes(c.name);
@@ -27,7 +27,7 @@ function unit(app, u, index, acting, fallBack = []) {
       : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.marched === app.state.turn ? ' · fell back' : u.stun === app.state.turn ? ' · pinned' : ''}`
       + (c.text ? `<small class="ability">${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
-    + (fallBack.length ? `<span class="retreat">${fallBack.map(to => `<button data-back="${to.id}" title="Costs ${RULES.retreatCost} Ammo and ${RULES.retreatLoss} HP; cannot fire this turn">↩ Fall back to ${POINTS.find(i => i.id === to.id).name}</button>`).join('')}</span>` : '')
+    + (movable ? `<button data-move class="move">${app.moving?.id === movable && app.moving.index === index ? '✕ Cancel march' : '⇄ March'}</button>` : '')
     + '</div>';
 }
 
@@ -83,8 +83,12 @@ function lane(app, p, points) {
   const playable = card && !blocked(app.state, card, p);
   const focused = app.focus() === p.id;
   const acting = focused ? entries[app.replay].text : '';
-  const back = me === 'F' && app.replay === null && app.selected === null ? retreatOptions(app.state, p) : [];
-  const units = side => p[side].map((u, i) => unit(app, u, i, acting, side === 'F' ? back : []));
+  const live = app.replay === null && app.selected === null;
+  const units = side => p[side].map((u, i) => unit(app, u, i, acting,
+    live && side === me && moveOptions(app.state, p, side, i).length ? p.id : false));
+  // With a unit ordered to march, the places it can reach are picked out.
+  const marching = app.moving && app.replay === null ? app.point(app.moving.id) : null;
+  const reach = marching && moveOptions(app.state, marching, me, app.moving.index).some(x => x.id === p.id);
   const traps = side => p.traps.filter(t => CARDS[t].side === side).map(t => trapCard(app, t)).join('');
   const outlook = app.replay === null && !app.state.over ? forecast(app.state, p.id) : '';
   const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
@@ -92,7 +96,7 @@ function lane(app, p, points) {
   node.dataset.point = p.id;
   const warning = !p.claim ? '' : p.claim.side === 'V'
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
-  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable ? 'ok' : ''} ${focused ? 'hit' : ''}`;
+  node.className = `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''}`;
   node.innerHTML = `
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
@@ -116,6 +120,8 @@ function lane(app, p, points) {
       </div>
       ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
         ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
+      ${reach ? `<div class="march-here">⇄ March here: ${moveCost(marching, me).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me).engaged
+        ? `, ${moveCost(marching, me).loss} HP, and it cannot fight this turn (leaving a fight)` : ''}</div>` : ''}
       ${aimPicker(app, p)}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
@@ -126,8 +132,8 @@ function lane(app, p, points) {
     const aim = e.target.closest('[data-aim]');
     if (aim) return app.aim(p.id, aim.dataset.aim);
     if (e.target.closest('[data-dig]')) return app.dig(p.id);
-    const fall = e.target.closest('[data-back]');
-    if (fall) return app.fallBack(p.id, Number(fall.closest('[data-unit]').dataset.index), fall.dataset.back);
+    const move = e.target.closest('[data-move]');
+    if (move) return app.pickUp(p.id, Number(move.closest('[data-unit]').dataset.index));
     const front = e.target.closest('[data-front]');
     if (front) return app.front(p.id, Number(front.closest('[data-unit]').dataset.index));
     app.clickPoint(p.id);

@@ -1,7 +1,7 @@
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
-import { retreat, digIn } from './game/retreat.js';
+import { march, digIn } from './game/retreat.js';
 import { CARDS, DETACHMENTS } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS, STORIES } from './data/strongpoints.js';
@@ -16,6 +16,7 @@ const app = {
   // Which forces take a specialist detachment in the next game.
   detach: { F: stored('detach-F'), V: stored('detach-V') },
   selected: null,
+  moving: null, // a unit waiting to be told where to march
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
   history: [], // what to go back to, one per action this turn
@@ -53,7 +54,7 @@ const app = {
     if (!last || this.replay !== null) return;
     this.state = last.state;
     rewind(last.n, last.stage);
-    this.selected = null;
+    this.selected = this.moving = null;
     save(this.state);
     this.refresh();
   },
@@ -62,7 +63,7 @@ const app = {
     this.pause();
     resetLog();
     this.state = newState(side, this.detach);
-    this.selected = this.replay = null;
+    this.selected = this.replay = this.moving = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
     const forces = ['F', 'V'].filter(k => this.state.detach[k]).map(k => `${k === 'F' ? 'French' : 'Viet Minh'} ${DETACHMENTS[k].name} detachment`);
@@ -113,7 +114,7 @@ const app = {
     this.play(this.replay + 1, this.end);
   },
   playTurn(first, last) {
-    this.selected = null;
+    this.selected = this.moving = null;
     this.play(first, last);
   },
   step(by) {
@@ -130,8 +131,13 @@ const app = {
   // Stop watching and go back to the live board.
   skip() { this.showEntry(null); },
 
-  select(i) { this.selected = this.selected === i ? null : i; this.refresh(); },
-  showEntry(n) { this.pause(); this.replay = n; this.refresh(); },
+  select(i) { this.selected = this.selected === i ? null : i; this.moving = null; this.refresh(); },
+  pickUp(id, index) {
+    const same = this.moving?.id === id && this.moving.index === index;
+    this.moving = same ? null : { id, index };
+    this.refresh();
+  },
+  showEntry(n) { this.pause(); this.moving = null; this.replay = n; this.refresh(); },
 
   point(id) { return this.state.points.find(p => p.id === id); },
 
@@ -148,13 +154,17 @@ const app = {
     this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });
     this.refresh();
   },
-  fallBack(id, index, to) {
-    this.act(() => { setStage('yours'); return retreat(this.state, this.point(id), index, to); });
-    this.refresh();
-  },
-
   clickPoint(id) {
-    if (this.replay !== null || this.selected === null) return;
+    if (this.replay !== null) return;
+    if (this.moving) {
+      const { id: from, index } = this.moving;
+      const error = this.act(() => { setStage('yours'); return march(this.state, this.point(from), this.state.me, index, id); });
+      if (!error) this.moving = null;
+      this.refresh();
+      if (error) document.getElementById('save-status').textContent = error;
+      return;
+    }
+    if (this.selected === null) return;
     const error = this.act(() => playCard(this.state, this.selected, this.point(id)));
     if (!error) this.selected = null;
     this.refresh();
@@ -163,7 +173,7 @@ const app = {
 
   async endTurn() {
     if (this.state.over) return;
-    this.selected = null;
+    this.selected = this.moving = null;
     this.history = [];
     const from = entries.length;
     await endTurn(this.state);
@@ -174,6 +184,7 @@ const app = {
   },
 };
 
+addEventListener('keydown', e => { if (e.key === 'Escape' && app.moving) app.pickUp(app.moving.id, app.moving.index); });
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); } });
 
 // The log as text, newest first, ready to paste.

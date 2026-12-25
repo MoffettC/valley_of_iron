@@ -1,5 +1,5 @@
-// Lines between neighbouring strongpoints: where the French can fall back, and where an assault can spread.
-import { FALLBACK } from '../data/strongpoints.js';
+// Lines between neighbouring strongpoints: where units can march, and where an assault can spread.
+import { POINTS } from '../data/strongpoints.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const shape = (tag, attrs) => {
@@ -22,7 +22,7 @@ export function links(map, points) {
   map.append(svg);
   const lane = id => map.querySelector(`[data-point="${id}"]`);
   const taken = id => points.find(p => p.id === id).owner === 'V';
-  const pairs = Object.entries(FALLBACK).flatMap(([from, tos]) => tos.map(to => [from, to]));
+  const pairs = POINTS.flatMap(p => p.after.map(from => [from, p.id]));
   const draw = () => {
     svg.replaceChildren(...pairs.flatMap(([a, b]) => {
       const [x1, y1] = edge(lane(a), lane(b)), [x2, y2] = edge(lane(b), lane(a));

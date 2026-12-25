@@ -10,12 +10,7 @@ export const POINTS = [
   { id: 'eliane',    name: 'Éliane',    x: 680, y: 410, hp: 4, sap: 5, def: 2, km: '≈1 km south-east', after: ['beatrice', 'dominique'] },
   { id: 'isabelle',  name: 'Isabelle',  x: 440, y: 560, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: [] },
 ];
-export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 3, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, retreatTrench: 1, retreatCost: 1, retreatLoss: 2, retreatMax: 3, frenchHand: 5, digCost: 1 };
-// Where the French can fall back to: always inward, towards the command post. Isabelle is cut off.
-export const FALLBACK = {
-  gabrielle: ['huguette', 'dominique'], annemarie: ['huguette'], beatrice: ['dominique', 'eliane'],
-  huguette: ['claudine'], dominique: ['claudine', 'eliane'], eliane: ['claudine'], claudine: [], isabelle: [],
-};
+export const RULES = { turns: 10, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 4, ammoCap: 12, freeUnits: 5, minAmmo: 1, moveCost: 1, moveEngaged: 2, moveLossF: 2, moveLossV: 1, sapCover: [3, 5], frenchHand: 5, digCost: 1 };
 // Minor effects, active only while the French hold the strongpoint.
 export const PERKS = {
   huguette: 'Airstrip: Airlift gives 1 more Ammo.',
@@ -47,6 +42,6 @@ export const TRENCH_BUFFS = [
 ];
 // What the Viet Minh sap track gives their assaults. The full track is each strongpoint's own length.
 export const SAP_BUFFS = [
-  { need: p => RULES.sapClose, name: 'Close saps', text: 'assault +1, Bo Doi +1 more, Underground Mine usable' },
-  { need: p => p.maxSap, name: 'Saps at the wire', text: 'assault +2 more' },
+  { need: p => RULES.sapClose, name: 'Close saps', text: `French fire −${RULES.sapCover[0]}, assault +1, Bo Doi +1 more, Underground Mine usable` },
+  { need: p => p.maxSap, name: 'Saps at the wire', text: `French fire −${RULES.sapCover[1]} in all, assault +2 more` },
 ];

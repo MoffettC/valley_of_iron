@@ -1,6 +1,7 @@
 // Viet Minh judgement. It never looks at what a face-down French card is.
 import { CARDS, GUNS } from '../data/cards.js';
 import { isOpen, pointInfo } from './state.js';
+import { neighbours } from './retreat.js';
 
 const DEFENCE = ['wire', 'engineer', 'legion'];
 const STRIKES = ['counterbty', 'napalm', 'sally', 'mortar'];
@@ -29,6 +30,9 @@ export function vietScore(state, id, p, plan) {
   const c = CARDS[id];
   if (p.owner === 'V') { // hold what has been taken
     if (c.type === 'unit' && p.claim?.side === 'F') return [7 + c.hp / 2, 'stopping your counter-attack'];
+    // A captured outer position is where the next assault gathers.
+    const onward = state.points.some(x => neighbours(p.id).includes(x.id) && x.owner === 'F' && isOpen(state, x.id));
+    if (c.type === 'unit' && onward && !c.hidden && p.V.length < 3) return [3 + c.atk - p.V.length, 'massing for the next assault'];
     const threatened = p.F.length || recent(state, ['legion', 'para', 'bigeard', 'chaffee']);
     return c.type === 'unit' && threatened && p.V.length < 2 ? [3 + c.hp / 2, 'holding captured ground'] : [0, ''];
   }
