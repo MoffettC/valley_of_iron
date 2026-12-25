@@ -63,12 +63,12 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Animations (src/ui/fx.js, prototypes): tracers, assault arrows, bursts, damage numbers, sap digging, flags, parachutes.
   Each log entry carries data.fx and data.point to drive them.
 - Map window (src/ui/view.js): the map is larger than the window. Scroll or drag it; a press that does not move is still a click.
-  Mouse wheel zooms towards the pointer (50-160%, CSS --card, remembered); scroll the page over the header or hand.
+  Mouse wheel zooms towards the pointer (30-160%; 50% and below shows short strongpoint cards, CSS --card, remembered); scroll the page over the header or hand.
   Off on narrow screens, where the map is a plain column.
   The window runs edge to edge; controls float on it. On desktop the hand peeks 112px (--peek) and pops up on hover.
   Open country (.ground padding, outer hills and woods in terrain.js) surrounds the map on all sides.
   Grid, lines, hills and woods run to the edge of the scroll area (outerMarks in decor.js). Weather (.sky) covers the whole window.
-  Zoom detail (src/ui/detail.js): streams, paddies, scrub from 100%; earthworks and place names from 140%.
+  Zoom detail (src/ui/detail.js): streams, paddies, scrub from 80%; earthworks and place names from 120%.
 - Hills (src/ui/hills.js): rings wider than the card under Gabrielle, Béatrice, Anne-Marie, Dominique, Éliane; the rest say "Valley floor".
 - Header: Compact / Expand button (panel.js, body.compact-hud, remembered). The map height follows --hud-h.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,

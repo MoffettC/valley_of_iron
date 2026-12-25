@@ -32,6 +32,8 @@ export function links(map, points) {
     }));
   };
   draw();
+  // Zooming can move the cards without changing their size.
+  map.addEventListener('moved', draw);
   // Pictures and fonts change the box sizes after the first draw.
   watcher?.disconnect();
   watcher = new ResizeObserver(draw);
