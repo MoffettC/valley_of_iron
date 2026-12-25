@@ -4,7 +4,7 @@ import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
 import { pointInfo, other, airdropSize, upkeep } from './state.js';
-import { RULES, TRENCH_BUFFS } from '../data/strongpoints.js';
+import { RULES, TRENCH_BUFFS, STORIES } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
 const items = (lines, cls) => `<ul class="${cls}">${lines.map(t => `<li>${t}</li>`).join('')}</ul>`;
@@ -94,6 +94,8 @@ export function lanePreview(state, pointId, cardIndex = null) {
   const { copy, p, unknown } = visibleCopy(state, pointId);
   const out = [`<h4>${pointInfo(pointId).name}</h4><div class="meta">${WHO[p.owner]} hold · trenches ${p.hp}/${p.maxHp} · Defences ${p.def} · saps ${p.sap}/${p.maxSap}</div>`];
   let id = null;
+  // The strongpoint's history is shown here only, and not while a card is being aimed.
+  if (cardIndex === null) out.push(`<div class="story">${STORIES[pointId]}</div>`);
 
   if (cardIndex !== null) {
     id = copy.hands[state.me][cardIndex];

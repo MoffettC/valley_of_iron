@@ -1,6 +1,6 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
 import { CARDS } from '../data/cards.js';
-import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
+import { POINTS, RULES, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
 import { blocked, countering } from '../game/effects.js';
@@ -101,7 +101,6 @@ function lane(app, p, points) {
       </div>
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, points, p)}</div>
-      <p class="story">${STORIES[p.id]}</p>
       <div class="trench" data-trench>
         <div class="works">
           <div style="flex:${p.maxHp}"><small class="bar-label">Trenches ${p.hp}/${p.maxHp} · ⓘ</small>

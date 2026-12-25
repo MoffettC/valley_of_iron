@@ -4,7 +4,7 @@ import { entries, log, save, resetLog, getStage, rewind, setStage } from './game
 import { retreat, digIn } from './game/retreat.js';
 import { CARDS } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
-import { POINTS } from './data/strongpoints.js';
+import { POINTS, STORIES } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import { renderPanels } from './ui/panel.js';
 
@@ -70,7 +70,8 @@ const app = {
   },
 
   hoverPoint(id, event) {
-    if (this.replay === null && !this.state.over) showTip(lanePreview(this.state, id, this.selected), event);
+    if (this.replay === null && !this.state.over) return showTip(lanePreview(this.state, id, this.selected), event);
+    showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[id]}</div>`, event);
   },
 
   pause() { clearInterval(this.timer); this.timer = null; this.waiting = false; },

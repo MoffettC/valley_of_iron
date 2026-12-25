@@ -58,6 +58,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   Each log entry carries data.fx and data.point to drive them.
 - Map background (src/ui/terrain.js): contours, woods, river, French perimeter, Viet Minh division arrows. Not to scale.
 - Copy action log button above the log.
+- Strongpoint history text shows only in the hover popup (not on the map cards).
 - Header is one row on desktop. One New game button, which then asks French or Viet Minh.
 - Lines between neighbouring strongpoints (src/ui/links.js): blue if both French, red dashed if one is taken. Hidden on narrow screens.
 - Trenches and Defences each have their own bar. Cost, attack, HP and type icons sit in the bottom-left corner of card art.
