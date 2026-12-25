@@ -204,3 +204,103 @@ body{padding-bottom:190px}
 .buff.sap.on{color:#ffab95}
 .aim-note{display:block;font-size:12px;opacity:.8}
 @media(max-width:760px){.ammo small{display:none}}
+
+/* Header: one block per question, big figures first. */
+#hud{display:grid;grid-template-columns:auto minmax(220px,1.6fr) auto minmax(150px,1fr) auto;gap:0;align-items:stretch;padding:0}
+.stat{display:flex;flex-direction:column;gap:1px;padding:6px 12px;border-right:1px solid #ffffff2a;min-width:0}
+.stat .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.stat small{font-size:12px;opacity:.7}
+.big-num{font:400 30px/1 'Saira Stencil One',serif}
+.big-num small{font:600 15px 'Barlow Condensed',sans-serif;margin-left:2px}
+.ammo{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:12px;align-items:center}
+.ammo .label{grid-column:1/-1}
+.ammo .big-num{grid-row:span 2;color:var(--hi)}
+.ammo .next{font-size:14px;color:var(--ink)}
+.ammo .next b{font:400 20px 'Saira Stencil One',serif;color:var(--hi)}
+.chips{display:flex;flex-wrap:wrap;gap:3px;grid-column:2}
+.ammo>.chip{grid-column:1/-1;justify-self:start}
+.chip{font-size:11px;padding:0 6px;border-radius:8px;background:#0005;white-space:nowrap}
+.chip.good{color:#bfe3a8}
+.chip.bad{color:#ffb0a0}
+.chip.maybe{opacity:.65}
+.goal-line{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
+.goal-line.done{color:#ff9c86}
+.mid-text{font-size:19px;font-weight:600}
+.actions{display:grid;grid-template-columns:auto auto;gap:4px;align-content:center;padding:6px 10px}
+.actions .primary{font-size:19px;padding:7px 18px}
+.actions button:disabled{opacity:.4;cursor:default}
+.small-actions{grid-column:1/-1;display:flex;gap:4px}
+.small-actions button,.small-actions select{font-size:12px;padding:2px 7px;background:#0005;color:var(--ink);border:1px solid #ffffff30}
+.small-actions option{background:var(--pan)}
+.alerts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding:4px 10px;border-top:1px solid #ffffff2a}
+@media(max-width:860px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.sky-stat{display:none}.actions{grid-column:1/-1;border-top:1px solid #ffffff2a;grid-template-columns:auto auto 1fr}.small-actions{grid-column:auto;justify-content:flex-end;flex-wrap:wrap}}
+@media(max-width:560px){.stat{padding:4px 7px}.big-num{font-size:22px}.goal-line{font-size:14px}.chips{display:none}.small-actions{grid-column:1/-1;justify-content:flex-start}}
+
+/* Staff map. */
+.map{background:radial-gradient(ellipse at 50% 45%,#4a5036 0,#343a29 70%,#2c3123);border:1px solid #cbbf9433;padding:10px;gap:22px 16px;overflow:hidden}
+.contour{stroke:#cbbf94;stroke-width:1px;opacity:.2}
+.road{stroke:#cbbf94;stroke-width:2px;stroke-dasharray:9 5;opacity:.3}
+.perimeter{stroke:#8fbbe6;stroke-width:2px;stroke-dasharray:2 7;stroke-linecap:round;opacity:.75}
+.wood{position:absolute;fill:#86a266;opacity:.38;pointer-events:none}
+.axis{position:absolute;width:104px;pointer-events:none;text-align:center;line-height:1}
+.axis svg{display:block;width:100%;fill:#c4553a;opacity:.72}
+.axis b{display:block;font:400 15px 'Saira Stencil One',serif;color:#ff9c86}
+.axis small{font-size:11px;opacity:.7}
+.place.wire{left:1.5%;top:51%;color:#a9cdee;max-width:90px}
+
+/* Fall back, playback and log controls. */
+.retreat{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.u .retreat button{background:#a9cdee;color:#14202b;font-size:12px}
+.hold{display:inline-flex;align-items:center;gap:3px;font-size:13px;margin-top:6px;cursor:pointer}
+#banner button.waiting{outline:3px solid #fff;animation:p .6s 3}
+#banner .body.french .now{color:#a9cdee}
+.log-head{display:flex;gap:12px;align-items:center}
+.log-head button{font-size:13px;padding:2px 10px}
+#log-text{width:100%;background:#0006;color:var(--ink);border:1px solid #ffffff30;font:12px monospace}
+
+/* Hand: a fan in the middle of the screen, overlapping when it is full. */
+#hand{max-width:980px;margin-inline:auto;background:none}
+#hand .c{flex:0 0 150px;width:150px}
+#hand .c+.c{margin-left:min(0px,calc((min(980px,100vw) - 16px - var(--n,8) * 150px) / (var(--n,8) - 1) - 6px))}
+#hand .c:hover,#hand .c:focus-visible{flex-basis:150px;width:150px;transform:translateY(-206px) scale(1.12);transform-origin:bottom center;z-index:5}
+#hand .c.sel:hover{transform:translateY(-206px) scale(1.12)}
+#hand .c.sel{z-index:3}
+@media(max-width:760px){#hand .c,#hand .c+.c{flex:0 0 132px;width:132px;margin-left:0}#hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:none;flex-basis:132px;width:132px}}
+
+/* Turn animations. */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fx-fire i{position:absolute;bottom:18%;width:3px;height:34px;border-radius:2px;background:linear-gradient(#fff,#8fd0ff 40%,#0000);opacity:0;animation:tracer .7s ease-in 2}
+@keyframes tracer{10%{opacity:1}100%{transform:translateY(-280px);opacity:0}}
+.fx-assault b{position:absolute;top:12%;font-size:42px;color:#ff6a48;opacity:0;animation:charge 1s ease-in}
+@keyframes charge{20%{opacity:1}100%{transform:translateY(200px);opacity:0}}
+.fx-shell i{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(#fff 0 12%,#ffc04d 35%,#d6451f88 60%,#0000 72%);opacity:0;animation:burst .6s ease-out}
+@keyframes burst{15%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.7)}}
+.fx-hit i{position:absolute;inset:0;background:#d6451f;opacity:0;animation:flash .5s 2}
+@keyframes flash{40%{opacity:.35}}
+.fx-card i{position:absolute;inset:6px;border:3px solid var(--hi);opacity:0;animation:ring .8s ease-out}
+@keyframes ring{20%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
+.fx-dig i{position:absolute;left:8px;right:8px;top:26px;height:6px;background:repeating-linear-gradient(90deg,#ff8a6a 0 10px,#0000 10px 16px);animation:dig 1s ease-out}
+@keyframes dig{from{clip-path:inset(0 100% 0 0)}}
+.fx-block b,.fx-warn b{position:absolute;left:50%;top:40%;font-size:54px;translate:-50% -50%;animation:pop 1s ease-out both}
+@keyframes pop{0%{opacity:0;scale:.3}25%{opacity:1;scale:1.3}70%{opacity:1;scale:1}100%{opacity:0}}
+.fx-march b{position:absolute;top:44%;left:0;font-size:34px;color:var(--hi);opacity:0;animation:march 1.1s linear}
+@keyframes march{15%{opacity:1}100%{left:92%;opacity:0}}
+.fx-heal b{position:absolute;bottom:14%;font-size:30px;color:#a7e08c;opacity:0;animation:rise 1s ease-out}
+@keyframes rise{20%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+.fx-capture{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0006}
+.fx-capture b{font-size:80px;line-height:1;animation:plant .7s ease-out}
+.fx-capture span{font:400 26px 'Saira Stencil One',serif}
+.fx-capture.V{color:#ff8a6a}
+.fx-capture.F{color:#a9cdee}
+@keyframes plant{from{transform:translateY(-120px);opacity:0}}
+.fx-num{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700;text-shadow:0 1px 3px #000,0 0 8px #000;animation:float 1.2s ease-out both}
+.fx-num b{font:400 46px/1 'Saira Stencil One',serif;color:#ff8a6a}
+@keyframes float{from{transform:translateY(30px);opacity:0}30%{opacity:1}}
+.fx-drop span{position:absolute;top:-40px;font-size:34px;animation:para 1.2s ease-in both}
+@keyframes para{to{transform:translateY(420px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx *,.fx,#banner button.waiting{animation:none!important}.fx i,.fx-march,.fx-assault,.fx-heal,.fx-drop{display:none}}
+@media(max-width:560px){#hud{grid-template-columns:auto minmax(0,1fr) auto}.stat small.label{font-size:9px}.who>small:last-child,.next small{display:none}.ammo{column-gap:6px}.ammo .next{font-size:12px}.ammo .next b{font-size:15px}.actions{padding:3px 7px;grid-template-columns:auto auto minmax(0,1fr)}.actions .primary{font-size:15px;padding:4px 10px}.small-actions{grid-column:auto;flex-wrap:nowrap;overflow-x:auto}.small-actions button{white-space:nowrap}.replay-menu{max-width:92px}}
+@media(max-width:560px){.alerts{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}}
+body.replaying{padding-bottom:340px}
+.replaying #hand,.replaying #hand-toggle{display:none}
+.replaying #banner{bottom:8px}

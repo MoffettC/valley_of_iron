@@ -1,6 +1,8 @@
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
-import { entries, log, save, resetLog } from './game/logger.js';
+import { entries, log, save, resetLog, getStage, rewind, setStage } from './game/logger.js';
+import { retreat } from './game/retreat.js';
+import { CARDS } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
 import { POINTS } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
@@ -11,12 +13,41 @@ const app = {
   selected: null,
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
+  history: [], // what to go back to, one per action this turn
+  holdFire: true, // playback waits at each step of French fire
+  waiting: false,
+
+  // Runs one player action and remembers how to take it back.
+  // Once an action has shown something hidden or drawn a card, it stands.
+  act(fn) {
+    const before = { state: structuredClone(this.state), n: entries.length, stage: getStage() };
+    const error = fn();
+    if (error) return error;
+    const me = this.state.me, foe = me === 'F' ? 'V' : 'F';
+    const secrets = s => s.points.reduce((n, p) => n + p[foe].filter(u => u.hidden).length + p.traps.filter(t => CARDS[t].side === foe).length, 0);
+    if (secrets(this.state) < secrets(before.state) || this.state.decks[me].length < before.state.decks[me].length) {
+      this.history = [];
+      this.notice = 'That move revealed something or drew a card, so it cannot be undone.';
+    } else this.history.push(before);
+    save(this.state);
+    return '';
+  },
+  undo() {
+    const last = this.history.pop();
+    if (!last || this.replay !== null) return;
+    this.state = last.state;
+    rewind(last.n, last.stage);
+    this.selected = null;
+    save(this.state);
+    this.refresh();
+  },
 
   newGame(side) {
     this.pause();
     resetLog();
     this.state = newState(side);
     this.selected = this.replay = null;
+    this.history = [];
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
     openGame(this.state);
     this.refresh();
@@ -28,6 +59,7 @@ const app = {
   // The strongpoint named in the step being viewed, to highlight it.
   focus() {
     if (this.replay === null) return null;
+    if (entries[this.replay].data.point) return entries[this.replay].data.point;
     return POINTS.find(p => entries[this.replay].text.includes(p.name))?.id;
   },
 
@@ -35,25 +67,37 @@ const app = {
     if (this.replay === null && !this.state.over) showTip(lanePreview(this.state, id, this.selected), event);
   },
 
-  pause() { clearInterval(this.timer); this.timer = null; },
+  pause() { clearInterval(this.timer); this.timer = null; this.waiting = false; },
+  // True when playback should stop here until the player clicks on.
+  holds(n) { return this.holdFire && !!entries[n]?.data.french; },
   // Steps through entries from n, then returns to the live board.
   // With an end step given, it stops there so the result can be looked over.
   play(n, end = null) {
     this.pause();
     this.replay = n;
+    this.end = end;
+    if (this.holds(n)) { this.waiting = true; return this.refresh(); }
     this.timer = setInterval(() => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
       this.replay += 1;
+      if (this.holds(this.replay)) { this.pause(); this.waiting = true; }
       this.refresh();
     }, 1200);
     this.refresh();
+  },
+  // On from a held French fire step.
+  carryOn() {
+    const last = this.end ?? entries.length - 1;
+    if (this.replay >= last) return this.showEntry(this.end === null ? null : last);
+    this.play(this.replay + 1, this.end);
   },
   playTurn(first, last) {
     this.selected = null;
     this.play(first, last);
   },
   step(by) {
+    if (by > 0 && this.waiting) return this.carryOn();
     this.pause();
     this.replay = Math.max(0, Math.min(entries.length - 1, this.replay + by));
     this.refresh();
@@ -64,20 +108,23 @@ const app = {
   point(id) { return this.state.points.find(p => p.id === id); },
 
   aim(id, value) {
-    this.point(id).aim = value;
+    this.act(() => { this.point(id).aim = value; });
     this.refresh();
   },
 
   front(id, index) {
-    moveToFront(this.state, this.point(id), index);
-    save(this.state);
+    this.act(() => moveToFront(this.state, this.point(id), index));
+    this.refresh();
+  },
+  fallBack(id, index, to) {
+    this.act(() => { setStage('yours'); return retreat(this.state, this.point(id), index, to); });
     this.refresh();
   },
 
   clickPoint(id) {
     if (this.replay !== null || this.selected === null) return;
-    const error = playCard(this.state, this.selected, this.point(id));
-    if (!error) { this.selected = null; save(this.state); }
+    const error = this.act(() => playCard(this.state, this.selected, this.point(id)));
+    if (!error) this.selected = null;
     this.refresh();
     if (error) document.getElementById('save-status').textContent = error;
   },
@@ -85,10 +132,35 @@ const app = {
   async endTurn() {
     if (this.state.over) return;
     this.selected = null;
+    this.history = [];
     const from = entries.length;
     await endTurn(this.state);
     this.play(Math.min(from, entries.length - 1));
   },
+};
+
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); } });
+
+// The log as text, newest first, ready to paste.
+document.getElementById('copy-log').onclick = async e => {
+  const out = [];
+  let turn = 0;
+  for (const x of [...entries].reverse()) {
+    if (x.turn !== turn) out.push(`Turn ${(turn = x.turn)}`);
+    out.push(`#${x.n + 1} [${x.phase}] ${x.text}`);
+  }
+  const button = e.target;
+  try {
+    await navigator.clipboard.writeText(out.join('\n'));
+    button.textContent = `Copied ${entries.length} lines`;
+  } catch {
+    const box = document.getElementById('log-text');
+    box.hidden = false;
+    box.value = out.join('\n');
+    box.select();
+    button.textContent = 'Press Ctrl+C to copy';
+  }
+  setTimeout(() => { button.textContent = 'Copy action log'; }, 2500);
 };
 
 app.newGame('F');
