@@ -5,7 +5,8 @@ import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
 import { airdropSize, upkeep, frenchUnits, vietSupply, vietDraw } from '../game/state.js';
 import { entries } from '../game/logger.js';
-import { hideTip } from './tooltip.js';
+import { hideTip, showTip, emphasize } from './tooltip.js';
+import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 
@@ -19,7 +20,7 @@ function renderHud(app) {
   document.getElementById('hud').replaceChildren(
     el('h2', '', me === 'F' ? 'French' : 'Viet Minh'),
     item(`Turn ${Math.min(s.turn, RULES.turns)}/${RULES.turns}`),
-    item(me === 'F' ? `Ammo ${s.ammo}/${RULES.ammoCap} · next drop about +${airdropSize(s, next).total} · rations ${upkeep(s) ? `-${upkeep(s)}` : 'free'} (${frenchUnits(s)} units, ${RULES.freeUnits} free)${s.short ? ' · SHORT: -1 attack' : ''}` : `Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
+    item(me === 'F' ? `Ammo ${s.ammo}/${RULES.ammoCap} · next drop about +${airdropSize(s, next).total} · rations ${upkeep(s) ? `-${upkeep(s)}` : 'free'} (units ${frenchUnits(s)}, first ${RULES.freeUnits} free)${s.short ? ' · SHORT: -1 attack' : ''}` : `Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
     item(`Weather: ${s.weather}`),
     item(`Viet Minh hold ${taken} (need Claudine + ${RULES.othersWithClaudine})`),
     item(`Next draw: French 1, Viet Minh ${vietDraw(next)}`),
@@ -50,17 +51,38 @@ function renderHand(app) {
   const funds = s.me === 'F' ? s.ammo : s.supply;
   document.getElementById('hand').replaceChildren(...s.hands[s.me].map((id, i) => {
     const c = CARDS[id];
-    const card = el('button', `c ${c.type} ${app.selected === i ? 'sel' : ''} ${funds < c.cost ? 'no' : ''}`);
+    const grounded = weatherBlock(s, id);
+    const card = el('button', `c ${c.type} ${app.selected === i ? 'sel' : ''} ${funds < c.cost || grounded ? 'no' : ''} ${grounded ? 'wx' : ''}`);
     card.classList.add(s.me);
     const tag = s.names[s.me][i];
-    const notes = [`${doctrine(id)} beats ${BEATS[doctrine(id)]}`, ...conditions(s, id)];
-    card.innerHTML = `<em class="pip" title="Cost">${c.cost}</em>${badged(id, s.me, c.type === 'unit' ? c : null)}<b>${c.name}</b><span class="unitno">${tag.title}</span>`
+    const mods = conditions(s, id);
+    card.innerHTML = `<em class="pip" title="Cost">${c.cost}</em>${badged(id, s.me, c.type === 'unit' ? c : null)}`
+      + (grounded ? `<span class="grounded">🌧 ✖ Monsoon</span>` : '')
+      + `<b class="cname">${c.name}</b><span class="unitno">${tag.title}</span>`
       + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
-      + `<span>${c.text || ''}</span><span class="notes">${notes.join('<br>')}</span><i class="quote">${tag.quote}</i>`;
-    card.onclick = () => app.select(i);
-    card.onmouseenter = hideTip;
+      + (c.text ? `<span class="rule">${emphasize(c.text)}</span>` : '')
+      + (mods.length ? `<span class="mods">${mods.map(m => `⚠ ${m}`).join('<br>')}</span>` : '')
+      + `<span class="notes">${doctrine(id)} beats ${BEATS[doctrine(id)]}</span><i class="quote">${tag.quote}</i>`;
+    if (grounded) {
+      card.setAttribute('aria-disabled', 'true');
+      card.title = grounded;
+      card.onclick = () => { document.getElementById('message').textContent = grounded; };
+      card.onmouseenter = e => showTip(`<div class="stop">🌧 ${grounded}</div>`, e);
+      card.onmouseleave = hideTip;
+    } else {
+      card.onclick = () => app.select(i);
+      card.onmouseenter = hideTip;
+    }
     return card;
   }));
+}
+
+// The parts of one full turn, in the order this player sees them.
+function stages(me) {
+  const names = { yours: 'Your cards', ffire: 'French fire', enemy: `${me === 'F' ? 'Viet Minh' : 'French'} cards`,
+    assault: 'Viet Minh assault', saps: 'Saps & advance', wrap: 'New turn & supply', setup: 'Setup' };
+  const order = me === 'F' ? ['yours', 'ffire', 'enemy', 'assault', 'saps', 'wrap'] : ['yours', 'assault', 'saps', 'wrap', 'enemy', 'ffire'];
+  return { names, order };
 }
 
 const PHASE_ICON = [[/captured|recaptured/, 'fall'], [/destroyed/, 'dead'], [/face-down/i, 'hid'], [/damage|block/, 'hurt'],
@@ -77,9 +99,17 @@ function renderBanner(app) {
   const kind = PHASE_ICON.find(([test]) => test.test(e.text))?.[1] || 'info';
   icon.innerHTML = `<svg viewBox="0 0 24 24" width="56" height="56" fill="${colour}"><path d="${ICON[kind]}"/></svg>`;
   const body = el('div', 'body');
+  const { names, order } = stages(app.state.me);
+  const now = order.indexOf(e.stage);
+  const tracker = el('ol', 'stages');
+  tracker.append(...order.map((id, i) => {
+    const step = el('li', i === now ? 'on' : i < now ? 'done' : '', `${i < now ? '✓' : i + 1} ${names[id]}`);
+    if (i === now) step.setAttribute('aria-current', 'step');
+    return step;
+  }));
   const strip = el('div', 'strip');
   strip.append(...POINTS.map(p => el('span', app.focus() === p.id ? 'on' : '', p.name)));
-  body.append(el('small', '', `Turn ${e.turn} · ${e.phase} · step ${e.n + 1}/${entries.length}`), el('div', '', e.text), strip,
+  body.append(tracker, el('small', '', `Turn ${e.turn} · ${e.phase} · step ${e.n + 1}/${entries.length}`), el('div', 'now', e.text), strip,
     button('◀ Back', () => app.step(-1)),
     button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay))),
     button('Next ▶', () => app.step(1)),
@@ -88,18 +118,25 @@ function renderBanner(app) {
   banner.replaceChildren(icon, body);
 }
 
-// Newest first. Each turn and phase gets a heading.
+// Newest at the top, at every level: turns, the stages within a turn, and the steps within a stage.
+let logged = 0;
 function renderLog(app) {
+  const { names } = stages(app.state.me);
   const rows = [];
-  let turn = 0, phase = '';
+  let turn = 0, stage = '';
   for (const e of [...entries].reverse()) {
-    if (e.turn !== turn) { rows.push(el('h2', '', `Turn ${(turn = e.turn)}`)); phase = ''; }
-    if (e.phase !== phase) rows.push(el('div', 'phase', (phase = e.phase)));
-    const row = el('div', 'row', `${app.replay === e.n ? '▶ ' : ''}${e.text}`);
+    if (e.turn !== turn) { rows.push(el('h2', '', `Turn ${(turn = e.turn)}`)); stage = ''; }
+    if (e.stage !== stage) rows.push(el('div', 'phase', names[(stage = e.stage)] || e.phase));
+    const row = el('div', 'row', `${app.replay === e.n ? '▶ ' : ''}#${e.n + 1} ${e.text}`);
+    row.dataset.n = e.n;
     row.onclick = () => app.showEntry(e.n);
     rows.push(row);
   }
-  document.getElementById('log').replaceChildren(...rows);
+  const box = document.getElementById('log');
+  box.replaceChildren(...rows);
+  // Jump back to the top whenever something new has happened.
+  if (entries.length !== logged) box.scrollTop = 0;
+  logged = entries.length;
 }
 
 export function renderPanels(app) {

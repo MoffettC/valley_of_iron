@@ -3,9 +3,12 @@ export const entries = [];
 const newId = () => `game-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}`;
 let gameId = newId();
 let sink = null; // set during previews, so they never touch the real log
+let stage = 'setup'; // which part of the turn is being played
+export const setStage = s => { if (!sink) stage = s; };
 
 export function resetLog() {
   entries.length = 0;
+  stage = 'setup';
   gameId = newId();
 }
 
@@ -19,7 +22,7 @@ export function log(state, phase, text, data = {}) {
   if (sink) return sink.push(text);
   seal(state);
   entries.push({
-    n: entries.length, turn: state.turn, phase, text, data,
+    n: entries.length, turn: state.turn, stage, phase, text, data,
     board: structuredClone(state.points),
     resources: { ammo: state.ammo, supply: state.supply },
     hands: structuredClone(state.hands),

@@ -4,9 +4,10 @@ import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
 import { pointInfo, other } from './state.js';
+import { RULES, TRENCH_BUFFS } from '../data/strongpoints.js';
 
-const summary = p => `${p.owner === 'F' ? 'French' : 'Viet Minh'} control, trenches ${p.hp}, Defences ${p.def}, saps ${p.sap}, units: ${p.F.length} French, ${p.V.length} Viet Minh`;
-const list = lines => (lines.length ? lines.map(t => `• ${t}`).join('\n') : '• Nothing happens');
+const WHO = { F: 'French', V: 'Viet Minh' };
+const items = (lines, cls) => `<ul class="${cls}">${lines.map(t => `<li>${t}</li>`).join('')}</ul>`;
 
 // A copy with the enemy's face-down cards removed, so a preview cannot reveal them.
 function visibleCopy(state, pointId) {
@@ -25,26 +26,97 @@ function resolve(state, p) {
   advanceSaps(state, p);
 }
 
+// Everything a preview compares, with a key on each unit so it can be followed.
+let key = 0;
+function snap(state, p) {
+  [...p.F, ...p.V].forEach(u => { u.key ??= ++key; });
+  return { ...structuredClone(p), ammo: state.ammo, supply: state.supply, hand: { F: state.hands.F.length, V: state.hands.V.length } };
+}
+
+function changes(a, b, me) {
+  const out = [];
+  const num = (label, x, y, note = '') => { if (x !== y) out.push(`${label} <b>${x} → ${y}</b>${note}`); };
+  if (a.owner !== b.owner) out.push(`<b class="big">${WHO[b.owner]} take the strongpoint</b>`);
+  if (b.claim && b.claim.side !== a.claim?.side) out.push(`<b class="big">${b.claim.side === 'V' ? 'Undefended: falls next turn' : 'French retake it next turn'}</b>`);
+  if (a.claim && !b.claim && a.owner === b.owner) out.push('The pending capture is <b>cancelled</b>');
+  for (const side of ['F', 'V']) {
+    for (const u of b[side]) {
+      const old = a[side].find(x => x.key === u.key);
+      if (!old) out.push(`<b>+ ${CARDS[u.id].name}</b> joins (⚔${u.atk} ♥${u.hp})`);
+      else if (old.hp !== u.hp || old.maxHp !== u.maxHp) out.push(`${CARDS[u.id].name} ♥ <b>${old.hp} → ${u.hp}</b>`);
+      else if (old.stun !== u.stun) out.push(`${CARDS[u.id].name} is <b>pinned</b>`);
+    }
+    a[side].filter(u => !b[side].some(x => x.key === u.key))
+      .forEach(u => out.push(`<b class="bad">✖ ${CARDS[u.id].name}</b> (${WHO[side]}) is removed`));
+  }
+  num('🛡 Defences', a.def, b.def);
+  const moved = TRENCH_BUFFS.filter(t => (a.hp >= t.need) !== (b.hp >= t.need))
+    .map(t => `${t.name} ${b.hp >= t.need ? 'on' : 'lost'}`);
+  num('French trenches', a.hp, b.hp, moved.length ? ` <b class="bad">(${moved.join(', ')})</b>` : '');
+  num('Viet Minh saps', a.sap, b.sap, a.sap < RULES.sapClose && b.sap >= RULES.sapClose ? ' <b class="bad">(assault bonus starts)</b>' : '');
+  if (me === 'F') num('Your Ammo', a.ammo, b.ammo); else num('Your supply', a.supply, b.supply);
+  num('French cards in hand', a.hand.F, b.hand.F);
+  num('Viet Minh cards in hand', a.hand.V, b.hand.V);
+  return out;
+}
+
+// Effects that keep working, or wait, after the turn the card is played.
+const LATER = {
+  mortar: 'Every turn: 1 damage to each Viet Minh unit here.',
+  engineer: 'Every new turn: +1 Defences here.',
+  sapper: 'Every turn: saps here advance 2 steps.',
+  howitzer: 'Every assault: shells the point first.',
+  aa: 'While it stands: Airlift and Napalm are weaker.',
+  trap: 'Waits: hits the next Viet Minh unit played here.',
+  feign: 'Waits: springs on the next assault here.',
+  feint: 'Waits: springs when the French next play a card here.',
+  hollow: 'Waits: wastes the next assault here.',
+  dummy: 'Waits: wastes the next shelling or assault here.',
+  phantom: 'Waits: the strongest attacker hesitates at the next assault.',
+  wave: 'The units here also assault as usual at the end of the turn.',
+};
+
+function ongoing(p, id, state) {
+  const out = [];
+  if (id && LATER[id]) out.push(LATER[id]);
+  if (p.owner === 'F' && p.F.some(u => u.id === 'engineer') && id !== 'engineer' && p.def < RULES.maxDef) out.push('Next turn: Engineers add 1 Defence.');
+  if (p.owner === 'F' && p.hp >= 5 && p.F.some(u => u.hp < u.maxHp)) out.push('Next turn: Dugouts heal French units 1 HP.');
+  if (p.claim) out.push(`Turn ${state.turn + 1}: changes hands unless an enemy unit returns.`);
+  return out;
+}
+
+function section(title, list, log) {
+  return `<h5>${title}</h5>` + (list.length ? items(list, 'diff') : '<div class="none">No change</div>')
+    + (log.length ? `<div class="how">How:${items(log, 'how')}</div>` : '');
+}
+
 export function lanePreview(state, pointId, cardIndex = null) {
   const { copy, p, unknown } = visibleCopy(state, pointId);
-  const out = [pointInfo(pointId).name.toUpperCase(), `Now: ${summary(p)}`];
+  const out = [`<h4>${pointInfo(pointId).name}</h4><div class="meta">${WHO[p.owner]} hold · trenches ${p.hp}/${p.maxHp} · Defences ${p.def} · saps ${p.sap}/${p.maxSap}</div>`];
+  let id = null;
 
   if (cardIndex !== null) {
-    const id = copy.hands[state.me][cardIndex];
+    id = copy.hands[state.me][cardIndex];
     const reason = blocked(copy, id, p);
-    if (reason) return [...out, `Cannot play ${CARDS[id].name} here: ${reason}`].join('\n');
-    const lines = dryRun(() => {
+    if (reason) return `${out[0]}<div class="stop">✖ Cannot play ${CARDS[id].name} here<br>${reason}</div>`;
+    const before = snap(copy, p);
+    const how = dryRun(() => {
       copy.hands[state.me].splice(cardIndex, 1);
       copy[state.me === 'F' ? 'ammo' : 'supply'] -= costOf(id, p);
       resolveCard(copy, id, p);
-    });
-    out.push(`\nIF YOU PLAY ${CARDS[id].name}`, CARDS[id].trap ? `• Waits face-down. ${CARDS[id].text}` : list(lines));
+    }).filter(t => !t.includes('→'));
+    const after = snap(copy, p);
+    out.push(section(`① The moment you play ${CARDS[id].name}`, changes(before, after, state.me), CARDS[id].trap ? [] : how));
   }
 
-  const lines = dryRun(() => resolve(copy, p));
-  out.push('\nEND OF TURN, if the enemy adds nothing', list(lines), `Result: ${summary(p)}`);
-  if (unknown) out.push('A face-down enemy card here could change this.');
-  return out.join('\n');
+  const before = snap(copy, p);
+  const how = dryRun(() => resolve(copy, p));
+  const after = snap(copy, p);
+  out.push(section(`${id ? '②' : '①'} End of this turn`, changes(before, after, state.me), how));
+  const later = ongoing(p, id, copy);
+  if (later.length) out.push(`<h5>${id ? '③' : '②'} Later</h5>${items(later, 'diff')}`);
+  out.push(`<div class="foot">Assumes the enemy adds nothing.${unknown ? ' <b>A face-down enemy card here could change this.</b>' : ''}</div>`);
+  return out.join('');
 }
 
 // One line for the map: what the coming fight costs each side.

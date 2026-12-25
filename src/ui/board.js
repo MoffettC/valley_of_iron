@@ -7,7 +7,7 @@ import { blocked, countering } from '../game/effects.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
-import { unitText, showTip, hideTip } from './tooltip.js';
+import { unitText, trenchText, emphasize, showTip, hideTip } from './tooltip.js';
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
@@ -18,7 +18,7 @@ function unit(app, u, index, acting) {
   return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
       : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.stun === app.state.turn ? ' · pinned' : ''}`
-      + (c.text ? `<small class="ability">${c.text}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
+      + (c.text ? `<small class="ability">${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
     + '</div>';
 }
@@ -42,12 +42,14 @@ function role(info, points, p) {
   return `${title} · <b class="tag shut">🔒 Closed until ${needs}</b>`;
 }
 
-// What standing trenches are giving the French here, lit when active.
-const buffs = p => TRENCH_BUFFS.filter(b => p.maxHp >= b.need)
-  .map(b => {
-    const on = p.hp >= b.need && p.owner === 'F';
-    return `<span class="buff ${on ? 'on' : ''}">${on ? `✓ ${b.name}: ${b.text}` : `○ ${b.name} (needs ${b.need} trenches): off`}</span>`;
-  }).join('');
+// What the trench level is doing here: each buff, on, lost or never possible.
+function buffs(p) {
+  if (p.owner !== 'F') return '<span class="buff off">Viet Minh hold it: no French trench buffs</span>';
+  return TRENCH_BUFFS.filter(b => p.maxHp >= b.need).map(b => (p.hp >= b.need
+    ? `<span class="buff on">✓ <b>${b.name}</b> · ${b.text}</span>`
+    : `<span class="buff">✖ <b>${b.name}</b> lost (needs ${b.need})</span>`)).join('')
+    + (p.hp === 0 ? '<span class="buff danger">⚠ <b>Overrun</b> · Viet Minh assault +1</span>' : '');
+}
 
 // Shown to a Viet Minh player: what this strongpoint's assault goes for.
 function aimPicker(app, p) {
@@ -82,9 +84,11 @@ function lane(app, p, points) {
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, points, p)}</div>
       <p class="story">${STORIES[p.id]}</p>
-      <small class="bar-label">French trenches ${p.hp}/${p.maxHp} · 🛡 Defences ${p.def}/${RULES.maxDef}</small>
-      <div class="tr">${segments(p.maxHp, p.hp, 'F')}</div>
-      <div class="buffs">${buffs(p)}</div>
+      <div class="trench" data-trench>
+        <small class="bar-label">French trenches ${p.hp}/${p.maxHp} · 🛡 Defences ${p.def}/${RULES.maxDef} · ⓘ</small>
+        <div class="tr">${segments(p.maxHp, p.hp, 'F')}</div>
+        <div class="buffs">${buffs(p)}</div>
+      </div>
       ${aimPicker(app, p)}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
@@ -99,6 +103,9 @@ function lane(app, p, points) {
     app.clickPoint(p.id);
   };
   node.onmouseover = e => {
+    // With a card picked up, anywhere on the strongpoint shows what that card would do.
+    if (card) return app.hoverPoint(p.id, e);
+    if (e.target.closest('[data-trench]')) return showTip(trenchText(p), e);
     const tile = e.target.closest('[data-unit]');
     if (!tile) return app.hoverPoint(p.id, e);
     const u = p[tile.dataset.unit][Number(tile.dataset.index)];

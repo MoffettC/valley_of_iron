@@ -12,13 +12,17 @@ const flak = state => state.points.some(p => p.V.some(u => u.id === 'aa' && !u.h
 
 export const costOf = (id, point) => (id === 'tirail' && point.id === 'isabelle' ? 0 : CARDS[id].cost);
 
+// Cards the weather keeps out of the game this turn.
+export const weatherBlock = (state, id) =>
+  (id === 'napalm' && state.weather === 'Monsoon' ? 'Grounded by the monsoon: Napalm cannot be played this turn.' : '');
+
 // Returns why a card cannot be played here, or an empty string.
 export function blocked(state, id, p) {
   const c = CARDS[id];
   const supply = c.side === 'F' ? state.ammo : state.supply;
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
   if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) return 'Take a neighbouring strongpoint first.';
-  if (id === 'napalm' && state.weather === 'Monsoon') return 'No Napalm in the monsoon.';
+  if (weatherBlock(state, id)) return weatherBlock(state, id);
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
   if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
