@@ -1,19 +1,24 @@
 import { relief } from './relief.js';
 
-// The high ground under the strongpoints, added to the valley's height field so the contours run round them.
-// Gabrielle, Béatrice, part of Anne-Marie, and the eastern Dominiques and Élianes stood on hills; the rest of the
-// camp was on the valley floor. Shapes are a sketch, not a survey.
+// The high ground of the valley, added to the height field so the contours show it.
+// Hills sit where the reference maps put them, whether or not a strongpoint card covers part of them:
+// Gabrielle's long hill, the two knolls north of Anne-Marie, the three of Béatrice, the eastern Dominiques and
+// Élianes, Mont Fictif, Mont Chauve and the spur south-east of Béatrice. Everything west of the river is flat.
 const NS = 'http://www.w3.org/2000/svg';
-// Summits are [across, down, size] in card halves from the middle of the card.
-const GROUND = {
-  gabrielle: { name: 'Doc Lap hill', summits: [[0, 0, 1]] },
-  beatrice: { name: 'Him Lam hills', summits: [[-0.35, 0.2, 0.85], [0.4, 0.1, 0.8], [0, -0.35, 0.8]] },
-  annemarie: { name: 'Ban Keo · partly high ground', summits: [[-0.15, -0.3, 0.8]] },
-  dominique: { name: 'The Five Hills · Dominique', summits: [[0.25, -0.25, 0.85], [0.35, 0.3, 0.8]] },
-  eliane: { name: 'The Five Hills · Éliane', summits: [[0.3, -0.3, 0.8], [0.4, 0.2, 0.9], [-0.1, 0.35, 0.75]] },
-  huguette: { name: 'Valley floor', summits: [] },
-  claudine: { name: 'Valley floor', summits: [] },
-  isabelle: { name: 'Valley floor', summits: [] },
+// Hills as [across, down, half-width, half-depth, height], in per cent of the map.
+const SUMMITS = [
+  [45.5, 13.5, 5.5, 8.5, 1.15],                                                     // Gabrielle
+  [15.5, 17.5, 4.5, 3.8, 0.85], [22.5, 16, 5, 4.2, 0.95],                           // Anne-Marie 1 and 2
+  [76.5, 20, 4.8, 4, 0.95], [81, 25.5, 4.6, 4, 0.9], [71.5, 27, 4.4, 3.8, 0.85],    // Béatrice 1, 2, 3
+  [62.5, 36.5, 6, 4.8, 1], [72, 42, 6.5, 5.2, 1.05], [76.5, 45.5, 2.8, 2.2, 0.6],   // Dominique 1 (490), 2 (505), 486
+  [73, 52.5, 5.8, 4.6, 1], [64.5, 55.5, 4.8, 4, 0.8], [69.5, 64, 6.2, 4.8, 1.05],   // Éliane 1 (468), 4, 2 (464)
+  [82, 60, 3.4, 2.6, 0.7], [79, 68, 3.8, 3, 0.8],                                   // Mont Fictif, Mont Chauve
+  [80, 31.5, 2.6, 2.6, 0.55], [83, 35, 2.6, 2.8, 0.6], [85.5, 39, 2.6, 2.8, 0.55], // the spur
+];
+const NAMES = {
+  gabrielle: 'Doc Lap hill', beatrice: 'Him Lam hills', annemarie: 'Ban Keo · partly high ground',
+  dominique: 'The Five Hills · Dominique', eliane: 'The Five Hills · Éliane',
+  huguette: 'Valley floor', claudine: 'Valley floor', isabelle: 'Valley floor',
 };
 const node = (tag, attrs, text) => {
   const n = document.createElementNS(NS, tag);
@@ -39,20 +44,15 @@ export function hills(map) {
   const draw = () => {
     const w = map.offsetWidth, h = map.offsetHeight;
     if (!w || getComputedStyle(sheet).display === 'none') return;
-    const summits = [], glow = [], labels = [];
-    for (const [id, g] of Object.entries(GROUND)) {
+    const summits = SUMMITS, labels = [];
+    // A warm patch on each of the hills.
+    const glow = SUMMITS.map(([x, y, rx, ry]) => node('ellipse', { cx: x * w / 100, cy: y * h / 100, rx: rx * w / 80, ry: ry * h / 80, fill: 'url(#high-glow)' }));
+    for (const [id, name] of Object.entries(NAMES)) {
       const lane = map.querySelector(`[data-point="${id}"]`);
       if (!lane) continue;
-      const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2;
-      const x = lane.offsetLeft + hw, y = lane.offsetTop + hh;
-      // Wider than the card, so the slopes show round it.
-      const rw = Math.max(hw * 1.5, w * 0.06), rh = Math.max(hh * 1.35, h * 0.05);
-      for (const [dx, dy, size] of g.summits) {
-        summits.push([(x + dx * hw * 0.8) / w * 100, (y + dy * hh * 0.7) / h * 100, rw * size / w * 100, rh * size / h * 100, 0.55 + size * 0.35]);
-      }
-      if (g.summits.length) glow.push(node('ellipse', { cx: x, cy: y, rx: rw * 1.3, ry: rh * 1.3, fill: 'url(#high-glow)' }));
-      const low = y + hh + (g.summits.length ? hw * 0.3 : 18);
-      labels.push(node('text', { x, y: low, class: g.summits.length ? 'high' : 'flat' }, `${g.summits.length ? '▲ ' : ''}${g.name}`));
+      const high = name !== 'Valley floor';
+      const x = lane.offsetLeft + lane.offsetWidth / 2, y = lane.offsetTop + lane.offsetHeight + (high ? lane.offsetWidth * 0.15 : 18);
+      labels.push(node('text', { x, y, class: high ? 'high' : 'flat' }, `${high ? '▲ ' : ''}${name}`));
     }
     const work = () => {
       const made = { summits, ratio: w / h, w, h, lines: relief(w, h, summits) };

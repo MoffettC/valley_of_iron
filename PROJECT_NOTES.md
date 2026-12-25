@@ -139,6 +139,11 @@ pioneer needs French Defences.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.
+- Map positions and geography follow the user's reference maps (2026-12-25, not copied into the project): Gabrielle north, Anne-Marie north-west,
+  Béatrice north-east, Huguette west of the main airstrip, Dominique and Eliane on the hills east of the Nam Youm, Claudine south of the centre, Isabelle far south.
+  Card nudges are left/top offsets at the end of styles.css (top does not disturb the grid). Background: river with NE tributary, Pavie track, RP41,
+  two airstrips, Françoise and Junon outlines. Unit symbols (UNITS, FRENCH in decor.js): XX division, III regiment, II battalion; cross infantry,
+  dot guns, oval armour, arc parachute; red Viet Minh, blue French.
 - Map background (src/ui/terrain.js): contours, woods, river, French perimeter, Viet Minh division arrows. Not to scale.
 - Copy action log button above the log.
 - Strongpoint history text shows only in the hover popup (not on the map cards).

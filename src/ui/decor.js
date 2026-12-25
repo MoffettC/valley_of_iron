@@ -113,9 +113,9 @@ const note = (x, y, cls, title, text) => `<div class="deco note ${cls}" style="l
 
 const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 29, 'Rice for 50,000')
   + flak(31.5, 3.5, '367th AA') + flak(84, 27) + flak(4, 63.5, 'Flak belt') + flak(86, 79)
-  + peak(95, 17.5, 'Hill 633') + peak(62, 61, 'Hill A1') + peak(75, 89, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
+  + peak(95, 17.5, 'Hill 633') + peak(66, 66.5, '464 · A1') + peak(74, 49.5, '468') + peak(60, 34, '490') + peak(75, 89, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
   + UNITS.map(u => unit(...u)).join('') + FRENCH.map(([x, y, name, size, arm]) => unit(x, y, name, size, arm, 'f')).join('')
-  + peak(72, 35.5, 'Hill 505') + peak(81, 48, 'Mont Chauve 486') + peak(79, 66, 'Mont Fictif')
+  + peak(74, 37.5, '505') + peak(80.5, 61, 'Mont Fictif') + peak(77, 69.5, 'Mont Chauve 486')
   + mark(50, 60, 'aid', 28, 28, PLUS, 'Aid post') + mark(33, 87, 'dump', 40, 24, CRATES, 'Ammunition')
   + mark(59, 75.5, 'tanks', 40, 24, CRATES, 'Quartermaster')
   + mark(86, 40.5, 'casemate', 36, 24, CAVE, 'Guns in casemates') + mark(94, 45, 'casemate', 36, 24, CAVE)

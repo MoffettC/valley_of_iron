@@ -436,3 +436,11 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 13:11 · about 4 min
 
 "lets implement 'Make defensive reads pay off later. In Yomi, blocking draws you a card. Here, Close up could draw one, so a cautious order builds toward something.'"
+
+## 2026-12-25 13:15 · about 8 min
+
+"here are some military maps for reference to update positioning, it also has samples of military designations we can use to update our map (keep our art style though) as well as sample regiments and units, please update map background accordingly"
+
+## 2026-12-25 13:16 · about 2 min
+
+"is there any other sirlin game concepts we should apply or improve upon in this game"
