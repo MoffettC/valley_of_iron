@@ -135,3 +135,9 @@ can you move card icons to one corner so illustration is more clear, also check 
 the last game log, seems like french run out of cards to play or ammo too soon, can make the late game quite stale, is there a way to fix this so the french player still has options to play while still keeping tension? 
 
 give end game summary of how many units were lost, what kinds, when strongpoints were taken (assign each turn a date) etc, also give an in game fictional history of the battle to include flavor text as if a historian was reading what happened in the game as a real campaign, you generate fictional plans, counter plans, mistakes, feints, etc"
+
+## 2026-12-25 01:24 · about 4 min
+
+"keep the flavor text of the strongpoints only in the hover over popup
+
+also see if you can generate a few card illustrations"
