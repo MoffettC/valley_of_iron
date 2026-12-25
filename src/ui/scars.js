@@ -1,4 +1,4 @@
-// The ground wears as the battle goes on: craters, burnt patches, broken wire, saps and wreckage,
+// The ground wears as the battle goes on: craters, burnt patches, broken wire, saps,
 // built from the action log, so a replay shows the map as it was then.
 const NS = 'http://www.w3.org/2000/svg';
 const rand = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -7,11 +7,9 @@ const SYMBOLS = {
   crater: '<ellipse rx="13" ry="9" fill="#14130d" opacity=".55"/><ellipse rx="13" ry="9" fill="none" stroke="#a8966a" stroke-width="2" stroke-dasharray="9 4" opacity=".6"/><ellipse cx="2" cy="1" rx="5" ry="3" fill="#000" opacity=".5"/>',
   fire: '<ellipse cy="7" rx="17" ry="8" fill="#120c07" opacity=".65"/><path d="M-8 7q-4-9 3-13q-1 6 3 6q-1-10 6-15q-2 8 3 11q4 5 0 11z" fill="#d5622a" opacity=".85"/><path d="M-3 7q-1-6 3-9q0 5 3 5q2 2 0 4z" fill="#f4bd4a"/>',
   smoke: '<g fill="#cfc8b4" opacity=".2"><circle cy="-6" r="7"/><circle cx="6" cy="-18" r="9"/><circle cx="1" cy="-33" r="12"/></g>',
-  trench: '<path d="M-22 4l8-6 7 6 8-6" fill="none" stroke="#191710" stroke-width="5" opacity=".7"/><path d="M11 2l5 5M15-6l6 2M4 10l8 2" stroke="#b59a68" stroke-width="2" opacity=".75"/>',
   wire: '<path d="M-18 3q4-9 8 0t8 0M4 6q4-9 8 0M-9-3v8M9-3v8" fill="none" stroke="#c9c2aa" stroke-width="1.3" opacity=".55"/>',
   sap: '<path d="M-24 8l10-7 6 6 10-9 6 6 12-8" fill="none" stroke="#a3452f" stroke-width="3" opacity=".8"/>',
-  // French works: fire trenches with sandbag lips, dugouts and gun pits round every strongpoint.
-  works: '<path d="M-30 6h10v-7h11v7h11v-7h11v7h11v-7h8" fill="none" stroke="#17150e" stroke-width="5"/><path d="M-30 2h8M-9-5h9M13-5h9" stroke="#b59a68" stroke-width="1.6"/>',
+  // French works: dugouts and gun pits round every strongpoint.
   dugout: '<path d="M-10 6v-7q10-9 20 0v7z" fill="#17150e" stroke="#b59a68" stroke-width="1.6"/><path d="M-3 6v-5h6v5" fill="#b59a68"/>',
   pit: '<circle r="9" fill="#17150e" stroke="#b59a68" stroke-width="2.4" stroke-dasharray="5 2.5"/><path d="M-2 2L11-9" stroke="#cfc4a0" stroke-width="2.2"/>',
   chute: '<path d="M-10 0q10-15 20 0q-5-3-10 0q-5-3-10 0zM-10 0L0 12 10 0M0 0v12" fill="#d8d3c2" fill-opacity=".3" stroke="#d8d3c2" stroke-width="1" opacity=".65"/>',
@@ -19,12 +17,44 @@ const SYMBOLS = {
   french: '<path d="M-2 12V-12h16v12H0V12z" fill="#4f7fb8" opacity=".85"/>',
 };
 
+// Where the French had their guns, mortars and headquarters (approximate, after the French order of battle).
+// [symbol, how many, bearing from the strongpoint on screen (0 is east, 90 south), label]
+const BATTERIES = {
+  claudine: [['pit', 4, 160, '155 mm'], ['pit', 3, 25, '105 mm'], ['pit', 3, 100, '120 mm mortars'], ['dugout', 2, -55, 'Command post'], ['dugout', 1, -110, 'Hospital']],
+  dominique: [['pit', 4, 140, '105 mm'], ['pit', 2, 210, '120 mm mortars']],
+  isabelle: [['pit', 4, 180, '105 mm'], ['pit', 4, 0, '105 mm']],
+  gabrielle: [['pit', 3, 150, '120 mm mortars']],
+  annemarie: [['pit', 2, 30, '120 mm mortars']],
+};
+// Each outer and middle position has its dugouts on the side away from the middle of the valley, facing the enemy.
+const FACING = { gabrielle: -35, annemarie: 215, beatrice: -35, huguette: 180, dominique: 0, eliane: 15, isabelle: 90 };
+
+function frenchWorks(boxes, use) {
+  const out = [];
+  const group = (point, kind, count, bearing, label) => {
+    const lane = boxes.get(point);
+    if (!lane) return;
+    const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2, a = bearing * Math.PI / 180;
+    const cos = Math.cos(a), sin = Math.sin(a), edge = Math.min(hw / Math.abs(cos || 1e-6), hh / Math.abs(sin || 1e-6));
+    const x = lane.offsetLeft + hw + cos * (edge + 48), y = lane.offsetTop + hh + sin * (edge + 48);
+    // Side by side across the line of the bearing.
+    for (let k = 0; k < count; k++) {
+      const step = (k - (count - 1) / 2) * 21;
+      out.push(use(kind, [x - sin * step + cos * (k % 2) * 9, y + cos * step + sin * (k % 2) * 9], 0.75));
+    }
+    if (label) out.push(`<text x="${x.toFixed(0)}" y="${(y + (Math.abs(sin) > 0.7 ? 25 : count * 11 + 12)).toFixed(0)}">${label}</text>`);
+  };
+  Object.entries(BATTERIES).forEach(([point, list]) => list.forEach(g => group(point, ...g)));
+  Object.entries(FACING).forEach(([point, bearing]) => group(point, 'dugout', 3, bearing));
+  return out.join('');
+}
+
 // Which marks one log entry leaves.
 function marksFor(e) {
   const d = e.data || {};
   if (!d.point) return d.fx === 'drop' ? [['chute', null]] : [];
   if (d.card === 'napalm') return [['fire', d.point], ['fire', d.point], ['smoke', d.point]];
-  if (d.fx === 'shell') return /wreck/.test(e.text) ? [['trench', d.point], ['crater', d.point], ['crater', d.point]] : [['crater', d.point], ['crater', d.point]];
+  if (d.fx === 'shell') return /wreck/.test(e.text) ? [['crater', d.point], ['crater', d.point], ['crater', d.point]] : [['crater', d.point], ['crater', d.point]];
   if (d.fx === 'assault') return d.n !== undefined ? [['wire', d.point]] : [];
   if (d.fx === 'capture') return [[d.side === 'V' ? 'flag' : 'french', d.point], ['fire', d.point], ['smoke', d.point], ['crater', d.point]];
   if (d.fx === 'dig') return /collapse|push|to|of/.test(e.text) ? [['sap', d.point]] : [];
@@ -32,7 +62,7 @@ function marksFor(e) {
   if ((d.fx === 'hit' || d.fx === 'fire') && /\(0\//.test(e.text)) return [['crater', d.point]];
   return [];
 }
-const LIMIT = { crater: 34, fire: 4, smoke: 3, trench: 5, wire: 5, sap: 5, flag: 1, french: 1, chute: 3 };
+const LIMIT = { crater: 34, fire: 4, smoke: 3, wire: 5, sap: 5, flag: 1, french: 1, chute: 3 };
 
 // All marks up to and including entry `upto`, capped per strongpoint so the map stays readable.
 function collect(entries, upto) {
@@ -71,8 +101,7 @@ function draw(map) {
   // The whole valley churns into mud as the weeks pass.
   const mud = Array.from({ length: Math.round(wear * 46) }, (_, i) => `<ellipse cx="${(rand(i + 900) * 100).toFixed(1)}%" cy="${(rand(i + 1900) * 100).toFixed(1)}%" rx="${30 + rand(i + 2900) * 90}" ry="${14 + rand(i + 3900) * 34}"/>`).join('');
   const use = (kind, [x, y], scale) => `<use href="#scar-${kind}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${scale.toFixed(2)})"/>`;
-  const works = [...boxes.keys()].flatMap((point, i) => ['works', 'works', 'works', 'works', 'dugout', 'dugout', 'pit']
-    .map((kind, k) => use(kind, where({ point, seed: 5000 + i * 37 + k * 11, kind }), 0.7 + rand(i * 9 + k) * 0.25))).join('');
+  const works = frenchWorks(boxes, use);
   sheet.innerHTML = `<defs>${Object.entries(SYMBOLS).map(([id, body]) => `<g id="scar-${id}">${body}</g>`).join('')}</defs><g class="mud">${mud}</g>`
     + `<g class="works">${works}</g><g class="marks">${marks.map(m => use(m.kind, where(m), (m.kind === 'flag' || m.kind === 'french' ? 0.75 : 0.55) + rand(m.seed + 2) * 0.3)).join('')}</g>`;
 }

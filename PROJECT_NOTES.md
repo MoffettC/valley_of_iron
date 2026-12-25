@@ -91,7 +91,7 @@ Isabelle cannot be marched into or out of, so once lost it stays lost (noted on 
   between them. Card animations checkbox in the playback banner (remembered). Still under reduced motion.
 - Battle wear (src/ui/scars.js): craters, fires, wrecked trenches, wire, saps, graves, flags, parachutes and mud,
   built from the action log, so replay shows the ground as it was. Hidden on narrow screens. Marks are per strongpoint, from
-  what happened there; faint French works ring every strongpoint from the start. No crosses.
+  what happened there; faint dugouts, gun pits, the command post and hospital stand in approximately historical places (`BATTERIES` in scars.js). No crosses and no drawn trench pieces (owner disliked them).
 - When cards face each other in the spotlight the French card is on the right.
 
 ## Arrival abilities
@@ -167,6 +167,12 @@ Computer vs computer, 600 games each (noise about 3 points), French win rate:
 - Computer approaches stay within about 4 points of balanced. Reading a habitual opponent gained it about 3 to 5 points in two
   of the tests and nothing in another.
 - Playstyle tests were last run before the counter-attack rework. Smoke and Assembly are not yet tested by a human.
+
+## Victory condition experiment (2026-12-25, not applied)
+
+- Lowering "Claudine + 4 others" to + 3 or + 2 barely matters (French 57% to 56.5%): Claudine is what binds.
+- "Claudine + 2, or any 7": French 49%, 23% of Viet Minh wins without Claudine. "Or any 6": French 31%, too strong.
+- Measured with the current computer, which still aims for Claudine first.
 
 ## To do
 See the list in CLAUDE.md.

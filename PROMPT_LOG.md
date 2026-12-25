@@ -380,3 +380,21 @@ lets continue iterating on the yomi gameplay before iterating"
 ## 2026-12-25 12:17 · done with the 12:08 batch
 
 "for the war record explain what each playstyle is, as well as show ones that havent been played in a list (so user knows what else there is)"
+
+## 2026-12-25 12:22 · about 12 min
+
+"what if explore loosening victory condition viet side, to allow for more variable strategies, for example lessening the required strongpoints, maybe claudine and 2 others?
+
+for yomi, lets do 1 main effort per turn. do you think this system is better than the counter system?"
+
+## 2026-12-25 12:25 · done with the 12:22 batch
+
+"lets remove the trench artifacts, they dont look good, unless u have a better suggestion"
+
+## 2026-12-25 12:27 · done with the 12:22 batch
+
+"can we improve the testing harness so testing cycle can be faster?"
+
+## 2026-12-25 12:28 · done with the 12:22 batch
+
+"still align the defensive dugouts and gun pits to historical locations approximately"
