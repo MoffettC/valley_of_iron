@@ -649,8 +649,9 @@ dialog.panelbox::backdrop{background:#000a}
 .spot-card.F.charging{animation:deal .3s both,lunge-left .7s .45s ease-in-out 2}
 @keyframes lunge-left{50%{transform:translateX(-12px) rotate(-3deg)}}
 svg.scars .marks{opacity:.62}
-svg.scars .works{opacity:.38}
+svg.scars .works{opacity:.5}
 .record td small,.record li small{display:block;opacity:.75;font-size:11px}
 .record h5{margin:8px 0 2px;font-size:13px}
 .record ul.styles{margin:0 0 8px;padding-left:18px}
 .record td:first-child{text-align:left}
+svg.scars .works text{fill:#d8cfae;font-size:10px;letter-spacing:.5px;text-anchor:middle;text-transform:uppercase}

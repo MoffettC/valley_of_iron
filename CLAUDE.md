@@ -45,6 +45,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Playback animations / battle wear | src/ui/fx.js, spotlight.js / scars.js |
 
 ## Checks before handing over
+- Balance: `node tools/balance.mjs` (all cores, about 1,000 games a second; `--variant name:key=value` or `name:win=expr` compares
+  rule changes on the same deals). It patches a temporary copy of logger.js and turn.js, and fails loudly if they change shape.
 - `node --check --input-type=module < file.js` on changed files.
 - Play a game on each side in a browser with no console errors.
 - Balance changes: run computer-vs-computer games through `playAI` (src/game/ai.js), 500+ per pairing.
