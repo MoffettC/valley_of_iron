@@ -47,7 +47,7 @@ export function matchupText(point, unit) {
     if (GUNS.includes(unit.id)) lines.push('Gun: cannot capture, and takes French fire last.');
     if (unit.id === 'howitzer') lines.push('Shells for 2 before each assault; adds no attack to the assault itself.');
     if (unit.id === 'bodoi' && point.sap >= RULES.sapClose) lines.push(`Modifier: +1 attack (saps at ${RULES.sapClose} or more).`);
-    if (point.sap >= RULES.sapClose) lines.push(`Modifier: whole assault +${point.sap >= point.maxSap ? 2 : 1} (saps ${point.sap}/${point.maxSap}).`);
+    if (point.sap >= RULES.sapClose) lines.push(`Modifier: whole assault +${point.sap >= point.maxSap ? 3 : 1} (saps ${point.sap}/${point.maxSap}).`);
     if (point.V.filter(canTake).length >= 3) lines.push('Bunched together: French fire does 1 more.');
     if (point.hp === 0) lines.push('Modifier: whole assault +1 (no trenches left).');
     if (unit.id === 'aa') lines.push('While on the board: Airlift gives 1 less Ammo and Napalm does 1 less damage.');

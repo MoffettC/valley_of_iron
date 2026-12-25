@@ -3,8 +3,9 @@ import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { BEATS } from '../data/doctrines.js';
 import { POINTS, RULES } from '../data/strongpoints.js';
-import { airdropSize, upkeep, frenchUnits, vietSupply, vietDraw } from '../game/state.js';
+import { frenchUnits, vietSupply, vietDraw } from '../game/state.js';
 import { entries } from '../game/logger.js';
+import { ammoForecast } from '../game/preview.js';
 import { hideTip, showTip, emphasize } from './tooltip.js';
 import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
@@ -13,6 +14,33 @@ import { badged, ICON } from './art.js';
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
 
+// Stock now, and what it should be next turn once losses, rations and the air drop are counted.
+function ammoItem(s) {
+  const box = el('span', 'ammo');
+  box.append(el('span', '', `Ammo ${s.ammo}/${RULES.ammoCap}${s.short ? ' · SHORT: -1 attack' : ''}`));
+  if (s.over || s.turn >= RULES.turns) return box;
+  const f = ammoForecast(s);
+  const next = el('b', f.short ? 'warning' : 'next', `Next turn: ${f.total}${f.monsoon !== f.total ? ` (${f.monsoon} if monsoon)` : ''}${f.short ? ' ⚠ short' : ''}`);
+  const detail = el('small', '', `${f.now} stock + ${f.drop} drop − ${f.rations} rations (${frenchUnits(s)} units, ${RULES.freeUnits} free)`);
+  box.title = 'Expected after this turn’s fighting, if the enemy adds nothing. Cards you play change it.';
+  box.append(next, detail);
+  return box;
+}
+
+const turns = () => [...new Set(entries.map(e => e.turn))];
+const firstOf = turn => entries.findIndex(e => e.turn === turn);
+const lastOf = turn => entries.findLastIndex(e => e.turn === turn);
+
+// Watch any turn again, from its first step to its last.
+function replayMenu(app) {
+  const menu = el('select', 'replay-menu');
+  menu.setAttribute('aria-label', 'Replay a turn');
+  menu.append(new Option('⟲ Replay a turn…', ''), ...turns().reverse().map(t => new Option(`Turn ${t}`, t)));
+  menu.value = app.replay === null ? '' : entries[app.replay].turn;
+  menu.onchange = () => (menu.value ? app.playTurn(firstOf(Number(menu.value)), lastOf(Number(menu.value))) : app.showEntry(null));
+  return menu;
+}
+
 function renderHud(app) {
   const s = app.state, me = s.me, next = s.turn + 1;
   const item = text => el('span', '', text);
@@ -20,7 +48,7 @@ function renderHud(app) {
   document.getElementById('hud').replaceChildren(
     el('h2', '', me === 'F' ? 'French' : 'Viet Minh'),
     item(`Turn ${Math.min(s.turn, RULES.turns)}/${RULES.turns}`),
-    item(me === 'F' ? `Ammo ${s.ammo}/${RULES.ammoCap} · next drop about +${airdropSize(s, next).total} · rations ${upkeep(s) ? `-${upkeep(s)}` : 'free'} (units ${frenchUnits(s)}, first ${RULES.freeUnits} free)${s.short ? ' · SHORT: -1 attack' : ''}` : `Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
+    me === 'F' ? ammoItem(s) : item(`Supply ${s.supply} (refills to ${vietSupply(next)} next turn)`),
     item(`Weather: ${s.weather}`),
     item(`Viet Minh hold ${taken} (need Claudine + ${RULES.othersWithClaudine})`),
     item(`Next draw: French 1, Viet Minh ${vietDraw(next)}`),
@@ -28,6 +56,7 @@ function renderHud(app) {
     ...s.points.filter(p => p.claim).map(p => el('b', 'warning',
       `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`)),
     button(app.replay === null ? 'End turn' : 'Back to live game', () => (app.replay === null ? app.endTurn() : app.showEntry(null))),
+    replayMenu(app),
     button('New game: French', () => app.newGame('F')),
     button('New game: Viet Minh', () => app.newGame('V')),
   );
@@ -80,13 +109,20 @@ function renderHand(app) {
 // The parts of one full turn, in the order this player sees them.
 function stages(me) {
   const names = { yours: 'Your cards', ffire: 'French fire', enemy: `${me === 'F' ? 'Viet Minh' : 'French'} cards`,
-    assault: 'Viet Minh assault', saps: 'Saps & advance', wrap: 'New turn & supply', setup: 'Setup' };
-  const order = me === 'F' ? ['yours', 'ffire', 'enemy', 'assault', 'saps', 'wrap'] : ['yours', 'assault', 'saps', 'wrap', 'enemy', 'ffire'];
+    assault: 'Viet Minh assault', saps: 'Saps & advance', start: 'New turn & supply', setup: 'Setup' };
+  const order = me === 'F' ? ['start', 'yours', 'ffire', 'enemy', 'assault', 'saps'] : ['start', 'enemy', 'ffire', 'yours', 'assault', 'saps'];
   return { names, order };
 }
 
 const PHASE_ICON = [[/captured|recaptured/, 'fall'], [/destroyed/, 'dead'], [/face-down/i, 'hid'], [/damage|block/, 'hurt'],
   [/sap|trench/i, 'dig'], [/attack|shell|fire/i, 'fight'], [/play/i, 'card']];
+
+function turnButton(app, turn, by, label) {
+  const to = turns()[turns().indexOf(turn) + by];
+  const b = button(label, () => app.playTurn(firstOf(to), lastOf(to)));
+  b.disabled = to === undefined;
+  return b;
+}
 
 // Pop-up for watching a turn or stepping back through old actions.
 function renderBanner(app) {
@@ -113,7 +149,9 @@ function renderBanner(app) {
     button('◀ Back', () => app.step(-1)),
     button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay))),
     button('Next ▶', () => app.step(1)),
-    button('Skip', () => app.showEntry(null)));
+    turnButton(app, e.turn, -1, '⏮ Previous turn'),
+    turnButton(app, e.turn, 1, 'Next turn ⏭'),
+    button('Close', () => app.showEntry(null)));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }
@@ -125,7 +163,12 @@ function renderLog(app) {
   const rows = [];
   let turn = 0, stage = '';
   for (const e of [...entries].reverse()) {
-    if (e.turn !== turn) { rows.push(el('h2', '', `Turn ${(turn = e.turn)}`)); stage = ''; }
+    if (e.turn !== turn) {
+      const head = el('h2', '', `Turn ${(turn = e.turn)}`), t = turn;
+      head.append(button('▶ Replay', () => app.playTurn(firstOf(t), lastOf(t))));
+      rows.push(head);
+      stage = '';
+    }
     if (e.stage !== stage) rows.push(el('div', 'phase', names[(stage = e.stage)] || e.phase));
     const row = el('div', 'row', `${app.replay === e.n ? '▶ ' : ''}#${e.n + 1} ${e.text}`);
     row.dataset.n = e.n;

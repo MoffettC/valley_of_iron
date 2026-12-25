@@ -40,3 +40,8 @@ export const TRENCH_BUFFS = [
   { need: 4, name: 'Fire steps', text: 'French fire back with 1 more' },
   { need: 5, name: 'Dugouts', text: 'French here heal 1 each turn' },
 ];
+// What the Viet Minh sap track gives their assaults. The full track is each strongpoint's own length.
+export const SAP_BUFFS = [
+  { need: p => RULES.sapClose, name: 'Close saps', text: 'assault +1, Bo Doi +1 more, Underground Mine usable' },
+  { need: p => p.maxSap, name: 'Saps at the wire', text: 'assault +2 more' },
+];

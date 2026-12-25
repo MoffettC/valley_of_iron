@@ -57,9 +57,9 @@ export const UNITS = {
 
 // One line per physical card, so two copies never read the same.
 export const QUOTES = {
-  legion: ["At Béatrice the 3rd Battalion lost its commander in the first hours.", "The 1st Battalion held on Claudine and fought to the last weeks."],
-  para: ["1 BEP dropped back into a valley it already knew was closing.", "2 BEP jumped in April, knowing there was little way out."],
-  tirail: ["Algerian riflemen held the northern hill of Gabrielle.", "Many had fought through Italy and France a decade before.", "Far from the Atlas, knee deep in monsoon mud."],
+  legion: ["The 1st Battalion held on Claudine and fought on into the last weeks.", "At Béatrice the 3rd Battalion lost its commander in the first hours."],
+  para: ["1 BEP was among the first to jump into the valley, in November 1953.", "2 BEP jumped in April, knowing there was little way out."],
+  tirail: ["Many had fought through Italy and France a decade before.", "Far from the Atlas, knee deep in monsoon mud.", "On Gabrielle, the northern hill, they held until the morning of 15 March."],
   chaffee: ["Flown in as parts and rebuilt beside the airstrip."],
   mortar: ["Heavy mortars answered within seconds when the tubes were still intact.", "Crews fired until the barrels blistered."],
   engineer: ["Every bunker was short of timber, so they improvised.", "Shovels by night, repairs by day."],
@@ -80,7 +80,7 @@ export const QUOTES = {
   feign: ["Fall back, then close the jaws."],
   scorched: ["Leave them nothing."],
   regional: ["Raised in the villages, many in number.", "They knew the paths the maps did not show.", "Rice in a cloth tube, rifle on the shoulder.", "Held the roads so the regulars could mass.", "Local men guiding strangers through their own hills.", "Straw sandals cut from old tyres.", "They dug when there was no one to fight.", "Watchers on the ridge, counting parachutes.", "From the north-west, fighting close to home.", "Fresh recruits filling the gaps after the first assaults."],
-  bodoi: ["Soldiers of the people’s army.", "Camouflage leaves changed to match each valley.", "Months of marching to reach the basin.", "They rehearsed the assault on models of the hills.", "A net helmet and seven days of rice.", "Told to strike steady and advance steadily.", "Night was their cover, the trench their road."],
+  bodoi: ["Soldiers of the people’s army.", "Camouflage leaves changed to match each valley.", "Months of marching to reach the basin.", "They rehearsed the assault on models of the hills.", "A net helmet and seven days of rice.", "Steady attack, steady advance: the order from January.", "Night was their cover, the trench their road."],
   sapper: ["Metre by metre, night after night.", "Head torches low, spoil carried out in baskets.", "A trench ring drawn tighter round the camp."],
   hmg: ["Carried up the ridge in pieces.", "Set low, it cut the approach to the drop zone."],
   howitzer: ["Hauled by hand up slopes no lorry could climb.", "Dug into the forward slopes, firing straight down."],

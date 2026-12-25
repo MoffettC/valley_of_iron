@@ -37,15 +37,21 @@ const app = {
 
   pause() { clearInterval(this.timer); this.timer = null; },
   // Steps through entries from n, then returns to the live board.
-  play(n) {
+  // With an end step given, it stops there so the result can be looked over.
+  play(n, end = null) {
     this.pause();
     this.replay = n;
     this.timer = setInterval(() => {
+      if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
       this.replay += 1;
       this.refresh();
     }, 1200);
     this.refresh();
+  },
+  playTurn(first, last) {
+    this.selected = null;
+    this.play(first, last);
   },
   step(by) {
     this.pause();

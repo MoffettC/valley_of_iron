@@ -3,7 +3,7 @@ import { CARDS } from '../data/cards.js';
 import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
-import { pointInfo, other } from './state.js';
+import { pointInfo, other, airdropSize, upkeep } from './state.js';
 import { RULES, TRENCH_BUFFS } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
@@ -117,6 +117,28 @@ export function lanePreview(state, pointId, cardIndex = null) {
   if (later.length) out.push(`<h5>${id ? '③' : '②'} Later</h5>${items(later, 'diff')}`);
   out.push(`<div class="foot">Assumes the enemy adds nothing.${unknown ? ' <b>A face-down enemy card here could change this.</b>' : ''}</div>`);
   return out.join('');
+}
+
+// The French stock expected at the start of next turn, if the enemy adds nothing.
+// Next turn's weather is not known yet, so the monsoon figure is given too.
+export function ammoForecast(state) {
+  const copy = structuredClone(state);
+  copy.points.forEach(p => {
+    p.V = p.V.filter(u => !u.hidden);
+    p.traps = p.traps.filter(t => CARDS[t].side === 'F');
+  });
+  dryRun(() => {
+    copy.points.forEach(p => mortar(copy, p));
+    copy.points.forEach(p => frenchAssault(copy, p));
+    copy.points.forEach(p => vietAssault(copy, p));
+    copy.points.forEach(p => advanceSaps(copy, p));
+  });
+  const clamp = n => Math.max(0, Math.min(RULES.ammoCap, n));
+  const rations = upkeep(copy);
+  const total = weather => clamp(clamp(copy.ammo + airdropSize(copy, state.turn + 1, weather).total) - rations);
+  const drop = airdropSize(copy, state.turn + 1).total;
+  return { now: copy.ammo, drop, rations, total: total('Clear'), monsoon: total('Monsoon'),
+    short: rations > clamp(copy.ammo + drop) };
 }
 
 // One line for the map: what the coming fight costs each side.

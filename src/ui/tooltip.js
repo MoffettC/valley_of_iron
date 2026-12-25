@@ -2,7 +2,7 @@ import { CARDS } from '../data/cards.js';
 import { matchupText, conditions } from '../game/matchup.js';
 import { BEATS, doctrine } from '../data/doctrines.js';
 import { FLAVOUR } from '../data/flavour.js';
-import { TRENCH_BUFFS } from '../data/strongpoints.js';
+import { TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { pointInfo } from '../game/state.js';
 
 // Makes the parts of a rule that matter stand out: its trigger and its numbers.
@@ -42,6 +42,19 @@ export function trenchText(p) {
     + `<li class="${p.hp > 0 ? '' : 'off'}">Foreign Legion takes 1 less damage (1 or more trenches)</li>`
     + `<li class="${p.hp === 0 ? '' : 'off'}">Viet Minh assault +1 (no trenches left)</li>`
     + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 7)</li></ul>`;
+}
+
+// What the sap track at one strongpoint is doing, and how to change it.
+export function sapText(p) {
+  const rows = SAP_BUFFS.map(b => (p.sap >= b.need(p)
+    ? `<li>✓ <b>${b.name}</b>: ${b.text}.</li>`
+    : `<li class="off">○ <b>${b.name}</b>: ${b.need(p) - p.sap} more to go (${b.text}).</li>`));
+  return `<h4>${pointInfo(p.id).name}: saps ${p.sap}/${p.maxSap}</h4>`
+    + (p.owner === 'V' ? '<div class="stop">Already taken: saps have no effect here.</div>' : `<ul>${rows.join('')}</ul>`)
+    + '<h5>Advance</h5><ul><li><b>+1</b> at the end of a turn with a Viet Minh unit here</li>'
+    + '<li><b>+2</b> with Sapper Tunnelers</li><li><b>Night Sapper Dig</b>: +2 at once (+3 in fog)</li></ul>'
+    + '<h5>Pushed back by</h5><ul><li>Paratroopers, Chaffee, Napalm: <b>−1</b></li><li>Bigeard, Sally Sortie: <b>−2</b></li>'
+    + '<li>Star Shells stop the digging for a turn</li><li>Division 308 Veterans prevent any push back</li></ul>';
 }
 
 export function showTip(text, event) {
