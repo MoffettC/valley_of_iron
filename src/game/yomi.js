@@ -2,7 +2,7 @@
 // Each order beats one of the other side's, loses to one and is even with the third. The stakes are not equal
 // and grow with the men on the ground, so the right choice depends on the board and on what the enemy tends to do.
 import { GUNS } from '../data/cards.js';
-import { pointInfo, isOpen } from './state.js';
+import { pointInfo, isOpen, draw } from './state.js';
 import { log } from './logger.js';
 
 export const ORDERS = {
@@ -29,8 +29,8 @@ export function effect(v, f, n, m) {
   const s = stakes(n, m);
   return {
     rush: { stand: `French fire +${s.killing}`, cover: `Assault +${s.charge}`, sortie: 'A straight fight' },
-    bombard: { stand: '1 damage to every French unit there', cover: 'French lose 1 Defences', sortie: '2 damage to every Viet unit there, saps −1' },
-    infiltrate: { stand: 'A straight fight', cover: '2 damage to every attacker', sortie: 'French trenches −1, saps +1, front unit takes 2' },
+    bombard: { stand: '1 damage to every French unit there', cover: 'French lose 1 Defences but draw a card', sortie: '2 damage to every Viet unit there, saps −1' },
+    infiltrate: { stand: 'A straight fight', cover: '2 damage to every attacker, and French draw a card', sortie: 'French trenches −1, saps +1, front unit takes 2' },
   }[v][f];
 }
 
@@ -74,7 +74,9 @@ function value(v, f, p) {
     bombard: { stand: 1.2 * m, cover: p.def ? 1 : 0, sortie: -(1.5 * n + 1) },
     infiltrate: { stand: 0, cover: -2 * n, sortie: 3 + (p.hp ? 1.5 : 0) },
   }[v][f];
-  return gain - 0.7 * ORDERS.V[v].cost + 0.7 * ORDERS.F[f].cost;
+  // A garrison that closes up and is not rushed also gets a card.
+  const card = f === 'cover' && v !== 'rush' ? 1.5 : 0;
+  return gain - card - 0.7 * ORDERS.V[v].cost + 0.7 * ORDERS.F[f].cost;
 }
 
 // The best mix against a thinking opponent, found by letting both sides answer each other many times.
@@ -147,6 +149,12 @@ export function reveal(state, p) {
   (state.orders ||= []).push({ turn: state.turn, point: p.id, v, f, win });
   log(state, 'Orders', `Orders revealed at ${pointInfo(p.id).name}: Viet Minh ${ORDERS.V[v].name}, French ${ORDERS.F[f].name}. ${win ? `${WHO[win]} read it right` : 'An even exchange'}.`,
     { point: p.id, fx: 'warn', orders: { v, f, win } });
+  // Keeping their heads down pays later: a garrison that is not rushed uses the pause.
+  if (f === 'cover' && v !== 'rush') {
+    const held = state.hands.F.length;
+    draw(state, 'F', 1);
+    if (state.hands.F.length > held) log(state, 'Orders', `The garrison at ${pointInfo(p.id).name} stayed under cover and used the lull: the French draw 1 card.`, { point: p.id, fx: 'drop' });
+  }
   return { v, f, win };
 }
 

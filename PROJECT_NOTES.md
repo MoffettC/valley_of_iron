@@ -111,9 +111,10 @@ pioneer needs French Defences.
   Strongpoints keep the same map fractions from 46% to 185%; keep new offsets in the map scaled by --k.
 - Orders (yomi), src/game/yomi.js and src/ui/orders.js: one main effort a turn, Viet Rush/Bombard/Infiltrate against French Stand to/Close up/Sortie.
   Switch in the New game menu (on by default, takes effect next game). Effects are in ordersFight() in combat.js; previews leave orders out.
+  Close up draws the French a card unless rushed (in reveal(), only when an assault arrives).
   Balance (2500 games a matchup): French 50.7% with orders, 48.7% without (`--variant orders:yomi=1`). Not yet played by a person.
 - Strongpoints are shifted west/east at the end of styles.css to match the real layout (Huguette, Claudine west; Dominique, Éliane east).
-- Open suggestions (not agreed): drop the counter system now that orders exist; give the even pairings a small future payoff; scouting.
+- Open suggestions (not agreed): drop the counter system now that orders exist; scouting.
 - Header buttons sit on their own row, left, grouped: turn (End turn, Undo), playback (Replay, Auto-skip), game (New game, Record, Log, Rules).
 - 📒 Record explains every play style and lists those not yet played or faced.
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
