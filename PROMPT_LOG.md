@@ -416,3 +416,7 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 12:41 · done with the 12:39 batch
 
 "on zoomed out view of map, the artifacts and strongpoints dont quite scale correctly or are positioned off, can you adjust"
+
+## 2026-12-25 12:50 · about 8 min
+
+"still check the position of the artifacts zoomed out vs normal, still seems off, same with isabelle strongpoint"

@@ -512,10 +512,9 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 
 /* Zoomed out to 50% or less: short strongpoint cards at a fixed, readable size. */
 @media(min-width:761px){
-  .mapwrap.compact{--mini:max(0.62, var(--card) * 2);--lane:calc(206px * var(--mini));--gap:calc(74px * var(--mini))}
+  .mapwrap.compact{--mini:max(0.62, var(--card) * 2)}
   .compact .viewport .lane>*{zoom:var(--mini)}
-  .compact .viewport .map{gap:calc(64px * var(--mini)) var(--gap)}
-  .compact .lane{padding:3px;gap:3px;font-size:13px}
+    .compact .lane{width:calc(206px * var(--mini));justify-self:center;padding:3px;gap:3px;font-size:13px}
   .compact .lane .slots{min-height:0;gap:2px}
   .compact .lane .slots:empty{display:none}
   .compact .lane .u{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;padding:2px 4px;margin:0;font-size:12px}
@@ -533,7 +532,7 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
   .compact .lane .dig{font-size:11px}
   .compact .hills text{font-size:11px}
 }
-@media(min-width:761px){.compact [data-point=annemarie]{margin-top:calc(90px * var(--mini))}.compact [data-point=beatrice]{margin-top:calc(70px * var(--mini))}.compact [data-point=isabelle]{margin-top:calc(80px * var(--mini))}}
+
 
 /* Specialist detachments */
 .side-menu{width:max-content;max-width:min(300px,86vw)}
@@ -658,3 +657,14 @@ svg.scars .works{opacity:.5}
 .record td:first-child{text-align:left}
 svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);letter-spacing:.5px;text-anchor:middle;text-transform:uppercase}
 .goal-line.alt{font-size:14px;opacity:.85}
+/* One ground plan at every zoom: the map, its margins and rows all scale together (--k is 1 at the default view), so
+   strongpoints stay where they are on the ground whether their cards are full or short. */
+@media(min-width:761px){
+  .viewport .map{--k:calc(var(--card) / .65);min-width:calc((100vw + 416px) * var(--k));gap:calc(97px * var(--k)) var(--gap);
+    padding:calc(110px * var(--k)) calc(208px * var(--k)) calc(268px * var(--k));align-items:center;
+    grid-template-rows:minmax(calc(900px * var(--k)),auto) minmax(calc(340px * var(--k)),auto) minmax(calc(600px * var(--k)),auto) minmax(calc(740px * var(--k)),auto)}
+  .replaying .viewport .map{padding-bottom:max(420px,calc(268px * var(--k)))}
+  .viewport [data-point=annemarie]{margin-top:calc(230px * var(--k))}
+  .viewport [data-point=beatrice]{margin-top:calc(180px * var(--k))}
+  .viewport [data-point=isabelle]{margin-top:calc(240px * var(--k))}
+}

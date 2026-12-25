@@ -107,6 +107,8 @@ pioneer needs French Defences.
 - Ammo in the top bar shows the expected total next turn. Sap and trench effects show on each strongpoint (hover for detail).
 - Turn replay: a stage tracker (your cards, French fire, enemy cards, assault, saps, new turn) highlights the current step.
 - The page does not scroll on desktop: only the map moves. Log and rules open from 📜 Log and ❓ Rules.
+- Desktop map: one ground plan at every zoom (width, margins and row heights all scale with --k at the end of styles.css).
+  Strongpoints keep the same map fractions from 46% to 185%; keep new offsets in the map scaled by --k.
 - Header buttons sit on their own row, left, grouped: turn (End turn, Undo), playback (Replay, Auto-skip), game (New game, Record, Log, Rules).
 - 📒 Record explains every play style and lists those not yet played or faced.
 - Action log and saved .txt logs: newest first by turn, stage and step. The .json log stays oldest first.
