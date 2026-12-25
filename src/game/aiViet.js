@@ -38,6 +38,8 @@ export function vietScore(state, id, p, plan) {
   }
   const target = (plan.targets.includes(p.id) ? 3 : 0) + (p.id === 'claudine' ? 6 : 0);
   const masked = p.F.some(u => u.hidden) || p.traps.some(t => CARDS[t].side === 'F');
+  // Behind the line only the guns reach: worth it when there are men there to hit.
+  if (c.type === 'unit' && !isOpen(state, p.id)) return [p.F.length && !p.V.length ? 2 + p.F.length + (p.id === 'claudine' ? 2 : 0) : 0, 'shelling the rear'];
   if (c.type === 'unit') {
     if (c.hidden) return plan.name === 'deceive' && p.V.length ? [7 + target, 'bluff'] : [1 + target, 'bluff'];
     let score = 2 + c.atk + target - p.V.length * 1.5 - (masked && c.cost > 1 ? 2 : 0);

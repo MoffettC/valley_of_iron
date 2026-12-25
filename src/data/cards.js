@@ -13,8 +13,8 @@ hollow|Hollow Bunker|C|1|0|3|1|Face-down. The next assault here hits nothing.
 wire|Wire and Mines|A|1|0|0|3|+3 Defences at one strongpoint (maximum 4).
 triage|Triage|A|1|0|0|3|Restore 3 HP to every French unit here.
 airdrop|Airlift Supply Drop|A|0|0|0|2|+3 Ammo and heal units here by 2.
-counterbty|155mm Counter-Battery|A|2|0|0|2|3 damage to the strongest Viet Minh unit here.
-napalm|Napalm Strike|A|3|0|0|1|2 damage to every Viet Minh unit here and saps back 1.
+counterbty|155mm Counter-Battery|A|1|0|0|3|3 damage to the strongest Viet Minh unit here. Any strongpoint.
+napalm|Napalm Strike|A|3|0|0|1|2 damage to every Viet Minh unit here and saps back 1. Any strongpoint.
 sally|Sally Sortie|A|2|0|0|1|French units here strike now and push saps back 2.
 flare|Star Shells|A|1|0|0|1|Reveals hidden units here, stops saps this turn, draw 1.
 searchlight|Searchlight Sweep|A|1|0|0|1|Reveals every hidden Viet Minh unit, draw 1.
@@ -26,7 +26,7 @@ scorched|Scorched Earth|A|1|0|0|1|From turn 5: give up a point with 1 trench or 
 volunteers|Volunteer Jumpers|U|0|1|3|3|Costs no Ammo. Untried men who parachuted in to share the siege.
 patrol|Night Patrol|A|0|0|0|2|Saps here are pushed back 1.
 salvage|Salvage Party|A|1|0|0|2|+1 Defences here, draw 1.
-strafe|Fighter-Bomber Strafe|A|1|0|0|2|1 damage to every Viet Minh unit here. Grounded by the monsoon.
+strafe|Fighter-Bomber Strafe|A|1|0|0|2|1 damage to every Viet Minh unit here. Grounded by the monsoon. Any strongpoint.
 bty105|105mm Battery|U|2|1|4|2|End of your turn: 2 damage to the front Viet Minh unit here. Cannot capture.
 quad50|Quad .50s|U|2|1|4|2|When 2 or more infantry assault here: 3 damage to the front attackers first.
 spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.`,
@@ -34,7 +34,7 @@ spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hi
 bodoi|Bo Doi Infantry|U|2|5|6|7|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
-howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture.
+howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture. Any strongpoint (1 damage behind the line).
 rr|Recoilless Rifle|U|2|3|3|1|Its attack also wrecks 1 extra Defence.
 pioneer|Shock Pioneers|U|3|2|3|1|Arrives: destroys all Defences here.
 d308|Division 308 Veterans|U|4|4|5|1|French cannot push saps back here.
@@ -46,15 +46,15 @@ aa|37mm Flak|U|2|1|4|1|While on the board: Airlift gives 1 less Ammo and Napalm 
 observers|Forward Observers|U|2|1|2|1|Arrives: clears French face-down traps here and does 1 damage to every French unit here.
 tunnel|False Sapper Tunnel|C|1|1|2|1|Face-down. A French sortie here collapses: 2 damage to every French unit.
 feint|Feint Attack at Dawn|T|1|0|0|1|Face-down. When the French next play a card here, the Viet Minh units slip to another open strongpoint.
-barrage|Artillery Barrage|A|2|0|0|3|2 damage: Defences first, then the front unit. Cannot capture.
-katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here.
+barrage|Artillery Barrage|A|2|0|0|3|2 damage: Defences first, then the front unit. Cannot capture. Any strongpoint.
+katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Any strongpoint.
 nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
 wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.
 porters|Cycle Porters|A|0|0|0|2|+2 supply, draw 1.
 mine|Underground Mine|A|4|0|0|1|Saps 3+: 5 damage to French units, trenches lose 1.
 leaflet|Leaflet Drop|A|2|0|0|1|Wounded units or no Defences here: French discard a card.
-gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture.
-vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence.
+gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture. Any strongpoint (1 damage behind the line).
+vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Any strongpoint.
 sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.`,
 };
 
@@ -70,12 +70,14 @@ for (const [side, rows] of Object.entries(TABLE)) {
   }
 }
 
+// Aircraft and artillery reach any strongpoint, whoever holds it and however far behind the line.
+export const RANGED = ['counterbty', 'napalm', 'strafe', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
 // Support weapons: they stand back, add nothing to an assault and cannot hold ground.
 export const GUNS = ['howitzer', 'quak', 'bty105', 'gun75', 'sniper'];
 // A detachment swaps a few generic cards for specialist ones; the deck stays the same size.
 export const DETACHMENTS = {
   F: { id: 'gunners', name: 'Gunners', note: '105mm Battery, Quad .50s, Spotter Planes',
-    add: { bty105: 2, quad50: 2, spotter: 2 }, drop: { volunteers: 2, wire: 1, triage: 1, patrol: 1, salvage: 1 },
+    add: { bty105: 2, quad50: 2, spotter: 2 }, drop: { volunteers: 3, triage: 1, patrol: 1, salvage: 1 },
     resupply: { add: { bty105: 1, quad50: 1, spotter: 1 }, drop: { volunteers: 2, patrol: 1 } } },
   V: { id: 'heavy', name: 'Heavy weapons', note: '75mm Mountain Gun, 120mm Mortar Salvo, Sniper Team',
     add: { gun75: 2, vmortar: 2, sniper: 2 }, drop: { regional: 2, barrage: 1, feint: 1, quak: 1, straw: 1 } },

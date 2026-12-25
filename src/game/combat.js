@@ -86,17 +86,19 @@ export function spotted(state, phase, p) {
 
 // Direct fire from a gun or a marksman before the infantry go in.
 function support(state, phase, p) {
+  // Guns firing on a position that is not yet open are at long range and do 1 damage.
+  const far = !isOpen(state, p.id);
   for (const u of ready(state, p.V)) {
-    if (u.id === 'howitzer') barrage(state, phase, p);
-    if (u.id === 'gun75' && p.F.length && !spotted(state, phase, p) && !dummyDraws(state, phase, p)) hit(state, phase, p, p.F.slice(0, 1), 2, 'Mountain gun');
+    if (u.id === 'howitzer') barrage(state, phase, p, far);
+    if (u.id === 'gun75' && p.F.length && !spotted(state, phase, p) && !dummyDraws(state, phase, p)) hit(state, phase, p, p.F.slice(0, 1), far ? 1 : 2, 'Mountain gun');
     if (u.id === 'sniper' && p.F.length) hit(state, phase, p, [[...p.F].sort((a, b) => a.hp - b.hp)[0]], 1, 'Sniper fire');
   }
 }
 
-export function barrage(state, phase, p) {
+export function barrage(state, phase, p, far) {
   if (spotted(state, phase, p)) return;
   if (dummyDraws(state, phase, p)) return;
-  const left = absorb(state, phase, p, holds(state, 'beatrice') ? 1 : 2);
+  const left = absorb(state, phase, p, far || holds(state, 'beatrice') ? 1 : 2);
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
 
@@ -279,6 +281,7 @@ export function frenchAssault(state, p) {
 }
 
 export function advanceSaps(state, p) {
-  if (p.owner !== 'F' || !p.V.length || p.sapStopped === state.turn) return;
+  // Guns can fire on a position that is not yet open, but no one can dig towards it.
+  if (p.owner !== 'F' || !p.V.length || p.sapStopped === state.turn || !isOpen(state, p.id)) return;
   pushSaps(state, p, -Math.max(...p.V.map(u => CARDS[u.id].sap)));
 }

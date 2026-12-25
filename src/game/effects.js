@@ -1,5 +1,5 @@
 // What every card does when it is played.
-import { CARDS } from '../data/cards.js';
+import { CARDS, RANGED } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { BEATS, COUNTERS, doctrine } from '../data/doctrines.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo } from './state.js';
@@ -21,14 +21,15 @@ export function blocked(state, id, p) {
   const c = CARDS[id];
   const supply = c.side === 'F' ? state.ammo : state.supply;
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
-  if (c.side === 'V' && c.type === 'unit' && pointInfo(p.id).after.length) return 'New units gather on the outer line first, then march inward.';
-  if (c.side === 'V' && p.owner === 'F' && !isOpen(state, p.id)) {
+  const ranged = RANGED.includes(id);
+  if (c.side === 'V' && !ranged && c.type === 'unit' && pointInfo(p.id).after.length) return 'New units gather on the outer line first, then march inward.';
+  if (c.side === 'V' && !ranged && p.owner === 'F' && !isOpen(state, p.id)) {
     const { from } = gate(state.points, p.id, state.turn);
     return from ? `The Viet Minh are consolidating: this opens on turn ${from}.` : 'Take a neighbouring strongpoint first.';
   }
   if (weatherBlock(state, id)) return weatherBlock(state, id);
   if (c.type === 'unit') return p[c.side].length >= 3 ? 'That side of the strongpoint is full.' : '';
-  if (c.side === 'F' && p.owner !== 'F') return 'You do not hold that strongpoint.';
+  if (c.side === 'F' && !ranged && p.owner !== 'F') return 'You do not hold that strongpoint.';
   if (['counterbty', 'napalm', 'strafe'].includes(id) && !p.V.length) return 'No Viet Minh unit there.';
   if (id === 'spotter' && p.spotter) return 'Spotter Planes are already watching that strongpoint.';
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
