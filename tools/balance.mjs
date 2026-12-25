@@ -3,6 +3,7 @@
 //   node tools/balance.mjs --games 200                       a quick look (noise about 4 points)
 //   node tools/balance.mjs --variant two:othersWithClaudine=2 --variant "any6:win=claud||n>=6"
 // A variant changes numbers in RULES, or the Viet Minh win test (claud: Claudine held, n: strongpoints held).
+//   node tools/balance.mjs --variant orders:yomi=1           with the Orders (yomi) switch on
 //   node tools/balance.mjs --styles                          how good and bad ways of playing fare, and card coverage
 // Both sides are the computer: it does not look ahead or bluff the way a person can, so treat results as a guide.
 // Game i is dealt from the same random seed in every variant, so differences come from the rules.
@@ -40,7 +41,7 @@ function fastCopy() {
   patch('game/logger.js', /hands: structuredClone\(state\.hands\),/, '');
   patch('game/logger.js', /export async function save\(state\) \{/, '$& return;');
   patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\n$&");
-  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + (!o.noCounters && countering(state, id, point) ? 3 : 0) + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0);');
+  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + massing + (!o.noCounters && countering(state, id, point) ? 3 : 0) + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0);');
   patch('game/ai.js', /played < 8;/, 'played < (opt(side).cards || 8);');
   patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
   patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
@@ -78,7 +79,7 @@ async function work({ dir }) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
       resetLog();
-      const s = newState('F', { F, V });
+      const s = newState('F', { F, V }, !!job.variant.yomi);
       openGame(s);
       for (let k = 0; !s.over && k < 40; k++) { playAI(s, 'F'); await endTurn(s); }
       const taken = s.points.filter(p => p.owner === 'V').map(p => p.id);
@@ -87,6 +88,7 @@ async function work({ dir }) {
         const d = e.data || {};
         const key = d.card ? `card ${d.card}` : d.gamble ? `gamble ${d.gamble}` : d.move ? `march ${d.move}` : null;
         if (key) sum.used[key] = (sum.used[key] || 0) + 1;
+        if (d.orders) for (const k of [`order V ${d.orders.v}`, `order F ${d.orders.f}`, `read ${d.orders.win || 'even'}`]) sum.used[k] = (sum.used[k] || 0) + 1;
       }
       sum.games++; sum.turns += turns; sum.french += french; sum.lost += taken.length;
       sum.claudine += taken.includes('claudine');
@@ -110,6 +112,7 @@ async function main() {
     for (const part of body.split(',').filter(Boolean)) {
       const [key, value] = part.split(/=(.*)/s);
       if (key === 'win') variant.win = value;
+      else if (key === 'yomi') variant.yomi = +value;
       else variant.rules[key] = +value;
     }
     return variant;
@@ -170,6 +173,10 @@ async function main() {
     return [v.name, { 'French %': +pc(t.french, t.games), 'turns': +(t.turns / t.games).toFixed(2), 'lost': +(t.lost / t.games).toFixed(2),
       'Claudine falls %': +pc(t.claudine, t.games), 'VM wins by T7 %': +pc(t.early, wins), 'no-Claudine wins %': +pc(t.sets.filter(s => !s.includes('claudine')).length, wins), 'winning mixes': Object.keys(count).length, 'top 5 mixes %': +pc(top, wins) }];
   })));
+  for (const v of variants.filter(v => v.yomi)) {
+    const t = total(done.filter(d => d.job.variant.name === v.name));
+    console.log(`${v.name}, orders a game:`, Object.fromEntries(Object.entries(t.used).filter(([k]) => /^(order|read) /.test(k)).map(([k, n]) => [k, +(n / t.games).toFixed(2)])));
+  }
   console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }
 

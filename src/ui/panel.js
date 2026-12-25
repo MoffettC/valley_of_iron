@@ -12,6 +12,7 @@ import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
+import { ordersBar } from './orders.js';
 import { showRecord } from './record.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -130,7 +131,12 @@ function renderHud(app) {
       label.append(text);
       return label;
     });
-    menu.append(el('small', '', 'Detachments (one a side, or none)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
+    const yomi = el('label', 'detach'), tick = Object.assign(el('input', ''), { type: 'checkbox', id: 'yomi', checked: app.yomi });
+    tick.onchange = () => app.setYomi(tick.checked);
+    const words = el('span', '', 'Orders (yomi)');
+    words.append(el('small', '', 'A secret order for each side at the main effort, once a turn.'));
+    yomi.append(tick, words);
+    menu.append(yomi, el('small', '', 'Detachments (one a side, or none)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }
@@ -144,9 +150,10 @@ function renderHud(app) {
   const alerts = el('div', 'alerts');
   alerts.append(...claims);
 
+  const orders = ordersBar(app);
   document.getElementById('hud').replaceChildren(
     block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
-    supply, goal, sky, actions, ...(claims.length ? [alerts] : []), sizeToggle(),
+    supply, goal, sky, actions, ...(orders ? [orders] : []), ...(claims.length ? [alerts] : []), sizeToggle(),
   );
   const card = app.selected === null ? null : CARDS[s.hands[me][app.selected]];
   const notice = app.notice;

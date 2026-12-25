@@ -8,6 +8,7 @@ import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
 import { adapt } from './adapt.js';
+import { aiOrder } from './yomi.js';
 
 const SIDES = {
   F: { label: 'French', pool: 'ammo', plan: frenchPlan, score: frenchScore },
@@ -20,6 +21,9 @@ export function playAI(state, side) {
   state.aiPlan = plan.name;
   log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
   const report = state.aiReport = { side: ai.label, plan: plan.name, why: plan.why, plays: [], held: 0 };
+  // With orders in play the French keep 1 Ammo back to stand to with. (The computer only gives both sides orders in test runs.)
+  const reserve = state.yomi && side === 'F' ? 1 : 0;
+  if (side === 'F' && state.me === 'F') aiOrder(state, 'F');
   // The Viet Minh march first, so the outer line is clear for new arrivals.
   if (side === 'V') aiMarch(state, side, plan);
   // The French strike back first, while the Ammo is there.
@@ -27,10 +31,11 @@ export function playAI(state, side) {
   for (let played = 0; played < 8; played++) {
     let best = null;
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
-      if (blocked(state, id, point)) return;
+      if (blocked(state, id, point) || (reserve && state.me !== 'F' && costOf(id, point) > state.ammo - reserve)) return;
       const [raw, why] = ai.score(state, id, point, plan);
       const score = adapt(state, side, id, point, raw);
-      const total = score + (countering(state, id, point) ? 3 : 0) + Math.random();
+      const massing = side === 'V' && state.effort?.point === point.id && CARDS[id].type === 'unit' ? 3 : 0;
+      const total = score + massing + (countering(state, id, point) ? 3 : 0) + Math.random();
       if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
     }));
     if (!best) break;

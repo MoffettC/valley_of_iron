@@ -29,9 +29,9 @@ export function take(state, side, index) {
   return state.names[side].splice(index, 1)[0];
 }
 
-export function newState(me = 'F', detach = {}) {
+export function newState(me = 'F', detach = {}, yomi = false) {
   const state = {
-    me, detach: { F: detachment('F', detach.F)?.id || '', V: detachment('V', detach.V)?.id || '' }, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
+    yomi, effort: null, orders: [], me, detach: { F: detachment('F', detach.F)?.id || '', V: detachment('V', detach.V)?.id || '' }, weather: 'Clear', countered: {}, played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
     decks: { F: buildDeck(deckFor('F', detach.F)), V: buildDeck(deckFor('V', detach.V)) },
     hands: { F: [], V: [] }, names: { F: [], V: [] }, drawn: {},
     points: POINTS.map(p => ({

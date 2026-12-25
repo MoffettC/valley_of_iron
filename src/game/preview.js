@@ -19,6 +19,8 @@ function visibleCopy(state, pointId) {
   p.traps = p.traps.filter(t => CARDS[t].side !== foe);
   // Dice are not rolled in a preview, and the enemy's orders stay secret.
   copy.points.forEach(x => { x.night = undefined; if (foe === 'F' && x.held === copy.turn) x.held = undefined; });
+  // Orders are secret until the assault goes in, so no preview counts them.
+  copy.effort = null;
   return { copy, p, unknown };
 }
 

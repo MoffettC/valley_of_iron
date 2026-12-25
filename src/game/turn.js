@@ -5,6 +5,7 @@ import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
 import { log, save, setStage } from './logger.js';
+import { declareEffort, closeOrders } from './yomi.js';
 
 const LABEL = { F: 'French', V: 'Viet Minh' };
 
@@ -74,7 +75,8 @@ function frenchPhase(state) {
 function vietPhase(state) {
   setStage('assault');
   firstContact(state);
-  state.points.forEach(p => vietAssault(state, p));
+  state.points.forEach(p => vietAssault(state, p, true));
+  closeOrders(state);
   setStage('saps');
   state.points.forEach(p => advanceSaps(state, p));
   firstContact(state);
@@ -106,6 +108,7 @@ function vietPhase(state) {
     log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
   });
   log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French hand ${state.hands.F.length}. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
+  if (state.me === 'F') declareEffort(state);
 }
 
 function enemyOpening(state) {
@@ -117,6 +120,7 @@ function enemyOpening(state) {
 // Run once when a game starts: the French AI deploys before a Viet Minh player moves.
 export function openGame(state) {
   if (state.me === 'V') enemyOpening(state);
+  else declareEffort(state);
 }
 
 // What each side left unspent and where the men stood, for the historian at the end.

@@ -3,6 +3,7 @@ import { CARDS, GUNS } from '../data/cards.js';
 import { RULES, POINTS, GAMBLE, SMOKE, SMOKE_RUSH } from '../data/strongpoints.js';
 import { pointInfo, holds, take, addAmmo, isOpen, serve } from './state.js';
 import { log } from './logger.js';
+import { reveal, stakes } from './yomi.js';
 
 const name = p => pointInfo(p.id).name;
 // Wounded men hit less hard in an assault: attack falls with the share of health lost, never below 1.
@@ -174,7 +175,7 @@ const sapBonus = (p, units) => units.reduce((n, u) => n + strike(u) + (u.id === 
   + (units.some(u => u.atk > 0) ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
 
 // Defensive fire. It lands before the assault, so attackers it kills never strike.
-function volley(state, p, attackers, aim, night) {
+function volley(state, p, attackers, aim, night, extra = 0) {
   const held = p.held?.turn === state.turn ? p.held : null;
   if (held && !held.good) return { reply: 0, fire: [] };
   let reply = frenchFire(state, p.F);
@@ -182,6 +183,7 @@ function volley(state, p, attackers, aim, night) {
   if (!reply) return { reply, fire };
   const add = (n, why) => { reply += n; fire.push(`${why} ${n > 0 ? '+' : '−'}${Math.abs(n)}`); };
   if (p.hp >= 3) add(1, 'fire steps');
+  if (extra) add(extra, 'standing to');
   if (p.id === 'claudine' && holds(state, 'eliane')) add(1, 'Éliane heights');
   if (ready(state, p.F).some(u => u.id === 'bigeard')) add(1, 'Bigeard directs it');
   if (attackers.length >= 3 && !p.wide) add(1, 'attackers bunched');
@@ -216,7 +218,34 @@ export function chooseAim(state, p) {
   return p.hp >= 2 && attack >= 2 && (p.hp >= 4 || p.F[0].hp > 4) ? 'trenches' : 'units';
 }
 
-export function vietAssault(state, p) {
+// What the two orders do before the fighting starts, and what they add to each side's blow.
+function ordersFight(state, p, attackers) {
+  const seen = reveal(state, p);
+  const none = { fire: 0, charge: 0 };
+  if (!seen) return none;
+  const { v, f } = seen, phase = 'Orders', s = stakes(attackers.length, p.F.length);
+  if (v === 'rush' && f === 'stand') return { ...none, fire: s.killing };
+  if (v === 'rush' && f === 'cover') return { ...none, charge: s.charge };
+  if (v === 'bombard' && f === 'stand') sweep(state, p, 'F', 1, 'Bombardment', phase);
+  if (v === 'bombard' && f === 'cover' && p.def) {
+    p.def -= 1;
+    log(state, phase, `The bombardment wrecks 1 Defence at ${name(p)} (${p.def} left).`, { point: p.id, fx: 'shell' });
+  }
+  if (v === 'bombard' && f === 'sortie') {
+    sweep(state, p, 'V', 2, 'The sortie', phase, { french: true });
+    pushSaps(state, p, 1);
+  }
+  if (v === 'infiltrate' && f === 'cover') attackers.forEach(u => hit(state, phase, p, [u], 2, 'The wire', { french: true }));
+  if (v === 'infiltrate' && f === 'sortie') {
+    if (p.hp) p.hp -= 1;
+    log(state, phase, `Infiltrators get behind the sortie at ${name(p)}: trenches ${p.hp}/${p.maxHp}.`, { point: p.id, fx: 'shell' });
+    pushSaps(state, p, -1);
+    hit(state, phase, p, p.F.slice(0, 1), 2, 'Infiltrators');
+  }
+  return none;
+}
+
+export function vietAssault(state, p, orders = false) {
   if (p.owner === 'V') return;
   if (p.F.length || !p.V.some(canTake)) p.claim = null;
   if (!p.V.length) return;
@@ -241,10 +270,12 @@ export function vietAssault(state, p) {
     if (!attackers.length) return;
   }
 
+  const extra = orders ? ordersFight(state, p, attackers) : { fire: 0, charge: 0 };
+  attackers = attackers.filter(u => p.V.includes(u));
   const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';
   const night = p.night !== state.turn ? '' : Math.random() < GAMBLE.night.surprise ? 'surprise' : 'flares';
   if (night) log(state, phase, night === 'surprise' ? `Night assault at ${name(p)}: the garrison is caught unready.` : `Night assault at ${name(p)}: flares go up and the French are waiting.`, { point: p.id, fx: 'warn' });
-  const { reply, fire } = volley(state, p, attackers, aim, night);
+  const { reply, fire } = volley(state, p, attackers, aim, night, extra.fire);
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} go for the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)}.`,
     { point: p.id, fx: 'assault', by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V', aim });
   if (p.held?.turn === state.turn && !p.held.good) log(state, 'French fire', `The French at ${name(p)} hold their fire too long: they are overrun before they can shoot.`, { point: p.id, fx: 'warn' });
@@ -258,7 +289,7 @@ export function vietAssault(state, p) {
     p.V = p.V.filter(u => u.id !== 'paper');
     return;
   }
-  let attack = sapBonus(p, attackers) + (night === 'surprise' ? GAMBLE.night.bonus : 0) + (p.smoke === state.turn ? SMOKE_RUSH : 0);
+  let attack = sapBonus(p, attackers) + (night === 'surprise' ? GAMBLE.night.bonus : 0) + (p.smoke === state.turn ? SMOKE_RUSH : 0) + extra.charge;
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} strike ${name(p)} with ${attack} damage.`,
     { point: p.id, fx: 'assault', n: attack, by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V' });
 

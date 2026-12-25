@@ -420,3 +420,15 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 12:50 · about 8 min
 
 "still check the position of the artifacts zoomed out vs normal, still seems off, same with isabelle strongpoint"
+
+## 2026-12-25 12:52 · about 14 min
+
+"for yomi lets do you recommended path with on/off switch"
+
+## 2026-12-25 13:04 · about 6 min
+
+"the strongpoints seem to be very vertical aligned on the map, is that how it was historically? do some of them need to go more west/east?"
+
+## 2026-12-25 13:05 · about 3 min
+
+"can you read the archived articles here: https://www.sirlin.net/article-archive some are relevant for this type of game"

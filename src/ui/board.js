@@ -3,7 +3,7 @@ import { CARDS, GUNS } from '../data/cards.js';
 import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS, SMOKE, SMOKE_RUSH, PACKED } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
-import { gate } from '../game/state.js';
+import { gate, isOpen } from '../game/state.js';
 import { blocked, countering } from '../game/effects.js';
 import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
 import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
@@ -122,6 +122,9 @@ function lane(app, p, points) {
   node.html = `
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
+      ${app.replay === null && app.state.effort?.point === p.id ? '<div class="effort-mark">⚑ Main effort: orders will be shown here</div>' : ''}
+      ${me === 'V' && app.state.yomi && live && !app.state.over && held && isOpen(app.state, p.id) && app.state.effort?.point !== p.id
+        ? '<button class="dig" data-effort>⚑ Make this the main effort</button>' : ''}
       ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
       <div class="trench" data-sap>
         <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap} · ⓘ</small>
@@ -163,6 +166,7 @@ function lane(app, p, points) {
   node.onclick = e => {
     const aim = e.target.closest('[data-aim]');
     if (aim) return app.aim(p.id, aim.dataset.aim);
+    if (e.target.closest('[data-effort]')) return app.effort(p.id);
     if (e.target.closest('[data-dig]')) return app.dig(p.id);
     if (e.target.closest('[data-counter]')) return app.counter(p.id);
     if (e.target.closest('[data-extend]')) return app.sapOrder(p.id);

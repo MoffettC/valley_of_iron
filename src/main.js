@@ -2,6 +2,7 @@ import { askGamble } from './ui/gamblebox.js';
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
+import { order, nameEffort } from './game/yomi.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
@@ -19,8 +20,12 @@ function pickedBefore(side) {
   try { const v = localStorage.getItem(`detach-${side}`); return v === '1' ? DETACHMENTS[side][0].id : detachment(side, v)?.id || ''; } catch { return ''; }
 }
 
+// Orders (yomi) are on unless switched off.
+function yomiBefore() { try { return localStorage.getItem('yomi') !== '0'; } catch { return true; } }
+
 const app = {
   state: null,
+  yomi: yomiBefore(),
   // Which forces take a specialist detachment in the next game.
   detach: { F: pickedBefore('F'), V: pickedBefore('V') },
   selected: null,
@@ -38,6 +43,21 @@ const app = {
   setDetach(side, on) {
     this.detach[side] = on;
     try { localStorage.setItem(`detach-${side}`, on || '0'); } catch { /* not kept */ }
+    this.refresh();
+  },
+  // Takes effect from the next new game.
+  setYomi(on) {
+    this.yomi = on;
+    try { localStorage.setItem('yomi', on ? '1' : '0'); } catch { /* not kept */ }
+    this.refresh();
+  },
+  order(key) {
+    if (this.replay !== null) return;
+    this.act(() => { setStage('yours'); return order(this.state, this.state.me, key); });
+    this.refresh();
+  },
+  effort(id) {
+    this.act(() => { setStage('yours'); return nameEffort(this.state, id); });
     this.refresh();
   },
   chooseSide(open) { this.choosing = open; this.refresh(); },
@@ -72,7 +92,7 @@ const app = {
   newGame(side) {
     this.pause();
     resetLog();
-    this.state = newState(side, this.detach);
+    this.state = newState(side, this.detach, this.yomi);
     this.selected = this.replay = this.moving = null;
     this.history = [];
     this.choosing = this.reportOpen = false;

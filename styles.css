@@ -668,3 +668,34 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
   .viewport [data-point=beatrice]{margin-top:calc(180px * var(--k))}
   .viewport [data-point=isabelle]{margin-top:calc(240px * var(--k))}
 }
+
+/* Orders: the main effort and the two secret orders. */
+.orders-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 10px;border-top:1px solid #ffffff2a;font-size:14px}
+.compact-hud .orders-bar{width:100%;padding:2px 10px;font-size:13px}
+.orders-bar .effort{color:var(--hi);font-size:15px}
+#hud .orders-bar button{font-size:13px;padding:2px 9px}
+#hud .orders-bar button.on{background:var(--v);color:#fff;box-shadow:0 0 0 2px #fff inset}
+#hud .orders-bar button:disabled{opacity:.4;cursor:default}
+.orders-bar .seen{opacity:.85}
+.orders-bar .last{padding:1px 7px;border-radius:3px;background:#0005}
+.orders-bar .last.good{background:#2f5d34}.orders-bar .last.bad{background:#7a2f22}
+.effort-mark{background:var(--hi);color:var(--cink);font-weight:700;padding:2px 6px;border-radius:3px;margin-bottom:4px}
+#ordersbox .tablewrap{overflow-x:auto}
+.orders-table{border-collapse:collapse;width:100%;font-size:14px}
+.orders-table th,.orders-table td{border:1px solid #ffffff40;padding:6px 8px;text-align:left;vertical-align:top}
+.orders-table th small,.orders-table td b{display:block;font-size:12px;opacity:.8}
+.orders-table td.win-F{background:#274a6b}.orders-table td.win-V{background:#6b2f22}
+@media(max-width:560px){.orders-bar .seen{display:none}}
+
+/* East and west as on the ground: Huguette and Claudine west of the airstrip, Dominique and Éliane across the river,
+   the northern hills spread from north-west to north-east. Shifts are parts of the map's width, so they hold at any zoom. */
+@media(min-width:761px){
+  .viewport .map{--across:calc((100vw + 416px) * var(--k))}
+  .viewport [data-point=annemarie]{left:calc(var(--across) * -.06)}
+  .viewport [data-point=gabrielle]{left:calc(var(--across) * -.04)}
+  .viewport [data-point=beatrice]{left:calc(var(--across) * .08)}
+  .viewport [data-point=huguette]{left:calc(var(--across) * -.07)}
+  .viewport [data-point=dominique]{left:calc(var(--across) * .08)}
+  .viewport [data-point=claudine]{left:calc(var(--across) * -.05)}
+  .viewport [data-point=eliane]{left:calc(var(--across) * .05)}
+}
