@@ -222,3 +222,9 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:41 · about 3 min
 
 "give an option to make the headerbar smaller with compact version or an expanded version, this allows more map view"
+
+## 2026-12-25 07:46 · about 3 min
+
+"can you look into possible card expansions to allow for more choice while still maintaining historical theme, asymmetrical balance?"
+
+Proposal only, no game changes: three detachments per side, chosen before the battle.
