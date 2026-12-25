@@ -412,3 +412,25 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 .mapwrap>.forecast{top:34px;right:20px;pointer-events:none}
 @media(max-width:760px){.mapbar{display:none}.viewport{height:auto!important;min-height:0;overflow:visible;cursor:auto;border:0}
   .viewport .map{width:auto;min-width:0;padding:10px;display:flex;gap:22px}.viewport .lane>*{zoom:1}.mapwrap>.forecast{position:static;width:max-content;margin-bottom:6px}}
+
+/* A big window on the map: edge to edge, controls floating on it, the hand peeking less. */
+.mapwrap{margin:4px -16px 10px;--gap:200px}
+.mapbar{position:absolute;left:8px;top:8px;z-index:5;margin:0;background:#1d2118e6;border:1px solid #cbbf9455;border-radius:4px;padding:4px 8px}
+.viewport,.hand-hidden .viewport,.replaying .viewport{height:calc(100vh - 118px);min-height:560px;border-inline:0}
+.viewport .map{min-width:calc(100% + 640px);gap:150px var(--gap);padding:170px 320px 240px}
+.replaying .viewport .map{padding-bottom:420px}
+.mapwrap>.forecast{top:8px;right:24px}
+#rules{margin:0 0 6px}
+@media(min-width:761px){
+  :root{--peek:112px}
+  body{padding-bottom:calc(var(--peek) + 20px)}
+  #hand{height:var(--peek)}
+  #hand-toggle{bottom:calc(var(--peek) + 2px + env(safe-area-inset-bottom,0px))}
+  #hand .c .art{max-height:54px}
+  #hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:translateY(calc(var(--peek) - 376px)) scale(1.12)}
+  #hand .c:hover .art,#hand .c:focus-visible .art{max-height:96px}
+  .hand-hidden{padding-bottom:60px}
+  .hand-hidden #hand-toggle{bottom:8px}
+}
+@media(max-width:760px){.mapwrap{margin:6px 0 10px}.viewport,.hand-hidden .viewport,.replaying .viewport{height:auto;min-height:0}
+  .viewport .map,.replaying .viewport .map{min-width:0;padding:10px;gap:22px}.mapbar{display:none}}

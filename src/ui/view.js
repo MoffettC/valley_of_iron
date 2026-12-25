@@ -24,7 +24,12 @@ function resize(next) {
   try { localStorage.setItem('card-size', size); } catch { /* private window */ }
 }
 
-const centre = () => { port.scrollLeft = (port.scrollWidth - port.clientWidth) / 2; };
+// The opening view: centred, with the northern strongpoint near the top.
+const centre = () => {
+  port.scrollLeft = (port.scrollWidth - port.clientWidth) / 2;
+  const lane = port.querySelector('.lane');
+  port.scrollTop = lane ? lane.offsetTop - 60 : 0;
+};
 
 // Dragging with the mouse moves the map. A short press is still an ordinary click.
 function draggable() {
@@ -72,7 +77,7 @@ function build(board) {
   bar.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     if (step) resize(size + Number(step.dataset.step));
-    if (e.target.closest('[data-reset]')) { resize(100); centre(); port.scrollTop = 0; }
+    if (e.target.closest('[data-reset]')) { resize(100); centre(); }
   });
   bar.querySelector('input').addEventListener('input', e => resize(Number(e.target.value)));
   draggable();
