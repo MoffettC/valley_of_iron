@@ -72,8 +72,9 @@ img.art{aspect-ratio:8/5;object-fit:cover}
 .strip-line{stroke:#8d8a74;stroke-width:22px;stroke-dasharray:18 6;opacity:.45}
 .place{position:absolute;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;pointer-events:none}
 .north{left:4px;top:8px}
-.airfield{left:35%;top:46%}
-.stream{left:54%;bottom:10%}
+.airfield{left:42%;top:28.5%}
+.airfield.reserve{left:53%;top:74.5%}
+.stream{left:48%;bottom:5%}
 @media(max-width:760px){.map{display:flex;flex-direction:column;align-items:stretch}.lane{margin-top:0!important}.terrain,.place,.deco{display:none}}
 #hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:8px 2px}
 .c{position:relative;border-radius:3px;background:radial-gradient(#8a6d3b22 1px,#0000 1.5px) 0 0/7px 7px,linear-gradient(160deg,#efe4c2,#d6c38f);box-shadow:inset 0 0 0 3px #e3d5ae,inset 0 0 0 4px #2a241866,0 2px 5px #0006}
@@ -265,6 +266,13 @@ div.deco{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.
 .move.v{color:#e8705a}.move.f{color:#8fc0ee}
 .road-name{right:6px;top:11.5%;font-size:11px}
 .laos{left:6px;top:81%;font-size:11px}
+.laichau{left:36.5%;top:.8%;font-size:11px}
+.deco.regiment.f{color:#a9cdee}
+.deco.regiment circle{fill:currentColor}
+div.deco.regiment{opacity:.55}
+.terrain .stream-line{stroke:var(--f);stroke-width:5px;opacity:.35}
+.terrain .west-road{stroke-dasharray:14 4}
+.terrain .strongline{stroke:#8fbbe6;stroke-width:1.5px;stroke-dasharray:5 5;opacity:.45}
 
 /* Fall back, playback and log controls. */
 .u button.move{display:block;margin-top:3px;background:#a9cdee;color:#14202b;font-size:12px}
@@ -691,11 +699,12 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
    the northern hills spread from north-west to north-east. Shifts are parts of the map's width, so they hold at any zoom. */
 @media(min-width:761px){
   .viewport .map{--across:calc((100vw + 416px) * var(--k))}
-  .viewport [data-point=annemarie]{left:calc(var(--across) * -.06)}
-  .viewport [data-point=gabrielle]{left:calc(var(--across) * -.04)}
-  .viewport [data-point=beatrice]{left:calc(var(--across) * .08)}
-  .viewport [data-point=huguette]{left:calc(var(--across) * -.07)}
-  .viewport [data-point=dominique]{left:calc(var(--across) * .08)}
-  .viewport [data-point=claudine]{left:calc(var(--across) * -.05)}
-  .viewport [data-point=eliane]{left:calc(var(--across) * .05)}
+  .viewport [data-point=annemarie]{left:calc(var(--across) * -.08);top:calc(110px * var(--k))}
+  .viewport [data-point=gabrielle]{left:calc(var(--across) * -.04);top:calc(-85px * var(--k))}
+  .viewport [data-point=beatrice]{left:calc(var(--across) * .072);top:calc(145px * var(--k))}
+  .viewport [data-point=huguette]{left:calc(var(--across) * -.015);top:calc(75px * var(--k))}
+  .viewport [data-point=dominique]{left:calc(var(--across) * .07);top:calc(55px * var(--k))}
+  .viewport [data-point=claudine]{left:calc(var(--across) * -.035);top:calc(28px * var(--k))}
+  .viewport [data-point=isabelle]{left:calc(var(--across) * -.02);top:calc(19px * var(--k))}
+  .viewport [data-point=eliane]{left:calc(var(--across) * .015);top:calc(24px * var(--k))}
 }

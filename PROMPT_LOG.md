@@ -432,3 +432,7 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 13:05 · about 3 min
 
 "can you read the archived articles here: https://www.sirlin.net/article-archive some are relevant for this type of game"
+
+## 2026-12-25 13:11 · about 4 min
+
+"lets implement 'Make defensive reads pay off later. In Yomi, blocking draws you a card. Here, Close up could draw one, so a cautious order builds toward something.'"
