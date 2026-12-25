@@ -353,7 +353,7 @@ lets rework counter attack mechanic, seems very hard to use and too costly, like
 
 "include gambles in the popup (not mouse hover over, is that the right term?)"
 
-## 2026-12-25 11:43 · about 30 min
+## 2026-12-25 11:43 · about 18 min
 
 "to help viet side more, can we give them lets say, smoke card which allows a buff to attacks (but also allows defenders to retreat better)? maybe allow a card or unit that enable them to stack 4 per strongpoint?"
 
