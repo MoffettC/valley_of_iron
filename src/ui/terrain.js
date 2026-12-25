@@ -1,5 +1,7 @@
 // The ground, drawn like a staff map: contours, woods, the river, the French perimeter and the Viet Minh lines of attack.
 // Simplified from the usual accounts of the siege; not to scale.
+import { lines, marks } from './decor.js';
+
 const svg = (cls, box, body, stretch = 'xMidYMid meet') => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${stretch}" aria-hidden="true">${body}</svg>`;
 
 // Rings of uneven height lines around a hill.
@@ -39,11 +41,13 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="road" d="M30 0C34 14 46 24 45 40S41 66 48 76S46 90 42 100"/>
     <path class="perimeter" d="M22 36C34 25 66 24 80 34S88 58 74 65S38 71 24 62S12 45 22 36Z"/>
     <path class="perimeter" d="M36 80C44 74 60 74 66 82S62 97 50 97S30 88 36 80Z"/>
-    <path class="strip-line" d="M36 27L46 66"/>`, 'none')
+    <path class="strip-line" d="M36 27L46 66"/>
+    ${lines()}`, 'none')
   + WOODS
+  + marks()
   + attack(9, '132px', '', 'Div. 308', '14–17 March')
   + attack(80, '84px', MIRROR, 'Div. 312', '13 March')
-  + attack(89, '46%', MIRROR, 'Div. 316', '30 March')
+  + attack(89, '44%', MIRROR, 'Div. 316', '30 March')
   + attack(17, '84%', '', 'Div. 304', 'cuts off Isabelle')
   + '<span class="place north">▲ North</span><span class="place airfield">Airstrip</span><span class="place stream">Nam Youm</span><span class="place wire">French perimeter</span>'
   + '<span class="legend"><i class="held"></i>Neighbours, both French<i class="open"></i>Neighbour taken<br>Isabelle is cut off: no neighbours</span>';

@@ -68,7 +68,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
 - src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, logger, history
-- src/ui: board (map), terrain, fx, panel (top bar, docked hand, log), art, tooltip, links, report. BoardScene.js is unused.
+- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, report. BoardScene.js is unused.
 - src/art: painted card art. Add `<card id>.jpg` and list the id in PAINTED in src/ui/art.js.
 
 ## Balance (checked 2026-12-25)

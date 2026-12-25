@@ -74,7 +74,7 @@ img.art{aspect-ratio:8/5;object-fit:cover}
 .north{left:4px;top:8px}
 .airfield{left:35%;top:46%}
 .stream{left:54%;bottom:10%}
-@media(max-width:760px){.map{display:flex;flex-direction:column;align-items:stretch}.lane{margin-top:0!important}.terrain,.place{display:none}}
+@media(max-width:760px){.map{display:flex;flex-direction:column;align-items:stretch}.lane{margin-top:0!important}.terrain,.place,.deco{display:none}}
 #hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:8px 2px}
 .c{position:relative;border-radius:3px;background:radial-gradient(#8a6d3b22 1px,#0000 1.5px) 0 0/7px 7px,linear-gradient(160deg,#efe4c2,#d6c38f);box-shadow:inset 0 0 0 3px #e3d5ae,inset 0 0 0 4px #2a241866,0 2px 5px #0006}
 .c .art{border:1px solid #2a241899}
@@ -242,6 +242,27 @@ body{padding-bottom:190px}
 .axis b{display:block;font:400 15px 'Saira Stencil One',serif;color:#ff9c86}
 .axis small{font-size:11px;opacity:.7}
 .place.wire{left:1.5%;top:51%;color:#a9cdee;max-width:90px}
+
+/* Background detail: kept faint so the strongpoints stay in front. */
+.siege{stroke:#d9765c;stroke-width:1.5px;opacity:.34;stroke-linejoin:round}
+.comms{stroke:#8fbbe6;stroke-width:1.5px;opacity:.28;stroke-linejoin:round}
+.paddy{stroke:#9fbf78;stroke-width:1px;opacity:.28}
+.barbed{stroke:#8fbbe6;stroke-width:8px;stroke-dasharray:1.5 9;opacity:.2}
+.track{stroke:#d9765c;stroke-width:2px;stroke-dasharray:2 6;opacity:.35}
+.deco{position:absolute;pointer-events:none;color:#cbbf94}
+div.deco{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.42}
+.deco svg{display:block;fill:currentColor}
+.deco small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.gun.v{color:#e8907a}.gun.f,.post{color:#a9cdee}
+.zone svg{fill:none;stroke:currentColor;stroke-width:1.3}.zone circle{stroke-dasharray:5 5}
+.craters svg{fill:#0000003d;stroke:currentColor;stroke-width:1}
+.bridge svg{fill:none;stroke:currentColor;stroke-width:2}
+.compass circle{fill:none;stroke:currentColor}
+.move{fill:currentColor;opacity:.34;overflow:visible}
+.move .shaft{fill:none;stroke:currentColor;stroke-width:4;stroke-dasharray:10 4}
+.move.v{color:#e8705a}.move.f{color:#8fc0ee}
+.road-name{right:6px;top:11.5%;font-size:11px}
+.laos{left:6px;top:81%;font-size:11px}
 
 /* Fall back, playback and log controls. */
 .retreat{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
