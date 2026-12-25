@@ -172,10 +172,12 @@ export function renderBoard(app) {
   const points = app.view();
   const [icon, label, effect] = SKY[app.state.weather];
   const map = Object.assign(document.createElement('div'), { className: `map ${app.state.weather.toLowerCase()}`,
-    innerHTML: `${terrain()}<div class="sky" aria-hidden="true"></div>` });
+    innerHTML: terrain() });
+  // The weather covers the whole window on the map, however far it is zoomed or dragged.
+  const sky = Object.assign(document.createElement('div'), { className: `sky ${app.state.weather.toLowerCase()}`, ariaHidden: 'true' });
   const weather = Object.assign(document.createElement('div'), { className: 'forecast', innerHTML: `<span>${icon}</span><div><b>${label}</b><br>${effect}</div>` });
   map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
-  show(map, weather);
+  show(map, weather, sky);
   links(map, points);
   if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
 }

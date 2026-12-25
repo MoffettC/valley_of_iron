@@ -1,6 +1,6 @@
 // The ground, drawn like a staff map: contours, woods, the river, the French perimeter and the Viet Minh lines of attack.
 // Simplified from the usual accounts of the siege; not to scale.
-import { lines, marks } from './decor.js';
+import { lines, marks, outerMarks } from './decor.js';
 
 const svg = (cls, box, body, stretch = 'xMidYMid meet') => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${stretch}" aria-hidden="true">${body}</svg>`;
 
@@ -31,18 +31,23 @@ const wood = (x, y, n = 7) => `<svg class="wood" style="left:${x}%;top:${y}%" wi
 const WOODS = [[1, 1], [9, 6], [80, 1], [88, 8], [1, 44], [1, 68], [7, 80], [3, 92], [86, 70], [90, 86], [76, 93], [30, 95], [62, 96], [20, 1], [38, 3], [66, 2], [96, 22], [1, 20], [1, 56], [96, 52], [97, 86], [18, 96], [46, 97], [84, 97]]
   .map(([x, y], i) => wood(x, y, 9 - (i % 3))).join('');
 
-// Country beyond the edges of the map, so that the camp never sits against a border. Positions run past 0-100.
-const OUTER_HILLS = [[-13, 6, 8, 6, 4, 2], [-10, 32, 7, 9, 3, 8], [-14, 60, 9, 8, 4, 5], [-9, 86, 8, 7, 3, 1],
-  [113, 10, 9, 7, 4, 6], [110, 36, 8, 9, 3, 3], [114, 66, 9, 8, 4, 9], [109, 92, 8, 7, 3, 4],
-  [14, -10, 10, 6, 3, 7], [40, -13, 9, 5, 3, 2], [78, -11, 11, 6, 4, 5],
-  [10, 111, 10, 6, 3, 3], [34, 114, 9, 5, 3, 8], [74, 112, 11, 6, 4, 1],
-  [-13, -9, 10, 7, 4, 2], [-3, -14, 8, 5, 3, 9], [112, -10, 11, 8, 4, 5], [-12, 110, 10, 7, 4, 7], [113, 112, 10, 7, 4, 2], [97, 115, 8, 5, 3, 6]].map(h => hill(...h)).join('');
-const OUTER_PATHS = '<path class="river" d="M55 0C60-7 50-12 56-22M58 100C64 107 54 113 60 122"/>'
-  + '<path class="road" d="M30 0C28-7 20-11 18-22M42 100C40 108 30 112 28 122M100 13C106 11 110 4 120 2"/>';
-const OUTER_WOODS = [[-15, -8], [-6, 14], [-12, 22], [-7, 46], [-16, 46], [-5, 72], [-13, 76], [-8, 103],
-  [104, -6], [111, 23], [103, 50], [112, 51], [105, 79], [112, 105], [5, -7], [26, -14], [62, -8], [92, -13],
-  [2, 104], [22, 106], [52, 109], [65, 104], [90, 107],
-  [-19, -3], [-10, -16], [-2, -4], [103, -16], [117, -3], [-18, 101], [-4, 116], [103, 103], [119, 100], [91, 118]].map(([x, y], i) => wood(x, y, 9 - (i % 3))).join('');
+// Country beyond the edges of the map, out to the edge of the window's scroll area. Positions run past 0-100.
+// A jittered grid, so that it is evenly filled but never looks planted. The same every time.
+const rand = n => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const ring = (step, seed) => {
+  const spots = [];
+  for (let y = -42, i = seed; y <= 142; y += step) {
+    for (let x = -46; x <= 146; x += step, i += 3) {
+      const px = x + (rand(i) - 0.5) * step * 0.8, py = y + (rand(i + 1) - 0.5) * step * 0.8;
+      if (px < -3 || px > 103 || py < -3 || py > 103) spots.push([px, py, rand(i + 2), i]);
+    }
+  }
+  return spots;
+};
+const OUTER_HILLS = ring(17, 1).map(([x, y, r, i]) => hill(x, y, 6 + r * 5, 4 + r * 4, r > 0.55 ? 4 : 3, i % 11)).join('');
+const OUTER_WOODS = ring(13, 500).filter(([, , r]) => r > 0.3).map(([x, y, r]) => wood(x.toFixed(1), y.toFixed(1), 5 + Math.round(r * 4))).join('');
+const OUTER_PATHS = '<path class="river" d="M55 0C60-7 50-12 56-22S50-36 55-48M58 100C64 107 54 113 60 122S52 138 58 150"/>'
+  + '<path class="road" d="M30 0C28-7 20-11 18-22S8-36 6-48M42 100C40 108 30 112 28 122S18 138 16 150M100 13C110 9 118 6 126-2S142-8 150-14"/>';
 const OUTER_NAMES = [[-13, 17, 'Upland forest'], [107, 30, 'Eastern heights'], [50, -9, 'To Lai Chau'], [-12, 92, 'Road to Laos']]
   .map(([x, y, name]) => `<span class="place" style="left:${x}%;top:${y}%">${name}</span>`).join('');
 
@@ -59,7 +64,7 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="perimeter" d="M36 80C44 74 60 74 66 82S62 97 50 97S30 88 36 80Z"/>
     <path class="strip-line" d="M36 27L46 66"/>
     ${lines()}`, 'none')
-  + WOODS + OUTER_WOODS + OUTER_NAMES
+  + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()
   + marks()
   + attack(9, '132px', '', 'Div. 308', '14–17 March')
   + attack(80, '84px', MIRROR, 'Div. 312', '13 March')

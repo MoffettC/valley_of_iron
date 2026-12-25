@@ -202,3 +202,7 @@ can you also expand the cards when hovering over them in the map on strongpoints
 ## 2026-12-25 07:30 · about 3 min
 
 "can you add more map background buffer to the edges"
+
+## 2026-12-25 07:33 · about 4 min
+
+"the backround map decorations cutoff and dont extend to map edges, also the weather affect on map should be redone according to map size"

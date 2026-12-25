@@ -67,6 +67,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
   Off on narrow screens, where the map is a plain column.
   The window runs edge to edge; controls float on it. On desktop the hand peeks 112px (--peek) and pops up on hover.
   Open country (.ground padding, outer hills and woods in terrain.js) surrounds the map on all sides.
+  Grid, lines, hills and woods run to the edge of the scroll area (outerMarks in decor.js). Weather (.sky) covers the whole window.
 - Map detail (src/ui/decor.js): map grid, air-drop flight paths, porter columns, flak belts, spot heights, regiment symbols,
   siege phase notes, headquarters, aid post, tanks, wrecked aircraft and a title block. Hidden on narrow screens.
 - Hovering a unit on a strongpoint shows a large view of its painting beside its details.

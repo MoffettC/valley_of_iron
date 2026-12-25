@@ -99,7 +99,7 @@ function build(board) {
 }
 
 // Puts a freshly drawn map in the window without losing the player's place.
-export function show(map, overlay) {
+export function show(map, overlay, sky) {
   const board = document.getElementById('board');
   const first = !wrap?.isConnected;
   if (first) build(board);
@@ -107,8 +107,8 @@ export function show(map, overlay) {
   const ground = make('div', 'ground');
   ground.append(map);
   port.replaceChildren(ground);
-  wrap.querySelector(':scope > .forecast')?.remove();
-  wrap.append(overlay);
+  wrap.querySelectorAll(':scope > .forecast, :scope > .sky').forEach(el => el.remove());
+  wrap.append(sky, overlay);
   resize(size);
   if (first) centre();
   else { port.scrollLeft = scrollLeft; port.scrollTop = scrollTop; }
