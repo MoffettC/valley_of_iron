@@ -4,6 +4,7 @@ import { POINTS, RULES } from '../data/strongpoints.js';
 import { CAST, STAFF } from '../data/chronicle.js';
 import { HEADLINES, PLANS, REASONS, PRIZE, WALKED, WITHDRAWN, LAST_STAND, OCCUPIED, BLOWN, STORMED, RUSED, CHEWED, SANDBAGS, STOOD, EMPTIED } from '../data/prose.js';
 import { verdict } from './historian.js';
+import { UNIT_STORIES } from '../data/units.js';
 
 export const name = id => POINTS.find(p => p.id === id).name;
 export const list = items => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
@@ -213,6 +214,51 @@ function storyteller(state) {
   };
 }
 
+// What became of one unit after it stood at a strongpoint.
+function outcome(state, r) {
+  const dead = (state.losses || []).find(l => l.uid === r.uid);
+  if (dead?.point === r.point) return { died: dead.turn, text: dead.by === 'Scorched Earth' ? `Given up with the position on ${dateOf(dead.turn)}.` : `Destroyed there on ${dateOf(dead.turn)} (${dead.by}).` };
+  const next = state.served.slice(state.served.findIndex(x => x.uid === r.uid && x.point === r.point) + 1).find(x => x.uid === r.uid);
+  if (next) return { text: `Moved on to ${name(next.point)}.` };
+  const there = state.points.find(p => p.id === r.point);
+  if ([...there.F, ...there.V].some(u => u.uid === r.uid)) return { text: 'Still there when the fighting ended.' };
+  return dead ? { text: `Later destroyed at ${name(dead.point)}.` } : { text: '' };
+}
+
+// Formation names where there is one, otherwise the unit type.
+const formation = r => (r.title && r.title !== 'Replacements' && !/\.$/.test(r.title) ? r.title : '');
+
+// One chapter for each strongpoint that saw fighting: who stood there and what became of them.
+function musters(state, order, say) {
+  return order.flatMap(point => {
+    const served = (state.served || []).filter(r => r.point === point.id && UNIT_STORIES[r.id])
+      .map(r => ({ ...r, ...outcome(state, r) }));
+    const losses = (state.losses || []).filter(l => l.point === point.id);
+    if (!served.length || (!losses.length && !point.changes.length)) return [];
+    const told = [], text = [];
+    for (const side of ['F', 'V']) {
+      // The fallen are remembered first.
+      const ranked = served.filter(r => CARDS[r.id].side === side).sort((a, b) => (a.died || 99) - (b.died || 99) || a.turn - b.turn);
+      let count = 0;
+      for (const r of ranked) {
+        if (count === 2) break;
+        const who = formation(r);
+        const story = say(`unit-${r.id}-`, UNIT_STORIES[r.id], who || `${CARDS[r.id].name} company`, point.name);
+        if (!story) continue;
+        count += 1;
+        told.push(r.uid);
+        text.push(`${!who ? CARDS[r.id].name : who.includes(CARDS[r.id].name) ? who : `${who}, ${CARDS[r.id].name}`}. ${story} ${r.text}`.trim());
+      }
+    }
+    const rest = served.filter(r => !told.includes(r.uid)).map(r => `${formation(r) || CARDS[r.id].name}${r.died ? ' †' : ''}`);
+    if (rest.length) text.push(`Also at ${point.name}: ${rest.join('; ')}.`);
+    const fell = point.changes.find(c => c.side === 'V');
+    const count = side => served.filter(r => CARDS[r.id].side === side).length;
+    return [{ title: `${point.name}: the men who fought there`,
+      dates: `${fell ? `Fell ${dateOf(fell.turn)}` : 'Held to the end'} · ${count('F')} French and ${count('V')} Viet Minh units served here · † destroyed there`, text }];
+  });
+}
+
 export function history(state, entries) {
   const say = teller((state.losses?.length || 0) * 31 + (state.captures?.length || 0) * 17 + entries.length);
   const last = Math.min(state.turn, RULES.turns);
@@ -228,6 +274,7 @@ export function history(state, entries) {
     chapters.push({ title: `${dateOf(turn)}: ${headline}`, dates: `Turn ${turn} · ${d.weather.toLowerCase()} weather`,
       text: vignette ? [...text, vignette] : text });
   }
+  chapters.push(...musters(state, tally(state, entries).points, say));
   chapters.push({ title: 'Afterwards', dates: 'What became of them', text: Object.values(CAST).map(c => c.ending[won]) });
   return [...chapters, ...verdict(state, entries)];
 }

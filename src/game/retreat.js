@@ -1,7 +1,7 @@
 // Orders that use no card: marching between strongpoints, and digging in.
 import { CARDS, GUNS } from '../data/cards.js';
 import { RULES, POINTS } from '../data/strongpoints.js';
-import { pointInfo, isOpen, other } from './state.js';
+import { pointInfo, isOpen, other, serve } from './state.js';
 import { sweep } from './combat.js';
 import { log } from './logger.js';
 
@@ -31,6 +31,7 @@ export function march(state, p, side, index, toId) {
   if (!to) return 'That unit cannot march there.';
   const { engaged, cost, loss } = moveCost(p, side);
   const [unit] = p[side].splice(index, 1);
+  serve(state, p, unit);
   unit.moved = state.turn;
   if (engaged) {
     unit.stun = unit.marched = state.turn;
@@ -39,6 +40,7 @@ export function march(state, p, side, index, toId) {
   }
   state[POOL[side]] -= cost;
   to[side].push(unit);
+  serve(state, to, unit);
   if (to.claim && to.claim.side !== side) to.claim = null;
   const label = unit.hidden && state.me !== side ? 'A face-down unit' : CARDS[unit.id].name;
   log(state, `${WHO[side]} orders`, `${label} ${engaged ? 'falls back' : 'marches'} from ${pointInfo(p.id).name} to ${pointInfo(to.id).name} (cost ${cost}${engaged ? `, ${unit.hp}/${unit.maxHp} HP` : ''}).`,

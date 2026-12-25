@@ -45,6 +45,12 @@ export function newState(me = 'F', detach = {}) {
 }
 
 export const makeUnit = (id, tag = {}) => ({ id, title: tag.title || '', quote: tag.quote || '', atk: CARDS[id].atk, hp: CARDS[id].hp, maxHp: CARDS[id].hp, hidden: CARDS[id].hidden });
+// Who has stood where, for the battle report.
+export function serve(state, p, u) {
+  u.uid ||= (state.serial = (state.serial || 0) + 1);
+  const served = (state.served ||= []);
+  if (!served.some(x => x.uid === u.uid && x.point === p.id)) served.push({ uid: u.uid, id: u.id, title: u.title, point: p.id, turn: state.turn });
+}
 export const pointInfo = id => POINTS.find(p => p.id === id);
 export const holds = (state, id) => state.points.find(p => p.id === id).owner === 'F';
 // Whether the Viet Minh can attack a strongpoint. After taking a neighbour they need a full turn
