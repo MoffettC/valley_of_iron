@@ -42,7 +42,7 @@ export const lines = () => line('grid', GRID) + line('flight', 'M100 74C86 80 70
   + line('track', 'M100 16C114 18 130 12 150 14M0 62C-14 60-30 66-48 62')
   + COMMS.map(p => line('comms', zigzag(p, 0.5, 1.3))).join('')
   + line('paddy', PADDY)
-  + line('barbed', 'M20 44C22 32 38 29 48 30S80 31 82 44S86 63 75 69S48 74 35 70S18 57 20 44Z')
+  + line('barbed', 'M16 33C18 24 34 24 44 27S73 28 81 36S85 61 78 68S58 75 43 74S22 68 18 55S14 41 16 33Z')
   + line('track', 'M100 16C90 18 86 26 84 33M0 62C10 64 14 70 24 71');
 
 // Small drawings keep their shape, whatever the size of the map.
@@ -99,33 +99,33 @@ const unit = (x, y, name, size, arm = 'inf', side = '') => mark(x, y, `regiment 
   `<path d="M4 10h24v14H4z"/>${ARM[arm]}<path d="${SIZE[size]}"/>`, name);
 // Viet Minh divisions and their regiments, then the French garrisons, placed about where they fought.
 const UNITS = [
-  [27, 3, '308 Div', 'XX'], [87, 9, '312 Div', 'XX'], [92, 49, '316 Div', 'XX'], [21, 93, '304 Div', 'XX'], [93, 35, '351 Heavy', 'XX', 'gun'],
-  [32.5, 10, '88th', 'III'], [58, 8, '102nd', 'III'], [32, 18.5, '36th', 'III'], [68, 13.5, '165th', 'III'], [85, 21.5, '141st', 'III'], [93.5, 20, '209th', 'III'],
-  [86, 53, '98th', 'III'], [89, 66, '174th', 'III'], [30, 80, '57th', 'III'], [7, 49, '888 Bn', 'II'],
+  [11, 31, '308 Div', 'XX'], [88, 7, '312 Div', 'XX'], [92, 51, '316 Div', 'XX'], [69, 93, '304 Div', 'XX'], [93, 35, '351 Heavy', 'XX', 'gun'],
+  [38, 4, '88th', 'III'], [65, 4, '102nd', 'III'], [37, 17, '36th', 'III'], [67, 13, '165th', 'III'], [75, 8.5, '141st', 'III'], [93, 28, '209th', 'III'],
+  [85, 55, '98th', 'III'], [87, 66, '174th', 'III'], [31, 80, '57th', 'III'], [8, 52, '888 Bn', 'II'],
 ];
 const FRENCH = [
-  [54.5, 14.5, 'V/7 RTA', 'II'], [84.5, 27.5, 'III/13 DBLE', 'II'], [32.5, 26.5, 'BT 3', 'II'], [18, 45, 'I/2 REI', 'II'],
-  [27, 60, 'I/13 DBLE', 'II'], [45, 55, '1 BEP', 'II', 'para'], [45.5, 61.5, '8 BPC', 'II', 'para'], [54, 39, 'III/3 RTA', 'II'],
-  [75.5, 40, 'BT 2', 'II'], [79, 59, 'I/4 RTM', 'II'], [58.5, 83, 'III/3 REI', 'II'], [59, 89.5, 'II/1 RTA', 'II'],
-  [62, 50, '5 BPVN', 'II', 'para'], [55, 68.5, 'Chaffees', 'II', 'tank'],
+  [61, 10, 'V/7 RTA', 'II'], [89, 22.5, 'III/13 DBLE', 'II'], [36.5, 34, 'BT 3', 'II'], [19, 49, 'I/2 REI', 'II'],
+  [32, 63, 'I/13 DBLE', 'II'], [53, 58, '1 BEP', 'II', 'para'], [53, 65.5, '8 BPC', 'II', 'para'], [55, 37, 'III/3 RTA', 'II'],
+  [76, 38.5, 'BT 2', 'II'], [79, 59, 'I/4 RTM', 'II'], [60, 85, 'III/3 REI', 'II'], [60, 90.5, 'II/1 RTA', 'II'],
+  [56, 47, '5 BPVN', 'II', 'para'], [61, 71, 'Chaffees', 'II', 'tank'],
 ];
 const note = (x, y, cls, title, text) => `<div class="deco note ${cls}" style="left:${x}%;top:${y}%"><b>${title}</b>${text}</div>`;
 
 const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 29, 'Rice for 50,000')
   + flak(31.5, 3.5, '367th AA') + flak(84, 27) + flak(4, 63.5, 'Flak belt') + flak(86, 79)
-  + peak(95, 17.5, 'Hill 633') + peak(66, 66.5, '464 · A1') + peak(74, 49.5, '468') + peak(60, 34, '490') + peak(75, 89, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
+  + peak(95, 17.5, 'Hill 633') + peak(66, 66.5, '464 · A1') + peak(74, 49.5, '468') + peak(61, 32.5, '490') + peak(80, 91.5, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
   + UNITS.map(u => unit(...u)).join('') + FRENCH.map(([x, y, name, size, arm]) => unit(x, y, name, size, arm, 'f')).join('')
-  + peak(74, 37.5, '505') + peak(80.5, 61, 'Mont Fictif') + peak(77, 69.5, 'Mont Chauve 486')
-  + mark(50, 60, 'aid', 28, 28, PLUS, 'Aid post') + mark(33, 87, 'dump', 40, 24, CRATES, 'Ammunition')
+  + peak(75, 36, '505') + peak(80.5, 61, 'Mont Fictif') + peak(77, 69.5, 'Mont Chauve 486')
+  + mark(57, 62.5, 'aid', 28, 28, PLUS, 'Aid post') + mark(33, 87, 'dump', 40, 24, CRATES, 'Ammunition')
   + mark(59, 75.5, 'tanks', 40, 24, CRATES, 'Quartermaster')
   + mark(86, 40.5, 'casemate', 36, 24, CAVE, 'Guns in casemates') + mark(94, 45, 'casemate', 36, 24, CAVE)
-  + plane(38.5, 36, 118, 'Burnt-out Dakota', 'wreck') + plane(72, 82, 250, 'Air drop from Hanoi') + plane(79, 84, 250, '')
+  + plane(44, 43, 118, 'Burnt-out Dakota', 'wreck') + plane(72, 82, 250, 'Air drop from Hanoi') + plane(79, 84, 250, '')
   + note(84, 33, 'v', 'Muong Phang →', 'General Giap’s headquarters')
   + note(3, 3.5, 'v', 'Phase I', '13–17 March: the northern hills')
   + note(2.5, 56.5, 'v', 'Phase II', '30 March: the battle of the five hills')
-  + note(36, 68.5, 'v', 'Phase III', '1–7 May: the last assault')
+  + note(33, 76.5, 'v', 'Phase III', '1–7 May: the last assault')
   + note(2.5, 74, 'title', 'Vallée de Diên Biên Phu', 'Situation sketch · March–May 1954<br>Not to scale')
-  + note(67, 93.5, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
+  + note(25, 96, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
 
 // Positions beyond the map, in the open country round it.
 export const outerMarks = () => [
@@ -138,12 +138,12 @@ export const outerMarks = () => [
 ].join('');
 
 export const marks = () => MOVES + GUNS + EXTRA()
-  + village(15, 16.5, 'Ban Keo') + village(73, 17.5, 'Him Lam') + village(60, 24, 'Ban Ten') + village(52, 65, 'Muong Thanh') + village(30, 92, 'Hong Cum')
-  + village(31, 22, 'Ban Khe Phai') + village(9, 41, 'Ban Ong Pet') + village(14, 66, 'Ban Kho Lai') + village(24, 74.5, 'Ban Palech') + village(62, 71.5, 'Ban Som')
-  + zone(37, 21, 'Drop zone Natasha') + zone(60, 74, 'Drop zone Simone')
+  + village(11, 26, 'Ban Keo') + village(89, 17.5, 'Him Lam') + village(61, 23, 'Ban Ten') + village(36, 71.5, 'Muong Thanh') + village(30, 92, 'Hong Cum')
+  + village(41, 20, 'Ban Khe Phai') + village(8, 43, 'Ban Ong Pet') + village(14, 66, 'Ban Kho Lai') + village(24, 74.5, 'Ban Palech') + village(63, 79.5, 'Ban Som')
+  + zone(30, 19, 'Drop zone Natasha') + zone(60, 74, 'Drop zone Simone')
   + craters(27, 21) + craters(72, 49) + craters(18, 69) + craters(46, 72) + craters(34, 78)
-  + mark(54.5, 55, 'post', 30, 34, '<path d="M5 33V2h3v31zM9 3h19l-5 7 5 7H9z"/>', 'Headquarters')
-  + mark(47.5, 66.5, 'bridge', 56, 22, '<path d="M2 6h52M2 16h52M10 6v10M22 6v10M34 6v10M46 6v10M2 2l5 4M54 2l-5 4M2 20l5-4M54 20l-5-4"/>', 'Bailey bridge')
+  + mark(55.5, 52, 'post', 30, 34, '<path d="M5 33V2h3v31zM9 3h19l-5 7 5 7H9z"/>', 'Headquarters')
+  + mark(45.5, 74, 'bridge', 56, 22, '<path d="M2 6h52M2 16h52M10 6v10M22 6v10M34 6v10M46 6v10M2 2l5 4M54 2l-5 4M2 20l5-4M54 20l-5-4"/>', 'Bailey bridge')
   + mark(4, 93.5, 'compass', 64, 64, COMPASS)
-  + note(14.5, 50.5, 'f', 'Françoise', '') + note(34.5, 63, 'f', 'Junon', '')
+  + note(20, 56.5, 'f', 'Françoise', '') + note(46, 68.8, 'f', 'Junon', '')
   + '<span class="place laichau">To Lai Chau</span><span class="place road-name">To Tuan Giao</span><span class="place laos">To Laos</span>';

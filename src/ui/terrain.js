@@ -44,18 +44,18 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="stream-line" d="M100 17C92 16 90 20 84 19S74 22 68 21S61 23 57 22"/>
     <path class="road west-road" d="M42 0C41 6 37 9 38 14S36 23 37 26S37 32 38 35S39 42 40 44S45 53 45 56S47 60 46 62C43 67 39 67 36 68S29 72 30 74S30 79 31 80L38 84"/>
     <path class="road" d="M100 12L88 20C85 23 83 27 80 29S73 34 70 35S64 38 62 40S59 46 59 49S60 55 59 58S55 63 55 66S52 70 53 72S55 77 55 80S54 83 54 86S53 95 53 100"/>
-    <path class="perimeter" d="M22 44C24 34 38 31 48 32S78 33 80 44S84 62 74 67S48 72 36 68S20 56 22 44Z"/>
+    <path class="perimeter" d="M18 33C20 26 34 26 44 29S72 30 79 37S83 60 76 66S58 73 44 72S24 66 20 54S16 40 18 33Z"/>
     <path class="perimeter" d="M36 84C38 78 58 77 61 83S58 94 48 94S34 90 36 84Z"/>
     <path class="strip-line" d="M40 31L47 51"/>
     <path class="strip-line" d="M50.5 72L52 78"/>
-    <path class="strongline" d="M14 53c0-3 10-3 10 0s-10 3-10 0zM34 64c0-4 11-4 11 0s-11 4-11 0z"/>
+    <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0z"/>
     ${lines()}`, 'none')
   + detail()
   + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()
   + marks()
-  + attack(21, '6.5%', '', 'Div. 308', '14–15 March')
-  + attack(80, '12%', MIRROR, 'Div. 312', '13 March')
-  + attack(85, '43%', MIRROR, 'Div. 316', '30 March')
-  + attack(9, '85%', '', 'Div. 304', 'cuts off Isabelle')
+  + attack(26, '8%', '', 'Div. 308', '14–15 March')
+  + attack(87, '11.5%', MIRROR, 'Div. 312', '13 March')
+  + attack(85, '46%', MIRROR, 'Div. 316', '30 March')
+  + attack(74, '87.5%', MIRROR, 'Div. 304', 'cuts off Isabelle')
   + '<span class="place north">▲ North</span><span class="place airfield">Main airstrip</span><span class="place airfield reserve">Reserve strip</span><span class="place stream">Nam Youm</span><span class="place wire">French perimeter</span>'
   + '<span class="legend"><i class="held"></i>Neighbours, both French<i class="open"></i>Neighbour taken<br>Isabelle is cut off: no neighbours</span>';

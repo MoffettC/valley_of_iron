@@ -244,7 +244,7 @@ body{padding-bottom:190px}
 .axis svg{display:block;width:100%;fill:#c4553a;opacity:.72}
 .axis b{display:block;font:400 15px 'Saira Stencil One',serif;color:#ff9c86}
 .axis small{font-size:11px;opacity:.7}
-.place.wire{left:1.5%;top:51%;color:#a9cdee;max-width:90px}
+.place.wire{left:1.5%;top:42%;color:#a9cdee;max-width:90px}
 
 /* Background detail: kept faint so the strongpoints stay in front. */
 .siege{stroke:#d9765c;stroke-width:1.5px;opacity:.34;stroke-linejoin:round}
@@ -699,12 +699,12 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
    the northern hills spread from north-west to north-east. Shifts are parts of the map's width, so they hold at any zoom. */
 @media(min-width:761px){
   .viewport .map{--across:calc((100vw + 416px) * var(--k))}
-  .viewport [data-point=annemarie]{left:calc(var(--across) * -.08);top:calc(110px * var(--k))}
-  .viewport [data-point=gabrielle]{left:calc(var(--across) * -.04);top:calc(-85px * var(--k))}
-  .viewport [data-point=beatrice]{left:calc(var(--across) * .072);top:calc(145px * var(--k))}
-  .viewport [data-point=huguette]{left:calc(var(--across) * -.015);top:calc(75px * var(--k))}
-  .viewport [data-point=dominique]{left:calc(var(--across) * .07);top:calc(55px * var(--k))}
-  .viewport [data-point=claudine]{left:calc(var(--across) * -.035);top:calc(28px * var(--k))}
-  .viewport [data-point=isabelle]{left:calc(var(--across) * -.02);top:calc(19px * var(--k))}
-  .viewport [data-point=eliane]{left:calc(var(--across) * .015);top:calc(24px * var(--k))}
+  .viewport [data-point=annemarie]{left:calc(var(--across) * -.04);top:calc(299px * var(--k))}
+  .viewport [data-point=gabrielle]{left:calc(var(--across) * .02);top:calc(-182px * var(--k))}
+  .viewport [data-point=beatrice]{left:calc(var(--across) * .112);top:calc(71px * var(--k))}
+  .viewport [data-point=huguette]{left:calc(var(--across) * -.015);top:calc(253px * var(--k))}
+  .viewport [data-point=dominique]{left:calc(var(--across) * .08);top:calc(34px * var(--k))}
+  .viewport [data-point=claudine]{left:calc(var(--across) * .025);top:calc(174px * var(--k))}
+  .viewport [data-point=isabelle]{left:calc(var(--across) * 0);top:calc(70px * var(--k))}
+  .viewport [data-point=eliane]{left:calc(var(--across) * .015);top:calc(13px * var(--k))}
 }
