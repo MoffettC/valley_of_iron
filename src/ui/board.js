@@ -8,6 +8,7 @@ import { blocked, countering } from '../game/effects.js';
 import { retreatOptions, canDig } from '../game/retreat.js';
 import { links } from './links.js';
 import { show } from './view.js';
+import { hills } from './hills.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
 import { forecast } from '../game/preview.js';
@@ -178,6 +179,7 @@ export function renderBoard(app) {
   const weather = Object.assign(document.createElement('div'), { className: 'forecast', innerHTML: `<span>${icon}</span><div><b>${label}</b><br>${effect}</div>` });
   map.append(...POINTS.map(i => lane(app, points.find(p => p.id === i.id), points)));
   show(map, weather, sky);
+  hills(map);
   links(map, points);
   if (app.replay !== null) queueMicrotask(() => effects(map, entries[app.replay ?? 0]));
 }
