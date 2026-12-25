@@ -128,7 +128,7 @@ export function chooseAim(state, p) {
   if (!p.hp || !p.F.length) return 'units';
   const attack = sapBonus(p, ready(state, p.V).filter(u => !GUNS.includes(u.id))) - p.def;
   if (attack - 1 >= p.F[0].hp) return 'units';
-  return p.hp >= 3 || (p.F.length >= 2 && attack < 5) ? 'trenches' : 'units';
+  return p.hp >= 2 && attack >= 2 && (p.hp >= 4 || p.F[0].hp > 4) ? 'trenches' : 'units';
 }
 
 export function vietAssault(state, p) {
@@ -169,6 +169,7 @@ export function vietAssault(state, p) {
       reply += 1;
       log(state, phase, `The attackers are bunched together: French fire does 1 more.`);
     }
+    if (aim === 'trenches') reply -= 1;
     if (ready(state, p.V).some(u => u.id === 'hmg')) reply = Math.ceil(reply / 2);
   }
 

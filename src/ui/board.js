@@ -1,13 +1,13 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
 import { CARDS } from '../data/cards.js';
-import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS } from '../data/strongpoints.js';
+import { POINTS, RULES, PERKS, STORIES, POSITIONS, TRENCH_BUFFS, SAP_BUFFS } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake } from '../game/combat.js';
 import { blocked, countering } from '../game/effects.js';
 import { forecast } from '../game/preview.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
-import { unitText, trenchText, emphasize, showTip, hideTip } from './tooltip.js';
+import { unitText, trenchText, sapText, emphasize, showTip, hideTip } from './tooltip.js';
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
@@ -51,12 +51,21 @@ function buffs(p) {
     + (p.hp === 0 ? '<span class="buff danger">⚠ <b>Overrun</b> · Viet Minh assault +1</span>' : '');
 }
 
+// What the saps are giving the Viet Minh assault here.
+function sapBuffs(p) {
+  if (p.owner !== 'F') return '';
+  return SAP_BUFFS.map(b => (p.sap >= b.need(p)
+    ? `<span class="buff sap on">✓ <b>${b.name}</b> · ${b.text}</span>`
+    : `<span class="buff">○ <b>${b.name}</b> at ${b.need(p)}</span>`)).join('');
+}
+
 // Shown to a Viet Minh player: what this strongpoint's assault goes for.
 function aimPicker(app, p) {
   if (app.state.me !== 'V' || app.replay !== null || app.state.over || p.owner !== 'F' || !p.V.some(canTake)) return '';
   const aim = p.aim === 'trenches' && p.hp ? 'trenches' : 'units';
   const option = (id, label, off) => `<button data-aim="${id}" class="${aim === id ? 'on' : ''}" ${off ? 'disabled' : ''}>${label}</button>`;
-  return `<div class="aim">Assault: ${option('units', 'Defenders')}${option('trenches', 'Trenches', !p.hp)}</div>`;
+  return `<div class="aim">Assault: ${option('units', 'Defenders')}${option('trenches', 'Trenches', !p.hp)}</div>`
+    + `<small class="aim-note">${aim === 'trenches' ? 'Break trenches. French fire back 1 less.' : 'Hit the units. Trench buffs stay.'}</small>`;
 }
 
 function lane(app, p, points) {
@@ -79,8 +88,11 @@ function lane(app, p, points) {
     <div class="top">${playable && countering(app.state, card, p) ? '<b class="counter">⚔ Counter!</b>' : ''}<div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
       ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
-      <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap}</small>
-      <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
+      <div class="trench" data-sap>
+        <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap} · ⓘ</small>
+        <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
+        <div class="buffs">${sapBuffs(p)}</div>
+      </div>
       <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, points, p)}</div>
       <p class="story">${STORIES[p.id]}</p>
@@ -105,6 +117,7 @@ function lane(app, p, points) {
   node.onmouseover = e => {
     // With a card picked up, anywhere on the strongpoint shows what that card would do.
     if (card) return app.hoverPoint(p.id, e);
+    if (e.target.closest('[data-sap]')) return showTip(sapText(p), e);
     if (e.target.closest('[data-trench]')) return showTip(trenchText(p), e);
     const tile = e.target.closest('[data-unit]');
     if (!tile) return app.hoverPoint(p.id, e);

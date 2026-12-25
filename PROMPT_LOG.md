@@ -6,7 +6,18 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
-## 2026-12-24 22:41 · about 9 min
+## 2026-12-24 22:53 · about 52 min
+> allow user to replay previous turns by adding a menu somewhere
+>
+> show expected total ammo count next turn at top header, after applying all the expected statuses
+>
+> show the effects of the viet saps somewhere, similar to effects of french trenches
+>
+> make sure the flavor text at the bottom of cards still aligns with the unit/action is possible, theme/historically
+>
+> can you also do another balance check, see what issues may be arising? i want to keep it balanced as possible, while still keeping asymmetrical playstyle and allowing different asymmetrical strategies for different sides (so there isnt one optimal playstyle every game)
+
+## 2026-12-24 22:41 · about 10 min
 > can you make sure project.md file is updated with latest changes
 >
 > also create another prompt log file, which will record all my prompts as well as how long it took each to complete

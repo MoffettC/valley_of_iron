@@ -90,12 +90,12 @@ function vietPhase(state) {
   setStage('saps');
   state.points.forEach(p => advanceSaps(state, p));
   regroup(state);
-  setStage('wrap');
   explain(state);
   checkWinner(state);
   if (state.over) return;
   state.turn += 1;
   if (state.turn > RULES.turns) return checkWinner(state);
+  setStage('start');
   state.supply = vietSupply(state.turn);
   state.weather = rollWeather();
   supplyFrench(state);

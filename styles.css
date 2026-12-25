@@ -194,3 +194,13 @@ body{padding-bottom:190px}
 #banner .now{font-size:16px;font-weight:600;margin:2px 0}
 @media(max-width:760px){.stages li{flex-basis:30%}}
 @media(prefers-reduced-motion:reduce){.stages li.on{animation:none}}
+.replay-menu{font:600 15px 'Barlow Condensed',sans-serif;background:var(--card);color:var(--cink);border:0;padding:5px 8px;cursor:pointer}
+#log h2 button{font-size:13px;padding:1px 8px;margin-left:10px;vertical-align:middle}
+#banner button:disabled{opacity:.4;cursor:default}
+.ammo{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.ammo .next{color:var(--hi);font-size:17px}
+.ammo .next.warning{color:var(--cink)}
+.ammo small{opacity:.75}
+.buff.sap.on{color:#ffab95}
+.aim-note{display:block;font-size:12px;opacity:.8}
+@media(max-width:760px){.ammo small{display:none}}
