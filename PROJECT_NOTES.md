@@ -20,7 +20,7 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 `git push -u origin main`
 
 ## Rules
-- Play either side. 10 turns. Viet Minh win by holding Claudine plus 4 other strongpoints; otherwise French win.
+- Play either side. 10 turns. Viet Minh win by holding Claudine plus 2 others, or any 7 of the 8; otherwise French win.
 - Consolidation: after a capture, the next points inward stay closed for one full turn (RULES.consolidate, gate() in state.js).
 - Claudine falls the moment its last defender dies; it needs no second turn.
 - 8 strongpoints on a map. Outer: Gabrielle, Anne-Marie, Béatrice, Isabelle. Inner: Huguette, Dominique, Éliane. Then Claudine.
@@ -149,31 +149,31 @@ pioneer needs French Defences.
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, abilities on first contact, Bigeard pushes 1)
+## Balance (checked 2026-12-25, win rule "Claudine + 2, or any 7")
 
-Computer vs computer, 600 games each (noise about 3 points), French win rate:
+`node tools/balance.mjs`, 2000 games a matchup: French 48.6% over all matchups; 23% of Viet Minh wins without Claudine.
+Retuning the computer for the new rule (Claudine pull, finishing bonus, French guard) gave no gain: it already takes weak posts.
 
-| Pairing | French wins | Before |
+`--styles` (500 games a matchup, noise about 2 points), win % of the side playing that way against the standard computer:
+
+| Style | as French | as Viet Minh |
 |---|---|---|
-| No detachments | 58% | 56% |
-| Gunners | 53% | 46% |
-| Colonial infantry | 64% | 62% |
-| Air support | 61% | 58% |
-| vs Heavy weapons | 54% | 55% |
-| vs Assault regiments | 51% | 50% |
-| vs Siege engineers | 57% | 54% |
+| standard | 48 | 52 |
+| favours infantry | 45 | 52 |
+| favours guns | 46 | 46 |
+| favours works | 48 | 51 |
+| favours tricks | 46 | 50 |
+| never marches | 43 | 0 |
+| never gambles | 43 | 49 |
+| never digs | 49 | 44 |
+| ignores counters | 50 | 50 |
+| plays 2 cards a turn | 15 | 1 |
+| sloppy | 49 | 46 |
+| random cards | 46 | 35 |
 
-- Waiting for contact helps the French: with Bigeard still pushing 2 they averaged about 58% against 54% before.
-- Assembly Trenches at cost 2 with no other benefit made the Viet Minh worse (French 62%): crowding is costly.
-- Computer approaches stay within about 4 points of balanced. Reading a habitual opponent gained it about 3 to 5 points in two
-  of the tests and nothing in another.
-- Playstyle tests were last run before the counter-attack rework. Smoke and Assembly are not yet tested by a human.
-
-## Victory condition experiment (2026-12-25, not applied)
-
-- Lowering "Claudine + 4 others" to + 3 or + 2 barely matters (French 57% to 56.5%): Claudine is what binds.
-- "Claudine + 2, or any 7": French 49%, 23% of Viet Minh wins without Claudine. "Or any 6": French 31%, too strong.
-- Measured with the current computer, which still aims for Claudine first.
+- Every card sees use. The counter system barely changes results in computer play.
+- Computer against computer only: no look-ahead or bluffing, and it uses artillery far more than the owner does (about 18% of
+  cards against 7% in three logged games).
 
 ## To do
 See the list in CLAUDE.md.

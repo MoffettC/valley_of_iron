@@ -512,9 +512,9 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 
 /* Zoomed out to 50% or less: short strongpoint cards at a fixed, readable size. */
 @media(min-width:761px){
-  .mapwrap.compact{--lane:206px;--gap:74px}
-  .compact .viewport .lane>*{zoom:1}
-  .compact .viewport .map{gap:64px var(--gap)}
+  .mapwrap.compact{--mini:max(0.62, var(--card) * 2);--lane:calc(206px * var(--mini));--gap:calc(74px * var(--mini))}
+  .compact .viewport .lane>*{zoom:var(--mini)}
+  .compact .viewport .map{gap:calc(64px * var(--mini)) var(--gap)}
   .compact .lane{padding:3px;gap:3px;font-size:13px}
   .compact .lane .slots{min-height:0;gap:2px}
   .compact .lane .slots:empty{display:none}
@@ -533,7 +533,7 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
   .compact .lane .dig{font-size:11px}
   .compact .hills text{font-size:11px}
 }
-@media(min-width:761px){.compact [data-point=annemarie]{margin-top:90px}.compact [data-point=beatrice]{margin-top:70px}.compact [data-point=isabelle]{margin-top:80px}}
+@media(min-width:761px){.compact [data-point=annemarie]{margin-top:calc(90px * var(--mini))}.compact [data-point=beatrice]{margin-top:calc(70px * var(--mini))}.compact [data-point=isabelle]{margin-top:calc(80px * var(--mini))}}
 
 /* Specialist detachments */
 .side-menu{width:max-content;max-width:min(300px,86vw)}
@@ -656,4 +656,5 @@ svg.scars .works{opacity:.5}
 .record h5{margin:8px 0 2px;font-size:13px}
 .record ul.styles{margin:0 0 8px;padding-left:18px}
 .record td:first-child{text-align:left}
-svg.scars .works text{fill:#d8cfae;font-size:10px;letter-spacing:.5px;text-anchor:middle;text-transform:uppercase}
+svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);letter-spacing:.5px;text-anchor:middle;text-transform:uppercase}
+.goal-line.alt{font-size:14px;opacity:.85}

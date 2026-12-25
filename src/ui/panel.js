@@ -98,7 +98,8 @@ function renderHud(app) {
     : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn`));
   const goal = block('goal', me === 'F' ? 'Viet Minh need' : 'You need',
     el('div', `goal-line ${claudine ? 'done' : ''}`, `${claudine ? '✔' : '✖'} Claudine`),
-    el('div', 'goal-line', `+ others ${Math.min(others, RULES.othersWithClaudine)}/${RULES.othersWithClaudine}`));
+    el('div', 'goal-line', `+ others ${Math.min(others, RULES.othersWithClaudine)}/${RULES.othersWithClaudine}`),
+    el('div', 'goal-line alt', `or any ${Math.min(taken, RULES.anyToWin)}/${RULES.anyToWin}`));
   const sky = block('sky-stat', 'Weather', el('div', 'mid-text', SKY_NOTE[s.weather]),
     el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
     el('small', '', `Next draw: French 1, Viet Minh ${vietDraw(next)}`));

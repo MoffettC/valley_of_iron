@@ -402,3 +402,17 @@ for yomi, lets do 1 main effort per turn. do you think this system is better tha
 ## 2026-12-25 12:31 · about 8 min
 
 "can you align buttons in header to left side, and maybe reorganize them?"
+
+## 2026-12-25 12:39 · about 12 min
+
+"okay lets update victory to: Claudine + 2, or any 7, update ai to use it
+
+before updating yomi system/switch, what ways are there to prevent from feeling like a coin toss"
+
+## 2026-12-25 12:40 · done with the 12:39 batch
+
+"lets also double check the testing harness that is testing realistic gameplay, as well as covering different types of playstyles, optimal and suboptimal"
+
+## 2026-12-25 12:41 · done with the 12:39 batch
+
+"on zoomed out view of map, the artifacts and strongpoints dont quite scale correctly or are positioned off, can you adjust"

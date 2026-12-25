@@ -36,7 +36,7 @@ export function moveToFront(state, point, index) {
 function checkWinner(state) {
   if (state.over) return;
   const taken = state.points.filter(p => p.owner === 'V');
-  const broken = taken.some(p => p.id === 'claudine') && taken.length > RULES.othersWithClaudine;
+  const broken = (taken.some(p => p.id === 'claudine') && taken.length > RULES.othersWithClaudine) || taken.length >= RULES.anyToWin;
   if (broken) state.over = 'Viet Minh';
   else if (state.turn > RULES.turns) state.over = 'French';
   if (state.over) log(state, 'Result', `${state.over} win. ${grade(state)} victory.`);

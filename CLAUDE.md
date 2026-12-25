@@ -13,7 +13,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   Artifact: https://claude.ai/code/artifact/5baff5a7-a262-4be5-bc36-5145b50e63c9 (index.html, styles.css, src/**).
 - Commit to git after each change. The owner pushes: `git push origin main` (Claude cannot).
 - Log every request verbatim, with time and duration, in `PROMPT_LOG.md`. Keep this file and `PROJECT_NOTES.md` current.
-- Keep the original layout and look. Do not bring back Morale. For playtesting, Viet Minh need Claudine plus 4 others.
+- Keep the original layout and look. Do not bring back Morale. Viet Minh need Claudine plus 2 others, or any 7 strongpoints (owner's choice, 2026-12-25).
 
 ## Done
 - Full game for either side: 10 turns, 8 strongpoints, decks plus 3 detachments a side, weather, counters,
@@ -46,7 +46,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Checks before handing over
 - Balance: `node tools/balance.mjs` (all cores, about 1,000 games a second; `--variant name:key=value` or `name:win=expr` compares
-  rule changes on the same deals). It patches a temporary copy of logger.js and turn.js, and fails loudly if they change shape.
+  rule changes on the same deals; `--styles` compares good and bad ways of playing and lists unused cards). It patches a temporary copy of logger.js and turn.js, and fails loudly if they change shape.
 - `node --check --input-type=module < file.js` on changed files.
 - Play a game on each side in a browser with no console errors.
 - Balance changes: run computer-vs-computer games through `playAI` (src/game/ai.js), 500+ per pairing.

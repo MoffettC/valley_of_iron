@@ -85,7 +85,7 @@ export const freshLoss = (state, p) => p.owner === 'V' && p.since !== undefined 
 export function grade(state) {
   if (state.over === 'Viet Minh') return state.turn <= 8 ? 'Decisive' : state.turn === 9 ? 'Clear' : 'Narrow';
   const held = state.points.filter(p => p.owner === 'F').length;
-  return held >= 4 ? 'Heroic' : held >= 2 ? 'Clear' : 'Narrow';
+  return held >= 4 ? 'Heroic' : held === 3 ? 'Clear' : 'Narrow';
 }
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 // Units one side can stand on a strongpoint.

@@ -29,20 +29,21 @@ const BATTERIES = {
 // Each outer and middle position has its dugouts on the side away from the middle of the valley, facing the enemy.
 const FACING = { gabrielle: -35, annemarie: 215, beatrice: -35, huguette: 180, dominique: 0, eliane: 15, isabelle: 90 };
 
-function frenchWorks(boxes, use) {
+// `k` is the zoom against the default view, so marks keep their size and place on the ground.
+function frenchWorks(boxes, use, k) {
   const out = [];
   const group = (point, kind, count, bearing, label) => {
     const lane = boxes.get(point);
     if (!lane) return;
     const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2, a = bearing * Math.PI / 180;
     const cos = Math.cos(a), sin = Math.sin(a), edge = Math.min(hw / Math.abs(cos || 1e-6), hh / Math.abs(sin || 1e-6));
-    const x = lane.offsetLeft + hw + cos * (edge + 48), y = lane.offsetTop + hh + sin * (edge + 48);
+    const x = lane.offsetLeft + hw + cos * (edge + 48 * k), y = lane.offsetTop + hh + sin * (edge + 48 * k);
     // Side by side across the line of the bearing.
-    for (let k = 0; k < count; k++) {
-      const step = (k - (count - 1) / 2) * 21;
-      out.push(use(kind, [x - sin * step + cos * (k % 2) * 9, y + cos * step + sin * (k % 2) * 9], 0.75));
+    for (let n = 0; n < count; n++) {
+      const step = (n - (count - 1) / 2) * 21 * k, off = (n % 2) * 9 * k;
+      out.push(use(kind, [x - sin * step + cos * off, y + cos * step + sin * off], 0.75 * k));
     }
-    if (label) out.push(`<text x="${x.toFixed(0)}" y="${(y + (Math.abs(sin) > 0.7 ? 25 : count * 11 + 12)).toFixed(0)}">${label}</text>`);
+    if (label) out.push(`<text x="${x.toFixed(0)}" y="${(y + (Math.abs(sin) > 0.7 ? 25 : count * 11 + 12) * k).toFixed(0)}">${label}</text>`);
   };
   Object.entries(BATTERIES).forEach(([point, list]) => list.forEach(g => group(point, ...g)));
   Object.entries(FACING).forEach(([point, bearing]) => group(point, 'dugout', 3, bearing));
@@ -87,23 +88,24 @@ function draw(map) {
     map.insertBefore(sheet, map.querySelector(':scope > [data-point]'));
   }
   const boxes = new Map([...map.querySelectorAll(':scope > [data-point]')].map(n => [n.dataset.point, n]));
+  const k = (Number(getComputedStyle(map).getPropertyValue('--card')) || 0.65) / 0.65;
   const where = ({ point, seed, kind }) => {
     const lane = boxes.get(point);
     // Parachutes come down anywhere in the valley.
     if (!lane) return [map.offsetWidth * (0.2 + rand(seed) * 0.6), map.offsetHeight * (0.15 + rand(seed + 1) * 0.7)];
     const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2, x = lane.offsetLeft + hw, y = lane.offsetTop + hh;
-    if (kind === 'flag' || kind === 'french') return [x + hw + 18, y - hh + 20];
+    if (kind === 'flag' || kind === 'french') return [x + hw + 18 * k, y - hh + 20 * k];
     // A ring round the card, where it can be seen.
-    const a = rand(seed) * Math.PI * 2, far = 14 + rand(seed + 1) * 120;
+    const a = rand(seed) * Math.PI * 2, far = (14 + rand(seed + 1) * 120) * k;
     const cos = Math.cos(a), sin = Math.sin(a), edge = Math.min(hw / Math.abs(cos || 1e-6), hh / Math.abs(sin || 1e-6));
     return [x + cos * (edge + far), y + sin * (edge + far)];
   };
   // The whole valley churns into mud as the weeks pass.
-  const mud = Array.from({ length: Math.round(wear * 46) }, (_, i) => `<ellipse cx="${(rand(i + 900) * 100).toFixed(1)}%" cy="${(rand(i + 1900) * 100).toFixed(1)}%" rx="${30 + rand(i + 2900) * 90}" ry="${14 + rand(i + 3900) * 34}"/>`).join('');
+  const mud = Array.from({ length: Math.round(wear * 46) }, (_, i) => `<ellipse cx="${(rand(i + 900) * 100).toFixed(1)}%" cy="${(rand(i + 1900) * 100).toFixed(1)}%" rx="${(30 + rand(i + 2900) * 90) * k}" ry="${(14 + rand(i + 3900) * 34) * k}"/>`).join('');
   const use = (kind, [x, y], scale) => `<use href="#scar-${kind}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${scale.toFixed(2)})"/>`;
-  const works = frenchWorks(boxes, use);
+  const works = frenchWorks(boxes, use, k);
   sheet.innerHTML = `<defs>${Object.entries(SYMBOLS).map(([id, body]) => `<g id="scar-${id}">${body}</g>`).join('')}</defs><g class="mud">${mud}</g>`
-    + `<g class="works">${works}</g><g class="marks">${marks.map(m => use(m.kind, where(m), (m.kind === 'flag' || m.kind === 'french' ? 0.75 : 0.55) + rand(m.seed + 2) * 0.3)).join('')}</g>`;
+    + `<g class="works">${works}</g><g class="marks">${marks.map(m => use(m.kind, where(m), ((m.kind === 'flag' || m.kind === 'french' ? 0.75 : 0.55) + rand(m.seed + 2) * 0.3) * k)).join('')}</g>`;
 }
 
 export function scars(map, entries, upto, wear) {
