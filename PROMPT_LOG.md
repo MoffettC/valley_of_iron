@@ -151,3 +151,9 @@ also see if you can generate a few card illustrations"
 "remake the current card illustrations to be more stylized, semi realistic, 2d painted (art deco style?), generate one to confirm
 
 decorate map background more, with more movement arrows, defenses, and other map details if possible (still make them recede into background however)"
+
+## 2026-12-25 01:53 · about 35 min
+
+"yes lets remake all the art cards into the style like rwi1pi.png
+
+also check late game french, seems lack of draw power is causing game to be quite boring (while also being stifling like history), however we need to loosen up to allow french player more options otherwise there isnt enough to do, maybe be able to draw more cards, or more variety of cards?"

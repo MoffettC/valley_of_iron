@@ -42,6 +42,9 @@ export function frenchScore(state, id, p, plan) {
     return [1 - rations + counter + empty + rescue + later + key + threat / 2 - p.F.length * 2 + (c.hidden && threat ? 2 : 0), 'holding the line'];
   }
   const table = {
+    patrol: () => (p.sap ? 1.5 + p.sap : 0),
+    salvage: () => (open && p.def < RULES.maxDef ? 3 + (p.V.length ? 1 : 0) : 0),
+    strafe: () => p.V.length * 2,
     wire: () => (open ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
     triage: () => missing(p) - 1,
     galard: () => missing(p) - 2,
@@ -57,8 +60,8 @@ export function frenchScore(state, id, p, plan) {
   };
   const favoured = {
     repair: ['wire', 'triage', 'galard', 'counterbty'],
-    'clear the saps': ['sally', 'flare', 'para', 'chaffee', 'bigeard'],
-    'break the wave': ['mortar', 'napalm', 'trap', 'feign'],
+    'clear the saps': ['patrol', 'sally', 'flare', 'para', 'chaffee', 'bigeard'],
+    'break the wave': ['strafe', 'mortar', 'napalm', 'trap', 'feign'],
   }[plan.name]?.includes(id);
   const score = table[id]?.() || 0;
   return [score > 0 && favoured ? score + 2 : score, favoured ? `to ${plan.name}` : 'answering the pressure'];

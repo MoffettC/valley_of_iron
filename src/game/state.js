@@ -58,7 +58,7 @@ export const rollWeather = () => {
 };
 // French supplies come by air, and dwindle as the camp shrinks.
 export function airdropSize(state, turn, weather = 'Clear') {
-  const parts = [['drop', turn < 5 ? 3 : turn < 8 ? 2 : 1]];
+  const parts = [['drop', turn < 5 ? 3 : 2]];
   if (state.points.filter(p => p.owner === 'V').length >= 3) parts.push(['drop zone shrinking', -1]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);
   return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };
@@ -66,5 +66,5 @@ export function airdropSize(state, turn, weather = 'Clear') {
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 export const upkeep = state => Math.max(0, frenchUnits(state) - RULES.freeUnits);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
-export const vietSupply = turn => Math.min(9, 4 + Math.floor(turn / 2));
+export const vietSupply = turn => Math.min(11, 5 + Math.floor(turn / 2));
 export const vietDraw = () => 4;
