@@ -114,7 +114,7 @@ const app = {
     this.replay = n;
     this.end = end;
     if (this.holds(n)) { this.waiting = true; return this.refresh(); }
-    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by || d.gamble) ? 2200 : 1200; };
+    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by || d.gamble || d.ability) ? 2200 : 1200; };
     const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
@@ -231,14 +231,14 @@ const app = {
       const error = this.act(() => { setStage('yours'); return march(this.state, this.point(from), this.state.me, index, id); });
       if (!error) this.moving = null;
       this.refresh();
-      if (error) document.getElementById('save-status').textContent = error;
+      if (error) document.getElementById('message').textContent = error;
       return;
     }
     if (this.selected === null) return;
     const error = this.act(() => playCard(this.state, this.selected, this.point(id)));
     if (!error) this.selected = null;
     this.refresh();
-    if (error) document.getElementById('save-status').textContent = error;
+    if (error) document.getElementById('message').textContent = error;
   },
 
   async endTurn() {

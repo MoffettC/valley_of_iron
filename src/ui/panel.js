@@ -133,7 +133,7 @@ function renderHud(app) {
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }
-  actions.append(end, undo, replayMenu(app), newGame, button('📒 Record', showRecord), autoSkipBox(app, 'auto-skip'));
+  actions.append(end, undo, replayMenu(app), newGame, button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox')), button('📒 Record', showRecord), autoSkipBox(app, 'auto-skip'));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
     `⚠ ${POINTS.find(i => i.id === p.id).name} ${p.claim.side === 'V' ? 'falls' : 'is retaken'} next turn`));
@@ -211,6 +211,18 @@ function turnButton(app, turn, by, label) {
   return b;
 }
 
+// The log and the rules open over the map, so the page itself never scrolls.
+function openBox(id) {
+  const box = document.getElementById(id);
+  box.showModal();
+  box.scrollTop = 0;
+}
+document.querySelectorAll('.panelbox').forEach(box => {
+  box.querySelector('[data-close]').onclick = () => box.close();
+  box.onclick = e => { if (e.target === box) box.close(); };
+});
+const closeLog = () => document.getElementById('logbox').close();
+
 function autoSkipBox(app, id) {
   const label = el('label', 'hold autoskip');
   label.title = 'Go straight to your next turn without the step by step playback';
@@ -275,14 +287,14 @@ function renderLog(app) {
   for (const e of [...entries].reverse()) {
     if (e.turn !== turn) {
       const head = el('h2', '', `Turn ${(turn = e.turn)}`), t = turn;
-      head.append(button('▶ Replay', () => app.playTurn(firstOf(t), lastOf(t))));
+      head.append(button('▶ Replay', () => { closeLog(); app.playTurn(firstOf(t), lastOf(t)); }));
       rows.push(head);
       stage = '';
     }
     if (e.stage !== stage) rows.push(el('div', 'phase', names[(stage = e.stage)] || e.phase));
     const row = el('div', 'row', `${app.replay === e.n ? '▶ ' : ''}#${e.n + 1} ${e.text}`);
     row.dataset.n = e.n;
-    row.onclick = () => app.showEntry(e.n);
+    row.onclick = () => { closeLog(); app.showEntry(e.n); };
     rows.push(row);
   }
   const box = document.getElementById('log');

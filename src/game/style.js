@@ -18,6 +18,14 @@ export const STYLE_NAMES = {
   F: { assault: 'Counter-puncher', guns: 'Firepower', works: 'Fortress', tricks: 'Trickster', balanced: 'Balanced' },
   V: { assault: 'Human wave', guns: 'Gunnery', works: 'Siege engineer', tricks: 'Deception', balanced: 'Balanced' },
 };
+export const STYLE_NOTES = {
+  F: { assault: 'Meets attacks with men and armour, and fights for every post.', guns: 'Lets artillery and aircraft do the killing.',
+    works: 'Digs in: trenches, Defences and support, and makes the enemy pay to approach.', tricks: 'Bluffs with traps, decoys and hidden moves.',
+    balanced: 'No one kind of card stands out: answers each threat as it comes.' },
+  V: { assault: 'Masses infantry and throws it at the wire, accepting losses.', guns: 'Shells a position hard before going in.',
+    works: 'Saps forward and builds up, so the final attack starts at point-blank range.', tricks: 'Infiltration, feints and hidden units to strike where the French are not looking.',
+    balanced: 'No one kind of card stands out: mixes attack, guns, digging and deception.' },
+};
 export const APPROACHES = ['balanced', ...HABITS];
 export const styleName = (side, key) => STYLE_NAMES[side][key] || 'Balanced';
 

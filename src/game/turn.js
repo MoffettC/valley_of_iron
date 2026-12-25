@@ -2,7 +2,7 @@ import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
 import { serve, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
-import { blocked, costOf, resolveCard } from './effects.js';
+import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
 import { log, save, setStage } from './logger.js';
 
@@ -66,15 +66,18 @@ function supplyFrench(state) {
 // The French act first each turn, the Viet Minh second.
 function frenchPhase(state) {
   setStage('ffire');
+  firstContact(state);
   state.points.forEach(p => mortar(state, p));
   state.points.forEach(p => frenchAssault(state, p));
 }
 
 function vietPhase(state) {
   setStage('assault');
+  firstContact(state);
   state.points.forEach(p => vietAssault(state, p));
   setStage('saps');
   state.points.forEach(p => advanceSaps(state, p));
+  firstContact(state);
   explain(state);
   checkWinner(state);
   if (state.over) return;

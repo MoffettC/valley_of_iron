@@ -28,7 +28,7 @@ function unit(app, u, index, acting, movable = false) {
   return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: c.side === 'V' && !GUNS.includes(u.id) ? strike(u) : u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
       : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.marched === app.state.turn ? ' · fell back' : u.stun === app.state.turn ? ' · pinned' : ''}`
-      + (c.text ? `<small class="ability">${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
+      + (c.text ? `<small class="ability">${u.pending ? '⏳ ' : u.pending === false ? '✓ ' : ''}${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
     + (movable ? `<button data-move class="move">${app.moving?.id === movable && app.moving.index === index ? '✕ Cancel march' : '⇄ March'}</button>` : '')
     + '</div>';

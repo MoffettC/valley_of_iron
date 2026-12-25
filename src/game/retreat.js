@@ -1,4 +1,5 @@
 // Orders that use no card: marching between strongpoints, and digging in.
+import { firstContact } from './effects.js';
 import { CARDS, GUNS } from '../data/cards.js';
 import { charge, power, hit, lose, capture, ready, strike, sweep } from './combat.js';
 import { RULES, POINTS, ARMOUR, GAMBLE, CUT_OFF } from '../data/strongpoints.js';
@@ -70,6 +71,7 @@ export function march(state, p, side, index, toId, forced = false, roll = Math.r
     to.traps.splice(flare, 1);
     sweep(state, to, 'V', 3, 'Trip-Flares');
   }
+  firstContact(state);
   return '';
 }
 
@@ -83,6 +85,7 @@ export function extendSaps(state, p) {
   state.supply -= RULES.sapOrderCost;
   state.sapped = state.turn;
   log(state, 'Viet Minh orders', `Porters and diggers push the saps at ${pointInfo(p.id).name} forward (${p.sap} of ${p.maxSap}, cost ${RULES.sapOrderCost} supply).`, { point: p.id, fx: 'dig' });
+  firstContact(state);
   return '';
 }
 // The computer digs where the next step counts for most.
@@ -144,6 +147,7 @@ export function counterAttack(state, p) {
     serve(state, p, u);
   }
   capture(state, p, 'F');
+  firstContact(state);
   return '';
 }
 // The computer goes back when it expects no more than one unit to be left facing it.
