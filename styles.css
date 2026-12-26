@@ -123,10 +123,10 @@ body{padding-bottom:190px}
 .ic.hp{bottom:5px;right:3px;background:#2f5a38f0}
 #hand-toggle{position:fixed;right:12px;bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:12}
 #hand{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:170px;display:flex;justify-content:center;align-items:flex-start;gap:6px;padding:6px 8px 0;z-index:11;background:linear-gradient(#0000,#000a 30%)}
-#hand .c{flex:0 1 160px;min-width:0;height:370px;overflow:hidden;font-size:14px;transition:transform .15s,flex-basis .15s}
-#hand .c:hover,#hand .c:focus-visible{transform:translateY(-206px);flex-basis:210px;flex-shrink:0;z-index:2}
+#hand .c{flex:0 1 160px;min-width:0;height:450px;overflow:hidden;font-size:14px;transition:transform .15s,flex-basis .15s}
+#hand .c:hover,#hand .c:focus-visible{transform:translateY(-286px);flex-basis:210px;flex-shrink:0;z-index:2}
 #hand .c.sel{transform:translateY(-24px)}
-#hand .c.sel:hover{transform:translateY(-206px)}
+#hand .c.sel:hover{transform:translateY(-286px)}
 #hand .c .pip{z-index:1}
 #hand .c .art{max-height:96px}
 .notes{font-size:12px;margin-top:4px;opacity:.85}
@@ -288,8 +288,8 @@ div.deco.regiment{opacity:.55}
 #hand{max-width:980px;margin-inline:auto;background:none}
 #hand .c{flex:0 0 150px;width:150px}
 #hand .c+.c{margin-left:min(0px,calc((min(980px,100vw) - 16px - var(--n,8) * 150px) / (var(--n,8) - 1) - 6px))}
-#hand .c:hover,#hand .c:focus-visible{flex-basis:150px;width:150px;transform:translateY(-206px) scale(1.12);transform-origin:bottom center;z-index:5}
-#hand .c.sel:hover{transform:translateY(-206px) scale(1.12)}
+#hand .c:hover,#hand .c:focus-visible{flex-basis:150px;width:150px;transform:translateY(-286px) scale(1.12);transform-origin:bottom center;z-index:5}
+#hand .c.sel:hover{transform:translateY(-286px) scale(1.12)}
 #hand .c.sel{z-index:3}
 @media(max-width:760px){#hand .c,#hand .c+.c{flex:0 0 132px;width:132px;margin-left:0}#hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:none;flex-basis:132px;width:132px}}
 
@@ -439,7 +439,7 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
   #hand{height:var(--peek)}
   #hand-toggle{bottom:calc(var(--peek) + 2px + env(safe-area-inset-bottom,0px))}
   #hand .c .art{max-height:54px}
-  #hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:translateY(calc(var(--peek) - 376px)) scale(1.12)}
+  #hand .c:hover,#hand .c:focus-visible,#hand .c.sel:hover{transform:translateY(calc(var(--peek) - 456px)) scale(1.12)}
   #hand .c:hover .art,#hand .c:focus-visible .art{max-height:96px}
   .hand-hidden{padding-bottom:60px}
   .hand-hidden #hand-toggle{bottom:8px}
@@ -710,3 +710,9 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
 }
 
 #message button.burn { margin-left: .6em; font: inherit; cursor: pointer; padding: .1em .7em; border: 1px solid #a5542c; border-radius: 3px; background: #f3e6c8; color: #5a2a10; }
+
+/* The second ability and the ways to use a card. */
+#message button.use{margin-left:.6em;font:inherit;cursor:pointer;padding:.1em .7em;border:1px solid #a5542c;border-radius:3px;background:#f3e6c8;color:#5a2a10}
+#message button.use.on{background:#a5542c;color:#fff4dc}
+#message button.use:disabled{opacity:.45;cursor:default}
+.c .or{display:block;border-top:1px dashed #0005;margin-top:4px;padding-top:4px;font-size:.86em;line-height:1.2;color:#3b3320;text-align:left}

@@ -14,7 +14,9 @@ import { renderReport } from './report.js';
 import { ordersBar } from './orders.js';
 import { showRecord } from './record.js';
 
-import { canBurn } from '../game/burn.js';
+import { canBurn, canWorks } from '../game/burn.js';
+import { hasSecond } from '../game/second.js';
+import { SECONDS } from '../data/seconds.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -156,17 +158,38 @@ function renderHud(app) {
     block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
     supply, goal, sky, actions, ...(orders ? [orders] : []), ...(claims.length ? [alerts] : []), sizeToggle(),
   );
-  const card = app.selected === null ? null : CARDS[s.hands[me][app.selected]];
+  const id = app.selected === null ? null : s.hands[me][app.selected];
+  const card = id && CARDS[id];
   const notice = app.notice;
   app.notice = '';
+  const second = id && SECONDS[id];
+  const hint = app.mode === 'second' && second ? `${second.name}: ${second.text} Click a lit strongpoint.`
+    : app.mode === 'works' ? `Burn ${card?.name} for earthworks. Click a lit strongpoint.`
+      : card && (weatherBlock(s, id) || card.text || 'click a lit strongpoint to deploy.');
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
-    : notice || (card ? `${card.name}: ${weatherBlock(s, s.hands[me][app.selected]) || card.text || 'click a lit strongpoint to deploy.'}`
-      : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
-  if (card && !s.over && canBurn(s, me)) {
-    const burn = button(`🔥 Burn it instead: +${me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV} ${me === 'F' ? 'Ammo' : 'supply'}`, () => app.burn());
-    burn.className = 'burn';
-    burn.title = 'Once a turn, give up a card for a little Ammo or supply.';
-    document.getElementById('message').append(' ', burn);
+    : notice || (card ? `${card.name}: ${hint}` : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
+  if (!card || s.over || app.replay !== null) return;
+  // The ways this card can be used.
+  const way = (label, title, onclick, cls = '', off = false) => {
+    const b = button(label, onclick);
+    b.className = `use ${cls}`;
+    b.title = title;
+    b.disabled = off;
+    document.getElementById('message').append(' ', b);
+  };
+  if (second) {
+    const funds = me === 'F' ? s.ammo : s.supply;
+    const off = hasSecond(s, me) || funds < RULES.secondCost || !!weatherBlock(s, id);
+    way(`⇄ Or: ${second.name.replace(/!$/, '')} (${RULES.secondCost} ${me === 'F' ? 'Ammo' : 'supply'})`,
+      hasSecond(s, me) ? 'Only one second ability a turn.' : second.text, () => app.use('second'), app.mode === 'second' ? 'on' : '', off);
+  }
+  if (s.points.some(p => canWorks(s, me, p))) {
+    way('⛏ Burn for trenches', me === 'F' ? 'Once a turn: give up this card for +1 Defence, or repair 1 trench if Defences are full.'
+      : 'Once a turn: give up this card for 1 sap step.', () => app.use('works'), app.mode === 'works' ? 'on' : '');
+  }
+  if (canBurn(s, me)) {
+    way(`🔥 Burn for +${me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV} ${me === 'F' ? 'Ammo' : 'supply'}`,
+      'Once a turn, give up a card for a little Ammo or supply.', () => app.burn(), 'burn');
   }
 }
 
@@ -195,6 +218,7 @@ function renderHand(app) {
       + `<b class="cname">${c.name}</b><span class="unitno">${tag.title}</span>`
       + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
       + (c.text ? `<span class="rule">${emphasize(c.text)}</span>` : '')
+      + (SECONDS[id] ? `<span class="or"><b>Or ${SECONDS[id].name.replace(/!$/, '')}:</b> ${SECONDS[id].text}</span>` : '')
       + (mods.length ? `<span class="mods">${mods.map(m => `⚠ ${m}`).join('<br>')}</span>` : '')
       + `<i class="quote">${tag.quote}</i>`;
     if (grounded) {

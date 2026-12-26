@@ -1,4 +1,6 @@
 // The map: one column per strongpoint. Viet Minh on top, the position in the middle, French below.
+import { secondBlocked } from '../game/second.js';
+import { canWorks } from '../game/burn.js';
 import { CARDS, GUNS } from '../data/cards.js';
 import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS, SMOKE, SMOKE_RUSH, PACKED } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
@@ -101,7 +103,8 @@ function lane(app, p, points) {
   const held = p.owner === 'F';
   const me = app.state.me;
   const card = app.replay === null && app.selected !== null ? app.state.hands[me][app.selected] : null;
-  const playable = card && !blocked(app.state, card, p);
+  const playable = card && (app.mode === 'second' ? !secondBlocked(app.state, card, p)
+    : app.mode === 'works' ? canWorks(app.state, me, p) : !blocked(app.state, card, p));
   const focused = app.focus() === p.id;
   const acting = focused ? entries[app.replay].text : '';
   const live = app.replay === null && app.selected === null;

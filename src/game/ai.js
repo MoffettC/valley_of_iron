@@ -4,7 +4,9 @@ import { RULES } from '../data/strongpoints.js';
 import { pointInfo, take } from './state.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { log } from './logger.js';
-import { canBurn, burnCard } from './burn.js';
+import { canBurn, burnCard, canWorks, burnWorks } from './burn.js';
+import { use, secondScore } from './second.js';
+import { SECONDS } from '../data/seconds.js';
 import { aiMarch, aiDig, aiSap, aiCounter, aiForce } from './retreat.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
@@ -38,6 +40,26 @@ function aiBurn(state, side, ai, plan) {
   return !burnCard(state, side, worst.index);
 }
 
+// What each card in hand is worth played as printed.
+function printed(state, side, ai, plan) {
+  const have = state[ai.pool];
+  state[ai.pool] = 99;
+  const out = state.hands[side].map(id => Math.max(0, ...state.points.map(p => (blocked(state, id, p) ? 0 : ai.score(state, id, p, plan)[0]))));
+  state[ai.pool] = have;
+  return out;
+}
+
+// A spare card goes into earthworks where the fighting is.
+function aiWorks(state, side, ai, plan) {
+  if (!state.hands[side].length || !state.points.some(p => canWorks(state, side, p) && p.V.length)) return;
+  const rated = printed(state, side, ai, plan);
+  const worst = rated.indexOf(Math.min(...rated));
+  if (rated[worst] > 4) return;
+  const rank = p => (p.id === 'claudine' ? 10 : 0) + p.V.length;
+  const spot = state.points.filter(p => canWorks(state, side, p) && p.V.length).sort((a, b) => rank(b) - rank(a))[0];
+  burnWorks(state, side, worst, spot);
+}
+
 export function playAI(state, side) {
   const ai = SIDES[side];
   const plan = ai.plan(state);
@@ -53,7 +75,14 @@ export function playAI(state, side) {
   if (side === 'F') { aiDrop(state); aiCounter(state); }
   for (let played = 0; played < 8; played++) {
     let best = null;
+    // Playing a card's second ability gives up what it prints, so that is counted against it.
+    const keep = printed(state, side, ai, plan);
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
+      const other = secondScore(state, id, point);
+      if (other) {
+        const value = other - 0.3 * keep[index] + Math.random();
+        if (value > 2 && (!best || value > best.total)) best = { total: value, id, index, point, second: true };
+      }
       if (blocked(state, id, point) || (reserve && state.me !== 'F' && costOf(id, point) > state.ammo - reserve)) return;
       const [raw, why] = ai.score(state, id, point, plan);
       const score = adapt(state, side, id, point, raw);
@@ -66,6 +95,11 @@ export function playAI(state, side) {
       break;
     }
     const { id, index, point } = best;
+    if (best.second) {
+      use(state, side, index, point);
+      report.plays.push(`${CARDS[id].name} to ${SECONDS[id].name.toLowerCase().replace(/!$/, '')} at ${pointInfo(point.id).name}`);
+      continue;
+    }
     const card = CARDS[id];
     const tag = take(state, side, index);
     const title = tag.title;
@@ -87,5 +121,8 @@ export function playAI(state, side) {
   // A march that matters first, otherwise a gamble at the front.
   aiForce(state, side, plan);
   aiGamble(state, side);
+  aiWorks(state, side, ai, plan);
+  // Units freed to march by a second ability take their chance.
+  if (side === 'V') aiMarch(state, side, plan);
   report.held = state.hands[side].length;
 }

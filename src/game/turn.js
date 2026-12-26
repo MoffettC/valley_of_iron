@@ -95,6 +95,11 @@ function vietPhase(state) {
     draw(state, 'F', extra);
     log(state, 'Supply', `Reinforcement drop: the French are running low, and draw ${extra} more card${extra > 1 ? 's' : ''}.`, { fx: 'drop' });
   }
+  const fell = state.points.filter(p => p.owner === 'V' && p.since === state.turn - 1).length;
+  if (fell && RULES.lossDraw) {
+    draw(state, 'F', fell * RULES.lossDraw);
+    log(state, 'Supply', `A strongpoint has fallen: the French draw ${fell * RULES.lossDraw} more card${fell * RULES.lossDraw > 1 ? 's' : ''}.`, { fx: 'drop' });
+  }
   draw(state, 'V', vietDraw(state.turn));
   state.points.forEach(p => {
     if (p.owner !== 'F' || p.def >= RULES.maxDef || !p.F.some(u => u.id === 'engineer')) return;

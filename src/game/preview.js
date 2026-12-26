@@ -4,6 +4,9 @@ import { dryRun } from './logger.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { mortar, frenchAssault, vietAssault, advanceSaps, chooseAim } from './combat.js';
 import { pointInfo, other, airdropSize } from './state.js';
+import { use, secondBlocked } from './second.js';
+import { burnWorks, canWorks } from './burn.js';
+import { SECONDS } from '../data/seconds.js';
 import { RULES, TRENCH_BUFFS, STORIES } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
@@ -99,7 +102,7 @@ function section(title, list, log) {
     + (log.length ? `<div class="how">How:${items(log, 'how')}</div>` : '');
 }
 
-export function lanePreview(state, pointId, cardIndex = null) {
+export function lanePreview(state, pointId, cardIndex = null, mode = 'play') {
   const { copy, p, unknown } = visibleCopy(state, pointId);
   const out = [`<h4>${pointInfo(pointId).name}</h4><div class="meta">${WHO[p.owner]} hold · trenches ${p.hp}/${p.maxHp} · Defences ${p.def} · saps ${p.sap}/${p.maxSap}</div>`];
   let id = null;
@@ -108,23 +111,30 @@ export function lanePreview(state, pointId, cardIndex = null) {
 
   if (cardIndex !== null) {
     id = copy.hands[state.me][cardIndex];
-    const reason = blocked(copy, id, p);
+    const reason = mode === 'second' ? secondBlocked(copy, id, p)
+      : mode === 'works' ? (canWorks(copy, state.me, p) ? '' : 'No earthworks can be dug there now.') : blocked(copy, id, p);
     if (reason) return `${out[0]}<div class="stop">✖ Cannot play ${CARDS[id].name} here<br>${reason}</div>`;
     const before = snap(copy, p);
     const how = dryRun(() => {
+      if (mode === 'second') return use(copy, state.me, cardIndex, p);
+      if (mode === 'works') return burnWorks(copy, state.me, cardIndex, p);
       copy.hands[state.me].splice(cardIndex, 1);
       copy[state.me === 'F' ? 'ammo' : 'supply'] -= costOf(id, p);
-      resolveCard(copy, id, p);
+      return resolveCard(copy, id, p);
     }).filter(t => !t.includes('→'));
     const after = snap(copy, p);
-    out.push(section(`① The moment you play ${CARDS[id].name}`, changes(before, after, state.me), CARDS[id].trap ? [] : how));
+    const what = mode === 'second' ? `use ${CARDS[id].name} to ${SECONDS[id].name.toLowerCase().replace(/!$/, '')}`
+      : mode === 'works' ? `burn ${CARDS[id].name} for earthworks` : `play ${CARDS[id].name}`;
+    out.push(section(`① The moment you ${what}`, changes(before, after, state.me), CARDS[id].trap && mode === 'play' ? [] : how));
+    // What the printed card would go on to do does not apply to the other uses.
+    
   }
 
   const before = snap(copy, p);
   const how = dryRun(() => resolve(copy, p));
   const after = snap(copy, p);
   out.push(section(`${id ? '②' : '①'} End of this turn`, changes(before, after, state.me), how));
-  const later = ongoing(p, id, copy);
+  const later = ongoing(p, mode === 'play' ? id : null, copy);
   if (later.length) out.push(`<h5>${id ? '③' : '②'} Later</h5>${items(later, 'diff')}`);
   const real = state.points.find(x => x.id === pointId);
   if (state.me === 'V' && real.night === state.turn) out.push('<div class="foot"><b>Night assault ordered: the figures above do not include its dice.</b></div>');

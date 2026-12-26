@@ -1,3 +1,4 @@
+import { SECONDS } from '../data/seconds.js';
 import { CARDS, GUNS } from '../data/cards.js';
 import { strike } from '../game/combat.js';
 import { matchupText, conditions } from '../game/matchup.js';
@@ -19,6 +20,7 @@ export function cardText(id, state, tag = {}) {
   return `<h4>${c.name}</h4><div class="meta">${c.type === 'unit' ? 'Unit' : 'Action'} · ${c.side === 'F' ? 'French' : 'Viet Minh'} · cost ${c.cost}${tag.title ? ` · ${tag.title}` : ''}</div>`
     + (c.type === 'unit' ? `<div class="stats"><span>⚔ <b>${c.atk}</b> attack</span><span>♥ <b>${c.hp}</b> HP</span></div>` : '')
     + (c.text ? `<div class="rule">${emphasize(c.text)}</div>` : '')
+    + (SECONDS[id] ? `<div class="rule"><b>Or ${SECONDS[id].name.replace(/!$/, '')}</b> (1 a turn): ${SECONDS[id].text}</div>` : '')
     + (mods.length ? `<div class="mods">${mods.map(m => `<div>⚠ ${m}</div>`).join('')}</div>` : '')
     + (quote ? `<div class="flavour">${quote}</div>` : '');
 }

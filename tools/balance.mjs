@@ -50,6 +50,8 @@ function fastCopy() {
   patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
   patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
   patch('game/ai.js', /if \(!canBurn\(state, side\)\) return false;/, 'if (opt(side).noBurn) return false; $&');
+  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'const other = opt(side).noSecond ? 0 : secondScore(state, id, point);');
+  patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!opt(side).noWorks) $&');
   patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch && !opt(side).noCounter) aiCounter(state);');
   patch('game/ai.js', /aiGamble\(state, side\);/, 'if (!opt(side).noGamble) $&');
   patch('game/ai.js', /aiSap\(state\);/, 'if (!opt(side).noDig) $&');
@@ -97,6 +99,7 @@ async function work({ dir }) {
       const count = (key, n = 1) => { sum.used[key] = (sum.used[key] || 0) + n; };
       for (const [side, list] of Object.entries(tally(entries))) for (const [k, n] of Object.entries(list)) count(`${side} ${k}`, n);
       for (const [id, n] of Object.entries(s.drawn)) count(`drawn ${id}`, n);
+      for (const e of entries) if (e.data?.second) { count(`x second ${e.data.side}`); count(`w ${e.data.second}`); }
       for (const e of entries) if (e.data?.orders) count(`read ${e.data.orders.win || 'even'}`);
       // Dead turns: from turn 6, the French neither played a card nor gambled or marched.
       for (let t = 6; t <= turns; t++) {
@@ -136,7 +139,7 @@ async function main() {
     const { allOptions } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
     const yomi = variants.some(v => v.yomi) ? 1 : 0;
     const rules = variants.find(v => v.yomi)?.rules || {}, cards = variants.find(v => v.yomi)?.cards;
-    const DENY = { burn: { noBurn: true }, march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
+    const DENY = { burn: { noBurn: true }, second: { noSecond: true }, works: { noWorks: true }, march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
     variants.length = 0;
     variants.push({ name: 'base', rules, cards, yomi });
     for (const side of ['F', 'V']) {
@@ -224,6 +227,11 @@ async function main() {
     return [v.name, { 'French %': +pc(t.french, t.games), 'French dead late turns %': +pc(t.idle, t.late), 'turns': +(t.turns / t.games).toFixed(2), 'lost': +(t.lost / t.games).toFixed(2),
       'Claudine falls %': +pc(t.claudine, t.games), 'VM wins by T7 %': +pc(t.early, wins), 'no-Claudine wins %': +pc(t.sets.filter(s => !s.includes('claudine')).length, wins), 'winning mixes': Object.keys(count).length, 'top 5 mixes %': +pc(top, wins) }];
   })));
+  for (const v of variants) {
+    const t = total(done.filter(d => d.job.variant.name === v.name));
+    console.log(`${v.name}, second abilities and works a game:`, JSON.stringify(Object.fromEntries(Object.entries(t.used).filter(([k]) => /^x second| works$/.test(k)).map(([k, n]) => [k.replace('x ', ''), +(n / t.games).toFixed(2)]))));
+    if (process.env.SECONDS && v.name === 'now') console.log('uses of each second ability a game', JSON.stringify(Object.entries(t.used).filter(([k]) => k[0] === 'w' && k[1] === ' ').map(([k, n]) => [k.slice(2), +(n / t.games).toFixed(2)]).sort((a, b) => b[1] - a[1])));
+  }
   for (const v of variants.filter(v => v.yomi)) {
     const t = total(done.filter(d => d.job.variant.name === v.name));
     console.log(`${v.name}, orders a game:`, Object.fromEntries(Object.entries(t.used).filter(([k]) => / order:|^read /.test(k)).map(([k, n]) => [k, +(n / t.games).toFixed(2)])));

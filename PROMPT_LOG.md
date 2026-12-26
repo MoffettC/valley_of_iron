@@ -506,3 +506,15 @@ what if burn a card to increase a defense level or trench level?
 what other options for dead endgames or midgames, other solutions?
 
 would extending the map background help make things more proportional and less squished?"
+
+## 2026-12-25 23:38 · about 20 min
+
+"lets try: Write a pair for each card, as Gloomhaven does: Paratroopers deploy or raid the saps; Political Commissars heal or let units march again; Porters give supply or dig.
+
+lets add burn a card for trenches
+
+lets add draw 1 card when strongpoint falls
+
+after these changes, retest balance
+
+for the map, if we extend dont scale the current cards does that help relative positions?"

@@ -1,6 +1,7 @@
 // During turn playback the cards doing the acting are brought to the middle of the screen,
 // with the effect running across to what they strike and a line down to the strongpoint.
 import { CARDS } from '../data/cards.js';
+import { SECONDS } from '../data/seconds.js';
 import { POINTS } from '../data/strongpoints.js';
 import { pic } from './art.js';
 import { GAMBLES } from './gamblebox.js';
@@ -46,6 +47,12 @@ function scene(entry, me) {
     return { side: c.side, title: `${c.side === 'F' ? 'French' : 'Viet Minh'} play`,
       body: row(face(secret ? null : d.card, c.side, secret ? 'Decoy or real force' : c.text || c.type, `lead ${secret ? '' : SHOT[d.card] || 'deploy'}`), 'by')
         + flight(secret ? 'march' : SHOT[d.card] || 'march', 'down') + `<div class="spot-target">▼ ${where}</div>` };
+  }
+  if (d.second) {
+    const s = SECONDS[d.second], kind = s.effects[0].kind;
+    const travels = { shot: 'tracer', volley: 'shell', raid: 'dig', dig: 'dig', works: 'wall', shore: 'wall', breach: 'shell', wreck: 'shell', heal: 'mend' }[kind] || 'march';
+    return { side: d.side, title: `${d.side === 'F' ? 'French' : 'Viet Minh'} second ability`,
+      body: row(face(d.second, d.side, `${s.name}: ${s.text}`, 'lead deploy'), 'by') + flight(travels, 'down') + `<div class="spot-target">▼ ${where}</div>` };
   }
   if (d.ability) {
     return { side: d.side, title: `First contact at ${where}`,

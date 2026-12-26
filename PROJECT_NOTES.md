@@ -44,6 +44,11 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - Regional Infantry 4 attack / 5 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth was cut (2026-12-25, weak even after a buff). Galard and Sally Sortie cost 1.
 - Burn (src/game/burn.js): once a turn either side gives up a card for +1 Ammo (French) or +2 supply (Viet). A burnt French
   card is not replaced by the refill (RULES.burnRefill 0).
+- Burn for trenches (burn.js): the same once-a-turn burn can go into one strongpoint instead: +1 Defence, or 1 trench if
+  Defences are full (French); 1 sap step (Viet Minh).
+- Second ability (src/data/seconds.js, src/game/second.js): every card has an "Or" ability. It replaces the printed text,
+  costs 1 Ammo/supply (RULES.secondCost) and each side may use one a turn.
+- When a strongpoint falls the French draw 1 card next turn (RULES.lossDraw).
 - Short lines (RULES.shortAt 4): with 4 or fewer strongpoints a French burn gives 2 Ammo and the hand refills to 6.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a
@@ -190,6 +195,18 @@ pioneer needs French Defences.
   rather than tune numbers; rotate detachments between games.
 - Dead endgames: French choose to withdraw and score the days held; the game ends once the result is settled; a one-off
   last reinforcement drop; points for Viet losses so a lost game still has a goal; outer points worth less Ammo, inner more.
+
+## Balance after second abilities, burn for trenches and draw on fall (2026-12-25 23:38)
+Added to the game. French win % with Orders, 1500 games x 7: 53.9 (was 51.1); 51.4 to 57.0 by matchup.
+- Without the draw on a fall: about 49. Second abilities are close to neutral overall (53.5 without them).
+- Free second abilities would be 69, so they keep their price.
+- The computer rarely or never picks some second abilities (counterbty, strafe, dummy, phantom, feint, feign, flare, wave);
+  assembly, searchlight and galard are picked most. The computer's judgement is rough; check in play.
+- For the French the computer's burn for trenches is worth about -4 (it would do better burning for Ammo); small sample.
+
+## Correction to the two sections below
+The test code had the Viet Minh "dig" second use and burn-to-fortify push their own saps backwards. That inflated the
+French figures for two abilities (22:39) and burn to fortify (23:22). Use the figures above.
 
 ## Explored, not adopted (2026-12-25 22:39)
 Measured in a throwaway copy; none of it is in the game. French win % with Orders, today's rules 51.1.

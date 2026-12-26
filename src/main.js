@@ -3,7 +3,8 @@ import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
 import { order, nameEffort } from './game/yomi.js';
-import { burnCard } from './game/burn.js';
+import { burnCard, burnWorks } from './game/burn.js';
+import { playSecond } from './game/second.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
@@ -30,6 +31,7 @@ const app = {
   // Which forces take a specialist detachment in the next game.
   detach: { F: pickedBefore('F'), V: pickedBefore('V') },
   selected: null,
+  mode: 'play', // what the picked card is for: 'play', 'second' or 'works'
   moving: null, // a unit waiting to be told where to march
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
@@ -61,6 +63,8 @@ const app = {
     this.act(() => { setStage('yours'); return nameEffort(this.state, id); });
     this.refresh();
   },
+  // Choose which way to use the picked card; choosing the same again goes back to playing it.
+  use(mode) { this.mode = this.mode === mode ? 'play' : mode; this.refresh(); },
   burn() {
     if (this.replay !== null || this.selected === null) return;
     const error = this.act(() => { setStage('yours'); return burnCard(this.state, this.state.me, this.selected); });
@@ -128,7 +132,7 @@ const app = {
   },
 
   hoverPoint(id, event) {
-    if (this.replay === null && !this.state.over) return showTip(lanePreview(this.state, id, this.selected), event);
+    if (this.replay === null && !this.state.over) return showTip(lanePreview(this.state, id, this.selected, this.mode), event);
     showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[id]}</div>`, event);
   },
 
@@ -142,7 +146,7 @@ const app = {
     this.replay = n;
     this.end = end;
     if (this.holds(n)) { this.waiting = true; return this.refresh(); }
-    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.by || d.gamble || d.ability) ? 2200 : 1200; };
+    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.second || d.by || d.gamble || d.ability) ? 2200 : 1200; };
     const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
@@ -183,7 +187,7 @@ const app = {
   // Stop watching and go back to the live board.
   skip() { this.showEntry(null); },
 
-  select(i) { this.selected = this.selected === i ? null : i; this.moving = null; this.refresh(); },
+  select(i) { this.selected = this.selected === i ? null : i; this.mode = 'play'; this.moving = null; this.refresh(); },
   pickUp(id, index) {
     const same = this.moving?.id === id && this.moving.index === index;
     this.moving = same ? null : { id, index };
@@ -263,7 +267,12 @@ const app = {
       return;
     }
     if (this.selected === null) return;
-    const error = this.act(() => playCard(this.state, this.selected, this.point(id)));
+    const error = this.act(() => {
+      const p = this.point(id);
+      if (this.mode === 'play') return playCard(this.state, this.selected, p);
+      setStage('yours');
+      return this.mode === 'second' ? playSecond(this.state, this.selected, p) : burnWorks(this.state, this.state.me, this.selected, p);
+    });
     if (!error) this.selected = null;
     this.refresh();
     if (error) document.getElementById('message').textContent = error;
