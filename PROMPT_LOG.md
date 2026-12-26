@@ -612,3 +612,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:46 · about 4 min
 
 "add a replay button in top and have it pop out with controls instead of currently in header"
+
+## 2026-12-26 10:49 · about 4 min
+
+"can you look at last log of game, analyze it for balance"
