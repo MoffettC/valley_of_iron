@@ -9,7 +9,7 @@ const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 // The game always opens at 100%; a zoom lasts until the page is closed.
-let wrap, port, size = BASE;
+let wrap, port, bar, size = BASE; // bar: the zoom controls, which live in the header
 
 // Zooms the map, keeping the spot at `at` (inside the window; the middle by default) where it is.
 function resize(next, at) {
@@ -24,8 +24,8 @@ function resize(next, at) {
   wrap.classList.toggle('zoom-close', label(size) >= 140);
   // Below 100%, the strongpoints shrink to their essentials rather than to unreadable type.
   wrap.classList.toggle('compact', label(size) < 100);
-  wrap.querySelector('input').value = label(size);
-  wrap.querySelector('output').textContent = `${label(size)}%`;
+  bar.querySelector('input').value = label(size);
+  bar.querySelector('output').textContent = `${label(size)}%`;
   if (size !== old) {
     port.querySelector('.map')?.dispatchEvent(new Event('moved'));
     port.scrollLeft = x * port.scrollWidth - ax;
@@ -43,8 +43,8 @@ function gesture(next, at) {
   ground.style.transformOrigin = `${pending.left + pending.at.x}px ${pending.top + pending.at.y}px`;
   ground.style.willChange = 'transform';
   ground.style.transform = `scale(${pending.size / size})`;
-  wrap.querySelector('input').value = label(pending.size);
-  wrap.querySelector('output').textContent = `${label(pending.size)}%`;
+  bar.querySelector('input').value = label(pending.size);
+  bar.querySelector('output').textContent = `${label(pending.size)}%`;
   clearTimeout(timer);
   timer = setTimeout(commit, 220);
 }
@@ -118,17 +118,17 @@ function draggable() {
 
 function build(board) {
   wrap = make('div', 'mapwrap');
-  const bar = make('div', 'mapbar', `<label for="card-size">Zoom</label>
+  bar = make('div', 'group mapbar', `<label for="card-size">Zoom</label>
     <button type="button" data-step="-${STEP}" aria-label="Zoom out">−</button>
     <input id="card-size" type="range" min="${label(MIN)}" max="${label(MAX)}" step="1">
     <button type="button" data-step="${STEP}" aria-label="Zoom in">+</button>
     <output for="card-size"></output>
-    <button type="button" data-reset>Reset</button>
-    <span>Scroll to zoom · drag to move</span>`);
+    <button type="button" data-reset>Reset</button>`);
+  bar.title = 'Scroll on the map to zoom, drag to move';
   port = make('div', 'viewport');
   port.tabIndex = 0;
   port.setAttribute('aria-label', 'Map. Scroll to zoom, drag to move around.');
-  wrap.append(bar, port);
+  wrap.append(port);
   bar.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     commit();
@@ -155,6 +155,8 @@ export function show(map, overlay, sky) {
     ground.append(map);
     port.replaceChildren(ground);
   }
+  // The header is rebuilt on every refresh, so the zoom controls are put back into it each time.
+  document.querySelector('#hud .actions')?.append(bar);
   wrap.querySelectorAll(':scope > .forecast, :scope > .sky').forEach(el => el.remove());
   wrap.append(sky, overlay);
   resize(size);

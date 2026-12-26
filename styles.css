@@ -855,3 +855,12 @@ dialog.gamblebox.results{width:min(420px,92vw);max-height:86vh;overflow:auto;bor
 .replay-pop .turns button{padding:4px 0}
 .replay-pop .turns button.on{background:var(--v);color:#fff}
 .replay-pop .turns small{grid-column:1/-1}
+
+/* Zoom and strongpoint moving sit in the header with the other buttons. */
+#hud .mapbar{position:static;display:flex;flex-wrap:wrap;gap:5px;margin:0;background:none;border:0;border-radius:0;padding:0 0 0 12px;border-left:1px solid #ffffff40}
+#hud .mapbar .arrange{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#hud .mapbar input{width:110px}
+#hud .mapbar [role=status]{font-size:12px;opacity:.8}
+.compact-hud #hud .mapbar{padding-left:8px}
+.act-panel .todo summary{cursor:pointer;font-size:12px;text-decoration:underline;margin-bottom:4px}
+@media(max-width:760px){#hud .mapbar{display:none}}

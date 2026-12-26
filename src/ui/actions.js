@@ -24,7 +24,11 @@ function unused(app, map) {
   const bets = [['barrage', 'Massed barrage'], ['hold', 'Hold to the wire'], ['night', 'Night assault'], ['rush', 'Rush the saps']]
     .map(([kind, name]) => { const c = chips(at(`data-gamble="${kind}"`)); return c && `<div class="bet"><span>${name}</span>${c}</div>`; });
   if (s.me === 'F' && canDrop(s)) bets.push('<div class="bet"><span>Night drop</span><button type="button" class="chip" data-drop>Fly it</button></div>');
+  // Burning costs a card, so a name here only picks it up: the Burn button then does it.
+  const hand = s.hands[s.me], gain = s.me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV;
+  const spare = canBurn(s, s.me) ? [...new Set(hand)].map(id => `<button type="button" class="chip" data-pick="${hand.indexOf(id)}">${CARDS[id].name}</button>`).join('') : '';
   return [
+    row(`🔥 Burn a card for +${gain} ${money}`, 'once a turn', spare && `<details><summary>Choose a card, then press Burn</summary>${spare}</details>`),
     row('⛏ Dig in', `+1 Defences, ${RULES.digCost} ${money}`, chips(at('data-dig'))),
     row('⛏ Extend saps', `+1 step, ${RULES.sapOrderCost} ${money}`, chips(at('data-extend'))),
     row('⚔ Counter-attack', `${RULES.counterCost} ${money}`, chips(at('data-counter'))),
@@ -77,6 +81,8 @@ function build() {
       current.app.pick(go.dataset.go);
       return find(current.map.querySelector(`:scope > [data-point="${go.dataset.go}"]`));
     }
+    const pick = e.target.closest('[data-pick]');
+    if (pick) return current.app.select(Number(pick.dataset.pick));
     if (e.target.closest('[data-drop]')) return current.app.gamble('drop');
     if (e.target.closest('[data-close]')) return current.app.pick(null);
     const way = e.target.closest('[data-way]');

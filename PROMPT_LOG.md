@@ -616,3 +616,9 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:49 · about 4 min
 
 "can you look at last log of game, analyze it for balance"
+
+## 2026-12-26 10:52 · about 4 min
+
+"can we combine zoom ui element into main header
+
+Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no rules."
