@@ -658,3 +658,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 12:12 · about 8 min (during the request above)
 
 "can we also make the second choice text more visible/equal visual weight as main choice"
+
+## 2026-12-26 12:20 · about 2 min
+
+"does sally sortie 2nd option do much? is it that different"
