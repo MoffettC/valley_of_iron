@@ -732,3 +732,11 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
 .editing .viewport .lane{cursor:move;touch-action:none;outline:2px dashed var(--hi);outline-offset:4px;user-select:none}
 .editing .viewport .lane *{pointer-events:none}
 body.arranging #tip{display:none!important}
+
+/* The large strongpoint card in the middle of the screen (tooltip.js). */
+#tip.centre:not([hidden]){display:flex;gap:12px;align-items:flex-start;width:auto;max-width:calc(100vw - 16px);max-height:94vh;overflow:hidden;box-shadow:0 12px 48px #000c}
+#tip.centre .bigpoint{flex:none;width:300px;color:var(--ink);cursor:default;font-size:14px}
+#tip.centre .bigpoint.closed{filter:none}
+#tip.centre>.info{width:320px;max-height:88vh;overflow:hidden}
+#tip.centre>.info:empty{display:none}
+#tip.centre>.info .bigart .art{max-height:180px}

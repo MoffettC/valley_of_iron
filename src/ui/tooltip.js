@@ -74,8 +74,61 @@ export function sapText(p) {
     + '<li>Star Shells stop the digging for a turn</li><li>Division 308 Veterans prevent any push back</li></ul>';
 }
 
+// Over a strongpoint on the map, a large copy of its card comes up in the middle of the screen, with the details of
+// whatever the pointer is on beside it. A short wait first, so that crossing the map does not flash cards about.
+const WAIT = 300;
+let pending = 0, showing = null, shown = '';
+
+function place(tip, lane) {
+  const big = tip.firstElementChild;
+  big.style.zoom = 1;
+  big.style.zoom = Math.min(1.4, (innerHeight * 0.9) / big.offsetHeight);
+  const w = tip.offsetWidth, h = tip.offsetHeight, at = lane.getBoundingClientRect();
+  let left = (innerWidth - w) / 2;
+  // In the middle, unless that would hide the strongpoint being pointed at: then just far enough to one side.
+  if (at.left < left + w && at.right > left) {
+    const right = at.right + 12, before = at.left - w - 12;
+    if (at.left + at.width / 2 < innerWidth / 2 && right + w <= innerWidth - 8) left = right;
+    else if (before >= 8) left = before;
+    else if (right + w <= innerWidth - 8) left = right;
+  }
+  tip.style.left = `${Math.max(8, left)}px`;
+  tip.style.top = `${Math.max(8, (innerHeight - h) / 2)}px`;
+}
+
+function showPoint(tip, lane, text) {
+  const open = () => {
+    if (!lane.isConnected) return;
+    const html = lane.innerHTML + text;
+    if (showing === lane && html === shown && !tip.hidden) return;
+    const big = document.createElement('div');
+    big.className = `${lane.className.replace(/\b(ok|hit|warn)\b/g, '')} bigpoint`;
+    big.innerHTML = lane.innerHTML;
+    big.querySelectorAll('.fx').forEach(n => n.remove());
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = text;
+    tip.replaceChildren(big, info);
+    tip.className = 'centre';
+    tip.hidden = false;
+    showing = lane; shown = html;
+    place(tip, lane);
+  };
+  clearTimeout(pending);
+  if (showing === lane && !tip.hidden) open();
+  else { tip.hidden = true; pending = setTimeout(open, WAIT); }
+}
+
 export function showTip(text, event) {
   const tip = document.getElementById('tip');
+  const lane = event.target?.closest?.('.viewport .lane');
+  if (lane && !matchMedia('(max-width:760px)').matches) {
+    // Buttons are left uncovered, to be read and clicked.
+    return event.target.closest('button') ? hideTip() : showPoint(tip, lane, text);
+  }
+  clearTimeout(pending);
+  showing = null;
+  tip.className = '';
   tip.innerHTML = text;
   tip.classList.toggle('withart', text.startsWith('<div class="bigart">'));
   tip.hidden = false;
@@ -83,4 +136,8 @@ export function showTip(text, event) {
   tip.style.top = `${Math.max(8, Math.min(event.clientY + 14, innerHeight - tip.offsetHeight - 8))}px`;
 }
 
-export const hideTip = () => { document.getElementById('tip').hidden = true; };
+export function hideTip() {
+  clearTimeout(pending);
+  showing = null;
+  document.getElementById('tip').hidden = true;
+}

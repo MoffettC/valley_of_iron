@@ -46,7 +46,7 @@ function part(map) {
     return r.width && { node, x: (r.left + r.width / 2 - frame.left) / scale, y: (r.top + r.height / 2 - frame.top) / scale,
       w: r.width / scale + gap, h: r.height / scale + gap, dx: 0, dy: 0 };
   };
-  const fixed = [...map.querySelectorAll(':scope > [data-point], .hills text')].map(n => box(n, GAP)).filter(Boolean);
+  const fixed = [...map.querySelectorAll(':scope > [data-point], .hills text, .legend')].map(n => box(n, GAP)).filter(Boolean);
   const loose = [...map.querySelectorAll('div.deco, .axis, .place:not(.legend)')].map(n => box(n, GAP)).filter(Boolean);
   for (let round = 0; round < 40; round++) {
     let moved = false;
@@ -56,7 +56,7 @@ function part(map) {
         const ox = (a.w + b.w) / 2 - Math.abs(x), oy = (a.h + b.h) / 2 - Math.abs(y);
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
-        const free = b.node.matches('[data-point], text'), share = free ? 1 : 0.5;
+        const free = b.node.matches('[data-point], text, .legend'), share = free ? 1 : 0.5;
         // The shorter way out.
         const sx = ox < oy ? (x < 0 ? -ox : ox) : 0, sy = ox < oy ? 0 : (y < 0 ? -oy : oy);
         a.dx += sx * share; a.dy += sy * share;

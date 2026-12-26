@@ -5,7 +5,12 @@ const GROUND = 1.35;
 import { follow } from './follow.js';
 
 const FILE = 'src/data/layout.json', KEY = 'map-layout';
-let layout = { at: 0, points: {} };
+// Where the strongpoints start: the owner's own placing (2026-12-26). "Starting positions" comes back to these.
+const HOME = {
+  gabrielle: [-289, 2], annemarie: [-394, 23], beatrice: [181, 57], huguette: [-62, -292],
+  dominique: [-53, -96], claudine: [-235, -232], eliane: [-8, -171], isabelle: [-54, 152],
+};
+let layout = { at: 0, points: { ...HOME } };
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 function stored() {
@@ -50,7 +55,7 @@ async function keep(say) {
 export function arrange(wrap, bar, port) {
   const tools = make('div', 'arrange', `<button type="button" data-edit aria-pressed="false">✥ Move strongpoints</button>
     <button type="button" data-copy hidden>Copy positions</button>
-    <button type="button" data-original hidden>Original positions</button>
+    <button type="button" data-original hidden>Starting positions</button>
     <span role="status"></span>`);
   bar.append(tools);
   const [edit, copy, original] = tools.querySelectorAll('button');
@@ -73,9 +78,9 @@ export function arrange(wrap, bar, port) {
   // Asked twice, because it throws away every strongpoint placed by hand.
   let sure = 0;
   original.addEventListener('click', () => {
-    if (Date.now() - sure > 4000) { sure = Date.now(); say('Click again to undo all your moves.'); return; }
+    if (Date.now() - sure > 4000) { sure = Date.now(); say('Click again to go back to the starting positions.'); return; }
     sure = 0;
-    layout.points = {};
+    layout.points = { ...HOME };
     place(map());
     keep(say);
   });

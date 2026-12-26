@@ -552,3 +552,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:50 · sent while the above was running
 
 "can you also add sparrowhawk and lily map defenses as map details, similar to junon? do you know about where they would sit from history?"
+
+## 2026-12-26 09:55 · about 5 min
+
+"make default zoom 100%, also adjusted positions again to make new default starting, also when i mouse over a strongpoint card, create a hover card and have it show in center screen to emphasize it and make it easier to read"

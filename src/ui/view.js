@@ -1,4 +1,5 @@
 import { arrange, place } from './arrange.js';
+import { hideTip } from './tooltip.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
 // The drawing is still measured against a scale of .65 (--k in styles.css), whatever BASE is.
@@ -7,11 +8,8 @@ const label = s => Math.round(s / BASE * 100);
 const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
-function saved() {
-  try { return Number(localStorage.getItem('map-view')) || BASE; } catch { return BASE; }
-}
-
-let wrap, port, size = saved();
+// The game always opens at 100%; a zoom lasts until the page is closed.
+let wrap, port, size = BASE;
 
 // Zooms the map, keeping the spot at `at` (inside the window; the middle by default) where it is.
 function resize(next, at) {
@@ -33,7 +31,6 @@ function resize(next, at) {
     port.scrollLeft = x * port.scrollWidth - ax;
     port.scrollTop = y * port.scrollHeight - ay;
   }
-  try { localStorage.setItem('map-view', size); } catch { /* private window */ }
 }
 
 // While the wheel or slider is moving, the drawn map is only stretched, which is cheap.
@@ -68,7 +65,7 @@ function zoomable() {
   port.addEventListener('wheel', e => {
     if (!e.deltaY || matchMedia('(max-width:760px)').matches) return;
     e.preventDefault();
-    document.getElementById('tip').hidden = true;
+    hideTip();
     const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
     const box = port.getBoundingClientRect();
     gesture((pending?.size ?? size) * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
@@ -104,7 +101,7 @@ function draggable() {
     if (!moved) {
       moved = true;
       document.body.classList.add('panning');
-      document.getElementById('tip').hidden = true;
+      hideTip();
       // Keeps the drag going if the pointer leaves the window.
       port.setPointerCapture?.(e.pointerId);
     }

@@ -287,8 +287,8 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   arrows and labels move with them, and each hill moves with its own strongpoint (`OWNERS` in hills.js).
   It is all worked out from layout.json, so later drags need no redraw by hand. It redraws when the drag ends.
   A new hill in relief.js needs an entry in `OWNERS`.
-- "Original positions" asks for a second click before it clears the owner's placements.
-- The owner placed seven strongpoints on 2026-12-26 (Dominique not moved).
+- "Starting positions" (two clicks) goes back to `HOME` in arrange.js, the owner's placing of 2026-12-26 09:55.
+- The owner has placed all eight.
 
 ## Zoom and map edges (2026-12-26 09:42)
 - 100% is now what used to read 50% (card scale .325, compact strongpoints). Range 60% to 360%. `BASE` in view.js;
@@ -301,6 +301,11 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   (styles.css). Ground detail layers: near from 120%, close from 140%.
 - follow.js `spread` draws what lies outside the French perimeter up to 24% further out, and `part` eases apart
   symbols and labels that sit on each other or under a strongpoint. Summits and movement arrows are not spread.
-- At full size Dominique and Eliane are close (owner has not moved Dominique); its hill name is hidden there.
 - Named French positions drawn as dashed outlines: Françoise, Junon, Épervier (west bank below the airstrip, formerly
   Dominique 4) and Lily (between Huguette and Claudine, formed early April). terrain.js `strongline` and notes in decor.js.
+
+## Hover card (2026-12-26 09:55)
+- Over a strongpoint on the map, `#tip.centre` shows a large copy of its card mid-screen with the details beside it
+  (tooltip.js `showPoint`), after 300 ms. It slides aside if it would cover the strongpoint under the pointer, and
+  stays away while the pointer is on a button. Hand cards and header tips are as before.
+- The game always opens at 100%; the zoom is no longer remembered.
