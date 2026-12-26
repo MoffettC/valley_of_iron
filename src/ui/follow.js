@@ -37,6 +37,33 @@ export function spread(x, y) {
   return [50 + (x - 50) * k, 52 + (y - 52) * k];
 }
 
+// The French works, units and stores are drawn a little closer to the strongpoint they belonged to: this share of
+// the way to the nearest one.
+const PULL = 0.25;
+const FRENCH = '.regiment.f, .gun.f, .note.f, .aid, .dump, .tanks, .post';
+
+// A function giving how far (per cent of the map) something at a place is drawn in.
+function puller(map) {
+  const w = map.offsetWidth, h = map.offsetHeight;
+  const points = [...map.querySelectorAll(':scope > [data-point]')].map(l => [l.offsetLeft + l.offsetWidth / 2, l.offsetTop + l.offsetHeight / 2]);
+  return (x, y) => {
+    const px = x * w / 100, py = y * h / 100;
+    const gap = ([ax, ay]) => Math.hypot(ax - px, ay - py);
+    const near = points.reduce((a, b) => (gap(b) < gap(a) ? b : a), points[0]);
+    return near ? [(near[0] - px) / w * 100 * PULL, (near[1] - py) / h * 100 * PULL] : [0, 0];
+  };
+}
+
+// The dashed outlines of the named positions share one path: each closed outline is moved whole.
+const draw = (d, pull) => d.split(/(?<=Z)/).map(part => {
+  const n = (part.match(/-?[\d.]+/g) || []).map(Number);
+  if (!n.length) return part;
+  const mean = k => n.filter((_, i) => i % 2 === k).reduce((a, b) => a + b, 0) / (n.length / 2);
+  const by = pull(mean(0), mean(1));
+  let i = 0;
+  return part.replace(/-?[\d.]+/g, v => +(Number(v) + by[i++ % 2]).toFixed(2));
+}).join('');
+
 // Eases apart symbols and labels that sit on one another, and moves them out from under the strongpoints.
 const GAP = 10, REACH = 110;
 function part(map) {
@@ -100,10 +127,11 @@ export function bend(d, warp) {
 
 export function follow(map, ground) {
   if (!map.offsetWidth) return;
-  const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight;
+  const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map);
   for (const path of map.querySelectorAll('.terrain path')) {
     path.dataset.d ||= path.getAttribute('d');
-    path.setAttribute('d', bend(path.dataset.d, warp));
+    const bent = bend(path.dataset.d, warp);
+    path.setAttribute('d', path.classList.contains('strongline') ? draw(bent, pull) : bent);
   }
   // Symbols and labels keep their shape and are only shifted.
   for (const node of map.querySelectorAll('.deco, .axis, .place:not(.legend)')) {
@@ -111,7 +139,12 @@ export function follow(map, ground) {
     const y = node.style.top.endsWith('%') ? parseFloat(node.style.top) : node.offsetTop / h * 100;
     if (Number.isNaN(x) || Number.isNaN(y)) continue;
     // Summits and movement arrows mark a spot on the ground, so they are not spread.
-    const [nx, ny] = warp(...(node.matches('.peak, .move') ? [x, y] : spread(x, y)));
+    let [nx, ny] = warp(...(node.matches('.peak, .move') ? [x, y] : spread(x, y)));
+    if (node.matches(FRENCH)) {
+      // A position's name sits above and left of its outline, and goes wherever the outline goes.
+      const [px, py] = node.matches('.note') ? pull(nx + 3, ny + 3) : pull(nx, ny);
+      nx += px; ny += py;
+    }
     node.style.translate = `${((nx - x) * w / 100).toFixed(1)}px ${((ny - y) * h / 100).toFixed(1)}px`;
   }
   cancelAnimationFrame(map.parting);

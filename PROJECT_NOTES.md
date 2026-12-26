@@ -309,3 +309,6 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   (tooltip.js `showPoint`), after 300 ms. It slides aside if it would cover the strongpoint under the pointer, and
   stays away while the pointer is on a button. Hand cards and header tips are as before.
 - The game always opens at 100%; the zoom is no longer remembered.
+
+- French unit symbols, guns, stores, HQ, aid post and the named positions (outline and name) are drawn a quarter of the
+  way towards their nearest strongpoint (`PULL` in follow.js). The perimeter line is not moved.

@@ -556,3 +556,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:55 · about 5 min
 
 "make default zoom 100%, also adjusted positions again to make new default starting, also when i mouse over a strongpoint card, create a hover card and have it show in center screen to emphasize it and make it easier to read"
+
+## 2026-12-26 09:59 · about 3 min
+
+"also readjust defensive french map details to be closer to strongpoints slightly"
