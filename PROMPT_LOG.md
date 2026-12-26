@@ -670,3 +670,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 12:24 · about 8 min
 
 "when a player is fooled by a decoy make sure to popup a message to explain what happened"
+
+## 2026-12-26 12:28 · about 2 min
+
+"when marching in combat, if a unit has 1 hp, is there a way to have them leave without losing it?"
