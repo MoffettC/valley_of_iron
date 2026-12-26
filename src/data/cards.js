@@ -37,7 +37,7 @@ spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hi
 bodoi|Bo Doi Infantry|U|2|5|6|7|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
-howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture. Any strongpoint (1 damage behind the line).
+howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture. Contested strongpoints only.
 rr|Recoilless Rifle|U|2|3|3|1|Its attack also wrecks 1 extra Defence.
 pioneer|Shock Pioneers|U|3|2|3|1|First time it faces Defences: destroys them all.
 d308|Division 308 Veterans|U|4|4|5|1|French cannot push saps back here.
@@ -53,15 +53,15 @@ shock|Shock Company|U|4|6|4|2|Picked assault troops from Regiment 174.
 commissar|Political Commissars|A|2|0|0|2|Every Viet Minh unit here recovers 3 HP.
 zigzag|Zigzag Trenches|A|1|0|0|2|Saps advance 1 at every open strongpoint where you have infantry.
 bangalore|Bangalore Teams|A|1|0|0|2|Saps 2+: wreck 2 trenches here.
-barrage|Artillery Barrage|A|1|0|0|3|3 damage: Defences first, then the front unit. Cannot capture. Any strongpoint.
-katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Any strongpoint.
+barrage|Artillery Barrage|A|1|0|0|3|3 damage: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
+katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Contested strongpoints only.
 nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
 wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.
 porters|Cycle Porters|A|0|0|0|2|+2 supply, draw 1.
 mine|Underground Mine|A|4|0|0|1|Saps 3+: 5 damage to French units, trenches lose 1.
 leaflet|Leaflet Drop|A|1|0|0|1|French discard 2 cards and lose 2 Ammo.
-gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture. Any strongpoint (1 damage behind the line).
-vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Any strongpoint.
+gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture. Contested strongpoints only.
+vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Contested strongpoints only.
 sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.
 smoke|Smoke Screen|A|1|0|0|3|Assault here this turn: French fire 3 less, +2 damage. Next turn the French can slip out of here without loss.
 assembly|Assembly Trenches|A|1|0|0|2|Saps 1+: four Viet Minh units fit here without bunching, and the saps move up 1. Lasts until retaken.`,
@@ -81,6 +81,10 @@ for (const [side, rows] of Object.entries(TABLE)) {
 
 // Aircraft and artillery reach any strongpoint, whoever holds it and however far behind the line.
 export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
+// Viet Minh artillery is laid on for a fight in progress: it needs their infantry and French defenders together.
+export const SHELLING = ['barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
+export const contested = p => p.F.length > 0 && p.V.some(u => !GUNS.includes(u.id));
+export const CONTESTED_ONLY = 'Viet Minh guns fire only on a contested strongpoint: your infantry and French defenders together.';
 // Support weapons: they stand back, add nothing to an assault and cannot hold ground.
 export const GUNS = ['howitzer', 'quak', 'bty105', 'gun75', 'sniper'];
 // A detachment swaps a few generic cards for specialist ones; the deck stays the same size.

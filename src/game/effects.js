@@ -1,5 +1,5 @@
 // What every card does when it is played.
-import { CARDS, RANGED, GUNS } from '../data/cards.js';
+import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY } from '../data/cards.js';
 import { RULES, CUT_OFF } from '../data/strongpoints.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost, room } from './state.js';
 import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
@@ -24,6 +24,7 @@ export function blocked(state, id, p) {
   const supply = c.side === 'F' ? state.ammo : state.supply;
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
   const ranged = RANGED.includes(id);
+  if (RULES.shellContested && SHELLING.includes(id) && !contested(p)) return CONTESTED_ONLY;
   if (c.side === 'V' && !ranged && c.type === 'unit' && pointInfo(p.id).after.length) return 'New units gather on the outer line first, then march inward.';
   if (c.side === 'V' && !ranged && p.owner === 'F' && !isOpen(state, p.id)) {
     const { from } = gate(state.points, p.id, state.turn);

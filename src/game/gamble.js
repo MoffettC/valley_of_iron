@@ -1,5 +1,5 @@
 // Gambles: one a turn for each side, with the odds on the button.
-import { CARDS } from '../data/cards.js';
+import { CARDS, contested } from '../data/cards.js';
 import { GAMBLE, RULES } from '../data/strongpoints.js';
 import { absorb, spotted, dummyDraws, sweep, hit, canTake, pushSaps, ready } from './combat.js';
 import { pointInfo, isOpen, other, addAmmo } from './state.js';
@@ -37,7 +37,8 @@ export function nightDrop(state, roll = Math.random()) {
 }
 
 // Massed barrage (both): every enemy unit at one strongpoint, or nothing, or your own men.
-export const canBarrage = (state, p, side) => free(state, side) && state[POOL[side]] >= GAMBLE.barrage.cost && p[other(side)].length > 0;
+export const canBarrage = (state, p, side) => free(state, side) && state[POOL[side]] >= GAMBLE.barrage.cost && p[other(side)].length > 0
+  && (side === 'F' || !RULES.shellContested || contested(p));
 export function massedBarrage(state, p, side, roll = Math.random()) {
   if (!canBarrage(state, p, side)) return 'No barrage can be fired there now.';
   const b = GAMBLE.barrage, foe = other(side), phase = `${WHO[side]} orders`;

@@ -1,5 +1,5 @@
 // The second ability on every card: once a turn each side may play a card for it instead of the printed text.
-import { CARDS, RANGED, GUNS } from '../data/cards.js';
+import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY } from '../data/cards.js';
 import { SECONDS } from '../data/seconds.js';
 import { RULES } from '../data/strongpoints.js';
 import { take, draw, addAmmo, isOpen, other, pointInfo } from './state.js';
@@ -41,6 +41,7 @@ export function secondBlocked(state, id, p) {
   if (hasSecond(state, side)) return 'Only one second ability a turn.';
   if (state[POOL[side]] < RULES.secondCost) return side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
   if (weatherBlock(state, id)) return weatherBlock(state, id);
+  if (RULES.shellContested && SHELLING.includes(id) && !contested(p)) return CONTESTED_ONLY;
   if (!s.effects.some(e => works(state, side, id, p, e))) return `${s.name} would do nothing here.`;
   return '';
 }

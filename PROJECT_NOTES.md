@@ -261,6 +261,10 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 ## Aircraft and artillery
 
 - `RANGED` in cards.js (Counter-Battery, Napalm, Strafe, Barrage, Katyusha, Mortar Salvo, Howitzer, Mountain Gun) can be played on any strongpoint.
+- Since 2026-12-26 11:01 Viet Minh artillery (`SHELLING` in cards.js: Barrage, Katyusha, Mortar Salvo, Howitzer, Mountain
+  Gun, their second abilities and the Viet massed barrage) needs a contested strongpoint: French units and Viet Minh
+  infantry together. Guns already placed keep firing. Switch: `RULES.shellContested`. 800 games a matchup, yomi on: French
+  win 54.9% before, 59.0% after. Not yet compensated.
 - Viet Minh guns on a position not yet open do 1 damage, dig no saps and do not pin French units there.
 - To keep balance: Counter-Battery costs 1 (3 copies); the Gunners detachment keeps Wire and drops a third Volunteers instead.
 - The report has a chapter per contested strongpoint on the units that served there: invented stories in src/data/units.js, tracked through `state.served` (`serve()` in state.js).
