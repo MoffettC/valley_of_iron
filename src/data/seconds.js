@@ -14,7 +14,7 @@ triage|Stretcher bearers|march
 airdrop|Ration crates|draw:2
 counterbty|Harassing fire|volley:1
 napalm|Burn off the cover|raid:3
-sally|Trench raid|raid:2
+sally|Fighting withdrawal|withdraw
 flare|Night watch|works:1
 searchlight|Spot the diggers|raid:1
 trap|Booby-trap the saps|raid:2
@@ -80,6 +80,7 @@ const SAY = {
   pool: (n, side) => `+${n} ${side === 'F' ? 'Ammo' : 'supply'}.`,
   drain: n => `The French lose ${n} Ammo.`,
   march: () => 'Your units here may march, even if they just arrived or already moved.',
+  withdraw: () => 'This turn your units here may march out free and with no HP loss, even if they just arrived or already moved.',
 };
 
 const F_CARDS = new Set(TABLE.split('\n').slice(0, TABLE.split('\n').findIndex(r => r.startsWith('regional|'))).map(r => r.split('|')[0]));

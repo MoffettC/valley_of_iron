@@ -43,18 +43,50 @@ function gambleResults(turn, me) {
   }).join('');
 }
 
+// What the face-down card really was, and what falling for it cost.
+const TRICKS = {
+  straw: 'It was a Straw Garrison: no real soldiers. The French strike was spent on it, and nothing else there was touched.',
+  quak: 'It was Bamboo Artillery: dummy guns. The French strike was spent on them, and nothing else there was touched.',
+  tunnel: 'It was a False Sapper Tunnel. It caved in on the sortie: 2 damage to every French unit there.',
+  feint: 'It was a Feint Attack at Dawn. The Viet Minh there slipped away to another strongpoint just before the French card landed.',
+  paper: 'It was a Paper Battalion: lamps and noise, not soldiers. French fire was soaked up by it.',
+  dummy: 'It was Dummy Tanks: no real armour. The Viet Minh attack on it was wasted, and the French gained 1 Ammo.',
+  hollow: 'It was a Hollow Bunker: an empty position. The whole Viet Minh assault was spent on it.',
+  phantom: 'It was a Phantom Sortie: nobody was really coming out. The strongest Viet Minh unit held back and did not attack.',
+  feign: 'The retreat was feigned. The attackers walked into a crossfire: 3 damage to each of them, and the French took none.',
+  trap: 'Hidden Trip-Flares lit up the approach: 3 damage to every Viet Minh unit there.',
+};
+// Face-down cards that fooled someone, not yet announced.
+function tricked(list, me) {
+  return list.filter(e => e.data.fooled && !e.data.told).map(e => {
+    const { fooled, decoy, point } = e.data;
+    e.data.told = true;
+    return `<section class="${fooled === me ? 'bad' : 'good'}"><h4>🎭 ${fooled === me ? 'You were fooled' : 'Your decoy worked'} · ${place(point)}</h4>
+      <small>${fooled === me ? `A ${WHO[fooled === 'F' ? 'V' : 'F']} trick` : `The ${WHO[fooled]} fell for it`}</small><p>${e.text}</p><p>${TRICKS[decoy]}</p></section>`;
+  }).join('');
+}
+
 let box;
-export function showResults(app, number) {
-  const turn = entries.filter(e => e.turn === number), me = app.state.me;
-  const html = effortResult(turn, me) + gambleResults(turn, me);
-  if (!html) return;
+function open(title, html) {
   if (!box) {
     box = Object.assign(document.createElement('dialog'), { className: 'gamblebox results' });
     box.setAttribute('aria-label', 'Results of the turn');
     document.body.append(box);
   }
-  box.innerHTML = `<h3>Turn ${number} results</h3>${html}<div class="row"><button>Continue</button></div>`;
+  box.innerHTML = `<h3>${title}</h3>${html}<div class="row"><button>Continue</button></div>`;
   box.querySelector('button').onclick = () => box.close();
   if (!box.open) box.showModal();
   box.scrollTop = 0;
+}
+
+export function showResults(app, number) {
+  const turn = entries.filter(e => e.turn === number), me = app.state.me;
+  const html = tricked(turn, me) + effortResult(turn, me) + gambleResults(turn, me);
+  if (html) open(`Turn ${number} results`, html);
+}
+
+// Walking into a decoy with your own move is announced at once.
+export function showFooled(list, me) {
+  const html = tricked(list.filter(e => e.data.fooled === me), me);
+  if (html) open('A decoy!', html);
 }

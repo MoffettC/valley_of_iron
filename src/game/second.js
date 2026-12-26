@@ -2,7 +2,8 @@
 import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY } from '../data/cards.js';
 import { SECONDS } from '../data/seconds.js';
 import { RULES } from '../data/strongpoints.js';
-import { take, draw, addAmmo, isOpen, other, pointInfo } from './state.js';
+import { take, draw, addAmmo, isOpen, other, pointInfo, room } from './state.js';
+import { neighbours, overrun } from './retreat.js';
 import { hit, sweep, absorb, cleanUp, pushSaps } from './combat.js';
 import { weatherBlock } from './effects.js';
 import { log } from './logger.js';
@@ -20,6 +21,11 @@ function works(state, side, id, p, { kind }) {
   if (kind === 'drain') return state.ammo > 0;
   if (kind === 'heal') return hurt(mine);
   if (kind === 'march') return mine.some(u => u.moved === state.turn || u.entered === state.turn);
+  // Somewhere to fall back to: a strongpoint next door that is still held and has room.
+  if (kind === 'withdraw') return mine.length > 0 && neighbours(p.id).some(to => {
+    const q = state.points.find(x => x.id === to);
+    return q.owner === 'F' && q.F.length < room(q, 'F');
+  });
   // Guns and aircraft reach anywhere. Everything else needs ground that can be got at.
   const reach = RANGED.includes(id) || (p.owner === 'F' && (side === 'F' || isOpen(state, p.id)));
   if (!reach) return false;
@@ -69,6 +75,7 @@ const APPLY = {
   pool: (state, side, p, n) => { if (side === 'F') addAmmo(state, n); else state.supply += n; },
   drain: (state, side, p, n) => addAmmo(state, -n),
   march: (state, side, p) => p[side].forEach(u => { delete u.moved; delete u.entered; }),
+  withdraw(state, side, p) { p.withdraw = state.turn; APPLY.march(state, side, p); },
 };
 
 export function playSecond(state, index, p) {
@@ -112,6 +119,8 @@ export function secondScore(state, id, p) {
     if (kind === 'heal') return mine.reduce((a, u) => a + Math.min(n, u.maxHp - u.hp), 0);
     if (kind === 'shot') return Math.min(n, theirs[0].hp) * 1.3 + (n >= theirs[0].hp ? 2 : 0);
     if (kind === 'volley') return theirs.reduce((a, u) => a + Math.min(n, u.hp) + (n >= u.hp ? 1.5 : 0), 0);
+    // Worth it only to save a garrison about to be overrun. Claudine is never given up.
+    if (kind === 'withdraw') return overrun(p) && p.id !== 'claudine' ? mine.length * 4 : 0;
     if (kind === 'draw') return 2.3 * n;
     if (kind === 'pool') return state[POOL[side]] < 3 ? n * 1.8 : n * 0.7;
     if (kind === 'drain') return state.ammo >= n ? 4 : 1.5;

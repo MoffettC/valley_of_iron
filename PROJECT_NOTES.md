@@ -367,3 +367,12 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   a Viet Minh player. No card or rule changed.
 - `tools/balance.mjs`: --profiles and --cross face Regular unless `--level veteran`; rule comparisons stay at Veteran.
   `--variant try:cpuV=0.8,cpuF=0.4` tries other figures. Retune after any rule change.
+
+## Sally Sortie's second ability (2026-12-26)
+- Was Trench raid (saps back 2), only the back half of the printed card. Now Fighting withdrawal: this turn French units
+  there march out free with no HP loss, even if they just arrived or moved. Needs a held neighbour with room.
+- --seconds, 3,000 games a matchup: always preferring it costs 1.0 win points (Trench raid cost 3.2).
+
+## Decoy popups (2026-12-26)
+- A log entry from a face-down card carries `fooled` (side) and `decoy` (card id, or `trap` for Trip-Flares).
+- `ui/results.js`: your own move shows "A decoy!" at once; decoys sprung while the turn plays out appear in the turn results, including "Your decoy worked". `TRICKS` holds the explanations: add a line for any new decoy card.

@@ -12,6 +12,9 @@ export const neighbours = id => POINTS.filter(x => x.id !== id && (pointInfo(id)
 const POOL = { F: 'ammo', V: 'supply' };
 const WHO = { F: 'French', V: 'Viet Minh' };
 
+// Whether the men in front could overrun this garrison outright.
+export const overrun = p => p.V.reduce((n, u) => n + (GUNS.includes(u.id) ? 0 : u.atk), 0) >= p.F.reduce((n, u) => n + u.hp, 0) + p.def;
+
 // Leaving a fight costs more, and men are hit on the way out.
 export function moveCost(p, side, unit, turn) {
   // Distant guns do not pin men in place.
@@ -19,6 +22,8 @@ export function moveCost(p, side, unit, turn) {
   const armoured = ARMOUR.includes(unit?.id);
   // The enemy's own smoke covers men leaving the turn after it is laid.
   const hidden = side === 'F' && turn !== undefined && p.smoke === turn - 1;
+  // A fighting withdrawal covers everyone who leaves this turn.
+  if (side === 'F' && turn !== undefined && p.withdraw === turn) return { engaged: false, cost: 0, loss: 0 };
   if (engaged && hidden) return { engaged: false, cost: RULES.moveCost, loss: 0, smoked: true };
   if (engaged && armoured) return { engaged, cost: RULES.moveCost, loss: 1 };
   return { engaged, cost: engaged ? RULES.moveEngaged : RULES.moveCost, loss: engaged ? RULES['moveLoss' + side] : 0 };
@@ -69,6 +74,7 @@ export function march(state, p, side, index, toId, forced = false, roll = Math.r
   const flare = to.traps.indexOf('trap');
   if (side === 'V' && flare >= 0) {
     to.traps.splice(flare, 1);
+    log(state, 'Card effects', `Trip-Flares at ${pointInfo(to.id).name} go off as the Viet Minh arrive.`, { point: to.id, fooled: 'V', decoy: 'trap' });
     sweep(state, to, 'V', 3, 'Trip-Flares');
   }
   firstContact(state);
@@ -188,6 +194,8 @@ function frenchMoveScore(state, { p, to, u }) {
     const fresh = freshLoss(state, to);
     return spare && attack(to.F) + u.atk + (fresh ? RULES.counterBonus : 0) >= to.V.reduce((n, x) => n + x.hp, 0) / 2 ? (fresh ? 9 : 5) + u.atk : 0;
   }
+  // Men covered by a fighting withdrawal get out before they are overrun.
+  if (engaged && p.withdraw === state.turn && p.id !== 'claudine' && overrun(p)) return 8 + (to.id === 'claudine' ? 3 : 0);
   // Pull a wounded veteran out of a crumbling position.
   if (engaged) {
     if (p.smoke === state.turn - 1 && spare && p.V.length > p.F.length && p.id !== 'claudine') return 5 + (to.id === 'claudine' ? 3 : 0);
@@ -222,7 +230,9 @@ export function aiMarch(state, side, plan) {
       .map(m => ({ ...m, score: side === 'F' ? frenchMoveScore(state, m) : vietMoveScore(state, plan, m) }))
       .sort((a, b) => b.score - a.score)[0];
     if (!best || best.score < 4) return;
-    if (state[POOL[side]] - moveCost(best.p, side, best.p[side][best.index], state.turn).cost < (side === 'F' ? 1 : 0)) return;
+    const { cost } = moveCost(best.p, side, best.p[side][best.index], state.turn);
+    // The French keep 1 Ammo in hand, unless the march is free.
+    if (cost && state[POOL[side]] - cost < (side === 'F' ? 1 : 0)) return;
     march(state, best.p, side, best.index, best.to.id);
   }
 }

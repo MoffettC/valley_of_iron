@@ -1,5 +1,5 @@
 import { askGamble } from './ui/gamblebox.js';
-import { showResults } from './ui/results.js';
+import { showResults, showFooled } from './ui/results.js';
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
@@ -111,6 +111,7 @@ const app = {
       this.history = [];
       this.notice = 'That move revealed something or drew a card, so it cannot be undone.';
     } else this.history.push(before);
+    showFooled(entries.slice(before.n), me);
     save(this.state);
     return '';
   },

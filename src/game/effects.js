@@ -65,7 +65,7 @@ export function blocked(state, id, p) {
 function decoy(state, p, ids) {
   const i = p.V.findIndex(u => u.hidden && ids.includes(u.id));
   if (i < 0) return false;
-  log(state, 'Card effects', `${CARDS[p.V[i].id].name} at ${name(p)}: the French strike is wasted.`);
+  log(state, 'Card effects', `${CARDS[p.V[i].id].name} at ${name(p)}: the French strike is wasted.`, { point: p.id, fooled: 'F', decoy: p.V[i].id });
   p.V.splice(i, 1);
   return true;
 }
@@ -144,7 +144,7 @@ const actions = {
     const trapdoor = p.V.findIndex(u => u.hidden && u.id === 'tunnel');
     if (trapdoor >= 0) {
       p.V.splice(trapdoor, 1);
-      log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`);
+      log(state, 'Card effects', `False Sapper Tunnel at ${name(p)} collapses on the sortie.`, { point: p.id, fooled: 'F', decoy: 'tunnel' });
       return sweep(state, p, 'F', 2, 'The collapse');
     }
     hit(state, 'Card effects', p, p.V, ready(state, p.F).reduce((n, u) => n + strike(u), 0), 'The sortie');
@@ -208,7 +208,7 @@ function spring(state, id, p) {
   const moved = p.V.splice(0, room(to, 'V') - to.V.length);
   to.V.push(...moved);
   moved.forEach(u => serve(state, to, u));
-  log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`);
+  log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`, { point: p.id, fooled: 'F', decoy: 'feint' });
 }
 
 export function resolveCard(state, id, p, tag) {
@@ -234,6 +234,7 @@ function apply(state, id, p, tag) {
     const t = p.traps.indexOf('trap');
     if (c.side === 'V' && t >= 0) {
       p.traps.splice(t, 1);
+      log(state, 'Card effects', `Trip-Flares at ${name(p)} go off as the Viet Minh arrive.`, { point: p.id, fooled: 'V', decoy: 'trap' });
       sweep(state, p, 'V', 3, 'Trip-Flares');
     }
   }

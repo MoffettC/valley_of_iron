@@ -662,3 +662,11 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 12:20 · about 2 min
 
 "does sally sortie 2nd option do much? is it that different"
+
+## 2026-12-26 12:22 · about 5 min
+
+"yes"  (to: try Fighting withdrawal as Sally Sortie's second ability and measure it)
+
+## 2026-12-26 12:24 · about 8 min
+
+"when a player is fooled by a decoy make sure to popup a message to explain what happened"

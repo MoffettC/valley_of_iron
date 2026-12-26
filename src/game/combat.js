@@ -20,7 +20,7 @@ export function dummyDraws(state, phase, p) {
   if (i < 0) return false;
   p.F.splice(i, 1);
   addAmmo(state, 1);
-  log(state, phase, `Dummy Tanks at ${name(p)} draw the enemy fire: the shelling is wasted.`);
+  log(state, phase, `Dummy Tanks at ${name(p)} draw the enemy fire: the shelling is wasted.`, { point: p.id, fooled: 'V', decoy: 'dummy' });
   return true;
 }
 
@@ -48,10 +48,12 @@ function damage(state, phase, p, u, amount, source, data = {}) {
   if (u.id === 'legion' && p.hp > 0) amount -= 1;
   const dealt = Math.max(0, Math.min(u.hp, amount));
   u.hp -= dealt;
+  // Paper Battalion is found out only by shooting at it.
+  const paper = u.id === 'paper' && u.hidden;
   u.hidden = false;
   if (dealt && u.hp <= 0) lose(state, p, u, source);
   log(state, phase, `${source} deals ${dealt} damage to ${CARDS[u.id].name} at ${name(p)} (${u.hp}/${u.maxHp} HP left).`,
-    { ...data, point: p.id, fx: data.french ? 'fire' : SHELLING.test(source) ? 'shell' : 'hit', unit: CARDS[u.id].name, n: dealt, target: u.id, source });
+    { ...data, ...(paper && { fooled: 'F', decoy: 'paper' }), point: p.id, fx: data.french ? 'fire' : SHELLING.test(source) ? 'shell' : 'hit', unit: CARDS[u.id].name, n: dealt, target: u.id, source });
   return dealt;
 }
 
@@ -161,13 +163,13 @@ function ambush(state, phase, p, attackers) {
     if (i < 0) continue;
     p.F.splice(i, 1);
     if (id === 'dummy') addAmmo(state, 1);
-    log(state, phase, `${CARDS[id].name} at ${name(p)}: the assault is wasted.`);
+    log(state, phase, `${CARDS[id].name} at ${name(p)}: the assault is wasted.`, { point: p.id, fooled: 'V', decoy: id });
     return true;
   }
   const t = p.traps.indexOf('feign');
   if (t < 0 || !p.F.length) return false;
   p.traps.splice(t, 1);
-  log(state, phase, `Feigned Retreat at ${name(p)}: crossfire.`);
+  log(state, phase, `Feigned Retreat at ${name(p)}: crossfire.`, { point: p.id, fooled: 'V', decoy: 'feign' });
   attackers.forEach(u => damage(state, phase, p, u, 3, 'Crossfire'));
   cleanUp(p);
   return true;
@@ -263,7 +265,7 @@ export function vietAssault(state, p, orders = false) {
     p.F.splice(ghost, 1);
     const strongest = [...attackers].sort((a, b) => b.atk - a.atk)[0];
     attackers = attackers.filter(u => u !== strongest);
-    log(state, phase, `Phantom Sortie at ${name(p)}: ${CARDS[strongest.id].name} hesitates.`);
+    log(state, phase, `Phantom Sortie at ${name(p)}: ${CARDS[strongest.id].name} hesitates.`, { point: p.id, fooled: 'V', decoy: 'phantom' });
     if (!attackers.length) return;
   }
 
