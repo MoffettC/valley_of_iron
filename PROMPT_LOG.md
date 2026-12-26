@@ -634,3 +634,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 11:07 · about 2 min
 
 "lets do Artillery Barrage costs 0 supply instead of 1."
+
+## 2026-12-26 11:10 · about 3 min
+
+"can you look at the last game played and analyze for balance"
