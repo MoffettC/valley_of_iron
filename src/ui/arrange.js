@@ -2,6 +2,8 @@
 // (pixels at the default zoom). Start the game with start.bat and the offsets are written to src/data/layout.json.
 // How much bigger the ground is than the cards (the same number as in styles.css, --k).
 const GROUND = 1.35;
+import { follow } from './follow.js';
+
 const FILE = 'src/data/layout.json', KEY = 'map-layout';
 let layout = { at: 0, points: {} };
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -21,8 +23,19 @@ export function place(map) {
     lane.style.setProperty('--dx', dx);
     lane.style.setProperty('--dy', dy);
   }
+  // The ground is bent again whenever the map changes size (window, zoom or a card growing).
+  if (!map.followed) {
+    // Not while one is being dragged: bending everything on each mouse move makes the drag stutter.
+    const again = () => { if (!map.classList.contains('dragging')) follow(map, groundOf(map)); };
+    map.followed = new ResizeObserver(() => requestAnimationFrame(again));
+    map.followed.observe(map);
+    map.addEventListener('moved', again);
+  }
   map.dispatchEvent(new Event('moved'));
 }
+
+// Screen pixels to one map unit at the present zoom.
+export const groundOf = map => parseFloat(getComputedStyle(map).getPropertyValue('--card')) / 0.65 * GROUND;
 
 async function keep(say) {
   layout.at = Date.now();
@@ -57,7 +70,15 @@ export function arrange(wrap, bar, port) {
     say(on ? 'Drag a strongpoint. Drag open ground to move the map.' : '');
     if (!on) document.dispatchEvent(new Event('layout'));
   });
-  original.addEventListener('click', () => { layout.points = {}; place(map()); keep(say); });
+  // Asked twice, because it throws away every strongpoint placed by hand.
+  let sure = 0;
+  original.addEventListener('click', () => {
+    if (Date.now() - sure > 4000) { sure = Date.now(); say('Click again to undo all your moves.'); return; }
+    sure = 0;
+    layout.points = {};
+    place(map());
+    keep(say);
+  });
   copy.addEventListener('click', async () => {
     const text = JSON.stringify(layout.points);
     try { await navigator.clipboard.writeText(text); say('Copied. Paste it into the chat.'); } catch { say(text); }
@@ -70,7 +91,7 @@ export function arrange(wrap, bar, port) {
     if (!lane) return;
     e.stopPropagation();
     e.preventDefault();
-    const id = lane.dataset.point, ground = parseFloat(getComputedStyle(map()).getPropertyValue('--card')) / 0.65 * GROUND;
+    const id = lane.dataset.point, ground = groundOf(map());
     held = { id, ground, x: e.clientX + port.scrollLeft, y: e.clientY + port.scrollTop, from: layout.points[id] || [0, 0] };
     port.setPointerCapture(e.pointerId);
   }, true);
@@ -81,11 +102,13 @@ export function arrange(wrap, bar, port) {
     held.queued ||= requestAnimationFrame(() => {
       if (!held) return;
       held.queued = 0;
+      map().classList.add('dragging');
       layout.points[held.id] = held.to;
       place(map());
     });
   });
   const drop = () => {
+    map()?.classList.remove('dragging');
     if (held?.to) { layout.points[held.id] = held.to; place(map()); keep(say); }
     held = null;
   };

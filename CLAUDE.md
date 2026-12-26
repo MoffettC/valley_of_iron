@@ -23,9 +23,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.
 - Arrival abilities fire on first contact; log and rules are pop-ups; French card on the right in card-vs-card animations.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
+- Strongpoints can be dragged into place; the owner has placed them (src/data/layout.json) and the ground follows (src/ui/follow.js).
 
 ## To do, most useful first
-0. The owner is placing the strongpoints by hand (src/data/layout.json). Then redraw the map details to match.
 1. Human playtest: 10-turn balance, the reworked counter-attack, falling back under fire, French gambles.
 2. Colonial infantry detachment tests strong (French 64%); consider trimming it.
 3. Test playstyles again (last run before the counter-attack order and gambles).

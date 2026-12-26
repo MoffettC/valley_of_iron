@@ -532,3 +532,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:31 · a few min
 
 "save"
+
+## 2026-12-26 09:38 · about 8 min
+
+"okay i have redrawn spots"

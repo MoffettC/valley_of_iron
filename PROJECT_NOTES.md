@@ -283,5 +283,10 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Offsets from the stylesheet positions, in map units, are saved to `src/data/layout.json` (server.py `POST /layout`,
   restart start.bat once after this change) and in the browser. The newer of the two is used.
 - The ground is 1.35 times bigger than before with cards unchanged (`--k` in styles.css, `GROUND` in arrange.js).
-- TODO when the owner has finished placing them: redraw rivers, roads, hills, labels and unit symbols to match layout.json.
-  A first redraw traced from the owner's reference map was tried and reverted (owner preferred to place by hand).
+- The ground follows the strongpoints (src/ui/follow.js): river, roads, perimeter and airstrip bend, unit symbols,
+  arrows and labels move with them, and each hill moves with its own strongpoint (`OWNERS` in hills.js).
+  It is all worked out from layout.json, so later drags need no redraw by hand. It redraws when the drag ends.
+  A new hill in relief.js needs an entry in `OWNERS`.
+- "Original positions" asks for a second click before it clears the owner's placements.
+- The owner placed seven strongpoints on 2026-12-26 (Dominique not moved).
+

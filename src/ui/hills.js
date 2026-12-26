@@ -1,4 +1,6 @@
 import { relief } from './relief.js';
+import { shift } from './follow.js';
+import { groundOf } from './arrange.js';
 
 // The high ground of the valley, added to the height field so the contours show it.
 // Hills sit where the reference maps put them, whether or not a strongpoint card covers part of them:
@@ -15,6 +17,9 @@ const SUMMITS = [
   [82, 60, 3.4, 2.6, 0.7], [79, 68, 3.8, 3, 0.8],                                   // Mont Fictif, Mont Chauve
   [83, 29.5, 2.6, 2.6, 0.55], [86, 33, 2.6, 2.8, 0.6], [88, 37, 2.6, 2.8, 0.55], // the spur
 ];
+// Which strongpoint each hill above moves with when it is dragged, in the same order.
+const OWNERS = ['gabrielle', 'annemarie', 'annemarie', 'beatrice', 'beatrice', 'beatrice', 'dominique', 'dominique', 'dominique',
+  'eliane', 'eliane', 'eliane', 'eliane', 'eliane', 'beatrice', 'beatrice', 'beatrice'];
 const NAMES = {
   gabrielle: 'Doc Lap hill', beatrice: 'Him Lam hills', annemarie: 'Ban Keo · partly high ground',
   dominique: 'The Five Hills · Dominique', eliane: 'The Five Hills · Éliane',
@@ -31,7 +36,7 @@ let watcher, settle;
 // Sheets already worked out, so going back to a zoom level costs nothing.
 const sheets = [];
 // Working out the contours is the costly part. While the layout only shifts a little, the old lines are stretched to fit.
-const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 7));
+const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 0.5));
 
 // Set up once for a map; its own listeners keep it in step after that.
 export function hills(map) {
@@ -43,10 +48,14 @@ export function hills(map) {
   map.append(names);
   const draw = () => {
     const w = map.offsetWidth, h = map.offsetHeight;
-    if (!w || getComputedStyle(sheet).display === 'none') return;
-    const summits = SUMMITS, labels = [];
+    if (!w || map.classList.contains('dragging') || getComputedStyle(sheet).display === 'none') return;
+    const ground = groundOf(map), labels = [];
+    const summits = SUMMITS.map(([x, y, rx, ry, high], i) => {
+      const lane = map.querySelector(`[data-point="${OWNERS[i]}"]`), [dx, dy] = lane ? shift(map, lane, ground) : [0, 0];
+      return [x + dx, y + dy, rx, ry, high];
+    });
     // A warm patch on each of the hills.
-    const glow = SUMMITS.map(([x, y, rx, ry]) => node('ellipse', { cx: x * w / 100, cy: y * h / 100, rx: rx * w / 80, ry: ry * h / 80, fill: 'url(#high-glow)' }));
+    const glow = summits.map(([x, y, rx, ry]) => node('ellipse', { cx: x * w / 100, cy: y * h / 100, rx: rx * w / 80, ry: ry * h / 80, fill: 'url(#high-glow)' }));
     for (const [id, name] of Object.entries(NAMES)) {
       const lane = map.querySelector(`[data-point="${id}"]`);
       if (!lane) continue;
