@@ -1,4 +1,5 @@
 import { askGamble } from './ui/gamblebox.js';
+import { showResults } from './ui/results.js';
 import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
@@ -83,6 +84,7 @@ const app = {
   chooseSide(open) { this.choosing = open; this.refresh(); },
   report(open) { this.reportOpen = open; this.refresh(); },
   waiting: false,
+  pending: null, // the turn whose results are still to be announced
 
   // Runs one player action and remembers how to take it back.
   // Once an action has shown something hidden or drawn a card, it stands.
@@ -112,6 +114,7 @@ const app = {
   newGame(side) {
     this.pause();
     resetLog();
+    this.pending = null;
     this.state = newState(side, this.detach, this.yomi);
     this.selected = this.replay = this.moving = null;
     this.history = [];
@@ -201,7 +204,15 @@ const app = {
     this.moving = same ? null : { id, index };
     this.refresh();
   },
-  showEntry(n) { this.pause(); this.moving = null; this.replay = n; this.refresh(); },
+  showEntry(n) {
+    this.pause(); this.moving = null; this.replay = n; this.refresh();
+    // Back on the live board after a turn: say what the gambles and orders came to.
+    if (n === null && this.pending) {
+      const turn = this.pending;
+      this.pending = null;
+      showResults(this, turn);
+    }
+  },
 
   point(id) { return this.state.points.find(p => p.id === id); },
 
@@ -290,8 +301,9 @@ const app = {
     if (this.state.over) return;
     this.selected = this.moving = null;
     this.history = [];
-    const from = entries.length;
+    const from = entries.length, played = this.state.turn;
     await endTurn(this.state);
+    this.pending = played;
     if (this.state.over) remember(getGameId(), entries);
     // Shown once the last turn has played out.
     if (this.state.over) this.reportOpen = true;

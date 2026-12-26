@@ -220,7 +220,7 @@ export function chooseAim(state, p) {
 
 // What the two orders do before the fighting starts, and what they add to each side's blow.
 function ordersFight(state, p, attackers) {
-  const seen = reveal(state, p);
+  const seen = reveal(state, p, attackers.length);
   const none = { fire: 0, charge: 0 };
   if (!seen) return none;
   const { v, f } = seen, phase = 'Orders', s = stakes(attackers.length, p.F.length);
@@ -274,11 +274,12 @@ export function vietAssault(state, p, orders = false) {
   attackers = attackers.filter(u => p.V.includes(u));
   const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';
   const night = p.night !== state.turn ? '' : Math.random() < GAMBLE.night.surprise ? 'surprise' : 'flares';
-  if (night) log(state, phase, night === 'surprise' ? `Night assault at ${name(p)}: the garrison is caught unready.` : `Night assault at ${name(p)}: flares go up and the French are waiting.`, { point: p.id, fx: 'warn' });
+  if (night) log(state, phase, night === 'surprise' ? `Night assault at ${name(p)}: the garrison is caught unready.` : `Night assault at ${name(p)}: flares go up and the French are waiting.`, { point: p.id, fx: 'warn', outcome: 'night' });
   const { reply, fire } = volley(state, p, attackers, aim, night, extra.fire);
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} go for the ${aim === 'trenches' ? 'trenches' : 'defenders'} at ${name(p)}.`,
     { point: p.id, fx: 'assault', by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V', aim });
-  if (p.held?.turn === state.turn && !p.held.good) log(state, 'French fire', `The French at ${name(p)} hold their fire too long: they are overrun before they can shoot.`, { point: p.id, fx: 'warn' });
+  if (p.held?.turn === state.turn && !p.held.good) log(state, 'French fire', `The French at ${name(p)} hold their fire too long: they are overrun before they can shoot.`, { point: p.id, fx: 'warn', outcome: 'hold' });
+  else if (p.held?.turn === state.turn && reply > 0) log(state, 'French fire', `The French at ${name(p)} held their fire to point-blank range: the volley is doubled.`, { point: p.id, fx: 'fire', outcome: 'hold' });
   if (reply > 0) {
     log(state, 'French fire', `French fire first at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply, by: p.F.slice(0, 3).map(u => u.id), on: attackers.map(u => u.id), side: 'F' });
     hit(state, phase, p, firingOrder(p.V), reply, 'French defensive fire', { french: true });

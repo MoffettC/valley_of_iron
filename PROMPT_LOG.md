@@ -588,3 +588,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:10 · sent while the above was running
 
 "allow a different speeds to be set when playing the end of turn animations"
+
+## 2026-12-26 10:12 · a few min
+
+"show a popup on gamble results as well as main effort results"

@@ -325,3 +325,5 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Isabelle's wire and nearby details move with her card as one piece (follow.js `isabelle`); her garrison symbols, gun
   pits and ammunition are inside the wire.
 - Playback speed (0.5x to 4x) is picked beside Auto-skip or in the replay pop-up; it paces the steps and the animations.
+- When a turn's playback ends or is skipped, a pop-up (src/ui/results.js) gives the main effort result and every gamble
+  of the turn, both sides, with what came of it.

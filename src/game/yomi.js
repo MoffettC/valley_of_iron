@@ -141,7 +141,7 @@ export function declareEffort(state) {
 }
 
 // Both orders are shown as the assault goes in. Returns them, or null if there is nothing to settle here.
-export function reveal(state, p) {
+export function reveal(state, p, n = 0) {
   if (!state.yomi || state.effort?.point !== p.id || state.effort.done) return null;
   if (!state.effort.v) state.effort.v = DEFAULT.V;
   // The computer's French answer now, from the board alone.
@@ -150,7 +150,7 @@ export function reveal(state, p) {
   state.effort.done = true;
   (state.orders ||= []).push({ turn: state.turn, point: p.id, v, f, win });
   log(state, 'Orders', `Orders revealed at ${pointInfo(p.id).name}: Viet Minh ${ORDERS.V[v].name}, French ${ORDERS.F[f].name}. ${win ? `${WHO[win]} read it right` : 'An even exchange'}.`,
-    { point: p.id, fx: 'warn', orders: { v, f, win } });
+    { point: p.id, fx: 'warn', orders: { v, f, win }, effect: effect(v, f, n, p.F.length) });
   // Keeping their heads down pays later: a garrison that is not rushed uses the pause.
   if (f === 'cover' && v !== 'rush') {
     const held = state.hands.F.length;

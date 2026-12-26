@@ -95,8 +95,10 @@ export function sapRush(state, p, roll = Math.random()) {
   const odds = collapseOdds(state);
   pay(state, 'V', GAMBLE.rush.cost);
   mark(state, 'V', 'rush', `The diggers rush the saps at ${name(p)} (cost ${GAMBLE.rush.cost} supply).`, { point: p.id, fx: 'dig' });
-  if (roll >= odds) pushSaps(state, p, -GAMBLE.rush.steps);
-  else {
+  if (roll >= odds) {
+    pushSaps(state, p, -GAMBLE.rush.steps);
+    order(state, 'V', `The rush pays off at ${name(p)}: saps ${p.sap}/${p.maxSap}.`, { point: p.id, fx: 'dig' });
+  } else {
     order(state, 'V', `The sap collapses at ${name(p)}.`, { point: p.id, fx: 'warn' });
     pushSaps(state, p, 1);
     hit(state, 'Viet Minh orders', p, p.V.filter(canTake).slice(0, 1), GAMBLE.rush.damage, 'The collapse');

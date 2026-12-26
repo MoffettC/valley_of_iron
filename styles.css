@@ -823,3 +823,16 @@ body.arranging #tip{display:none!important}
 /* Playback speed, beside Auto-skip and in the replay pop-up. */
 label.speed{display:inline-flex;align-items:center;gap:4px;font:600 13px 'Barlow Condensed',sans-serif;white-space:nowrap}
 label.speed select{font:inherit;padding:1px 4px;cursor:pointer}
+
+/* What the turn's gambles and main effort came to (results.js). */
+dialog.gamblebox.results{width:min(420px,92vw);max-height:86vh;overflow:auto;border-color:var(--hi)}
+.results section{margin:0 0 10px;padding:8px 10px;text-align:left;background:#0000000d;border:2px solid #6b4a85;border-radius:6px}
+.results section.good{border-color:#2f5d34;background:#2f5d341c}
+.results section.bad{border-color:#7a2f22;background:#7a2f221c}
+.results h4{margin:0 0 4px;font:400 17px 'Saira Stencil One',serif}
+.results section p{margin:4px 0}
+.results small{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:11px;opacity:.7}
+.results .versus{display:flex;justify-content:center;align-items:center;gap:14px;text-align:center}
+.results .versus span{display:flex;flex-direction:column;font-size:12px;text-transform:uppercase}
+.results .versus b{font:400 20px 'Saira Stencil One',serif;text-transform:none}
+.results .verdict{text-align:center;font-weight:700;font-size:17px}
