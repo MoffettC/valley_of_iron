@@ -179,7 +179,7 @@ pioneer needs French Defences.
 (French detachments: none 54.1, gunners 51.5, colonial 50.5, air 49.4). Turns from 6 on where the French do nothing: 3.1%.
 - Burn alone (+1 each, card replaced) took the French from 49% to 72%: Ammo is their limit. Hence the air drop of 1 and no replacement.
 - Detachment numbers: 105mm Battery 6 HP, Quad .50s free, B-26 3 Ammo, C-119 1 Ammo, Zigzag 1, Bangalore 1.
-- Buffed: Wire and Mines, Triage, Salvage Party, Strafe, Artillery Barrage (1 supply, 3 damage), Leaflet Drop (1 supply, 2 cards, 2 Ammo).
+- Buffed: Wire and Mines, Triage, Salvage Party, Strafe, Artillery Barrage (free since 2026-12-26, 3 damage), Leaflet Drop (1 supply, 2 cards, 2 Ammo).
 - Still measuring weak for the computer: Wire and Mines (about -7), 155mm Counter-Battery (about -7). Wire was fine when free,
   but free works cards put the French far ahead. Not cut; the owner's call.
 - The computer only. `--styles` has not been re-run since these changes.
@@ -264,7 +264,7 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Since 2026-12-26 11:01 Viet Minh artillery (`SHELLING` in cards.js: Barrage, Katyusha, Mortar Salvo, Howitzer, Mountain
   Gun, their second abilities and the Viet massed barrage) needs a contested strongpoint: French units and Viet Minh
   infantry together. Guns already placed keep firing. Switch: `RULES.shellContested`. 800 games a matchup, yomi on: French
-  win 54.9% before, 59.0% after. Not yet compensated.
+  win 54.9% before, 59.0% after. Artillery Barrage then made free (11:07): 57.9%.
 - Viet Minh guns on a position not yet open do 1 damage, dig no saps and do not pin French units there.
 - To keep balance: Counter-Battery costs 1 (3 copies); the Gunners detachment keeps Wire and drops a third Volunteers instead.
 - The report has a chapter per contested strongpoint on the units that served there: invented stories in src/data/units.js, tracked through `state.served` (`serve()` in state.js).

@@ -630,3 +630,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 11:01 · about 4 min
 
 "viet artillery should only be able to played on contested points"
+
+## 2026-12-26 11:07 · about 2 min
+
+"lets do Artillery Barrage costs 0 supply instead of 1."
