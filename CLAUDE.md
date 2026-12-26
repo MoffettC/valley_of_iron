@@ -17,7 +17,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 - Full game for either side: 10 turns, 8 strongpoints, decks plus 3 detachments a side, weather, a 13 March opening,
-  marching, counter-attack order, air-drop supply, gambles (4 a side, chosen in a pop-up), undo, turn replay, battle report with story.
+  marching, counter-attack order, air-drop supply, gambles (4 a side, chosen in a pop-up), undo, turn replay, battle report (dated losses and why the game was won or lost).
 - Viet Minh Smoke Screen and Assembly Trenches cards.
 - Computer opponent varies its approach and learns from finished games; war record screen (style.js, adapt.js, profile.js, record.js).
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.

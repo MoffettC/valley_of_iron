@@ -1,8 +1,7 @@
-// The end-of-game report: what it cost, when each strongpoint changed hands, and the story of it.
-import { tally, history, dateOf, FATES } from '../game/history.js';
+// The end-of-game report: what fell and when, who was lost, and why the game went as it did.
+import { dateOf } from '../game/history.js';
+import { review, timeline } from '../game/review.js';
 import { grade } from '../game/state.js';
-import { summarise } from '../game/profile.js';
-import { styleName } from '../game/style.js';
 import { entries } from '../game/logger.js';
 import { RULES } from '../data/strongpoints.js';
 
@@ -26,7 +25,6 @@ export function renderReport(app) {
   box.hidden = !open;
   if (!open) return;
 
-  const t = tally(s, entries);
   const sheet = el('div', '', 'sheet');
   const bar = el('div', '', 'bar');
   const button = (label, action) => Object.assign(el('button', label), { type: 'button', onclick: action });
@@ -37,35 +35,18 @@ export function renderReport(app) {
   bar.append(copy, button('New game: French', () => app.newGame('F')), button('New game: Viet Minh', () => app.newGame('V')), button('Close', () => app.report(false)));
 
   const days = Math.min(s.turn, RULES.turns);
-  sheet.append(el('h2', `${grade(s)} ${s.over} victory`), el('p', `${s.over === WHO[s.me] ? 'You won' : 'You lost'} as the ${WHO[s.me]}. The fighting ran from 13 March to ${dateOf(days)} 1954, over ${days} turns.`));
-  const game = summarise('now', entries);
-  if (game) {
-    const foe = s.me === 'F' ? 'V' : 'F';
-    sheet.append(el('p', `Your style this game: ${styleName(s.me, game.sides[s.me].style)}. The enemy set out to fight as: ${styleName(foe, game.approach)}. See 📒 Record for the running tally.`, 'note'));
-  }
+  sheet.append(el('h2', `${grade(s)} ${s.over} victory`), el('p', `${s.over === WHO[s.me] ? 'You won' : 'You lost'} as the ${WHO[s.me]}. 13 March to ${dateOf(days)} 1954, ${days} turns.`));
 
-  sheet.append(el('h3', 'Strongpoints'), table(['Strongpoint', 'What happened', 'At the end'], t.points.map(p => [
-    p.name,
-    p.changes.length ? p.changes.map(c => `${c.side === 'V' ? 'Taken' : 'Retaken'} ${dateOf(c.turn)} (turn ${c.turn}, ${FATES[c.fate.how]})`).join('; ') : 'Never changed hands',
-    WHO[p.owner],
-  ])));
+  const losses = s.losses || [];
+  const total = side => losses.filter(l => l.side === side).length;
+  sheet.append(el('h3', 'Dates and losses'), table(['Date', 'Strongpoints', `French lost (${total('F')})`, `Viet Minh lost (${total('V')})`],
+    timeline(s).map(r => [`${dateOf(r.turn)} (turn ${r.turn})`, r.points || '—', r.F || '—', r.V || '—'])));
 
-  sheet.append(el('h3', 'Units lost'));
-  for (const side of ['F', 'V']) {
-    sheet.append(el('h4', `${WHO[side]}: ${t.totals[side]}`), t[side].length
-      ? table(['Unit type', 'Lost', 'Formations'], t[side].map(r => [r.name, r.n, r.units.join(' · ') || '—']))
-      : el('p', 'No units lost.'));
-  }
-
-  sheet.append(el('h3', 'A history of the battle'), el('p', 'Fiction written from your game. Every person, document and verdict in it is invented.', 'note'));
-  for (const c of history(s, entries)) {
-    sheet.append(el('h4', c.title), el('p', c.dates, 'note'), ...c.text.map(p => el('p', p)));
-    if (c.list) {
-      const items = el('ul');
-      items.append(...c.list.map(x => el('li', x)));
-      sheet.append(items);
-    }
-  }
+  const why = review(s, entries);
+  const bullets = items => { const ul = el('ul'); ul.append(...items.map(x => el('li', x))); return ul; };
+  sheet.append(el('h3', why.title), el('p', why.lead), bullets(why.causes.length ? why.causes : ['No single weakness stands out; it was close across the board.']));
+  if (why.more.length) sheet.append(el('h4', why.moreTitle), bullets(why.more));
+  if (why.note) sheet.append(el('p', why.note, 'note'));
   box.replaceChildren(bar, sheet);
   box.scrollTop = 0;
 }

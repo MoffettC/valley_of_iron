@@ -622,3 +622,7 @@ for the map keep the bigger size and re do positions according to this map attac
 "can we combine zoom ui element into main header
 
 Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no rules."
+
+## 2026-12-26 10:56 · about 5 min
+
+"can we reduce the engame summary to just dates and units lost, and then 1 section with why the player lost/won analysis similar to what u did with last game"

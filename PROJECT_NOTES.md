@@ -163,11 +163,9 @@ pioneer needs French Defences.
 - Header is one row on desktop. One New game button, which then asks French or Viet Minh.
 - Lines between neighbouring strongpoints (src/ui/links.js): blue if both French, red dashed if one is taken. Hidden on narrow screens.
 - Trenches and Defences each have their own bar. Cost, attack, HP and type icons sit in the bottom-left corner of card art.
-- Battle report at game end (src/ui/report.js): dates per turn, strongpoints taken, units lost by type and formation, then a
-  fictional history: a recurring invented cast, one dated chapter per turn, their fates, and a historian's verdict with what
-  went well, what cost the game and what to try next time. No sentence template is used twice in one report. Copy report button.
-  - src/data/chronicle.js: the cast and their lines. src/data/prose.js: the other sentences.
-  - src/game/history.js builds the chapters; src/game/historian.js the verdict; state.ledger (turn.js) records each turn.
+- Battle report at game end (src/ui/report.js): one dated table of strongpoints and unit losses, then one "Why you won /
+  lost" section (src/game/review.js) from the game's own record. The invented history was removed from the report
+  (2026-12-26); historian.js, history()'s chapters, prose.js, chronicle.js and units.js stories are no longer shown.
 
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
