@@ -1,13 +1,14 @@
 import { arrange, place } from './arrange.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
-const MIN = 30, MAX = 120, BASE = 65, STEP = 10;
+// The drawing is still measured against a scale of .65 (--k in styles.css), whatever BASE is.
+const MIN = 19.5, MAX = 117, BASE = 32.5, STEP = 20;
 const label = s => Math.round(s / BASE * 100);
 const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 function saved() {
-  try { return Number(localStorage.getItem('map-scale')) || BASE; } catch { return BASE; }
+  try { return Number(localStorage.getItem('map-view')) || BASE; } catch { return BASE; }
 }
 
 let wrap, port, size = saved();
@@ -22,7 +23,7 @@ function resize(next, at) {
   wrap.style.setProperty('--card', size / 100);
   // Zooming in brings out finer detail on the ground.
   wrap.classList.toggle('zoom-near', Math.round(size) >= 80);
-  wrap.classList.toggle('zoom-close', Math.round(size) >= 120);
+  wrap.classList.toggle('zoom-close', Math.round(size) >= 117);
   // Far out, the strongpoints shrink to their essentials rather than to unreadable type.
   wrap.classList.toggle('compact', Math.round(size) <= 50);
   wrap.querySelector('input').value = label(size);
@@ -32,7 +33,7 @@ function resize(next, at) {
     port.scrollLeft = x * port.scrollWidth - ax;
     port.scrollTop = y * port.scrollHeight - ay;
   }
-  try { localStorage.setItem('map-scale', size); } catch { /* private window */ }
+  try { localStorage.setItem('map-view', size); } catch { /* private window */ }
 }
 
 // While the wheel or slider is moving, the drawn map is only stretched, which is cheap.

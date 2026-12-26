@@ -28,7 +28,7 @@ function noise(x, y) {
   return (top + (low - top) * sy) * 2 - 1;
 }
 
-const FROM = -46, TO = 146, STEP = 0.75;
+const FROM = -55, TO = 155, STEP = 0.75;
 const N = Math.round((TO - FROM) / STEP) + 1;
 
 function field(extra) {

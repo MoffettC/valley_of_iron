@@ -290,3 +290,8 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - "Original positions" asks for a second click before it clears the owner's placements.
 - The owner placed seven strongpoints on 2026-12-26 (Dominique not moved).
 
+## Zoom and map edges (2026-12-26 09:42)
+- 100% is now what used to read 50% (card scale .325, compact strongpoints). Range 60% to 360%. `BASE` in view.js;
+  the saved zoom key is now `map-view`, so everyone starts at the new 100%. Map units (`--k`) are still measured from .65.
+- The window scrolls 44% of the map's width of open country past every side (`.ground --buffer`, was a fixed 280px + 360px x scale).
+  Contours are worked out to 55% past the map (relief.js FROM/TO).

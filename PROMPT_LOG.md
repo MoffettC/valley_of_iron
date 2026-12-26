@@ -536,3 +536,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:38 · about 8 min
 
 "okay i have redrawn spots"
+
+## 2026-12-26 09:42 · about 6 min
+
+"can you consider the 50% zoom the new 100% default zoom, and then expand the map edges"
