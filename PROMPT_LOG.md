@@ -540,3 +540,15 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:42 · about 6 min
 
 "can you consider the 50% zoom the new 100% default zoom, and then expand the map edges"
+
+## 2026-12-26 09:47 · about 6 min
+
+"okay current zoom looks good, lets make max zoom 150%, and then compact cards only toggle at less than 100% zoom"
+
+## 2026-12-26 09:48 · sent while the above was running
+
+"also lets look at some of the map background details, if we can space them out more since we have a bigger map"
+
+## 2026-12-26 09:50 · sent while the above was running
+
+"can you also add sparrowhawk and lily map defenses as map details, similar to junon? do you know about where they would sit from history?"

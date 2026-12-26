@@ -146,4 +146,6 @@ export const marks = () => MOVES + GUNS + EXTRA()
   + mark(45.5, 74, 'bridge', 56, 22, '<path d="M2 6h52M2 16h52M10 6v10M22 6v10M34 6v10M46 6v10M2 2l5 4M54 2l-5 4M2 20l5-4M54 20l-5-4"/>', 'Bailey bridge')
   + mark(4, 93.5, 'compass', 64, 64, COMPASS)
   + note(20, 56.5, 'f', 'Françoise', '') + note(46, 68.8, 'f', 'Junon', '')
+  // Positions made in April: Épervier out of Dominique 4, west of the river below the airstrip; Lily between Huguette and Claudine.
+  + note(44, 49.3, 'f', 'Épervier', '') + note(25, 52.6, 'f', 'Lily', '')
   + '<span class="place laichau">To Lai Chau</span><span class="place road-name">To Tuan Giao</span><span class="place laos">To Laos</span>';

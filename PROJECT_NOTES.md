@@ -295,3 +295,12 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   the saved zoom key is now `map-view`, so everyone starts at the new 100%. Map units (`--k`) are still measured from .65.
 - The window scrolls 44% of the map's width of open country past every side (`.ground --buffer`, was a fixed 280px + 360px x scale).
   Contours are worked out to 55% past the map (relief.js FROM/TO).
+
+## Max zoom 150% and roomier ground (2026-12-26 09:47)
+- Zoom is 60% to 150%. Compact strongpoints only below 100%; from 100% they are full cards at `--card * 1.7`
+  (styles.css). Ground detail layers: near from 120%, close from 140%.
+- follow.js `spread` draws what lies outside the French perimeter up to 24% further out, and `part` eases apart
+  symbols and labels that sit on each other or under a strongpoint. Summits and movement arrows are not spread.
+- At full size Dominique and Eliane are close (owner has not moved Dominique); its hill name is hidden there.
+- Named French positions drawn as dashed outlines: Françoise, Junon, Épervier (west bank below the airstrip, formerly
+  Dominique 4) and Lily (between Huguette and Claudine, formed early April). terrain.js `strongline` and notes in decor.js.

@@ -48,7 +48,7 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="perimeter" d="M36 84C38 78 58 77 61 83S58 94 48 94S34 90 36 84Z"/>
     <path class="strip-line" d="M40 31L47 51"/>
     <path class="strip-line" d="M50.5 72L52 78"/>
-    <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0z"/>
+    <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0zM23.6 55.4c0-2.8 9.2-2.8 9.2 0s-9.2 2.8-9.2 0zM43.2 52.4c0-2.4 6-2.4 6 0s-6 2.4-6 0z"/>
     ${lines()}`, 'none')
   + detail()
   + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()

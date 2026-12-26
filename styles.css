@@ -520,7 +520,15 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 #hud .hud-size{position:absolute;right:8px;top:calc(100% + 2px);z-index:1;font-size:12px;line-height:1.3;padding:1px 9px;cursor:pointer}
 #message{padding-right:140px;min-height:20px}
 
-/* Zoomed out to 50% or less: short strongpoint cards at a fixed, readable size. */
+/* 100% and closer: full strongpoint cards. The ground is drawn at half the card's natural scale, so they are
+   sized above --card to stay readable, and no bigger than lets neighbours clear each other. */
+@media(min-width:761px){
+  .mapwrap:not(.compact){--full:calc(var(--card) * 1.7)}
+  .mapwrap:not(.compact) .viewport .lane>*{zoom:var(--full)}
+  .mapwrap:not(.compact) .viewport .lane{width:calc(550px * var(--card));justify-self:center}
+}
+
+/* Below 100%: short strongpoint cards at a fixed, readable size. */
 @media(min-width:761px){
   .mapwrap.compact{--mini:max(0.62, var(--card) * 2)}
   .compact .viewport .lane>*{zoom:var(--mini)}

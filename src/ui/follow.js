@@ -9,7 +9,7 @@ export function shift(map, lane, ground) {
 }
 
 // A function from a place (per cent of the map) to where it belongs now.
-function warper(map, ground) {
+export function warper(map, ground) {
   const anchors = [...map.querySelectorAll(':scope > [data-point]')].map(lane => {
     const [mx, my] = shift(map, lane, ground);
     return [(lane.offsetLeft + lane.offsetWidth / 2) / map.offsetWidth * 100 - mx,
@@ -26,6 +26,52 @@ function warper(map, ground) {
     }
     return [x + dx / sum * fade, y + dy / sum * fade];
   };
+}
+
+// The bigger map has room to spare round the French position, so what lies outside the wire is drawn further out.
+// Inside it nothing changes, and what was already off the map stays where it is.
+export function spread(x, y) {
+  if (x < -5 || x > 105 || y < -5 || y > 105) return [x, y];
+  const out = Math.hypot((x - 50) / 32, (y - 52) / 27); // 1 is about the perimeter
+  const k = 1 + 0.24 * Math.max(0, Math.min(1, (out - 0.9) / 0.5));
+  return [50 + (x - 50) * k, 52 + (y - 52) * k];
+}
+
+// Eases apart symbols and labels that sit on one another, and moves them out from under the strongpoints.
+const GAP = 10, REACH = 110;
+function part(map) {
+  const frame = map.getBoundingClientRect(), scale = frame.width / map.offsetWidth || 1;
+  const box = (node, gap) => {
+    const r = node.getBoundingClientRect();
+    return r.width && { node, x: (r.left + r.width / 2 - frame.left) / scale, y: (r.top + r.height / 2 - frame.top) / scale,
+      w: r.width / scale + gap, h: r.height / scale + gap, dx: 0, dy: 0 };
+  };
+  const fixed = [...map.querySelectorAll(':scope > [data-point], .hills text')].map(n => box(n, GAP)).filter(Boolean);
+  const loose = [...map.querySelectorAll('div.deco, .axis, .place:not(.legend)')].map(n => box(n, GAP)).filter(Boolean);
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    loose.forEach((a, i) => {
+      for (const b of [...fixed, ...loose.slice(i + 1)]) {
+        const x = a.x + a.dx - b.x - (b.dx || 0), y = a.y + a.dy - b.y - (b.dy || 0);
+        const ox = (a.w + b.w) / 2 - Math.abs(x), oy = (a.h + b.h) / 2 - Math.abs(y);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        const free = b.node.matches('[data-point], text'), share = free ? 1 : 0.5;
+        // The shorter way out.
+        const sx = ox < oy ? (x < 0 ? -ox : ox) : 0, sy = ox < oy ? 0 : (y < 0 ? -oy : oy);
+        a.dx += sx * share; a.dy += sy * share;
+        if (!free) { b.dx -= sx * share; b.dy -= sy * share; }
+      }
+      const far = Math.hypot(a.dx, a.dy);
+      if (far > REACH) { a.dx *= REACH / far; a.dy *= REACH / far; }
+    });
+    if (!moved) break;
+  }
+  for (const { node, dx, dy } of loose) {
+    if (!dx && !dy) continue;
+    const [x = 0, y = 0] = node.style.translate.split(' ').map(parseFloat);
+    node.style.translate = `${(x + dx).toFixed(1)}px ${(y + dy).toFixed(1)}px`;
+  }
 }
 
 // Path data with every point moved. Relative steps are turned into absolute ones first.
@@ -64,9 +110,13 @@ export function follow(map, ground) {
     const x = node.style.left.endsWith('%') ? parseFloat(node.style.left) : node.offsetLeft / w * 100;
     const y = node.style.top.endsWith('%') ? parseFloat(node.style.top) : node.offsetTop / h * 100;
     if (Number.isNaN(x) || Number.isNaN(y)) continue;
-    const [nx, ny] = warp(x, y);
+    // Summits and movement arrows mark a spot on the ground, so they are not spread.
+    const [nx, ny] = warp(...(node.matches('.peak, .move') ? [x, y] : spread(x, y)));
     node.style.translate = `${((nx - x) * w / 100).toFixed(1)}px ${((ny - y) * h / 100).toFixed(1)}px`;
   }
+  cancelAnimationFrame(map.parting);
+  // A frame later, when the hill names have been placed as well.
+  map.parting = requestAnimationFrame(() => part(map));
   // Named places in the close-up layer.
   for (const node of map.querySelectorAll('.bits .named, .bits .bit-name')) {
     node.dataset.at ||= `${node.getAttribute('x')} ${node.getAttribute('y')}`;
