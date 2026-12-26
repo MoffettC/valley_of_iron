@@ -5,6 +5,8 @@
 // A variant changes numbers in RULES, or the Viet Minh win test (claud: Claudine held, n: strongpoints held).
 //   node tools/balance.mjs --variant orders:yomi=1           with the Orders (yomi) switch on
 //   node tools/balance.mjs --variant dear:card.wire.cost=2   a number on a card
+//   node tools/balance.mjs --seconds --games 3000             each card, printed text against second ability
+//     --side V   one side only
 //   node tools/balance.mjs --styles                          how good and bad ways of playing fare, and card coverage
 //   node tools/balance.mjs --viable --variant orders:yomi=1  what gets used, and what each card or move is worth
 //     --only wire,salvage,barrage   measure just those
@@ -50,7 +52,9 @@ function fastCopy() {
   patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
   patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
   patch('game/ai.js', /if \(!canBurn\(state, side\)\) return false;/, 'if (opt(side).noBurn) return false; $&');
-  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'const other = opt(side).noSecond ? 0 : secondScore(state, id, point);');
+  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'const o2 = opt(side); let other = o2.noSecond || o2.noSecondOf === id ? 0 : secondScore(state, id, point); if (other && o2.prefer === id) other += 100;');
+  // Head-to-head runs: a preferred card waits for its second ability wherever that would do something.
+  patch('game/ai.js', /if \(blocked\(state, id, point\) \|\| /, 'if ((opt(side).prefer === id && state.points.some(x => secondScore(state, id, x))) || blocked(state, id, point) || ');
   patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!opt(side).noWorks) $&');
   patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch && !opt(side).noCounter) aiCounter(state);');
   patch('game/ai.js', /aiGamble\(state, side\);/, 'if (!opt(side).noGamble) $&');
@@ -119,7 +123,7 @@ async function main() {
   const all = name => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
   const games = +all('games')[0] || 600;
   const pairs = (all('pairs')[0] || '0-0,1-0,2-0,3-0,0-1,0-2,0-3').split(',').map(p => p.split('-').map(Number));
-  const styles = args.includes('--styles'), viable = args.includes('--viable');
+  const styles = args.includes('--styles'), viable = args.includes('--viable'), seconds = args.includes('--seconds');
   const variants = styles ? Object.entries(STYLES).flatMap(([style, play]) => ['F', 'V'].map(side => (
     { name: `${side} ${style}`, style, side, rules: {}, play: { [side]: play } })))
     : [{ name: 'current', rules: {} }, ...all('variant').map(text => {
@@ -154,8 +158,35 @@ async function main() {
     pairs.length = 1;
   }
 
+  const here = dirname(fileURLToPath(import.meta.url));
+  let cardsOf = null;
+  if (seconds) {
+    ({ CARDS: cardsOf } = await import(pathToFileURL(join(here, '..', 'src', 'data', 'cards.js')).href));
+    const base = variants.find(v => v.yomi) || variants[0];
+    const { rules, cards, yomi } = base;
+    variants.length = 0;
+    // A card that only a detachment brings is tested in that detachment's deck.
+    const { DECKS, DETACHMENTS } = await import(pathToFileURL(join(here, '..', 'src', 'data', 'cards.js')).href);
+    const pairFor = id => {
+      const side = cardsOf[id].side;
+      if (DECKS[side][id]) return [0, 0];
+      const n = DETACHMENTS[side].findIndex(d => d.add[id]) + 1;
+      return side === 'F' ? [n, 0] : [0, n];
+    };
+    const based = new Set();
+    for (const [id, c] of Object.entries(cardsOf)) {
+      if (all('side')[0] && c.side !== all('side')[0]) continue;
+      if (all('only')[0] && !all('only')[0].split(',').includes(id)) continue;
+      const pair = pairFor(id), base = `base ${pair}`;
+      if (!based.has(base)) variants.push({ name: base, pair, rules, cards, yomi });
+      based.add(base);
+      variants.push({ name: `${id} printed`, id, pair, rules, cards, yomi, play: { [c.side]: { noSecondOf: id } } });
+      variants.push({ name: `${id} second`, id, pair, rules, cards, yomi, play: { [c.side]: { prefer: id } } });
+    }
+  }
+
   const started = Date.now(), dir = fastCopy(), CHUNK = 50;
-  const jobs = variants.flatMap(variant => pairs.flatMap(pair => Array.from({ length: Math.ceil(games / CHUNK) },
+  const jobs = variants.flatMap(variant => (variant.pair ? [variant.pair] : pairs).flatMap(pair => Array.from({ length: Math.ceil(games / CHUNK) },
     (_, k) => ({ variant, pair, from: k * CHUNK, to: Math.min(games, (k + 1) * CHUNK) }))));
   const done = [];
   try {
@@ -177,6 +208,26 @@ async function main() {
     return a;
   }, {});
   const pc = (n, d) => (d ? (100 * n / d).toFixed(1) : '-');
+  if (seconds) {
+    const { SECONDS } = await import(pathToFileURL(join(here, '..', 'src', 'data', 'seconds.js')).href);
+    const of = name => total(done.filter(d => d.job.variant.name === name));
+    console.log(`Printed text against second ability (${games} games each). "second gains" is the win % of the card's side`);
+    console.log(`when it always plays the second ability where it would do something, minus when it never does.`);
+    for (const side of ['F', 'V']) {
+      const win = t => 100 * (side === 'F' ? t.french : t.games - t.french) / t.games;
+      const rows = [...new Set(variants.filter(v => v.id && cardsOf[v.id].side === side).map(v => v.id))].map(id => {
+        const base = of(`base ${variants.find(v => v.id === id).pair}`);
+        const second = (base.used[`w ${id}`] || 0) / base.games, printed = (base.used[`${side} card:${id}`] || 0) / base.games;
+        return { card: cardsOf[id].name, second: SECONDS[id].name, 'computer picks second %': +pc(second, second + printed) || 0,
+          'second gains': +(win(of(`${id} second`)) - win(of(`${id} printed`))).toFixed(1) };
+      });
+      if (!rows.length) continue;
+      console.log(side === 'F' ? 'French' : 'Viet Minh');
+      console.table(rows.sort((a, b) => b['second gains'] - a['second gains']));
+    }
+    console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+    return;
+  }
   if (viable) {
     const { optionName } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
     const base = total(done.filter(d => d.job.variant.name === 'base'));

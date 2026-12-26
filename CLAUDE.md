@@ -1,7 +1,7 @@
 # Valley of Iron: start here
 
 Read this first. It is enough to resume work. Open `PROJECT_NOTES.md` only for the part you are changing,
-and search `PROMPT_LOG.md` (every request, verbatim) only if a past request is unclear. Last updated 2026-12-25.
+and search `PROMPT_LOG.md` (every request, verbatim) only if a past request is unclear. Last updated 2026-12-26.
 
 ## What it is
 Asymmetric tactical card battler, Dien Bien Phu 1954 (French vs Viet Minh), plain HTML/CSS/ES modules, no build.
@@ -25,6 +25,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
 
 ## To do, most useful first
+0. The owner is placing the strongpoints by hand (src/data/layout.json). Then redraw the map details to match.
 1. Human playtest: 10-turn balance, the reworked counter-attack, falling back under fire, French gambles.
 2. Colonial infantry detachment tests strong (French 64%); consider trimming it.
 3. Test playstyles again (last run before the counter-attack order and gambles).

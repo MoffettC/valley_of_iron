@@ -518,3 +518,17 @@ lets add draw 1 card when strongpoint falls
 after these changes, retest balance
 
 for the map, if we extend dont scale the current cards does that help relative positions?"
+
+## 2026-12-26 00:07 · about 35 min (with the next request)
+
+"lets strengthen viet second abilities, also do the test harnesses ensure ai fairly testing both abilities?
+
+for the map keep the bigger size and re do positions according to this map attached, you can redraw the background as necessary"
+
+## 2026-12-26 00:17 · sent while the above was running
+
+"lets revert map to original positioning, but let me manually adjust strongpoint positions in thee map ui by drag/drop and then after update the surrounding map details"
+
+## 2026-12-26 09:31 · a few min
+
+"save"

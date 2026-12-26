@@ -33,9 +33,20 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
+    def save_layout(self):
+        """Where the strongpoints have been dragged to on the map."""
+        if self.headers.get("Origin") not in ORIGINS:
+            return self.send_error(403)
+        layout = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        (ROOT / "src" / "data" / "layout.json").write_text(json.dumps(layout), encoding="utf-8")
+        self.send_response(204)
+        self.end_headers()
+
     def do_POST(self):
         if self.path == "/history":
             return self.add_history()
+        if self.path == "/layout":
+            return self.save_layout()
         match = re.fullmatch(r"/log(-append)?/(game-[0-9TZ-]+)", self.path)
         if not match or self.headers.get("Origin") not in ORIGINS:
             return self.send_error(403)

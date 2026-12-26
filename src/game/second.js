@@ -90,6 +90,10 @@ export function use(state, side, index, p, id = state.hands[side][index]) {
   return '';
 }
 
+// Cards where head-to-head runs (tools/balance.mjs --seconds) showed the computer passing over a second ability
+// that wins more than the printed text. Added to its score.
+const LEAN = { salvage: 5, porters: 6, wave: 4, d308: 2 };
+
 // How much the computer wants it here, on the same scale as its card scores.
 export function secondScore(state, id, p) {
   if (secondBlocked(state, id, p)) return 0;
@@ -112,5 +116,6 @@ export function secondScore(state, id, p) {
     if (kind === 'drain') return state.ammo >= n ? 4 : 1.5;
     return side === 'V' ? mine.filter(u => u.entered === state.turn).length * 2.5 : mine.filter(u => u.moved === state.turn).length;
   };
-  return SECONDS[id].effects.reduce((a, e) => a + value(e), 0);
+  const total = SECONDS[id].effects.reduce((a, e) => a + value(e), 0);
+  return total && total + (LEAN[id] || 0);
 }

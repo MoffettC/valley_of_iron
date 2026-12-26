@@ -266,3 +266,22 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Viet Minh guns on a position not yet open do 1 damage, dig no saps and do not pin French units there.
 - To keep balance: Counter-Battery costs 1 (3 copies); the Gunners detachment keeps Wire and drops a third Volunteers instead.
 - The report has a chapter per contested strongpoint on the units that served there: invented stories in src/data/units.js, tracked through `state.served` (`serve()` in state.js).
+
+## Second abilities: fairness check and stronger Viet Minh (2026-12-26)
+- `node tools/balance.mjs --seconds --games 1500 --variant y:yomi=1` plays each card both ways on the same deals:
+  "second gains" = win % when the second ability is always preferred, minus when it is never used. Detachment cards
+  are tested in their detachment's deck.
+- The computer was biased towards printed text (printed cards get strongpoint bonuses, second abilities hardly any).
+  Fixed: +2 for a second ability at a planned target (ai.js), and `LEAN` in second.js for Salvage, Porters, Human Wave,
+  Division 308. After the fix no tested card's second ability is ignored while winning much more than about 4 points.
+- Viet Minh second abilities strengthened (data/seconds.js). French win 54.4% overall (matchups 50-57).
+  With the old abilities and the fairer computer it was 58.0%, so the stronger ones are worth about 3.6 to the Viet Minh.
+- Bo Doi's second ability is still much weaker than playing the unit (-13); that is expected for the core infantry.
+
+## Moving strongpoints by hand (2026-12-26)
+- Map bar: "Move strongpoints" (src/ui/arrange.js). Drag a strongpoint; open ground still pans.
+- Offsets from the stylesheet positions, in map units, are saved to `src/data/layout.json` (server.py `POST /layout`,
+  restart start.bat once after this change) and in the browser. The newer of the two is used.
+- The ground is 1.35 times bigger than before with cards unchanged (`--k` in styles.css, `GROUND` in arrange.js).
+- TODO when the owner has finished placing them: redraw rivers, roads, hills, labels and unit symbols to match layout.json.
+  A first redraw traced from the owner's reference map was tried and reverted (owner preferred to place by hand).

@@ -318,4 +318,6 @@ document.getElementById('copy-log').onclick = async e => {
 };
 
 await loadRecord();
+// Marks on the ground are laid out again once the strongpoints have been moved.
+document.addEventListener('layout', () => app.refresh());
 app.newGame('F');

@@ -1,3 +1,4 @@
+import { arrange, place } from './arrange.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
 const MIN = 30, MAX = 120, BASE = 65, STEP = 10;
@@ -137,6 +138,7 @@ function build(board) {
     if (e.target.closest('[data-reset]')) { resize(BASE); centre(); }
   });
   bar.querySelector('input').addEventListener('input', e => gesture(scale(Number(e.target.value))));
+  arrange(wrap, bar, port);
   draggable();
   zoomable();
   board.replaceChildren(wrap);
@@ -158,6 +160,7 @@ export function show(map, overlay, sky) {
   wrap.querySelectorAll(':scope > .forecast, :scope > .sky').forEach(el => el.remove());
   wrap.append(sky, overlay);
   resize(size);
+  place(map);
   if (first) centre();
   else { port.scrollLeft = scrollLeft; port.scrollTop = scrollTop; }
 }

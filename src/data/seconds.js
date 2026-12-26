@@ -32,38 +32,38 @@ b26|Bomb the approaches|raid:2+shot:2
 packet|Drop reinforcements|draw:2
 quad50|Sweep the wire|shot:1
 spotter|Correct the guns|shot:2
-regional|Diggers|dig:1
-bodoi|Storm the parapet|wreck:1+breach:1
-sapper|Gallery charge|wreck:1
-hmg|Rake the parapet|shot:2
-howitzer|Level the earthworks|breach:2
-rr|Blast the bunker|breach:2
+regional|Diggers|dig:2
+bodoi|Storm the parapet|wreck:2+breach:1
+sapper|Gallery charge|wreck:1+dig:1
+hmg|Rake the parapet|shot:3
+howitzer|Level the earthworks|breach:2+wreck:1
+rr|Blast the bunker|breach:2+wreck:1
 pioneer|Pole charges|breach:2+wreck:1
 d308|Veteran diggers|dig:2
-dac|Cut the wire|breach:1+draw:1
-quak|Porter detail|pool:2
-straw|Scouts|draw:1
-paper|Noise and lamps|draw:1
-aa|Cut the air bridge|drain:2
+dac|Cut the wire|breach:2+draw:1
+quak|Porter detail|pool:3
+straw|Scouts|draw:1+dig:1
+paper|Noise and lamps|draw:1+dig:1
+aa|Cut the air bridge|drain:3
 observers|Spot for the guns|shot:2
 tunnel|A real tunnel|dig:1
 feint|Slip forward|march
-shock|Assault drill|wreck:2
-commissar|Forward!|march
-zigzag|Reinforce|heal:2
-bangalore|Breach the wire|breach:2
-barrage|Shell the trenches|wreck:1+breach:1
-katyusha|Flatten the works|breach:3
-nightdig|Night march|march
+shock|Assault drill|wreck:2+breach:1
+commissar|Forward!|march+heal:2
+zigzag|Reinforce|heal:3
+bangalore|Breach the wire|breach:2+dig:1
+barrage|Shell the trenches|wreck:2+breach:1
+katyusha|Flatten the works|breach:3+wreck:1
+nightdig|Night march|march+draw:1
 wave|Rally|heal:2
 porters|Dig for the front|dig:2
 mine|Countermine|dig:2
 leaflet|Propaganda teams|draw:2
-gun75|Direct fire|shot:2
-vmortar|Plunging fire|breach:1+shot:1
-sniper|Pick off officers|shot:2
-smoke|Creep forward|dig:1
-assembly|Form up|march`;
+gun75|Direct fire|shot:3
+vmortar|Plunging fire|breach:1+shot:2
+sniper|Pick off officers|shot:3
+smoke|Creep forward|dig:2
+assembly|Form up|march+dig:1`;
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const SAY = {

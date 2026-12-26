@@ -1,0 +1,95 @@
+// The strongpoints can be dragged about the map. Each keeps an offset from where the stylesheet puts it, in map units
+// (pixels at the default zoom). Start the game with start.bat and the offsets are written to src/data/layout.json.
+// How much bigger the ground is than the cards (the same number as in styles.css, --k).
+const GROUND = 1.35;
+const FILE = 'src/data/layout.json', KEY = 'map-layout';
+let layout = { at: 0, points: {} };
+const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
+
+function stored() {
+  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+}
+// Whichever of the file and this browser was saved last wins.
+function take(found) {
+  if (found?.points && found.at > layout.at) layout = found;
+}
+
+export function place(map) {
+  if (!map) return;
+  for (const lane of map.querySelectorAll(':scope > [data-point]')) {
+    const [dx, dy] = layout.points[lane.dataset.point] || [0, 0];
+    lane.style.setProperty('--dx', dx);
+    lane.style.setProperty('--dy', dy);
+  }
+  map.dispatchEvent(new Event('moved'));
+}
+
+async function keep(say) {
+  layout.at = Date.now();
+  const body = JSON.stringify(layout);
+  try { localStorage.setItem(KEY, body); } catch { /* private window */ }
+  let filed = false;
+  try { filed = (await fetch('/layout', { method: 'POST', body })).status === 204; } catch { /* not the local server */ }
+  say(filed ? 'Saved to src/data/layout.json' : 'Saved in this browser only. Use Copy positions to send them to me.');
+}
+
+// Adds the buttons to the map bar and the dragging to the window.
+export function arrange(wrap, bar, port) {
+  const tools = make('div', 'arrange', `<button type="button" data-edit aria-pressed="false">✥ Move strongpoints</button>
+    <button type="button" data-copy hidden>Copy positions</button>
+    <button type="button" data-original hidden>Original positions</button>
+    <span role="status"></span>`);
+  bar.append(tools);
+  const [edit, copy, original] = tools.querySelectorAll('button');
+  const say = text => { tools.querySelector('[role=status]').textContent = text; };
+  const map = () => port.querySelector('.map');
+  const editing = () => wrap.classList.contains('editing');
+
+  take(stored());
+  fetch(FILE, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(found => { take(found); place(map()); }).catch(() => {});
+
+  edit.addEventListener('click', () => {
+    const on = wrap.classList.toggle('editing');
+    document.body.classList.toggle('arranging', on);
+    edit.textContent = on ? '✓ Done moving' : '✥ Move strongpoints';
+    edit.setAttribute('aria-pressed', on);
+    copy.hidden = original.hidden = !on;
+    say(on ? 'Drag a strongpoint. Drag open ground to move the map.' : '');
+    if (!on) document.dispatchEvent(new Event('layout'));
+  });
+  original.addEventListener('click', () => { layout.points = {}; place(map()); keep(say); });
+  copy.addEventListener('click', async () => {
+    const text = JSON.stringify(layout.points);
+    try { await navigator.clipboard.writeText(text); say('Copied. Paste it into the chat.'); } catch { say(text); }
+  });
+
+  let held = null;
+  // Caught on the way down, so the map does not pan and no card is played while a strongpoint is being moved.
+  port.addEventListener('pointerdown', e => {
+    const lane = editing() && e.button === 0 && e.target.closest('.lane');
+    if (!lane) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const id = lane.dataset.point, ground = parseFloat(getComputedStyle(map()).getPropertyValue('--card')) / 0.65 * GROUND;
+    held = { id, ground, x: e.clientX + port.scrollLeft, y: e.clientY + port.scrollTop, from: layout.points[id] || [0, 0] };
+    port.setPointerCapture(e.pointerId);
+  }, true);
+  port.addEventListener('pointermove', e => {
+    if (!held) return;
+    held.to = [Math.round(held.from[0] + (e.clientX + port.scrollLeft - held.x) / held.ground),
+      Math.round(held.from[1] + (e.clientY + port.scrollTop - held.y) / held.ground)];
+    held.queued ||= requestAnimationFrame(() => {
+      if (!held) return;
+      held.queued = 0;
+      layout.points[held.id] = held.to;
+      place(map());
+    });
+  });
+  const drop = () => {
+    if (held?.to) { layout.points[held.id] = held.to; place(map()); keep(say); }
+    held = null;
+  };
+  port.addEventListener('pointerup', drop);
+  port.addEventListener('pointercancel', drop);
+  port.addEventListener('click', e => { if (editing() && e.target.closest('.lane')) { e.stopPropagation(); e.preventDefault(); } }, true);
+}

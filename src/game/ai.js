@@ -80,7 +80,9 @@ export function playAI(state, side) {
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
       const other = secondScore(state, id, point);
       if (other) {
-        const value = other - 0.3 * keep[index] + Math.random();
+        // Printed cards are scored higher at the strongpoints the plan is after, so second abilities are too.
+        const aim = plan.targets?.includes(point.id) ? 2 : 0;
+        const value = other + aim - 0.3 * keep[index] + Math.random();
         if (value > 2 && (!best || value > best.total)) best = { total: value, id, index, point, second: true };
       }
       if (blocked(state, id, point) || (reserve && state.me !== 'F' && costOf(id, point) > state.ammo - reserve)) return;
