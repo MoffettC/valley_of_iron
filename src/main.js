@@ -40,6 +40,14 @@ const app = {
   // Cards are shown in the middle of the screen during playback unless switched off.
   spotlight: !stored('no-spotlight'),
   autoSkip: stored('auto-skip'), // go straight to the next turn without playing it back
+  // How fast a turn plays back: 1 is the normal pace, 2 twice as fast. Kept between games.
+  speed: (() => { try { return Number(localStorage.getItem('play-speed')) || 1; } catch { return 1; } })(),
+  setSpeed(n) {
+    this.speed = n;
+    try { localStorage.setItem('play-speed', String(n)); } catch { /* not kept */ }
+    // A step already being waited for starts again at the new pace.
+    if (this.timer) this.play(this.replay, this.end); else this.refresh();
+  },
   choosing: false, // the new game menu is open
   reportOpen: false,
 
@@ -146,7 +154,7 @@ const app = {
     this.replay = n;
     this.end = end;
     if (this.holds(n)) { this.waiting = true; return this.refresh(); }
-    const pace = () => { const d = entries[this.replay]?.data || {}; return this.spotlight && (d.card || d.second || d.by || d.gamble || d.ability) ? 2200 : 1200; };
+    const pace = () => { const d = entries[this.replay]?.data || {}; return (this.spotlight && (d.card || d.second || d.by || d.gamble || d.ability) ? 2200 : 1200) / this.speed; };
     const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);

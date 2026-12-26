@@ -172,7 +172,7 @@ pioneer needs French Defences.
 ## Files
 - src/data: cards, strongpoints (rules, buffs, position numbers, stories), flavour (formations and one quote per card copy), doctrines
 - src/game: state, turn, combat, retreat, effects, preview, matchup, ai, aiFrench, aiViet, aiGamble, gamble, usage, style, adapt, profile, logger, history, historian
-- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
+- src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), actions (list of orders), orders (main effort), follow, arrange, art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
 ## Balance (2026-12-25, after burn, buffs and detachment tuning)
@@ -312,3 +312,16 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 
 - French unit symbols, guns, stores, HQ, aid post and the named positions (outline and name) are drawn a quarter of the
   way towards their nearest strongpoint (`PULL` in follow.js). The perimeter line is not moved.
+
+## Contours, action list, main effort window (2026-12-26 10:02-10:07)
+- Each strongpoint card shows the contour lines of the ground under it (hills.js `beneath`, `--contours`).
+- Orders at the strongpoints are no longer on the cards: they are listed down the right side (src/ui/actions.js), written
+  per strongpoint by board.js (`node.acts`). With a hand card picked, the list starts with "Use <card> as...": the
+  marked choice is what a click on a strongpoint does.
+- Main effort and order are chosen in a window on the left (orders.js `ordersWindow`). It opens while a choice is
+  pending, closes once the order is chosen, and reopens from the header button (Choose / Change).
+- End turn and Undo are by themselves at the bottom right (`#turnbar`). Turn, Ammo and the night drop sit together at
+  the left of the header.
+- Isabelle's wire and nearby details move with her card as one piece (follow.js `isabelle`); her garrison symbols, gun
+  pits and ammunition are inside the wire.
+- Playback speed (0.5x to 4x) is picked beside Auto-skip or in the replay pop-up; it paces the steps and the animations.

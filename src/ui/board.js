@@ -11,6 +11,8 @@ import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter } from 
 import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
 import { links } from './links.js';
 import { show } from './view.js';
+import { actions } from './actions.js';
+import { ordersWindow } from './orders.js';
 import { hills } from './hills.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
@@ -76,7 +78,7 @@ function aimPicker(app, p) {
   if (app.state.me !== 'V' || app.replay !== null || app.state.over || p.owner !== 'F' || !p.V.some(canTake)) return '';
   const aim = p.aim === 'trenches' && p.hp ? 'trenches' : 'units';
   const option = (id, label, off) => `<button data-aim="${id}" class="${aim === id ? 'on' : ''}" ${off ? 'disabled' : ''}>${label}</button>`;
-  return `<div class="aim">Assault: ${option('units', 'Defenders')}${option('trenches', 'Trenches', !p.hp)}</div>`
+  return `<div class="aim"><span>Assault:</span>${option('units', 'Defenders')}${option('trenches', 'Trenches', !p.hp)}</div>`
     + `<small class="aim-note">${aim === 'trenches' ? 'Break trenches. French fire back 1 less.' : 'Hit the units. Trench buffs stay.'}</small>`;
 }
 
@@ -126,8 +128,6 @@ function lane(app, p, points) {
     <div class="top"><div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
       ${app.replay === null && app.state.effort?.point === p.id ? '<div class="effort-mark">⚑ Main effort: orders will be shown here</div>' : ''}
-      ${me === 'V' && app.state.yomi && live && !app.state.over && held && isOpen(app.state, p.id) && app.state.effort?.point !== p.id
-        ? '<button class="dig" data-effort>⚑ Make this the main effort</button>' : ''}
       ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
       <div class="trench" data-sap>
         <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap} · ⓘ</small>
@@ -148,17 +148,8 @@ function lane(app, p, points) {
         </div>
         <div class="buffs">${buffs(p)}</div>
       </div>
-      ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
-        ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
-      ${me === 'F' && app.replay === null && app.selected === null && canCounter(app.state, p)
-        ? `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Covering fire hits every Viet Minh unit, then your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
-      ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
-        ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
       ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker, app.state.turn).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker, app.state.turn).engaged
         ? `, loses ${moveCost(marching, me, walker, app.state.turn).loss} HP getting clear${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
-      ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
-      ${live ? gambles(app, p) : ''}
-      ${aimPicker(app, p)}
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Special condition: cut off. No units can march in or out, and if it is lost it can never be retaken.'
         : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
@@ -166,16 +157,19 @@ function lane(app, p, points) {
     </div>
     <div class="bot"><div class="slots">${units('F').join('')}${traps('F')}</div></div>`;
 
+  // What can be ordered here, for the list beside the map (actions.js).
+  node.acts = `
+      ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
+        ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
+      ${me === 'F' && app.replay === null && app.selected === null && canCounter(app.state, p)
+        ? `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Covering fire hits every Viet Minh unit, then your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
+      ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
+        ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
+      ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
+      ${live ? gambles(app, p) : ''}
+      ${aimPicker(app, p)}`.trim();
+
   node.onclick = e => {
-    const aim = e.target.closest('[data-aim]');
-    if (aim) return app.aim(p.id, aim.dataset.aim);
-    if (e.target.closest('[data-effort]')) return app.effort(p.id);
-    if (e.target.closest('[data-dig]')) return app.dig(p.id);
-    if (e.target.closest('[data-counter]')) return app.counter(p.id);
-    if (e.target.closest('[data-extend]')) return app.sapOrder(p.id);
-    if (e.target.closest('[data-force]')) return app.forceMarch(p.id);
-    const bet = e.target.closest('[data-gamble]');
-    if (bet) return app.gamble(bet.dataset.gamble, p.id);
     const move = e.target.closest('[data-move]');
     if (move) return app.pickUp(p.id, Number(move.closest('[data-unit]').dataset.index));
     const front = e.target.closest('[data-front]');
@@ -200,10 +194,10 @@ function lane(app, p, points) {
 
 let board;
 // Puts a strongpoint's latest state on its card, touching the drawing only if it changed.
-function paint(el, { className, html, onclick, onmouseover, onmouseleave }) {
+function paint(el, { className, html, acts, onclick, onmouseover, onmouseleave }) {
   el.querySelectorAll(':scope > .fx').forEach(n => n.remove());
   if (el.drawn !== html) el.innerHTML = el.drawn = html;
-  Object.assign(el, { className, onclick, onmouseover, onmouseleave });
+  Object.assign(el, { className, acts, onclick, onmouseover, onmouseleave });
 }
 
 // Rough geography of the valley, north at the top: the Nam Youm river and the airstrip.
@@ -228,6 +222,13 @@ const SKY = {
   Fog: ['🌫', 'Fog', 'Night assault: French defensive fire reply −1, Night Sapper Dig +1 step'],
 };
 
+// Runs the playback animations (not the weather) at the chosen speed.
+function hurry(speed) {
+  for (const a of document.getAnimations()) {
+    if (a.effect?.target?.closest?.('.fx, .fx-drop, .spotlight, .spot-link, .lane.hit, .stages')) a.playbackRate = speed;
+  }
+}
+
 export function renderBoard(app) {
   const points = app.view();
   const [icon, label, effect] = SKY[app.state.weather];
@@ -244,6 +245,8 @@ export function renderBoard(app) {
   const sky = Object.assign(document.createElement('div'), { className: `sky ${app.state.weather.toLowerCase()}`, ariaHidden: 'true' });
   const weather = Object.assign(document.createElement('div'), { className: 'forecast', innerHTML: `<span>${icon}</span><div><b>${label}</b><br>${effect}</div>` });
   show(map, weather, sky);
+  actions(app, map);
+  ordersWindow(app);
   hills(map);
   links(map, points);
   const upto = app.replay ?? entries.length - 1;
@@ -253,5 +256,6 @@ export function renderBoard(app) {
     const entry = entries[app.replay ?? 0];
     effects(map, entry);
     if (app.spotlight) spotlight(entry, app.state.me, map); else clearSpotlight();
+    requestAnimationFrame(() => hurry(app.speed));
   });
 }

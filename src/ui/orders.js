@@ -1,5 +1,6 @@
 // The Orders bar in the header: the main effort, your order, and what has been played so far.
 import { POINTS } from '../data/strongpoints.js';
+import { isOpen } from '../game/state.js';
 import { ORDERS, effect, legal, seen, winner } from '../game/yomi.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -37,27 +38,30 @@ function table(app) {
   box.showModal();
 }
 
+// Whether the choosing window was opened or put away by hand. It goes back to deciding for itself each turn.
+let hand = { turn: 0, me: '', open: null };
+const byHand = s => (hand.turn === s.turn && hand.me === s.me ? hand.open : null);
+const setHand = (app, open) => { hand = { turn: app.state.turn, me: app.state.me, open }; app.refresh(); };
+
+const targets = s => s.points.filter(p => p.owner === 'F' && isOpen(s, p.id));
+// Is there a choice still to make? Viet Minh: where, then how. French: how, once they know where.
+const pending = s => (s.me === 'V' ? (s.effort ? !s.effort.v : targets(s).length > 0) : !!s.effort && !s.effort.f && !s.effort.done);
+const canChoose = s => (s.me === 'V' ? targets(s).length > 0 : !!s.effort);
+
 export function ordersBar(app) {
   const s = app.state;
   if (!s.yomi || s.over || app.replay !== null) return null;
   const me = s.me, foe = me === 'F' ? 'V' : 'F', p = s.points.find(x => x.id === s.effort?.point);
   const bar = el('div', 'orders-bar');
-  bar.append(el('b', 'effort', p ? `⚑ Main effort: ${name(p.id)}` : me === 'V' ? '⚑ Name a main effort on a strongpoint' : '⚑ No main effort'));
+  bar.append(el('b', 'effort', p ? `⚑ Main effort: ${name(p.id)}` : me === 'V' ? '⚑ No main effort named yet' : '⚑ No main effort'));
   if (p) {
-    const open = legal(s, me, p), mine = s.effort[me.toLowerCase()], fallback = me === 'F' ? 'cover' : 'rush';
-    bar.append(el('span', 'label', 'Your order'));
-    for (const key of Object.keys(ORDERS[me])) {
-      const b = button(`${ORDERS[me][key].name} · ${price(me, key)}`, () => app.order(key));
-      const on = (mine || fallback) === key;
-      b.className = on ? 'on' : '';
-      b.setAttribute('aria-pressed', String(on));
-      b.disabled = !open.includes(key);
-      b.title = Object.keys(ORDERS[foe]).map(other => {
-        const [v, f] = me === 'F' ? [other, key] : [key, other];
-        return `Against ${ORDERS[foe][other].name}: ${effect(v, f, Math.max(2, men(p)), Math.max(1, p.F.length))}`;
-      }).join('\n');
-      bar.append(b);
-    }
+    const mine = s.effort[me.toLowerCase()], key = mine || (me === 'F' ? 'cover' : 'rush');
+    bar.append(el('span', 'label', `Your order: ${ORDERS[me][key].name}${mine ? '' : ' (by default)'}`));
+  }
+  if (canChoose(s)) {
+    const change = button(pending(s) ? '⚑ Choose' : '⚑ Change', () => setHand(app, true));
+    change.title = 'Open the main effort window';
+    bar.append(change);
   }
   const count = seen(s, foe);
   bar.append(el('span', 'seen', `${foe === 'V' ? 'Viet Minh' : 'French'} so far: ${Object.entries(count).map(([k, n]) => `${ORDERS[foe][k].name} ${n}`).join(' · ')}`));
@@ -66,4 +70,57 @@ export function ordersBar(app) {
     `Last turn: ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}, ${!last.win ? 'even' : last.win === me ? 'you read it' : 'they read it'}`));
   bar.append(button('What beats what', () => table(app)));
   return bar;
+}
+
+export function ordersWindow(app) {
+  const wrap = document.querySelector('.mapwrap');
+  if (!wrap) return;
+  let box = wrap.querySelector('.effort-window');
+  if (!box) {
+    box = Object.assign(el('aside', 'effort-window'), {});
+    box.setAttribute('aria-label', 'Main effort');
+    wrap.append(box);
+  }
+  const s = app.state;
+  const open = !!s.yomi && !s.over && app.replay === null && canChoose(s) && (byHand(s) ?? pending(s));
+  box.hidden = !open;
+  if (!open) return;
+  const me = s.me, foe = me === 'F' ? 'V' : 'F', p = s.points.find(x => x.id === s.effort?.point);
+  const head = el('div', 'head');
+  const shut = button('–', () => setHand(app, false));
+  shut.title = 'Minimise (reopen from the header)';
+  shut.setAttribute('aria-label', 'Minimise');
+  head.append(el('h3', '', '⚑ Main effort'), shut);
+  const body = el('div', 'body');
+  if (me === 'V') {
+    body.append(el('p', '', 'Where does the assault fall this turn?'));
+    for (const point of targets(s)) {
+      const b = button(`${name(point.id)} · ${men(point)} of yours, ${point.F.length} French`, () => { if (s.effort?.point !== point.id) app.effort(point.id); });
+      b.className = `pick ${p?.id === point.id ? 'on' : ''}`;
+      b.setAttribute('aria-pressed', String(p?.id === point.id));
+      body.append(b);
+    }
+  } else body.append(el('p', '', `The Viet Minh are massing against ${name(p.id)}.`));
+  if (p) {
+    body.append(el('p', '', 'Your order, secret until the assault goes in:'));
+    const allowed = legal(s, me, p), mine = s.effort[me.toLowerCase()];
+    for (const key of Object.keys(ORDERS[me])) {
+      const b = button(`${ORDERS[me][key].name} · ${price(me, key)}`, () => { hand.open = null; app.order(key); });
+      b.className = `pick ${mine === key ? 'on' : ''}`;
+      b.setAttribute('aria-pressed', String(mine === key));
+      b.disabled = !allowed.includes(key);
+      const stakes = Object.keys(ORDERS[foe]).map(other => {
+        const [v, f] = me === 'F' ? [other, key] : [key, other];
+        return `Against ${ORDERS[foe][other].name}: ${effect(v, f, Math.max(2, men(p)), Math.max(1, p.F.length))}`;
+      });
+      b.title = stakes.join('\n');
+      b.append(...stakes.map(t => el('small', '', t)));
+      body.append(b);
+    }
+    body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'close up' : 'rush'}.`));
+  }
+  const why = button('What beats what', () => table(app));
+  why.className = 'why';
+  body.append(why);
+  box.replaceChildren(head, body);
 }

@@ -72,7 +72,7 @@ const MOVES = [
 ].map(m => move(...m)).join('');
 
 const GUNS = [[92, 28, 'v', 'Div. 351 guns'], [95, 32, 'v'], [93, 57, 'v'], [95, 60.5, 'v'], [3, 23, 'v'], [72, 2.5, 'v'], [3, 62, 'v'],
-  [50, 46, 'f', '155mm'], [56, 62, 'f'], [70, 85, 'f', 'Gun pits'], [28, 93, 'f']].map(g => gun(...g)).join('');
+  [50, 46, 'f', '155mm'], [56, 62, 'f'], [38.8, 83, 'f', 'Gun pits'], [28, 93, 'f']].map(g => gun(...g)).join('');
 
 const COMPASS = '<circle cx="32" cy="32" r="22"/><path d="M32 2L37 27L32 32L27 27zM62 32L37 37L32 32L37 27zM32 62L27 37L32 32L37 37zM2 32L27 27L32 32L27 37z"/>';
 
@@ -106,7 +106,7 @@ const UNITS = [
 const FRENCH = [
   [61, 10, 'V/7 RTA', 'II'], [89, 22.5, 'III/13 DBLE', 'II'], [36.5, 34, 'BT 3', 'II'], [19, 49, 'I/2 REI', 'II'],
   [32, 63, 'I/13 DBLE', 'II'], [53, 58, '1 BEP', 'II', 'para'], [53, 65.5, '8 BPC', 'II', 'para'], [55, 37, 'III/3 RTA', 'II'],
-  [76, 38.5, 'BT 2', 'II'], [79, 59, 'I/4 RTM', 'II'], [60, 85, 'III/3 REI', 'II'], [60, 90.5, 'II/1 RTA', 'II'],
+  [76, 38.5, 'BT 2', 'II'], [79, 59, 'I/4 RTM', 'II'], [57.5, 82.5, 'III/3 REI', 'II'], [57.5, 89.5, 'II/1 RTA', 'II'],
   [56, 47, '5 BPVN', 'II', 'para'], [61, 71, 'Chaffees', 'II', 'tank'],
 ];
 const note = (x, y, cls, title, text) => `<div class="deco note ${cls}" style="left:${x}%;top:${y}%"><b>${title}</b>${text}</div>`;
@@ -116,7 +116,7 @@ const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 2
   + peak(95, 17.5, 'Hill 633') + peak(66, 66.5, '464 · A1') + peak(74, 49.5, '468') + peak(61, 32.5, '490') + peak(80, 91.5, 'Hill 781') + peak(20, 87, 'Hill 506') + peak(2, 8, 'Hill 701')
   + UNITS.map(u => unit(...u)).join('') + FRENCH.map(([x, y, name, size, arm]) => unit(x, y, name, size, arm, 'f')).join('')
   + peak(75, 36, '505') + peak(80.5, 61, 'Mont Fictif') + peak(77, 69.5, 'Mont Chauve 486')
-  + mark(57, 62.5, 'aid', 28, 28, PLUS, 'Aid post') + mark(33, 87, 'dump', 40, 24, CRATES, 'Ammunition')
+  + mark(57, 62.5, 'aid', 28, 28, PLUS, 'Aid post') + mark(38.8, 89.5, 'dump', 40, 24, CRATES, 'Ammunition')
   + mark(59, 75.5, 'tanks', 40, 24, CRATES, 'Quartermaster')
   + mark(86, 40.5, 'casemate', 36, 24, CAVE, 'Guns in casemates') + mark(94, 45, 'casemate', 36, 24, CAVE)
   + plane(44, 43, 118, 'Burnt-out Dakota', 'wreck') + plane(72, 82, 250, 'Air drop from Hanoi') + plane(79, 84, 250, '')
@@ -125,7 +125,7 @@ const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 2
   + note(2.5, 56.5, 'v', 'Phase II', '30 March: the battle of the five hills')
   + note(33, 76.5, 'v', 'Phase III', '1–7 May: the last assault')
   + note(2.5, 74, 'title', 'Vallée de Diên Biên Phu', 'Situation sketch · March–May 1954<br>Not to scale')
-  + note(25, 96, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
+  + note(24, 88, 'f', 'G.M. Isabelle', 'Lalande’s detached garrison');
 
 // Positions beyond the map, in the open country round it.
 export const outerMarks = () => [

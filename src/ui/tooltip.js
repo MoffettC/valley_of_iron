@@ -104,6 +104,7 @@ function showPoint(tip, lane, text) {
     const big = document.createElement('div');
     big.className = `${lane.className.replace(/\b(ok|hit|warn)\b/g, '')} bigpoint`;
     big.innerHTML = lane.innerHTML;
+    big.style.setProperty('--contours', lane.style.getPropertyValue('--contours'));
     big.querySelectorAll('.fx').forEach(n => n.remove());
     const info = document.createElement('div');
     info.className = 'info';

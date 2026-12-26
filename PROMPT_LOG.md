@@ -560,3 +560,31 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 09:59 · about 3 min
 
 "also readjust defensive french map details to be closer to strongpoints slightly"
+
+## 2026-12-26 10:02 · about 8 min
+
+"the background of the strong points has elevation lines as faint details correct? but they dont seem to follow what would be underneath them"
+
+## 2026-12-26 10:02 · sent while the above was running
+
+"can we also move the list of card actions from the strongpoints, make a list to the right side and make it clear they are buttons"
+
+## 2026-12-26 10:03 · sent while the above was running
+
+"can we adjust isabelle map details too around new position"
+
+## 2026-12-26 10:03 · sent while the above was running
+
+"when playing the card, how does the user know which option will be applied?"
+
+## 2026-12-26 10:07 · sent while the above was running
+
+"can we also make end/undo buttons separate in the bottom right side? also if the main effort has not been chosen, please pop it out into a separate window on the left side, once chosen have it minimize (have a button on the top if user wants to rechoose)"
+
+## 2026-12-26 10:07 · sent while the above was running
+
+"turn counter, ammo, and night drop should be left align at top header, make sure night drop has a better button ui feel?"
+
+## 2026-12-26 10:10 · sent while the above was running
+
+"allow a different speeds to be set when playing the end of turn animations"

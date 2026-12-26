@@ -38,6 +38,26 @@ const sheets = [];
 // Working out the contours is the costly part. While the layout only shifts a little, the old lines are stretched to fit.
 const close = (a, b) => a.length === b.length && a.every((s, i) => s.every((v, k) => Math.abs(v - b[i][k]) < 0.5));
 
+// Each strongpoint card carries the piece of the contour sheet that lies under it, so its lines run on from the map.
+const LINE = { minor: 0.07, main: 0.2, index: 0.34 };
+function beneath(map, drawn) {
+  // Every closed line with the box round it, so a card only takes the ones that cross it.
+  drawn.rings ||= drawn.lines.flatMap(l => l.d.split('Z').filter(Boolean).map(d => {
+    const n = d.match(/-?[\d.]+/g).map(Number), x = n.filter((_, i) => !(i % 2)), y = n.filter((_, i) => i % 2);
+    return { kind: l.kind, d: `${d}Z`, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] };
+  }));
+  const across = drawn.w / map.offsetWidth, down = drawn.h / map.offsetHeight;
+  for (const lane of map.querySelectorAll(':scope > [data-point]')) {
+    const x = lane.offsetLeft * across, y = lane.offsetTop * down, w = lane.offsetWidth * across, h = lane.offsetHeight * down;
+    const here = drawn.rings.filter(({ box }) => box[0] < x + w && box[2] > x && box[1] < y + h && box[3] > y);
+    const paths = Object.entries(LINE).map(([kind, opacity]) => `<path stroke-opacity="${opacity}" stroke-width="${kind === 'index' ? 1.7 : 1}" d="${
+      here.filter(r => r.kind === kind).map(r => r.d).join('')}"/>`).join('');
+    const sheet = `<svg xmlns="${NS}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="none" fill="none" stroke="#cbbf94">${
+      paths.replaceAll('<path ', '<path vector-effect="non-scaling-stroke" ')}</svg>`;
+    lane.style.setProperty('--contours', `url("data:image/svg+xml,${encodeURIComponent(sheet)}")`);
+  }
+}
+
 // Set up once for a map; its own listeners keep it in step after that.
 export function hills(map) {
   if (map.hasHills) return;
@@ -87,6 +107,7 @@ export function hills(map) {
     lines.append(...drawn.lines.map(l => node('path', { class: `height ${l.kind}`, d: l.d, 'vector-effect': 'non-scaling-stroke' })));
     sheet.replaceChildren(defs, ...glow, lines);
     names.replaceChildren(...labels);
+    beneath(map, drawn);
   };
   draw();
   let queued = 0;

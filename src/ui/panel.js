@@ -2,7 +2,7 @@ import { CARDS, DETACHMENTS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
-import { vietSupply, vietDraw, holds, shortLines } from '../game/state.js';
+import { vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
 import { canDrop, ODDS } from '../game/gamble.js';
@@ -14,8 +14,6 @@ import { renderReport } from './report.js';
 import { ordersBar } from './orders.js';
 import { showRecord } from './record.js';
 
-import { canBurn, canWorks } from '../game/burn.js';
-import { hasSecond } from '../game/second.js';
 import { SECONDS } from '../data/seconds.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -48,7 +46,8 @@ function ammoBlock(s, app) {
     nodes.push(next, why);
   }
   if (app.replay === null && app.selected === null && canDrop(s)) {
-    const drop = button(`🎲 Night drop (${GAMBLE.drop.cost} Ammo)`, () => app.gamble('drop'));
+    const drop = button('', () => app.gamble('drop'));
+    drop.innerHTML = `<b>🎲 Night drop</b><small>${GAMBLE.drop.cost} Ammo · gamble</small>`;
     drop.className = 'gamble';
     drop.title = `Gamble, one a turn. ${ODDS.drop()}`;
     nodes.push(drop);
@@ -145,7 +144,8 @@ function renderHud(app) {
   }
   // Grouped by what they are for: this turn, playback, then the game and its books.
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
-  actions.append(group(end, undo), group(replayMenu(app), autoSkipBox(app, 'auto-skip')),
+  turnBar(end, undo);
+  actions.append(group(replayMenu(app), autoSkipBox(app, 'auto-skip'), speedMenu(app, 'speed')),
     group(newGame, button('📒 Record', showRecord), button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
@@ -163,34 +163,23 @@ function renderHud(app) {
   const notice = app.notice;
   app.notice = '';
   const second = id && SECONDS[id];
-  const hint = app.mode === 'second' && second ? `${second.name}: ${second.text} Click a lit strongpoint.`
-    : app.mode === 'works' ? `Burn ${card?.name} for earthworks. Click a lit strongpoint.`
-      : card && (weatherBlock(s, id) || card.text || 'click a lit strongpoint to deploy.');
+  // Says which of the card's effects a click on a strongpoint will use. The choice is made in the list (actions.js).
+  const will = app.mode === 'second' && second ? `${second.name.replace(/!$/, '')}: ${second.text}`
+    : app.mode === 'works' ? 'burn it for earthworks.'
+      : card && (weatherBlock(s, id) || `${card.type === 'unit' ? 'deploy it. ' : 'play it. '}${card.text || ''}`);
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
-    : notice || (card ? `${card.name}: ${hint}` : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
-  if (!card || s.over || app.replay !== null) return;
-  // The ways this card can be used.
-  const way = (label, title, onclick, cls = '', off = false) => {
-    const b = button(label, onclick);
-    b.className = `use ${cls}`;
-    b.title = title;
-    b.disabled = off;
-    document.getElementById('message').append(' ', b);
-  };
-  if (second) {
-    const funds = me === 'F' ? s.ammo : s.supply;
-    const off = hasSecond(s, me) || funds < RULES.secondCost || !!weatherBlock(s, id);
-    way(`⇄ Or: ${second.name.replace(/!$/, '')} (${RULES.secondCost} ${me === 'F' ? 'Ammo' : 'supply'})`,
-      hasSecond(s, me) ? 'Only one second ability a turn.' : second.text, () => app.use('second'), app.mode === 'second' ? 'on' : '', off);
+    : notice || (card ? `${card.name}, will ${app.mode === 'play' ? '' : 'instead '}${will} Click a lit strongpoint.`
+      : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
+}
+
+// End turn and Undo sit by themselves in the bottom right corner.
+function turnBar(...buttons) {
+  let bar = document.getElementById('turnbar');
+  if (!bar) {
+    bar = Object.assign(el('div', 'actions-turn'), { id: 'turnbar' });
+    document.body.append(bar);
   }
-  if (s.points.some(p => canWorks(s, me, p))) {
-    way('⛏ Burn for trenches', me === 'F' ? 'Once a turn: give up this card for +1 Defence, or repair 1 trench if Defences are full.'
-      : 'Once a turn: give up this card for 1 sap step.', () => app.use('works'), app.mode === 'works' ? 'on' : '');
-  }
-  if (canBurn(s, me)) {
-    way(`🔥 Burn for +${me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV} ${me === 'F' ? 'Ammo' : 'supply'}`,
-      'Once a turn, give up a card for a little Ammo or supply.', () => app.burn(), 'burn');
-  }
+  bar.replaceChildren(...buttons);
 }
 
 // The hand is docked to the bottom of the window so it is in reach from anywhere on the map.
@@ -274,6 +263,18 @@ function autoSkipBox(app, id) {
   return label;
 }
 
+// How fast the end of turn plays out.
+function speedMenu(app, id) {
+  const label = el('label', 'hold speed');
+  label.title = 'How fast the step by step playback and its animations run';
+  const menu = Object.assign(el('select', ''), { id });
+  menu.append(...[0.5, 1, 1.5, 2, 3, 4].map(n => new Option(`${n}×`, n)));
+  menu.value = app.speed;
+  menu.onchange = () => app.setSpeed(Number(menu.value));
+  label.append(el('span', '', 'Speed'), menu);
+  return label;
+}
+
 // Pop-up for watching a turn or stepping back through old actions.
 function renderBanner(app) {
   const banner = document.getElementById('banner');
@@ -315,7 +316,7 @@ function renderBanner(app) {
     turnButton(app, e.turn, -1, '⏮ Previous turn'),
     turnButton(app, e.turn, 1, 'Next turn ⏭'),
     Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
-    hold, show, autoSkipBox(app, 'auto-skip-banner'));
+    speedMenu(app, 'speed-banner'), hold, show, autoSkipBox(app, 'auto-skip-banner'));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }

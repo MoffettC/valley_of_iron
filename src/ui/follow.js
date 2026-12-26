@@ -125,12 +125,24 @@ export function bend(d, warp) {
   return out;
 }
 
+// Isabelle stands alone, so her wire and what was around it move with her as one piece rather than being bent.
+const ALONE = [48.5, 86]; // the middle of her wire, as first drawn
+const hers = (x, y) => x > 22 && x < 80 && y > 80 && y < 100;
+function isabelle(map) {
+  const lane = map.querySelector(':scope > [data-point="isabelle"]');
+  // Measured from the card's top and width, so units arriving (which make it taller) don't drag the ground about.
+  const by = lane ? [(lane.offsetLeft + lane.offsetWidth / 2) / map.offsetWidth * 100 - ALONE[0],
+    (lane.offsetTop + lane.offsetWidth * 0.8) / map.offsetHeight * 100 - ALONE[1]] : [0, 0]; // 0.8 widths down is its middle when empty
+  return (x, y) => [x + by[0], y + by[1]];
+}
+
 export function follow(map, ground) {
   if (!map.offsetWidth) return;
-  const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map);
+  const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map), own = isabelle(map);
   for (const path of map.querySelectorAll('.terrain path')) {
     path.dataset.d ||= path.getAttribute('d');
-    const bent = bend(path.dataset.d, warp);
+    // The perimeter is two closed lines: the main position, then Isabelle's.
+    const bent = bend(path.dataset.d, path.matches('.perimeter ~ .perimeter') ? own : warp);
     path.setAttribute('d', path.classList.contains('strongline') ? draw(bent, pull) : bent);
   }
   // Symbols and labels keep their shape and are only shifted.
@@ -139,11 +151,15 @@ export function follow(map, ground) {
     const y = node.style.top.endsWith('%') ? parseFloat(node.style.top) : node.offsetTop / h * 100;
     if (Number.isNaN(x) || Number.isNaN(y)) continue;
     // Summits and movement arrows mark a spot on the ground, so they are not spread.
-    let [nx, ny] = warp(...(node.matches('.peak, .move') ? [x, y] : spread(x, y)));
-    if (node.matches(FRENCH)) {
-      // A position's name sits above and left of its outline, and goes wherever the outline goes.
-      const [px, py] = node.matches('.note') ? pull(nx + 3, ny + 3) : pull(nx, ny);
-      nx += px; ny += py;
+    let nx, ny;
+    if (hers(x, y)) [nx, ny] = own(x, y);
+    else {
+      [nx, ny] = warp(...(node.matches('.peak, .move') ? [x, y] : spread(x, y)));
+      if (node.matches(FRENCH)) {
+        // A position's name sits above and left of its outline, and goes wherever the outline goes.
+        const [px, py] = node.matches('.note') ? pull(nx + 3, ny + 3) : pull(nx, ny);
+        nx += px; ny += py;
+      }
     }
     node.style.translate = `${((nx - x) * w / 100).toFixed(1)}px ${((ny - y) * h / 100).toFixed(1)}px`;
   }
