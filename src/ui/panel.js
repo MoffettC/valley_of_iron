@@ -155,7 +155,7 @@ function renderHud(app) {
   alerts.append(...claims);
 
   document.getElementById('hud').replaceChildren(
-    block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
+    block('who', 'Turn', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', me === 'F' ? 'French' : 'Viet Minh')),
     supply, goal, sky, actions, ...(claims.length ? [alerts] : []), sizeToggle(),
   );
   const id = app.selected === null ? null : s.hands[me][app.selected];
@@ -169,7 +169,7 @@ function renderHud(app) {
       : card && (weatherBlock(s, id) || `${card.type === 'unit' ? 'deploy it. ' : 'play it. '}${card.text || ''}`);
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
     : notice || (card ? `${card.name}, will ${app.mode === 'play' ? '' : 'instead '}${will} Click a lit strongpoint.`
-      : 'Pick a card, then a lit strongpoint. Or click a strongpoint to see its actions.');
+      : '');
 }
 
 // End turn and Undo sit by themselves in the bottom right corner.

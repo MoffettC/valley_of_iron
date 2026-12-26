@@ -604,3 +604,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:33 · about 15 min
 
 "yes lets proceed. also add a message on the right side if the dig in, massed wire, etc option is available but hasnt been used this turn"
+
+## 2026-12-26 10:43 · about 2 min
+
+"have it say 'turn' in header, also remove the 'pick a card, then..' text in header"
