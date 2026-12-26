@@ -4,6 +4,7 @@ import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
 import { order, nameEffort } from './game/yomi.js';
+import { LEVELS } from './game/level.js';
 import { burnCard, burnWorks } from './game/burn.js';
 import { playSecond } from './game/second.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
@@ -26,9 +27,13 @@ function pickedBefore(side) {
 // Orders (yomi) are on unless switched off.
 function yomiBefore() { try { return localStorage.getItem('yomi') !== '0'; } catch { return true; } }
 
+// How sharp the computer plays: Regular unless Veteran was chosen.
+function levelBefore() { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } }
+
 const app = {
   state: null,
   yomi: yomiBefore(),
+  level: levelBefore(),
   // Which forces take a specialist detachment in the next game.
   detach: { F: pickedBefore('F'), V: pickedBefore('V') },
   selected: null,
@@ -61,6 +66,12 @@ const app = {
   setYomi(on) {
     this.yomi = on;
     try { localStorage.setItem('yomi', on ? '1' : '0'); } catch { /* not kept */ }
+    this.refresh();
+  },
+  // Takes effect from the next new game.
+  setLevel(name) {
+    this.level = name;
+    try { localStorage.setItem('level', name); } catch { /* not kept */ }
     this.refresh();
   },
   order(key) {
@@ -126,6 +137,8 @@ const app = {
     log(this.state, 'Setup', side === 'F' ? 'Deploy your defenders, then end the turn.' : 'The French deploy first. Then send your units forward.');
     // The computer picks how to fight, and reads how you have fought before. Neither is shown until the end.
     const enemy = side === 'F' ? 'V' : 'F';
+    this.state.skill = { [enemy]: LEVELS[this.level][enemy] };
+    log(this.state, 'Setup', `The enemy commander is ${LEVELS[this.level].name.toLowerCase()}.`, { level: this.level });
     this.state.approach = chooseApproach(enemy);
     this.state.read = tendencies(side);
     const studied = history().filter(g => g.me === side).length;

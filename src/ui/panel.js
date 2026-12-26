@@ -15,6 +15,7 @@ import { ordersButton } from './orders.js';
 import { showRecord } from './record.js';
 
 import { SECONDS } from '../data/seconds.js';
+import { LEVELS } from '../game/level.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -159,7 +160,14 @@ function renderHud(app) {
     const words = el('span', '', 'Orders (yomi)');
     words.append(el('small', '', 'A secret order for each side at the main effort, once a turn.'));
     yomi.append(tick, words);
-    menu.append(yomi, el('small', '', 'Detachments (one a side, or none)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
+    const level = el('label', 'detach'), sharp = Object.assign(el('select', ''), { id: 'level' }), told = el('small', '', LEVELS[app.level].note);
+    sharp.append(...Object.entries(LEVELS).map(([key, l]) => new Option(l.name, key)));
+    sharp.value = app.level;
+    sharp.onchange = () => app.setLevel(sharp.value);
+    const rank = el('span', '', 'Computer');
+    rank.append(sharp, told);
+    level.append(rank);
+    menu.append(level, yomi, el('small', '', 'Detachments (one a side, or none)'), ...forces, el('small', '', 'Start a new game as'), button('French', () => app.newGame('F')), button('Viet Minh', () => app.newGame('V')),
       button('Cancel', () => app.chooseSide(false)));
     newGame.append(menu);
   }

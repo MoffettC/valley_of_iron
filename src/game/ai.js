@@ -12,6 +12,7 @@ import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
 import { adapt } from './adapt.js';
+import { takes } from './level.js';
 import { aiOrder } from './yomi.js';
 
 const SIDES = {
@@ -21,7 +22,7 @@ const SIDES = {
 
 // The least useful card in hand is burnt if it has no use now, or if its price would buy a better one.
 function aiBurn(state, side, ai, plan) {
-  if (!canBurn(state, side)) return false;
+  if (!canBurn(state, side) || !takes(state, side, 'burn')) return false;
   const have = state[ai.pool];
   state[ai.pool] = 99;
   const rated = state.hands[side].map((id, index) => {
@@ -62,6 +63,8 @@ function aiWorks(state, side, ai, plan) {
 
 export function playAI(state, side) {
   const ai = SIDES[side];
+  // Below full strength, the computer lets some chances go by. Each habit is decided once a turn.
+  const [marches, seconds, gambles, digs] = ['march', 'second', 'gamble', 'dig'].map(h => takes(state, side, h));
   const plan = ai.plan(state);
   state.aiPlan = plan.name;
   log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
@@ -70,28 +73,38 @@ export function playAI(state, side) {
   const reserve = state.yomi && side === 'F' ? 1 : 0;
   if (side === 'F' && state.me === 'F') aiOrder(state, 'F');
   // The Viet Minh march first, so the outer line is clear for new arrivals.
-  if (side === 'V') aiMarch(state, side, plan);
+  if (side === 'V' && marches) aiMarch(state, side, plan);
   // The French strike back first, while the Ammo is there.
-  if (side === 'F') { aiDrop(state); aiCounter(state); }
+  if (side === 'F') {
+    if (gambles) aiDrop(state);
+    if (marches) aiCounter(state);
+  }
   for (let played = 0; played < 8; played++) {
     let best = null;
+    const sensible = []; // everything worth doing, for when it misses the best
     // Playing a card's second ability gives up what it prints, so that is counted against it.
     const keep = printed(state, side, ai, plan);
     state.hands[side].forEach((id, index) => state.points.forEach(point => {
-      const other = secondScore(state, id, point);
+      const other = seconds ? secondScore(state, id, point) : 0;
       if (other) {
         // Printed cards are scored higher at the strongpoints the plan is after, so second abilities are too.
         const aim = plan.targets?.includes(point.id) ? 2 : 0;
         const value = other + aim - 0.3 * keep[index] + Math.random();
-        if (value > 2 && (!best || value > best.total)) best = { total: value, id, index, point, second: true };
+        if (value > 2) sensible.push({ total: value, id, index, point, second: true });
+        if (value > 2 && (!best || value > best.total)) best = sensible.at(-1);
       }
       if (blocked(state, id, point) || (reserve && state.me !== 'F' && costOf(id, point) > state.ammo - reserve)) return;
       const [raw, why] = ai.score(state, id, point, plan);
       const score = adapt(state, side, id, point, raw);
       const massing = side === 'V' && state.effort?.point === point.id && CARDS[id].type === 'unit' ? 3 : 0;
       const total = score + massing + Math.random();
-      if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
+      if (total > 2) sensible.push({ total, id, index, point, why });
+      if (total > 2 && (!best || total > best.total)) best = sensible.at(-1);
     }));
+    if (best && sensible.length > 1 && !takes(state, side)) {
+      const rest = sensible.filter(c => c.id !== best.id || c.point !== best.point || c.second !== best.second);
+      if (rest.length) best = rest[Math.floor(Math.random() * rest.length)];
+    }
     if (!best) {
       if (aiBurn(state, side, ai, plan)) continue;
       break;
@@ -115,16 +128,16 @@ export function playAI(state, side) {
     resolveCard(state, id, point, tag);
   }
   // Whatever supply the cards leave over goes into digging.
-  if (side === 'V') aiSap(state);
+  if (side === 'V' && digs) aiSap(state);
   if (side === 'F') {
-    aiMarch(state, side, plan);
-    aiDig(state);
+    if (marches) aiMarch(state, side, plan);
+    if (digs) aiDig(state);
   }
   // A march that matters first, otherwise a gamble at the front.
-  aiForce(state, side, plan);
-  aiGamble(state, side);
+  if (marches && gambles) aiForce(state, side, plan);
+  if (gambles) aiGamble(state, side);
   aiWorks(state, side, ai, plan);
   // Units freed to march by a second ability take their chance.
-  if (side === 'V') aiMarch(state, side, plan);
+  if (side === 'V' && marches) aiMarch(state, side, plan);
   report.held = state.hands[side].length;
 }

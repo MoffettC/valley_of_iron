@@ -36,7 +36,7 @@ export function summarise(id, entries) {
   }
   return {
     id, me, won: SIDE[result.text.split(' win')[0]], turns: Math.min(RULES.turns, entries.at(-1).turn),
-    approach: entries.find(e => e.data.approach)?.data.approach || 'balanced', sides, used: tally(entries),
+    approach: entries.find(e => e.data.approach)?.data.approach || 'balanced', level: entries.find(e => e.data.level)?.data.level || 'veteran', sides, used: tally(entries),
   };
 }
 

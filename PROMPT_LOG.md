@@ -650,3 +650,11 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 11:24 · about 12 min (with the request above)
 
 "lets also plan a test  harness if a player is being suboptimal, 50-70% optimal, i dont want to balance against perfect optimal play"
+
+## 2026-12-26 11:58 · about 20 min
+
+"a 60% optimal choice player should win around 50-55% of the time against the 'regular skill' computer ai player"
+
+## 2026-12-26 12:12 · about 8 min (during the request above)
+
+"can we also make the second choice text more visible/equal visual weight as main choice"

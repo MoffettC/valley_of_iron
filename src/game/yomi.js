@@ -4,6 +4,7 @@
 import { GUNS } from '../data/cards.js';
 import { pointInfo, isOpen, draw } from './state.js';
 import { log } from './logger.js';
+import { takes } from './level.js';
 
 export const ORDERS = {
   V: { rush: { name: 'Rush', cost: 0 }, bombard: { name: 'Bombard', cost: 2 }, infiltrate: { name: 'Infiltrate', cost: 1 } },
@@ -120,7 +121,9 @@ function choose(state, side, p) {
 
 export function aiOrder(state, side) {
   const p = effortPoint(state);
-  if (p && !state.effort[side.toLowerCase()]) order(state, side, choose(state, side, p));
+  if (!p || state.effort[side.toLowerCase()]) return;
+  const any = Object.keys(ORDERS[side]);
+  order(state, side, takes(state, side) ? choose(state, side, p) : any[Math.floor(Math.random() * any.length)]);
 }
 
 // The computer's Viet Minh name their main effort as the turn opens: where their men are, or where the line is thinnest.

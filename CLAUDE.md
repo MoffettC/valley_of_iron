@@ -47,7 +47,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Checks before handing over
 - Balance: `node tools/balance.mjs` (all cores, about 1,000 games a second; `--variant name:key=value` or `name:win=expr` compares
-  rule changes on the same deals; `--profiles` compares kinds of players, including imperfect ones (skill-50/60/70); `--cross` pits them against each other; `--check` tests the harness). It patches a temporary copy of logger.js and turn.js, and fails loudly if they change shape.
+  rule changes on the same deals; `--profiles` compares kinds of players, including imperfect ones (skill-50/60/70); `--cross` pits them against each other; `--check` tests the harness). Target: a `skill-60` player wins 50-55% against the Regular computer on either side (`--profiles skill-60`); retune src/game/level.js after rule changes. It patches a temporary copy of logger.js and turn.js, and fails loudly if they change shape.
 - `node --check --input-type=module < file.js` on changed files.
 - Play a game on each side in a browser with no console errors.
 - Balance changes: run computer-vs-computer games through `playAI` (src/game/ai.js), 500+ per pairing.

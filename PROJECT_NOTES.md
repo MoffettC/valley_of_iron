@@ -356,3 +356,14 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - `like-you` (2 cards a turn, no marches or second abilities) wins only 4% against the user's 2 of 5 (rules changed
   between those games), so it is not calibrated yet: it copies how much the user does, not how well they choose.
 - Old bug fixed: burning a card counted against a profile's cards-per-turn limit.
+
+## Computer strength: Regular and Veteran (2026-12-26)
+- User's target: a player right about 60% of the time should win 50-55% against the regular computer.
+- `src/game/level.js`: each level gives the share of chances the computer takes (best card and order; march, burn,
+  gamble, dig, second ability). Regular (default, New game menu): Viet Minh 0.74, French 0.34. Veteran: 1 and 1.
+- Measured (5,600 games a row): skill-60 wins 53% as French and 54% as Viet Minh against Regular. As French: skill-70
+  59%, skill-50 46%, full strength 75%. Veteran plays as before (skill-60 French 34%).
+- Done with computer strength, not rules, because French buffs would also have strengthened the French computer against
+  a Viet Minh player. No card or rule changed.
+- `tools/balance.mjs`: --profiles and --cross face Regular unless `--level veteran`; rule comparisons stay at Veteran.
+  `--variant try:cpuV=0.8,cpuF=0.4` tries other figures. Retune after any rule change.

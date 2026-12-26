@@ -7,8 +7,10 @@
 //   node tools/balance.mjs --variant dear:card.wire.cost=2   a number on a card
 //   node tools/balance.mjs --profiles                        each way of playing against the standard computer
 //   node tools/balance.mjs --profiles like-you,cautious --variant fire:coverFloor=1    does a change help every kind of player?
-//   node tools/balance.mjs --profiles --profile "mine:cards=2,noMarch=1,gambleRate=0.3"   add a player of your own
+//   node tools/balance.mjs --profiles --profile "mine:cards=2,marchRate=0,gambleRate=0.3"   add a player of your own
 //   node tools/balance.mjs --profiles skill-50,skill-60,skill-70      players who are right only part of the time
+//   node tools/balance.mjs --profiles --level veteran        --profiles and --cross face the Regular computer unless told
+//   node tools/balance.mjs --profiles skill-60 --variant try:cpuV=0.8,cpuF=0.4       try other computer strengths
 //   node tools/balance.mjs --cross --games 100               every French profile against every Viet Minh profile
 //   node tools/balance.mjs --check                           the harness tests itself
 //   node tools/balance.mjs --seconds --games 3000             each card, printed text against second ability
@@ -59,9 +61,12 @@ const PROFILES = {
   'fights-forward': { sides: 'F', hold: ['gabrielle', 'beatrice', 'annemarie', 'isabelle'] },
 };
 const STUDIED = 8; // games the enemy studies, as profile.js does
-// A skill level stands for every habit the profile does not set itself.
-const HABITS = ['marchRate', 'secondRate', 'burnRate', 'digRate', 'gambleRate'];
-const played = profile => (profile.skill === undefined ? profile : { ...Object.fromEntries(HABITS.map(k => [k, profile.skill])), ...profile });
+// The game's skill and habit settings for one test player (see src/game/level.js).
+const HABITS = ['march', 'second', 'burn', 'dig', 'gamble'];
+const settings = (profile = {}) => ({
+  skill: profile.skill ?? 1,
+  rates: Object.fromEntries(HABITS.filter(h => profile[`${h}Rate`] !== undefined).map(h => [h, profile[`${h}Rate`]])),
+});
 const fits = (name, side) => !PROFILES[name].sides || PROFILES[name].sides === side;
 
 // A copy of the game without the replay snapshots and log saving, which take most of the time.
@@ -81,28 +86,16 @@ function fastCopy() {
   patch('game/logger.js', /board: structuredClone\(state\.points\),/, 'board: globalThis.BOARD ? state.points.map(p => ({ F: { length: p.F.length }, V: { length: p.V.length } })) : undefined,');
   patch('game/logger.js', /hands: structuredClone\(state\.hands\),/, '');
   patch('game/logger.js', /export async function save\(state\) \{/, '$& return;');
-  patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\nconst chance = (side, key) => opt(side)[key] === undefined || Math.random() < opt(side)[key];\n$&");
-  // A player short of full skill sometimes takes another sensible option in place of the best.
-  patch('game/ai.js', /let best = null;/, 'let best = null; const pool = [];');
-  patch('game/ai.js', /if \(value > 2 && /, 'if (value > 2) pool.push({ total: value, id, index, point, second: true }); $&');
-  patch('game/ai.js', /if \(total > 2 && /, 'if (total > 2) pool.push({ total, id, index, point, why }); $&');
-  patch('game/ai.js', /if \(!best\) \{/, "if (best && pool.length > 1 && !chance(side, 'skill')) { const rest = pool.filter(c => c.id !== best.id || c.point !== best.point || c.second !== best.second); if (rest.length) best = rest[Math.floor(Math.random() * rest.length)]; }\n    $&");
-  patch('game/yomi.js', /order\(state, side, choose\(state, side, p\)\);/, '{ const k = globalThis.PLAY?.[side]?.skill; order(state, side, k === undefined || Math.random() < k ? choose(state, side, p) : Object.keys(ORDERS[side])[Math.floor(Math.random() * Object.keys(ORDERS[side]).length)]); }');
-  // Each habit is decided once a turn. Burning a card does not use up one of the turn's card plays.
-  patch('game/ai.js', /const ai = SIDES\[side\];/, "$& const o = opt(side), marches = chance(side, 'marchRate'), seconds = chance(side, 'secondRate'), gambles = chance(side, 'gambleRate'), digs = chance(side, 'digRate');");
-  patch('game/ai.js', /const total = score \+ .*;/, 'const total = o.random ? 3 + Math.random() * 10 : score + massing + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0) + (o.hold?.includes(point.id) && score > 0 ? 4 : 0);');
-  patch('game/ai.js', /let played = 0; played < 8;/, 'let played = 0, cap = o.cards ? Math.floor(o.cards + Math.random()) : 8; played < cap;');
-  patch('game/ai.js', /if \(aiBurn\(state, side, ai, plan\)\) continue;/, "if (chance(side, 'burnRate') && aiBurn(state, side, ai, plan)) { played--; continue; }");
-  patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (marches) aiMarch(state, side, plan);');
-  patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (marches && gambles) $&');
-  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'let other = !seconds || o.noSecond || o.noSecondOf === id ? 0 : secondScore(state, id, point); if (other && o.prefer === id) other += 100;');
+  // Test players use the game's own skill setting (level.js). Only what the game has no knob for is patched in.
+  patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\n$&");
+  // Burning a card does not use up one of the turn's card plays.
+  patch('game/ai.js', /if \(aiBurn\(state, side, ai, plan\)\) continue;/, 'if (aiBurn(state, side, ai, plan)) { played--; continue; }');
+  patch('game/ai.js', /let played = 0; played < 8;/, 'let played = 0, cap = opt(side).cards ? Math.floor(opt(side).cards + Math.random()) : 8; played < cap;');
+  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + massing + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0) + (o.hold?.includes(point.id) && score > 0 ? 4 : 0);');
+  patch('game/ai.js', /const other = seconds \? secondScore\(state, id, point\) : 0;/, 'let other = !seconds || opt(side).noSecondOf === id ? 0 : secondScore(state, id, point); if (other && opt(side).prefer === id) other += 100;');
   // Head-to-head runs: a preferred card waits for its second ability wherever that would do something.
   patch('game/ai.js', /if \(blocked\(state, id, point\) \|\| /, 'if ((opt(side).prefer === id && state.points.some(x => secondScore(state, id, x))) || blocked(state, id, point) || ');
-  patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!o.noWorks) $&');
-  patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (gambles && !o.noGamble) aiDrop(state); if (marches && !o.noMarch && !o.noCounter) aiCounter(state);');
-  patch('game/ai.js', /aiGamble\(state, side\);/, 'if (gambles && !o.noGamble) $&');
-  patch('game/ai.js', /aiSap\(state\);/, 'if (digs && !o.noDig) $&');
-  patch('game/ai.js', /aiDig\(state\);/, 'if (digs && !o.noDig) $&');
+  patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!opt(side).noWorks) $&');
   patch('game/adapt.js', /import \{ lean, USUAL \}/, 'import { lean, USUAL, habit }');
   patch('game/adapt.js', /let out = score \* lean\(state\.approach, id\);/, '$& const only = globalThis.PLAY?.[side]?.only; if (only) out *= habit(id) === only ? 2.5 : 0.6;');
   patch('game/state.js', /const id = state\.decks\[side\]\.pop\(\);/, 'let id = state.decks[side].pop(); while (id && globalThis.PLAY?.[side]?.ban === id) id = state.decks[side].pop(); if (!id) continue;');
@@ -118,6 +111,7 @@ async function work({ dir }) {
   const load = file => import(pathToFileURL(join(dir, file)).href);
   const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }, { tally }, war] = await Promise.all(
     ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js', 'game/usage.js', 'game/profile.js'].map(load));
+  const { LEVELS } = await load('game/level.js');
   const studied = new Map();
   const usual = { ...RULES };
   const { CARDS } = await load('data/cards.js');
@@ -144,6 +138,14 @@ async function work({ dir }) {
     const game = async lesson => {
       resetLog();
       const s = newState('F', { F, V }, yomi);
+      // A side with no test player is the computer, at full strength unless a level is being tried.
+      s.skill = {}; s.rates = {};
+      for (const side of ['F', 'V']) {
+        const test = globalThis.PLAY?.[side];
+        const set = settings(test);
+        s.skill[side] = test ? set.skill : job.variant.cpu?.[side] ?? LEVELS[job.variant.level || 'veteran'][side];
+        s.rates[side] = set.rates;
+      }
       // What the computer learnt from the study games: an approach to take, and the player's habits.
       record = lesson ? lesson.record : '[]';
       war.history();
@@ -215,6 +217,8 @@ async function main() {
     for (const part of body.split(',').filter(Boolean)) {
       const [key, value] = part.split(/=(.*)/s);
       if (key === 'win') variant.win = value;
+      else if (key === 'level') variant.level = value;
+      else if (key === 'cpuF' || key === 'cpuV') (variant.cpu ||= {})[key.at(-1)] = +value;
       else if (key === 'yomi') variant.yomi = +value;
       // card.wire.cost=1 changes a number on one card.
       else if (key.startsWith('card.')) (variant.cards ||= []).push([...key.split('.').slice(1), +value]);
@@ -222,11 +226,13 @@ async function main() {
     }
     return variant;
   })];
-  for (const v of variants) v.study = study;
+  // Kinds of player are judged against the computer the game starts with (Regular); rule comparisons at full strength.
+  const level = all('level')[0] || (profiles || cross ? 'regular' : 'veteran');
+  for (const v of variants) { v.study = study; v.level ||= level; }
   if (viable) {
     const { allOptions } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
     const chosen = variants.at(-1), { rules, cards, yomi } = chosen;
-    const DENY = { burn: { noBurn: true }, second: { noSecond: true }, works: { noWorks: true }, march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
+    const DENY = { burn: { burnRate: 0 }, second: { secondRate: 0 }, works: { noWorks: true }, march: { marchRate: 0 }, dig: { digRate: 0 }, sap: { digRate: 0 }, 'gamble:drop': { gambleRate: 0 }, 'gamble:hold': { gambleRate: 0 } };
     variants.length = 0;
     variants.push({ name: 'base', rules, cards, yomi, study });
     for (const side of ['F', 'V']) {
@@ -234,7 +240,7 @@ async function main() {
         if (all('only')[0] && !all('only')[0].split(',').includes(key.replace('card:', ''))) continue;
         const play = key.startsWith('card:') ? { ban: key.slice(5) } : DENY[key];
         // The two gamble-only keys and the two digging orders share a switch, so each is run once.
-        const label = play?.noGamble ? 'all gambles' : key;
+        const label = play?.gambleRate === 0 ? 'all gambles' : key;
         if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules, cards, yomi, study, play: { [side]: play } });
       }
     }
@@ -278,14 +284,14 @@ async function main() {
   if (profiles && !cross) {
     variants.length = 0;
     for (const v of chosen) for (const profile of wanted) for (const side of ['F', 'V']) {
-      if (fits(profile, side)) variants.push({ ...v, name: `${v.name}|${side}|${profile}`, base: v.name, side, profile, play: { [side]: played(PROFILES[profile]) } });
+      if (fits(profile, side)) variants.push({ ...v, name: `${v.name}|${side}|${profile}`, base: v.name, side, profile, play: { [side]: PROFILES[profile] } });
     }
   }
   if (cross) {
     variants.length = 0;
     const v = chosen.at(-1);
     for (const f of wanted.filter(n => fits(n, 'F'))) for (const e of wanted.filter(n => fits(n, 'V'))) {
-      variants.push({ ...v, name: `${f}|${e}`, f, e, play: { F: played(PROFILES[f]), V: played(PROFILES[e]) } });
+      variants.push({ ...v, name: `${f}|${e}`, f, e, play: { F: PROFILES[f], V: PROFILES[e] } });
     }
     if (!all('pairs')[0]) pairs.length = 1;
   }
