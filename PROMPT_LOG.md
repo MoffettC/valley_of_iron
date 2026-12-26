@@ -596,3 +596,11 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:19 · a few min
 
 "remove the main effort bar from header since we have popup (except for button), actions popup should only appear when user has selected a strongpoint (allow user to select)"
+
+## 2026-12-26 10:29 · a few min
+
+"can we look at how french fire and viet assault damage works, is it being applied in a inituitive and fair way"
+
+## 2026-12-26 10:33 · about 15 min
+
+"yes lets proceed. also add a message on the right side if the dig in, massed wire, etc option is available but hasnt been used this turn"

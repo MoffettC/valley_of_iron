@@ -59,7 +59,9 @@ function damage(state, phase, p, u, amount, source, data = {}) {
 export function hit(state, phase, p, units, amount, source, data) {
   for (const u of units) {
     if (amount <= 0) break;
-    amount -= damage(state, phase, p, u, amount, source, data) || 1;
+    // What the Legion shrugs off is used up: it does not pass to the man behind.
+    const shrugged = u.id === 'legion' && p.hp > 0 ? 1 : 0;
+    amount -= damage(state, phase, p, u, amount, source, data) + shrugged || 1;
   }
   cleanUp(p);
 }
@@ -190,7 +192,8 @@ function volley(state, p, attackers, aim, night, extra = 0) {
   if (aim === 'trenches') add(-1, 'attackers hug the parapet');
   // Approach trenches carry the attackers across the open ground.
   const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
-  if (cover) add(-Math.min(cover, reply), 'approach trenches');
+  const covered = Math.min(cover, Math.max(0, reply - (RULES.coverFloor || 0)));
+  if (covered) add(-covered, 'approach trenches');
   if (p.smoke === state.turn && reply) add(-Math.min(SMOKE, reply), 'smoke');
   if (state.weather === 'Fog') add(-Math.min(1, reply), 'night fog');
   if (held) { reply *= 2; fire.push('point-blank volley ×2'); }
@@ -284,7 +287,7 @@ export function vietAssault(state, p, orders = false) {
     log(state, 'French fire', `French fire first at ${name(p)}: ${reply} damage (${fire.join(', ')}).`, { point: p.id, fx: 'fire', french: true, n: reply, by: p.F.slice(0, 3).map(u => u.id), on: attackers.map(u => u.id), side: 'F' });
     hit(state, phase, p, firingOrder(p.V), reply, 'French defensive fire', { french: true });
     attackers = attackers.filter(u => p.V.includes(u));
-  }
+  } else if (fire.length) log(state, 'French fire', `No French fire at ${name(p)}: the attackers get across untouched (${fire.join(', ')}).`, { point: p.id, fx: 'block' });
   if (!attackers.some(u => u.atk > 0)) {
     log(state, phase, `The assault at ${name(p)} is broken before it arrives.`, { point: p.id, fx: 'block' });
     p.V = p.V.filter(u => u.id !== 'paper');
@@ -321,9 +324,9 @@ export function frenchAssault(state, p) {
   if (!p.F.length) return;
   const phase = 'French counter-attack';
   if (p.V.length) {
-    const reply = power(ready(state, p.V));
     hit(state, phase, p, p.V, charge(state, p.F), 'The counter-attack', { french: true });
-    if (p.V.length) return hit(state, phase, p, p.F, reply, 'Viet Minh defenders');
+    // Only the men still standing shoot back.
+    if (p.V.length) return hit(state, phase, p, p.F, power(ready(state, p.V)), 'Viet Minh defenders');
   }
   if (!p.F.some(u => !GUNS.includes(u.id))) return;
   contest(state, p, 'F');

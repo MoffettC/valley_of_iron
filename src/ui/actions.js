@@ -4,11 +4,33 @@ import { POINTS, RULES } from '../data/strongpoints.js';
 import { CARDS } from '../data/cards.js';
 import { SECONDS } from '../data/seconds.js';
 import { canBurn, canWorks } from '../game/burn.js';
+import { canDrop } from '../game/gamble.js';
 import { hasSecond } from '../game/second.js';
 import { weatherBlock } from '../game/effects.js';
 import { shortLines } from '../game/state.js';
 
 let panel, current;
+let quiet = 0; // the turn whose reminder has been closed
+
+// Once-a-turn orders that are still open, each with the strongpoints where it can be given.
+function unused(app, map) {
+  const s = app.state, money = s.me === 'F' ? 'Ammo' : 'supply';
+  if (app.replay !== null || s.over || app.selected !== null || app.moving || quiet === s.turn) return [];
+  const lanes = POINTS.map(p => ({ p, acts: map.querySelector(`:scope > [data-point="${p.id}"]`).acts }));
+  const at = mark => lanes.filter(l => l.acts.includes(mark)).map(l => l.p);
+  const chips = points => points.map(p => `<button type="button" class="chip" data-go="${p.id}">${p.name}</button>`).join('');
+  const row = (title, note, body) => body && `<div class="todo"><b>${title}</b>${note ? `<small>${note}</small>` : ''}${body}</div>`;
+  // One gamble a turn covers all of these.
+  const bets = [['barrage', 'Massed barrage'], ['hold', 'Hold to the wire'], ['night', 'Night assault'], ['rush', 'Rush the saps']]
+    .map(([kind, name]) => { const c = chips(at(`data-gamble="${kind}"`)); return c && `<div class="bet"><span>${name}</span>${c}</div>`; });
+  if (s.me === 'F' && canDrop(s)) bets.push('<div class="bet"><span>Night drop</span><button type="button" class="chip" data-drop>Fly it</button></div>');
+  return [
+    row('⛏ Dig in', `+1 Defences, ${RULES.digCost} ${money}`, chips(at('data-dig'))),
+    row('⛏ Extend saps', `+1 step, ${RULES.sapOrderCost} ${money}`, chips(at('data-extend'))),
+    row('⚔ Counter-attack', `${RULES.counterCost} ${money}`, chips(at('data-counter'))),
+    row('🎲 Gamble', 'one of these a turn', bets.join('')),
+  ].filter(Boolean);
+}
 
 // The ways the picked card can be used. One of the first three is always marked: that is what a click on a
 // strongpoint will do.
@@ -49,6 +71,13 @@ function build() {
   panel = Object.assign(document.createElement('aside'), { className: 'act-panel' });
   panel.setAttribute('aria-label', 'Actions');
   panel.addEventListener('click', e => {
+    if (e.target.closest('[data-quiet]')) { quiet = current.app.state.turn; return current.app.refresh(); }
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      current.app.pick(go.dataset.go);
+      return find(current.map.querySelector(`:scope > [data-point="${go.dataset.go}"]`));
+    }
+    if (e.target.closest('[data-drop]')) return current.app.gamble('drop');
     if (e.target.closest('[data-close]')) return current.app.pick(null);
     const way = e.target.closest('[data-way]');
     if (way) {
@@ -90,8 +119,14 @@ export function actions(app, map) {
   const groups = POINTS.map(p => ({ p, html: map.querySelector(`:scope > [data-point="${p.id}"]`).acts }))
     .filter(g => (app.moving ? g.html.includes('data-force') : g.p === at && g.html));
   const pick = choices(app);
-  panel.hidden = app.replay !== null || !!app.state.over || !(at || pick || groups.length);
+  const todo = at || pick ? [] : unused(app, map);
+  panel.hidden = app.replay !== null || !!app.state.over || !(at || pick || groups.length || todo.length);
+  panel.classList.toggle('reminder', !!todo.length);
   if (panel.hidden) return;
+  if (todo.length) {
+    panel.innerHTML = `<div class="head"><span>Not used this turn</span><button type="button" data-quiet title="Hide until next turn" aria-label="Hide until next turn">×</button></div><div class="list">${todo.join('')}</div>`;
+    return;
+  }
   const title = pick ? 'Use card' : app.moving ? 'Forced march' : at.name;
   const scroll = panel.querySelector('.list')?.scrollTop || 0;
   panel.innerHTML = `<div class="head"><span>${title}</span>${at && !pick && !app.moving

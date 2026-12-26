@@ -329,3 +329,13 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   of the turn, both sides, with what came of it.
 - Click a strongpoint to select it: only then are its actions listed on the right (× or Esc closes). The header has just a
   main effort button; the record of orders is inside the main effort window.
+
+## French fire fixes and the reminder box (2026-12-26 10:33)
+
+- The point of damage the Foreign Legion shrugs off is now used up. It no longer spills onto the next unit.
+- In a French counter-attack contest, only surviving Viet Minh shoot back.
+- When approach trenches (or smoke, fog) cancel all French fire, the log says "No French fire" and why.
+- Sap cover stays at 3 and 5. Tested with 1200 games a matchup, yomi on: French win 54.9% as is, 58.5% with cover 2 and 4,
+  58.6% with at least 1 French fire always (`RULES.coverFloor: 1`, kept at 0). Both softenings move away from even.
+- Right side: "Not used this turn" lists dig in, extend saps, counter-attack and the turn's gamble with strongpoint chips
+  (src/ui/actions.js `unused`). It shows when no strongpoint or card is selected; × hides it until the next turn.

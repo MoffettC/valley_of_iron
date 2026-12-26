@@ -744,6 +744,14 @@ body.arranging #tip{display:none!important}
 /* Orders for the strongpoints, listed down the right side of the map (actions.js). */
 .act-panel{position:absolute;right:20px;top:64px;z-index:4;width:244px;max-height:calc(100% - 340px);display:flex;flex-direction:column;background:#1d2118f2;border:1px solid #cbbf9466;border-radius:6px;box-shadow:0 6px 20px #0008;font-size:14px}
 .act-panel[hidden]{display:none}
+.act-panel.reminder{border-color:var(--hi)}
+.act-panel .todo{border-top:1px solid #cbbf9433;padding:6px 0 4px}
+.act-panel .todo b{display:block;font-size:14px}
+.act-panel .todo small{display:block;font-size:11px;opacity:.7;margin-bottom:4px}
+.act-panel .bet{margin-bottom:3px}
+.act-panel .bet span{display:block;font-size:12px;opacity:.85;margin-bottom:2px}
+.act-panel .chip{margin:0 4px 4px 0;padding:2px 8px;font:700 13px 'Barlow Condensed',sans-serif;background:#3a4032;color:var(--ink);border:1px solid #cbbf9466;border-radius:11px;cursor:pointer}
+.act-panel .chip:hover{border-color:var(--hi)}
 .act-panel .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font:400 16px 'Saira Stencil One',serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px}
 .act-panel .head button{width:28px;padding:0;font-size:18px;line-height:22px;cursor:pointer}
 .act-panel .list{overflow-y:auto;padding:0 8px 8px;min-height:0}
