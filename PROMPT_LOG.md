@@ -674,3 +674,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 12:28 · about 2 min
 
 "when marching in combat, if a unit has 1 hp, is there a way to have them leave without losing it?"
+
+## 2026-12-26 12:29 · about 2 min
+
+"can you please update the hint"

@@ -149,7 +149,7 @@ function lane(app, p, points) {
         <div class="buffs">${buffs(p)}</div>
       </div>
       ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker, app.state.turn).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker, app.state.turn).engaged
-        ? `, loses ${moveCost(marching, me, walker, app.state.turn).loss} HP getting clear${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
+        ? `${walker.hp > 1 ? `, loses ${Math.min(moveCost(marching, me, walker, app.state.turn).loss, walker.hp - 1)} HP getting clear` : ', leaves safely (a march never takes the last HP)'}${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Special condition: cut off. No units can march in or out, and if it is lost it can never be retaken.'
         : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
       ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
