@@ -638,3 +638,7 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 11:10 · about 3 min
 
 "can you look at the last game played and analyze for balance"
+
+## 2026-12-26 11:16 · about 4 min
+
+"does the testing harness represent my games well"
