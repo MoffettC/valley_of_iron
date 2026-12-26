@@ -708,3 +708,5 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
   .viewport [data-point=isabelle]{left:calc(var(--across) * 0);top:calc(70px * var(--k))}
   .viewport [data-point=eliane]{left:calc(var(--across) * .015);top:calc(13px * var(--k))}
 }
+
+#message button.burn { margin-left: .6em; font: inherit; cursor: pointer; padding: .1em .7em; border: 1px solid #a5542c; border-radius: 3px; background: #f3e6c8; color: #5a2a10; }

@@ -4,8 +4,10 @@
 //   node tools/balance.mjs --variant two:othersWithClaudine=2 --variant "any6:win=claud||n>=6"
 // A variant changes numbers in RULES, or the Viet Minh win test (claud: Claudine held, n: strongpoints held).
 //   node tools/balance.mjs --variant orders:yomi=1           with the Orders (yomi) switch on
+//   node tools/balance.mjs --variant dear:card.wire.cost=2   a number on a card
 //   node tools/balance.mjs --styles                          how good and bad ways of playing fare, and card coverage
 //   node tools/balance.mjs --viable --variant orders:yomi=1  what gets used, and what each card or move is worth
+//     --only wire,salvage,barrage   measure just those
 //     A card or move is worth: win % of its side with it, minus win % when that side is denied it.
 // Both sides are the computer: it does not look ahead or bluff the way a person can, so treat results as a guide.
 // Game i is dealt from the same random seed in every variant, so differences come from the rules.
@@ -47,6 +49,7 @@ function fastCopy() {
   patch('game/ai.js', /played < 8;/, 'played < (opt(side).cards || 8);');
   patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
   patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
+  patch('game/ai.js', /if \(!canBurn\(state, side\)\) return false;/, 'if (opt(side).noBurn) return false; $&');
   patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch && !opt(side).noCounter) aiCounter(state);');
   patch('game/ai.js', /aiGamble\(state, side\);/, 'if (!opt(side).noGamble) $&');
   patch('game/ai.js', /aiSap\(state\);/, 'if (!opt(side).noDig) $&');
@@ -66,13 +69,17 @@ async function work({ dir }) {
   const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }, { tally }] = await Promise.all(
     ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js', 'game/usage.js'].map(load));
   const usual = { ...RULES };
+  const { CARDS } = await load('data/cards.js');
+  const printed = structuredClone(CARDS);
   parentPort.on('message', async job => {
     Object.assign(RULES, usual, job.variant.rules);
+    for (const id of Object.keys(CARDS)) Object.assign(CARDS[id], printed[id]);
+    for (const [id, field, value] of job.variant.cards || []) CARDS[id][field] = value;
     const test = job.variant.win && new Function('claud', 'n', `return ${job.variant.win};`);
     globalThis.WIN = test ? taken => test(taken.some(p => p.id === 'claudine'), taken.length) : null;
     globalThis.PLAY = job.variant.play || null;
     const [F, V] = job.pair;
-    const sum = { games: 0, french: 0, turns: 0, early: 0, claudine: 0, lost: 0, sets: [], used: {} };
+    const sum = { games: 0, french: 0, turns: 0, early: 0, claudine: 0, lost: 0, late: 0, idle: 0, sets: [], used: {} };
     for (let i = job.from; i < job.to; i++) {
       let seed = i * 2654435761 + F * 97 + V * 7919;
       Math.random = () => {
@@ -91,6 +98,11 @@ async function work({ dir }) {
       for (const [side, list] of Object.entries(tally(entries))) for (const [k, n] of Object.entries(list)) count(`${side} ${k}`, n);
       for (const [id, n] of Object.entries(s.drawn)) count(`drawn ${id}`, n);
       for (const e of entries) if (e.data?.orders) count(`read ${e.data.orders.win || 'even'}`);
+      // Dead turns: from turn 6, the French neither played a card nor gambled or marched.
+      for (let t = 6; t <= turns; t++) {
+        sum.late++;
+        sum.idle += !entries.some(e => e.turn === t && (/^French cards$/.test(e.phase) || e.data?.move === 'F' || (e.data?.gamble && e.data.side === 'F')));
+      }
       sum.games++; sum.turns += turns; sum.french += french; sum.lost += taken.length;
       sum.claudine += taken.includes('claudine');
       if (!french) { sum.sets.push(taken.sort().join('+')); if (turns <= 7) sum.early++; }
@@ -114,6 +126,8 @@ async function main() {
       const [key, value] = part.split(/=(.*)/s);
       if (key === 'win') variant.win = value;
       else if (key === 'yomi') variant.yomi = +value;
+      // card.wire.cost=1 changes a number on one card.
+      else if (key.startsWith('card.')) (variant.cards ||= []).push([...key.split('.').slice(1), +value]);
       else variant.rules[key] = +value;
     }
     return variant;
@@ -121,15 +135,17 @@ async function main() {
   if (viable) {
     const { allOptions } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
     const yomi = variants.some(v => v.yomi) ? 1 : 0;
-    const DENY = { march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
+    const rules = variants.find(v => v.yomi)?.rules || {}, cards = variants.find(v => v.yomi)?.cards;
+    const DENY = { burn: { noBurn: true }, march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
     variants.length = 0;
-    variants.push({ name: 'base', rules: {}, yomi });
+    variants.push({ name: 'base', rules, cards, yomi });
     for (const side of ['F', 'V']) {
       for (const key of allOptions(side)) {
+        if (all('only')[0] && !all('only')[0].split(',').includes(key.replace('card:', ''))) continue;
         const play = key.startsWith('card:') ? { ban: key.slice(5) } : DENY[key];
         // The two gamble-only keys and the two digging orders share a switch, so each is run once.
         const label = play?.noGamble ? 'all gambles' : key;
-        if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules: {}, yomi, play: { [side]: play } });
+        if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules, cards, yomi, play: { [side]: play } });
       }
     }
     pairs.length = 1;
@@ -205,7 +221,7 @@ async function main() {
     const wins = t.sets.length, count = {};
     t.sets.forEach(s => { count[s] = (count[s] || 0) + 1; });
     const top = Object.values(count).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0);
-    return [v.name, { 'French %': +pc(t.french, t.games), 'turns': +(t.turns / t.games).toFixed(2), 'lost': +(t.lost / t.games).toFixed(2),
+    return [v.name, { 'French %': +pc(t.french, t.games), 'French dead late turns %': +pc(t.idle, t.late), 'turns': +(t.turns / t.games).toFixed(2), 'lost': +(t.lost / t.games).toFixed(2),
       'Claudine falls %': +pc(t.claudine, t.games), 'VM wins by T7 %': +pc(t.early, wins), 'no-Claudine wins %': +pc(t.sets.filter(s => !s.includes('claudine')).length, wins), 'winning mixes': Object.keys(count).length, 'top 5 mixes %': +pc(top, wins) }];
   })));
   for (const v of variants.filter(v => v.yomi)) {

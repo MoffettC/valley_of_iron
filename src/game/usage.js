@@ -3,9 +3,9 @@
 import { CARDS, deckFor } from '../data/cards.js';
 
 export const MOVES = {
-  F: { march: 'March', dig: 'Dig in', counter: 'Counter-attack', 'gamble:drop': 'Night drop', 'gamble:barrage': 'Massed barrage',
+  F: { march: 'March', dig: 'Dig in', counter: 'Counter-attack', burn: 'Burn a card', 'gamble:drop': 'Night drop', 'gamble:barrage': 'Massed barrage',
     'gamble:hold': 'Hold to the wire', 'gamble:march': 'Forced march', 'order:stand': 'Order: Stand to', 'order:cover': 'Order: Close up', 'order:sortie': 'Order: Sortie' },
-  V: { march: 'March', sap: 'Push a sap', 'gamble:barrage': 'Massed barrage', 'gamble:night': 'Night assault', 'gamble:rush': 'Sap rush',
+  V: { march: 'March', sap: 'Push a sap', burn: 'Burn a card', 'gamble:barrage': 'Massed barrage', 'gamble:night': 'Night assault', 'gamble:rush': 'Sap rush',
     'gamble:march': 'Forced march', 'order:rush': 'Order: Rush', 'order:bombard': 'Order: Bombard', 'order:infiltrate': 'Order: Infiltrate' },
 };
 export const optionName = (side, key) => (key.startsWith('card:') ? CARDS[key.slice(5)]?.name || key.slice(5) : MOVES[side][key] || key);
@@ -21,7 +21,7 @@ export function tally(entries) {
     if (d.card && d.point && / cards$/.test(e.phase)) add(CARDS[d.card].side, `card:${d.card}`);
     if (d.move) add(d.move, 'march');
     if (d.gamble) add(d.side, `gamble:${d.gamble}`);
-    if (d.act) add(d.act === 'sap' ? 'V' : 'F', d.act);
+    if (d.act) add(d.side || (d.act === 'sap' ? 'V' : 'F'), d.act);
     if (d.orders) { add('V', `order:${d.orders.v}`); add('F', `order:${d.orders.f}`); }
   }
   return used;

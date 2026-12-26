@@ -3,6 +3,7 @@ import { newState } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
 import { order, nameEffort } from './game/yomi.js';
+import { burnCard } from './game/burn.js';
 import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
@@ -59,6 +60,13 @@ const app = {
   effort(id) {
     this.act(() => { setStage('yours'); return nameEffort(this.state, id); });
     this.refresh();
+  },
+  burn() {
+    if (this.replay !== null || this.selected === null) return;
+    const error = this.act(() => { setStage('yours'); return burnCard(this.state, this.state.me, this.selected); });
+    if (!error) this.selected = null;
+    this.refresh();
+    if (error) document.getElementById('message').textContent = error;
   },
   chooseSide(open) { this.choosing = open; this.refresh(); },
   report(open) { this.reportOpen = open; this.refresh(); },

@@ -44,10 +44,10 @@ export function frenchScore(state, id, p, plan) {
     packet: () => (state.ammo < 5 ? 7 : 4),
     spotter: () => (p.F.length ? p.V.filter(u => ['howitzer', 'gun75'].includes(u.id)).length * 4 + (seen(state, SHELLS) ? 3 : 0) + p.V.filter(u => u.hidden).length * 1.5 : 0),
     patrol: () => (p.sap ? 1.5 + p.sap : 0),
-    salvage: () => (open && p.def < RULES.maxDef ? 3 + (p.V.length ? 1 : 0) : 0),
-    strafe: () => p.V.length * 2,
-    wire: () => (open || p.V.length ? (4 - p.def) * 1.5 + (p.V.length ? 2 : -1) : 0),
-    triage: () => missing(p) - 1,
+    salvage: () => (open && p.def < RULES.maxDef - 1 ? 5 + (p.V.length ? 1 : 0) : 3),
+    strafe: () => (p.V.length ? 2 + p.V.length * 2 + (p.sap ? 1 : 0) : 0),
+    wire: () => (p.V.length && p.F.length ? (4 - p.def) * 1.5 + (p.hp < p.maxHp ? 1 : 0) : open && p.F.length && p.def < 2 ? 2.5 : 0),
+    triage: () => (missing(p) >= 2 ? missing(p) + 2 : 0),
     galard: () => (missing(p) >= 3 ? missing(p) : 0),
     airdrop: () => (p.F.length ? 5 + missing(p) : 3),
     counterbty: () => (p.V.length ? 3 + Math.max(...p.V.map(u => u.atk)) : 0),
@@ -57,7 +57,6 @@ export function frenchScore(state, id, p, plan) {
     searchlight: () => state.points.reduce((n, x) => n + x.V.filter(u => u.hidden).length, 0) * 1.5,
     trap: () => (open && !p.traps.includes('trap') ? 3 + key : 0),
     feign: () => (p.F.length && p.V.length > 1 ? 5 + p.V.length : 0),
-    scorched: () => (p.V.length >= 2 && p.hp <= 1 ? 4 : 0),
   };
   const favoured = {
     repair: ['wire', 'triage', 'galard', 'counterbty', 'spotter'],

@@ -34,13 +34,17 @@ git push cannot run from Claude's session. Push from a terminal on this computer
 - New Viet Minh units deploy on the outer line only (Gabrielle, Anne-Marie, Béatrice, Isabelle) and march inward. Éliane is an inner point.
 - 3 attackers are bunched: French fire +1.
 - Capture: no French units and Viet Minh infantry present for a full turn. Guns cannot capture. French retake the same way.
-- French supply: stock caps at 12. Air drop 2, +1 for every two outer strongpoints held (OUTER_LINE), -1 in monsoon.
+- French supply: stock caps at 12. Air drop 1, +1 for every two outer strongpoints held (OUTER_LINE), -1 in monsoon.
   Night drop: a turn never starts with less than 1 Ammo. (Rations were removed on 2026-12-25: they rarely applied.)
 - Viet Minh supply min(19, 9 + turn), opening hand 7, draw 6 a turn. French draw 1, then are topped up to 5 cards ("Reinforcement drop").
   When the French deck runs out it refills from RESUPPLY (src/data/cards.js).
 - French support cards: Volunteer Jumpers (0 Ammo, 1 attack, 3 HP), Night Patrol (0, saps back 1),
-  Salvage Party (1, +1 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there; not in monsoon).
-- Regional Infantry 4 attack / 4 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth from turn 4 (+4 Ammo). Galard and Sally Sortie cost 1.
+  Salvage Party (1, +2 Defences and draw 1), Fighter-Bomber Strafe (1, 1 damage to every Viet Minh unit there, saps back 1,
+  draw 1; not in monsoon), Wire and Mines (1, +3 Defences and 1 trench), Triage (1, 4 HP and draw 1).
+- Regional Infantry 4 attack / 5 HP, Bo Doi 5 / 6, Sapper Tunnelers attack 2. Scorched Earth was cut (2026-12-25, weak even after a buff). Galard and Sally Sortie cost 1.
+- Burn (src/game/burn.js): once a turn either side gives up a card for +1 Ammo (French) or +2 supply (Viet). A burnt French
+  card is not replaced by the refill (RULES.burnRefill 0).
+- Short lines (RULES.shortAt 4): with 4 or fewer strongpoints a French burn gives 2 Ammo and the hand refills to 6.
 - Dig in: once a turn, 1 Ammo for +1 Defences at a French-held strongpoint with French units.
 - Marching (src/game/retreat.js): once a turn per unit, along the map lines, not on the turn it arrives. 1 Ammo/supply; leaving a
   fight also costs 1 HP, and the unit can still fight (RULES.engagedStun false). Isabelle is cut off. Costs are in RULES.
@@ -166,34 +170,26 @@ pioneer needs French Defences.
 - src/ui: board (map), terrain, decor (background detail), fx, panel (top bar, docked hand, log), art, tooltip, links, view, report, record, gamblebox, spotlight, scars. BoardScene.js is unused.
 - src/art: painted art, `<card id>.jpg` (512x320) for every card and `point_<id>.jpg` (512x224) for every strongpoint.
 
-## Balance (checked 2026-12-25, win rule "Claudine + 2, or any 7")
+## Balance (2026-12-25, after burn, buffs and detachment tuning)
 
-After removing the card counters and adding the 13 March opening (2000 games a matchup, 7 matchups):
-French 48.0% with orders, 45.4% without (before: 50.1% and 48.6%). Without the opening: 52.4% with orders.
-Option values (1500 games each; under about 2.5 points is noise). French cards that did worse than the card drawn in their place:
-Scorched Earth -8.7, Triage -7.1, Salvage Party -4.8, Wire and Mines -4.6, Strafe -3.4. Viet Minh: Artillery Barrage -6.7,
-Leaflet Drop -5.3. Rarely played when drawn: Assembly Trenches 34%, Triage 39%, Searchlight 45%, Galard 50%.
-These reflect how the computer plays them. Nothing has been cut or changed yet.
+1500 games a matchup, 7 matchups. French win 51.1% with orders, 57.5% without. With orders the matchups run 48.1-54.1%
+(French detachments: none 54.1, gunners 51.5, colonial 50.5, air 49.4). Turns from 6 on where the French do nothing: 3.1%.
+- Burn alone (+1 each, card replaced) took the French from 49% to 72%: Ammo is their limit. Hence the air drop of 1 and no replacement.
+- Detachment numbers: 105mm Battery 6 HP, Quad .50s free, B-26 3 Ammo, C-119 1 Ammo, Zigzag 1, Bangalore 1.
+- Buffed: Wire and Mines, Triage, Salvage Party, Strafe, Artillery Barrage (1 supply, 3 damage), Leaflet Drop (1 supply, 2 cards, 2 Ammo).
+- Still measuring weak for the computer: Wire and Mines (about -7), 155mm Counter-Battery (about -7). Wire was fine when free,
+  but free works cards put the French far ahead. Not cut; the owner's call.
+- The computer only. `--styles` has not been re-run since these changes.
 
-`--styles` (500 games a matchup, noise about 2 points), win % of the side playing that way against the standard computer:
-
-| Style | as French | as Viet Minh |
-|---|---|---|
-| standard | 48 | 52 |
-| favours infantry | 45 | 52 |
-| favours guns | 46 | 46 |
-| favours works | 48 | 51 |
-| favours tricks | 46 | 50 |
-| never marches | 43 | 0 |
-| never gambles | 43 | 49 |
-| never digs | 49 | 44 |
-| plays 2 cards a turn | 15 | 1 |
-| sloppy | 49 | 46 |
-| random cards | 46 | 35 |
-
-- Every card sees use. (This table predates the opening and the removal of counters.)
-- Computer against computer only: no look-ahead or bluffing, and it uses artillery far more than the owner does (about 18% of
-  cards against 7% in three logged games).
+### Other options, not done
+- Second use of a card: a different effect by card type (troops +1 HP, guns 1 damage, works +1 Defence); spend a card to
+  pay for or raise an order; keep the card face down as a bluff; let only some cards have a second use; burn two for one.
+- Weak cards: merge Wire with Salvage; give Wire mines that hurt the next assault; make Counter-Battery destroy guns outright;
+  drop one copy instead of the whole card; draft the deck so weak cards are a choice.
+- Detachments: each side picks after seeing the other; a fixed handicap (extra Ammo) for the weaker one; swap single cards
+  rather than tune numbers; rotate detachments between games.
+- Dead endgames: French choose to withdraw and score the days held; the game ends once the result is settled; a one-off
+  last reinforcement drop; points for Viet losses so a lost game still has a goal; outer points worth less Ammo, inner more.
 
 ## To do
 See the list in CLAUDE.md.

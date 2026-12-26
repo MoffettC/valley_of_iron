@@ -98,10 +98,10 @@ function support(state, phase, p) {
   }
 }
 
-export function barrage(state, phase, p, far) {
+export function barrage(state, phase, p, far, power = 2) {
   if (spotted(state, phase, p)) return;
   if (dummyDraws(state, phase, p)) return;
-  const left = absorb(state, phase, p, far || holds(state, 'beatrice') ? 1 : 2);
+  const left = absorb(state, phase, p, far ? 1 : power - (holds(state, 'beatrice') ? 1 : 0));
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
 

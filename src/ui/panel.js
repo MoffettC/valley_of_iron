@@ -2,7 +2,7 @@ import { CARDS, DETACHMENTS } from '../data/cards.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
 import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
-import { vietSupply, vietDraw, holds } from '../game/state.js';
+import { vietSupply, vietDraw, holds, shortLines } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
 import { canDrop, ODDS } from '../game/gamble.js';
@@ -13,6 +13,8 @@ import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
 import { ordersBar } from './orders.js';
 import { showRecord } from './record.js';
+
+import { canBurn } from '../game/burn.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -158,8 +160,14 @@ function renderHud(app) {
   const notice = app.notice;
   app.notice = '';
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
-    : notice || (card ? `${card.name}: ${card.text || 'click a lit strongpoint to deploy.'}`
+    : notice || (card ? `${card.name}: ${weatherBlock(s, s.hands[me][app.selected]) || card.text || 'click a lit strongpoint to deploy.'}`
       : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
+  if (card && !s.over && canBurn(s, me)) {
+    const burn = button(`🔥 Burn it instead: +${me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV} ${me === 'F' ? 'Ammo' : 'supply'}`, () => app.burn());
+    burn.className = 'burn';
+    burn.title = 'Once a turn, give up a card for a little Ammo or supply.';
+    document.getElementById('message').append(' ', burn);
+  }
 }
 
 // The hand is docked to the bottom of the window so it is in reach from anywhere on the map.
@@ -192,7 +200,7 @@ function renderHand(app) {
     if (grounded) {
       card.setAttribute('aria-disabled', 'true');
       card.title = grounded;
-      card.onclick = () => { document.getElementById('message').textContent = grounded; };
+      card.onclick = () => app.select(i);
       card.onmouseenter = e => showTip(`<div class="stop">🌧 ${grounded}</div>`, e);
       card.onmouseleave = hideTip;
     } else {

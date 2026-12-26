@@ -39,7 +39,7 @@ function defenceText(p) {
       : '<li class="off">✖ None: every point of damage reaches your men or your trenches.</li>')
     + '<li>Each point stops <b>1 damage</b>, then is <b>used up</b>. They do not return by themselves.</li>'
     + `<li>Unlike trenches, they protect only against damage: no extra fire, no healing.</li>`
-    + `<li><b>Build:</b> Dig in (+1, ${RULES.digCost} Ammo), Wire and Mines (+3), Salvage Party (+1), Combat Engineers (+1 each turn).</li>`
+    + `<li><b>Build:</b> Dig in (+1, ${RULES.digCost} Ammo), Wire and Mines (+3), Salvage Party (+2), Combat Engineers (+1 each turn).</li>`
     + '<li><b>Lost to:</b> Recoilless Rifle (1 extra), Mortar Salvo (1), Katyusha (2), Shock Pioneers (all).</li></ul>';
 }
 
@@ -56,7 +56,6 @@ export function trenchText(p) {
     + `<h5>Also tied to trenches</h5><ul>`
     + `<li class="${p.hp > 0 ? '' : 'off'}">Foreign Legion takes 1 less damage (1 or more trenches)</li>`
     + `<li class="${p.hp === 0 ? '' : 'off'}">Viet Minh assault +1 (no trenches left)</li>`
-    + `<li class="${p.hp <= 1 ? '' : 'off'}">Scorched Earth allowed (1 or fewer, from turn 4)</li></ul>`;
 }
 
 // What the sap track at one strongpoint is doing, and how to change it.

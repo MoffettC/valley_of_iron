@@ -42,7 +42,8 @@ export function blocked(state, id, p) {
   if (id === 'sally' && (!p.F.length || !p.V.length)) return 'A sortie needs units on both sides.';
   if (id === 'patrol' && !p.sap) return 'No saps there to push back.';
   if (id === 'patrol' && p.V.some(u => u.id === 'd308' && !u.hidden)) return 'Division 308 Veterans hold the saps.';
-  if (['wire', 'salvage'].includes(id) && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
+  if (id === 'salvage' && p.def >= RULES.maxDef) return 'Defences there are already at the maximum.';
+  if (id === 'wire' && p.def >= RULES.maxDef && p.hp >= p.maxHp) return 'The works there are already complete.';
   if (['triage', 'galard'].includes(id) && !p.F.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (['barrage', 'katyusha', 'vmortar'].includes(id) && !p.F.length && !p.def) return 'Nothing there to shell.';
   if (id === 'smoke' && (p.owner !== 'F' || !p.F.length || !p.V.some(u => !GUNS.includes(u.id)))) return 'Needs your infantry facing French defenders.';
@@ -50,13 +51,12 @@ export function blocked(state, id, p) {
   if (id === 'assembly' && (p.owner !== 'F' || !p.sap)) return 'Needs a sap dug up to a French strongpoint.';
   if (id === 'assembly' && p.wide) return 'Assembly trenches are already dug there.';
   if (id === 'wave' && p.owner !== 'F') return 'You already hold that strongpoint.';
-  if (id === 'scorched' && (state.turn < 4 || p.hp > 1)) return 'Only from turn 4, on a point with 1 trench or less.';
   if (id === 'commissar' && !p.V.some(u => u.hp < u.maxHp)) return 'Nobody there is wounded.';
   if (id === 'zigzag' && !digging(state).includes(p)) return 'Needs your infantry at a strongpoint open to assault.';
   if (id === 'bangalore' && (p.owner !== 'F' || p.sap < RULES.sapClose || !p.hp || !p.V.length)) return `Needs your men, saps at ${RULES.sapClose} or more, and a trench to wreck.`;
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
   if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
-  if (id === 'leaflet' && p.def > 0 && !p.F.some(u => u.hp < u.maxHp)) return 'The French there are not shaken.';
+  if (id === 'leaflet' && !state.hands.F.length && !state.ammo) return 'The French have nothing left to lose.';
   return '';
 }
 
@@ -120,8 +120,11 @@ const actions = {
   commissar: (state, p) => p.V.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
   zigzag: state => digging(state).forEach(p => pushSaps(state, p, -1)),
   bangalore(state, p) { p.hp = Math.max(0, p.hp - 2); },
-  wire: (state, p) => { p.def = Math.min(RULES.maxDef, p.def + 3); },
-  triage: (state, p) => p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + (airstripLost(state) ? 2 : 3)); }),
+  wire: (state, p) => { p.def = Math.min(RULES.maxDef, p.def + RULES.wireDef); p.hp = Math.min(p.maxHp, p.hp + RULES.wireTrench); },
+  triage(state, p) {
+    p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + (airstripLost(state) ? 3 : 4)); });
+    draw(state, 'F', 1);
+  },
   galard(state, p) { p.F.forEach(u => { u.hp = u.maxHp; }); draw(state, 'F', 1); },
   airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0)); if (!airstripLost(state)) p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
   counterbty(state, p) {
@@ -149,21 +152,14 @@ const actions = {
   flare(state, p) { reveal(p.V); p.sapStopped = state.turn; draw(state, 'F', 1); },
   searchlight(state) { state.points.forEach(p => reveal(p.V)); draw(state, 'F', 1); },
   patrol: (state, p) => pushSaps(state, p, 1),
-  salvage(state, p) { p.def = Math.min(RULES.maxDef, p.def + 1); draw(state, 'F', 1); },
+  salvage(state, p) { p.def = Math.min(RULES.maxDef, p.def + RULES.salvageDef); draw(state, 'F', 1); },
   strafe(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
     sweep(state, p, 'V', 1, 'Fighter-bombers');
+    pushSaps(state, p, 1);
+    draw(state, 'F', 1);
   },
-  scorched(state, p) {
-    p.owner = 'V';
-    p.claim = null;
-    p.F.forEach(u => lose(state, p, u, 'Scorched Earth'));
-    p.F = [];
-    (state.captures ||= []).push({ turn: state.turn, point: p.id, side: 'V' });
-    addAmmo(state, 4);
-    sweep(state, p, 'V', 3, 'Scorched Earth');
-  },
-  barrage: (state, p) => barrage(state, 'Card effects', p),
+  barrage: (state, p) => barrage(state, 'Card effects', p, false, 3),
   spotter(state, p) { p.spotter = true; reveal(p.V); },
   vmortar(state, p) {
     if (spotted(state, 'Card effects', p) || dummyDraws(state, 'Card effects', p)) return;
@@ -185,7 +181,11 @@ const actions = {
     p.hp = Math.max(0, p.hp - 1);
     sweep(state, p, 'F', 5, 'Underground Mine');
   },
-  leaflet: state => discardFrench(state, 'Leaflet Drop'),
+  leaflet(state) {
+    discardFrench(state, 'Leaflet Drop');
+    discardFrench(state, 'Leaflet Drop');
+    addAmmo(state, -2);
+  },
 };
 
 // Logs what a card changed, so effects like Wire or Triage are visible.

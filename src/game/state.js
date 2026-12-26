@@ -75,7 +75,9 @@ export function airdropSize(state, _turn, weather = 'Clear') {
   const outer = Math.floor(state.points.filter(p => OUTER_LINE.includes(p.id) && p.owner === 'F').length / 2);
   if (outer) parts.push(['outer line held', outer]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);
-  return { total: Math.max(0, parts.reduce((n, x) => n + x[1], 0)), parts };
+  const sum = parts.reduce((n, x) => n + x[1], 0);
+  if (sum < RULES.dropFloor) parts.push(['emergency sorties', RULES.dropFloor - sum]);
+  return { total: Math.max(0, RULES.dropFloor, sum), parts };
 }
 // Without the airstrip the wounded cannot be flown out, and no one gets better.
 export const airstripLost = state => state.points.find(p => p.id === 'huguette').owner === 'V';
@@ -87,6 +89,8 @@ export function grade(state) {
   const held = state.points.filter(p => p.owner === 'F').length;
   return held >= 4 ? 'Heroic' : held === 3 ? 'Clear' : 'Narrow';
 }
+// With few strongpoints left the lines are short, and what there is goes further.
+export const shortLines = state => state.points.filter(p => p.owner === 'F').length <= RULES.shortAt;
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 // Units one side can stand on a strongpoint.
 export const room = (p, side) => (side === 'V' && p.wide ? PACKED : 3);

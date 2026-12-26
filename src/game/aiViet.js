@@ -59,7 +59,7 @@ export function vietScore(state, id, p, plan) {
     commissar: () => [p.V.reduce((n, u) => n + Math.min(3, u.maxHp - u.hp), 0) - 1, 'rallying the men'],
     zigzag: () => [digging(state).filter(x => x.sap < x.maxSap).length * 3, 'digging everywhere at once'],
     bangalore: () => [4 + Math.min(2, p.hp) + (p.F.length ? 1 : 0), 'blowing gaps in the works'],
-    barrage: () => [p.F.length || p.def ? 3 + p.def : 0, 'breaking the defences'],
+    barrage: () => [p.F.length || p.def ? 4 + p.def : 0, 'breaking the defences'],
     vmortar: () => [p.F.length * 2 - 1 + (p.def ? 1 : 0), 'softening them up'],
     katyusha: () => [p.F.length * 3 - 2, 'your units are packed together'],
     mine: () => [p.F.length * 4, 'the tunnel is under your bunkers'],
@@ -68,7 +68,7 @@ export function vietScore(state, id, p, plan) {
     porters: () => [8, 'bringing up supplies'],
     smoke: () => [p.V.filter(u => !GUNS.includes(u.id)).length * 2 + Math.min(3, p.F.reduce((n, u) => n + u.atk, 0)) - 2, 'hiding the assault'],
     assembly: () => [p.V.length >= 3 && state.hands.V.some(x => CARDS[x].type === 'unit' && !CARDS[x].hidden && !GUNS.includes(x)) && (p.id === 'claudine' || p.F.length >= 2) ? 8 : 0, 'making room to mass'],
-    leaflet: () => [state.hands.F.length ? 3 + wounded : 0, 'your men look shaken'],
+    leaflet: () => [state.hands.F.length >= 2 || state.ammo >= 2 ? 6 : 0, 'your men look shaken'],
     feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
   };
   const [score, why] = table[id]?.() || [0, ''];

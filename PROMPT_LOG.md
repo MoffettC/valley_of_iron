@@ -456,3 +456,30 @@ before updating yomi system/switch, what ways are there to prevent from feeling 
 ## 2026-12-25 13:27 · about 8 min
 
 "can you adjust anne marie, beatrice positions to this map ref, seems like they are not positioned correctly right now, claudine and hugette might need adjustments too. if needed expand/edit the map as necessary to make all the positions closer to history"
+
+## 2026-12-25 13:44 · about 3 min
+
+"have you read these articles?
+
+https://www.sirlin.net/articles/designing-yomi
+https://www.sirlin.net/articles/solvability
+https://static1.squarespace.com/static/50f14d35e4b0d70ab5fc4f24/t/53ef1dbae4b0a6d424125a6f/1408179642248/GDC+2009+sirlin+handout6.pdf
+
+https://www.sirlin.net/articles/balancing-multiplayer-games-part-1-definitions and the other multiplayer games articles"
+
+## 2026-12-25 13:47 · about 2 min
+
+"maybe, what about Two Options Per Card is Efficient and double blind combat, are these things that might be helpful in this game? do we have a mixed solution game?"
+
+## 2026-12-25 13:49 · about 50 min
+
+"yes, lets test the simplest version out, also research other versions for this too
+
+also implement: 
+
+1. Buff the weak cards first. Part 3 says to fix the bottom of the tier list rather than cut down the top, and to start a buff too strong so people notice it. That covers Scorched Earth, Triage, Salvage Party, Wire and Mines, Strafe, Artillery Barrage and Leaflet Drop. Part 2 says to cut options that add nothing, so any card that stays weak after a buff should go.
+2. Even out the detachments. Part 3 wants every starting choice to have a fair chance. With orders on, the French won 42.5% with the gunners and 52.8% with the colonial troops in the last test.
+3. Watch for dead endgames. Part 2 warns about long stretches after the result is already clear. If losing the outer line early leaves you with nothing useful to do, softening that ammo penalty would help.
+
+
+also generate other possible solutions for 1-3"

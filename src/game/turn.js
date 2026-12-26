@@ -1,6 +1,6 @@
 import { CARDS } from '../data/cards.js';
 import { RULES } from '../data/strongpoints.js';
-import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, airstripLost, grade } from './state.js';
+import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, shortLines, airstripLost, grade } from './state.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
@@ -90,7 +90,7 @@ function vietPhase(state) {
   state.weather = rollWeather();
   supplyFrench(state);
   draw(state, 'F', 1);
-  const extra = RULES.frenchHand - state.hands.F.length;
+  const extra = RULES.frenchHand + (shortLines(state) ? RULES.shortHand : 0) - (!RULES.burnRefill && state.burned?.F === state.turn - 1 ? 1 : 0) - state.hands.F.length;
   if (extra > 0) {
     draw(state, 'F', extra);
     log(state, 'Supply', `Reinforcement drop: the French are running low, and draw ${extra} more card${extra > 1 ? 's' : ''}.`, { fx: 'drop' });

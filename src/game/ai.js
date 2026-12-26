@@ -1,8 +1,10 @@
 // Runs whichever side the player is not. Each card and strongpoint pair is scored, best first.
 import { CARDS } from '../data/cards.js';
+import { RULES } from '../data/strongpoints.js';
 import { pointInfo, take } from './state.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { log } from './logger.js';
+import { canBurn, burnCard } from './burn.js';
 import { aiMarch, aiDig, aiSap, aiCounter, aiForce } from './retreat.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
@@ -14,6 +16,27 @@ const SIDES = {
   F: { label: 'French', pool: 'ammo', plan: frenchPlan, score: frenchScore },
   V: { label: 'Viet Minh', pool: 'supply', plan: vietPlan, score: vietScore },
 };
+
+// The least useful card in hand is burnt if it has no use now, or if its price would buy a better one.
+function aiBurn(state, side, ai, plan) {
+  if (!canBurn(state, side)) return false;
+  const have = state[ai.pool];
+  state[ai.pool] = 99;
+  const rated = state.hands[side].map((id, index) => {
+    let score = 0, cost = CARDS[id].cost;
+    state.points.forEach(p => {
+      if (blocked(state, id, p)) return;
+      const s = ai.score(state, id, p, plan)[0];
+      if (s > score) { score = s; cost = costOf(id, p); }
+    });
+    return { index, score, cost };
+  }).sort((a, b) => a.score - b.score);
+  state[ai.pool] = have;
+  const worst = rated[0];
+  const buys = rated.slice(1).some(c => c.score > 4 && c.cost > have && c.cost <= have + (side === 'F' ? RULES.burnF : RULES.burnV));
+  if (!worst || !(worst.score <= 2 || (buys && worst.score < 5))) return false;
+  return !burnCard(state, side, worst.index);
+}
 
 export function playAI(state, side) {
   const ai = SIDES[side];
@@ -38,7 +61,10 @@ export function playAI(state, side) {
       const total = score + massing + Math.random();
       if (total > 2 && (!best || total > best.total)) best = { total, id, index, point, why };
     }));
-    if (!best) break;
+    if (!best) {
+      if (aiBurn(state, side, ai, plan)) continue;
+      break;
+    }
     const { id, index, point } = best;
     const card = CARDS[id];
     const tag = take(state, side, index);
