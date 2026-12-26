@@ -85,6 +85,7 @@ const app = {
   report(open) { this.reportOpen = open; this.refresh(); },
   waiting: false,
   pending: null, // the turn whose results are still to be announced
+  picked: null, // the strongpoint selected to show its actions
 
   // Runs one player action and remembers how to take it back.
   // Once an action has shown something hidden or drawn a card, it stands.
@@ -114,7 +115,7 @@ const app = {
   newGame(side) {
     this.pause();
     resetLog();
-    this.pending = null;
+    this.pending = this.picked = null;
     this.state = newState(side, this.detach, this.yomi);
     this.selected = this.replay = this.moving = null;
     this.history = [];
@@ -275,6 +276,12 @@ const app = {
     this.act(() => { setStage('yours'); return digIn(this.state, this.point(id)); });
     this.refresh();
   },
+  // The strongpoint whose actions are listed beside the map. Not while strongpoints are being moved about.
+  pick(id) {
+    if (document.querySelector('.editing')) return;
+    this.picked = id;
+    this.refresh();
+  },
   clickPoint(id) {
     if (this.replay !== null) return;
     if (this.moving) {
@@ -285,7 +292,7 @@ const app = {
       if (error) document.getElementById('message').textContent = error;
       return;
     }
-    if (this.selected === null) return;
+    if (this.selected === null) return this.pick(this.picked === id ? null : id);
     const error = this.act(() => {
       const p = this.point(id);
       if (this.mode === 'play') return playCard(this.state, this.selected, p);
@@ -299,7 +306,7 @@ const app = {
 
   async endTurn() {
     if (this.state.over) return;
-    this.selected = this.moving = null;
+    this.selected = this.moving = this.picked = null;
     this.history = [];
     const from = entries.length, played = this.state.turn;
     await endTurn(this.state);
@@ -312,7 +319,10 @@ const app = {
   },
 };
 
-addEventListener('keydown', e => { if (e.key === 'Escape' && app.moving) app.pickUp(app.moving.id, app.moving.index); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (app.moving) app.pickUp(app.moving.id, app.moving.index); else if (app.picked) app.pick(null);
+});
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); } });
 
 // The log as text, newest first, ready to paste.

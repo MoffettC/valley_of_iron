@@ -1,4 +1,4 @@
-// The orders that can be given at the strongpoints, gathered into one list down the right side of the map.
+// The actions for the selected strongpoint (or the picked card), listed down the right side of the map.
 // board.js writes the buttons for each strongpoint; this shows them and carries them out.
 import { POINTS, RULES } from '../data/strongpoints.js';
 import { CARDS } from '../data/cards.js';
@@ -9,7 +9,6 @@ import { weatherBlock } from '../game/effects.js';
 import { shortLines } from '../game/state.js';
 
 let panel, current;
-const shut = () => { try { return localStorage.getItem('acts-shut') === '1'; } catch { return false; } };
 
 // The ways the picked card can be used. One of the first three is always marked: that is what a click on a
 // strongpoint will do.
@@ -48,14 +47,9 @@ function find(lane) {
 
 function build() {
   panel = Object.assign(document.createElement('aside'), { className: 'act-panel' });
-  panel.setAttribute('aria-label', 'Actions at the strongpoints');
+  panel.setAttribute('aria-label', 'Actions');
   panel.addEventListener('click', e => {
-    if (e.target.closest('[data-fold]')) {
-      const on = panel.classList.toggle('shut');
-      e.target.closest('[data-fold]').setAttribute('aria-expanded', !on);
-      try { localStorage.setItem('acts-shut', on ? '1' : '0'); } catch { /* private window */ }
-      return;
-    }
+    if (e.target.closest('[data-close]')) return current.app.pick(null);
     const way = e.target.closest('[data-way]');
     if (way) {
       // Choosing the marked way again keeps it: app.use() would switch it back off.
@@ -91,16 +85,18 @@ export function actions(app, map) {
   current = { app, map };
   const wrap = document.querySelector('.mapwrap');
   if (panel.parentNode !== wrap) wrap.append(panel);
-  panel.hidden = app.replay !== null || !!app.state.over;
-  const groups = POINTS.map(p => ({ p, html: map.querySelector(`:scope > [data-point="${p.id}"]`).acts })).filter(g => g.html);
-  const count = groups.reduce((n, g) => n + (g.html.match(/<button/g) || []).length, 0);
+  // Only the selected strongpoint's actions are listed. A march that can be forced shows where it can go as well.
+  const at = POINTS.find(p => p.id === app.picked);
+  const groups = POINTS.map(p => ({ p, html: map.querySelector(`:scope > [data-point="${p.id}"]`).acts }))
+    .filter(g => (app.moving ? g.html.includes('data-force') : g.p === at && g.html));
   const pick = choices(app);
-  // With a card picked the list is always open, so the choice cannot be missed.
-  const closed = shut() && !pick;
-  panel.classList.toggle('shut', closed);
-  const at = panel.querySelector('.list')?.scrollTop || 0;
-  panel.innerHTML = `<button type="button" class="head" data-fold aria-expanded="${!closed}">Actions${count ? ` <b>${count}</b>` : ''}</button><div class="list">${pick}${
-    groups.map(g => `<section data-at="${g.p.id}"><button type="button" class="where" data-find title="Show it on the map">${g.p.name} ◎</button>${g.html}</section>`).join('')
-    || (pick ? '' : '<p>Nothing to order right now.</p>')}</div>`;
-  panel.querySelector('.list').scrollTop = at;
+  panel.hidden = app.replay !== null || !!app.state.over || !(at || pick || groups.length);
+  if (panel.hidden) return;
+  const title = pick ? 'Use card' : app.moving ? 'Forced march' : at.name;
+  const scroll = panel.querySelector('.list')?.scrollTop || 0;
+  panel.innerHTML = `<div class="head"><span>${title}</span>${at && !pick && !app.moving
+    ? '<button type="button" data-close title="Close (Esc)" aria-label="Close">×</button>' : ''}</div><div class="list">${pick}${
+    groups.map(g => `<section data-at="${g.p.id}">${app.moving ? `<button type="button" class="where" data-find title="Show it on the map">${g.p.name} ◎</button>` : ''}${g.html}</section>`).join('')
+    || (pick ? '' : '<p>Nothing to order here right now.</p>')}</div>`;
+  panel.querySelector('.list').scrollTop = scroll;
 }

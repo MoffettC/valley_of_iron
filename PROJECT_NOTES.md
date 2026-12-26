@@ -327,3 +327,5 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 - Playback speed (0.5x to 4x) is picked beside Auto-skip or in the replay pop-up; it paces the steps and the animations.
 - When a turn's playback ends or is skipped, a pop-up (src/ui/results.js) gives the main effort result and every gamble
   of the turn, both sides, with what came of it.
+- Click a strongpoint to select it: only then are its actions listed on the right (× or Esc closes). The header has just a
+  main effort button; the record of orders is inside the main effort window.

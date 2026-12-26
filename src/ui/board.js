@@ -123,7 +123,7 @@ function lane(app, p, points) {
   const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
   const warning = !p.claim ? '' : p.claim.side === 'V'
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
-  const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''}` };
+  const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''} ${app.picked === p.id && app.replay === null ? 'picked' : ''}` };
   node.html = `
     <div class="top"><div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">

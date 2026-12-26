@@ -1,4 +1,4 @@
-// The Orders bar in the header: the main effort, your order, and what has been played so far.
+// Orders: the header button, the window where the main effort and order are chosen, and the table of what beats what.
 import { POINTS } from '../data/strongpoints.js';
 import { isOpen } from '../game/state.js';
 import { ORDERS, effect, legal, seen, winner } from '../game/yomi.js';
@@ -48,28 +48,23 @@ const targets = s => s.points.filter(p => p.owner === 'F' && isOpen(s, p.id));
 const pending = s => (s.me === 'V' ? (s.effort ? !s.effort.v : targets(s).length > 0) : !!s.effort && !s.effort.f && !s.effort.done);
 const canChoose = s => (s.me === 'V' ? targets(s).length > 0 : !!s.effort);
 
-export function ordersBar(app) {
+// The one thing about orders in the header: the button that opens the window.
+export function ordersButton(app) {
   const s = app.state;
-  if (!s.yomi || s.over || app.replay !== null) return null;
-  const me = s.me, foe = me === 'F' ? 'V' : 'F', p = s.points.find(x => x.id === s.effort?.point);
-  const bar = el('div', 'orders-bar');
-  bar.append(el('b', 'effort', p ? `⚑ Main effort: ${name(p.id)}` : me === 'V' ? '⚑ No main effort named yet' : '⚑ No main effort'));
-  if (p) {
-    const mine = s.effort[me.toLowerCase()], key = mine || (me === 'F' ? 'cover' : 'rush');
-    bar.append(el('span', 'label', `Your order: ${ORDERS[me][key].name}${mine ? '' : ' (by default)'}`));
-  }
-  if (canChoose(s)) {
-    const change = button(pending(s) ? '⚑ Choose' : '⚑ Change', () => setHand(app, true));
-    change.title = 'Open the main effort window';
-    bar.append(change);
-  }
-  const count = seen(s, foe);
-  bar.append(el('span', 'seen', `${foe === 'V' ? 'Viet Minh' : 'French'} so far: ${Object.entries(count).map(([k, n]) => `${ORDERS[foe][k].name} ${n}`).join(' · ')}`));
-  const last = s.orders?.at(-1);
-  if (last && last.turn === s.turn - 1) bar.append(el('span', `last ${last.win === me ? 'good' : last.win ? 'bad' : ''}`,
+  if (!s.yomi || s.over || app.replay !== null || !canChoose(s)) return null;
+  const b = button(pending(s) ? '⚑ Choose main effort' : '⚑ Change main effort', () => setHand(app, true));
+  b.title = 'Open the main effort window';
+  return b;
+}
+
+// What the other side has ordered so far, and how last turn went.
+function history(s, me) {
+  const foe = me === 'F' ? 'V' : 'F', last = s.orders?.at(-1);
+  const box = el('div', 'past');
+  box.append(el('p', 'note', `${foe === 'V' ? 'Viet Minh' : 'French'} so far: ${Object.entries(seen(s, foe)).map(([k, n]) => `${ORDERS[foe][k].name} ${n}`).join(' · ')}`));
+  if (last && last.turn === s.turn - 1) box.append(el('p', 'note',
     `Last turn: ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}, ${!last.win ? 'even' : last.win === me ? 'you read it' : 'they read it'}`));
-  bar.append(button('What beats what', () => table(app)));
-  return bar;
+  return box;
 }
 
 export function ordersWindow(app) {
@@ -88,7 +83,7 @@ export function ordersWindow(app) {
   const me = s.me, foe = me === 'F' ? 'V' : 'F', p = s.points.find(x => x.id === s.effort?.point);
   const head = el('div', 'head');
   const shut = button('–', () => setHand(app, false));
-  shut.title = 'Minimise (reopen from the header)';
+  shut.title = 'Minimise (reopen with the main effort button in the header)';
   shut.setAttribute('aria-label', 'Minimise');
   head.append(el('h3', '', '⚑ Main effort'), shut);
   const body = el('div', 'body');
@@ -121,6 +116,6 @@ export function ordersWindow(app) {
   }
   const why = button('What beats what', () => table(app));
   why.className = 'why';
-  body.append(why);
+  body.append(history(s, me), why);
   box.replaceChildren(head, body);
 }

@@ -11,7 +11,7 @@ import { weatherBlock } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
-import { ordersBar } from './orders.js';
+import { ordersButton } from './orders.js';
 import { showRecord } from './record.js';
 
 import { SECONDS } from '../data/seconds.js';
@@ -145,7 +145,8 @@ function renderHud(app) {
   // Grouped by what they are for: this turn, playback, then the game and its books.
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
-  actions.append(group(replayMenu(app), autoSkipBox(app, 'auto-skip'), speedMenu(app, 'speed')),
+  const effort = ordersButton(app);
+  actions.append(...(effort ? [group(effort)] : []), group(replayMenu(app), autoSkipBox(app, 'auto-skip'), speedMenu(app, 'speed')),
     group(newGame, button('📒 Record', showRecord), button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',
@@ -153,10 +154,9 @@ function renderHud(app) {
   const alerts = el('div', 'alerts');
   alerts.append(...claims);
 
-  const orders = ordersBar(app);
   document.getElementById('hud').replaceChildren(
     block('who', me === 'F' ? 'French' : 'Viet Minh', num(`${Math.min(s.turn, RULES.turns)}`, `/${RULES.turns}`), el('small', '', 'turn')),
-    supply, goal, sky, actions, ...(orders ? [orders] : []), ...(claims.length ? [alerts] : []), sizeToggle(),
+    supply, goal, sky, actions, ...(claims.length ? [alerts] : []), sizeToggle(),
   );
   const id = app.selected === null ? null : s.hands[me][app.selected];
   const card = id && CARDS[id];
@@ -169,7 +169,7 @@ function renderHud(app) {
       : card && (weatherBlock(s, id) || `${card.type === 'unit' ? 'deploy it. ' : 'play it. '}${card.text || ''}`);
   document.getElementById('message').textContent = s.over ? `${s.over} win.`
     : notice || (card ? `${card.name}, will ${app.mode === 'play' ? '' : 'instead '}${will} Click a lit strongpoint.`
-      : 'Pick a card, then a lit strongpoint. Your hand is docked at the bottom.');
+      : 'Pick a card, then a lit strongpoint. Or click a strongpoint to see its actions.');
 }
 
 // End turn and Undo sit by themselves in the bottom right corner.

@@ -592,3 +592,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:12 · a few min
 
 "show a popup on gamble results as well as main effort results"
+
+## 2026-12-26 10:19 · a few min
+
+"remove the main effort bar from header since we have popup (except for button), actions popup should only appear when user has selected a strongpoint (allow user to select)"
