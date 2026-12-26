@@ -3,14 +3,20 @@
 //   node tools/balance.mjs --games 200                       a quick look (noise about 4 points)
 //   node tools/balance.mjs --variant two:othersWithClaudine=2 --variant "any6:win=claud||n>=6"
 // A variant changes numbers in RULES, or the Viet Minh win test (claud: Claudine held, n: strongpoints held).
-//   node tools/balance.mjs --variant orders:yomi=1           with the Orders (yomi) switch on
+//   node tools/balance.mjs --variant open:yomi=0             Orders (yomi) are on, as in the game; this turns them off
 //   node tools/balance.mjs --variant dear:card.wire.cost=2   a number on a card
+//   node tools/balance.mjs --profiles                        each way of playing against the standard computer
+//   node tools/balance.mjs --profiles like-you,cautious --variant fire:coverFloor=1    does a change help every kind of player?
+//   node tools/balance.mjs --profiles --profile "mine:cards=2,noMarch=1,gambleRate=0.3"   add a player of your own
+//   node tools/balance.mjs --profiles skill-50,skill-60,skill-70      players who are right only part of the time
+//   node tools/balance.mjs --cross --games 100               every French profile against every Viet Minh profile
+//   node tools/balance.mjs --check                           the harness tests itself
 //   node tools/balance.mjs --seconds --games 3000             each card, printed text against second ability
 //     --side V   one side only
-//   node tools/balance.mjs --styles                          how good and bad ways of playing fare, and card coverage
 //   node tools/balance.mjs --viable --variant orders:yomi=1  what gets used, and what each card or move is worth
 //     --only wire,salvage,barrage   measure just those
 //     A card or move is worth: win % of its side with it, minus win % when that side is denied it.
+// The enemy studies each French profile first (--no-study turns that off), as it studies a returning player.
 // Both sides are the computer: it does not look ahead or bluff the way a person can, so treat results as a guide.
 // Game i is dealt from the same random seed in every variant, so differences come from the rules.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -23,12 +29,40 @@ const NAMES = { F: ['none', 'gunners', 'colonial', 'air'], V: ['none', 'heavy', 
 const label = ([f, v]) => (f ? NAMES.F[f] : v ? `vs ${NAMES.V[v]}` : 'no detachment');
 
 // Ways of playing, made by holding the computer back or bending its choices. `standard` is the computer as shipped.
-const STYLES = {
-  standard: {}, 'favours infantry': { only: 'assault' }, 'favours guns': { only: 'guns' }, 'favours works': { only: 'works' },
-  'favours tricks': { only: 'tricks' }, 'never marches': { noMarch: true }, 'never gambles': { noGamble: true },
-  'never digs': { noDig: true }, 'plays 2 cards a turn': { cards: 2 },
-  'sloppy': { noise: 10 }, 'random cards': { random: true },
+//   cards: card plays a turn (2.5 = two or three)   marchRate, secondRate, burnRate, digRate, gambleRate: share of the
+//   chances taken (0 never, 1 as the computer would)   only: leans on one kind of card   noise: misjudges cards
+//   skill: share of card plays and orders that are the computer's best choice; the rest are another sensible one.
+//   It also sets marchRate, secondRate, burnRate, digRate and gambleRate unless the profile gives them.
+//   hold: favours cards played on these strongpoints   sides: who the profile makes sense for (both if left out)
+const PROFILES = {
+  standard: {},
+  // Imperfect players. "Best" means the computer's own first choice, which is not perfect play.
+  'skill-90': { skill: 0.9 },
+  'skill-70': { skill: 0.7 },
+  'skill-60': { skill: 0.6 },
+  'skill-50': { skill: 0.5 },
+  // Set from the saved games of 25 and 26 December: about 2 cards a turn, no marches, few gambles, no second abilities.
+  'like-you': { sides: 'F', cards: 2, marchRate: 0, secondRate: 0, gambleRate: 0.25, burnRate: 0.3 },
+  'beginner': { cards: 2, noise: 8, marchRate: 0, secondRate: 0, gambleRate: 0 },
+  'sloppy': { noise: 10 },
+  'random-cards': { random: true },
+  'infantry': { only: 'assault' },
+  'guns': { only: 'guns' },
+  'works': { only: 'works' },
+  'tricks': { only: 'tricks' },
+  'cautious': { gambleRate: 0 },
+  'never-marches': { marchRate: 0 },
+  'printed-only': { secondRate: 0 },
+  'never-burns': { burnRate: 0 },
+  'few-cards': { cards: 2 },
+  'holds-the-centre': { sides: 'F', hold: ['claudine', 'eliane', 'dominique', 'huguette'] },
+  'fights-forward': { sides: 'F', hold: ['gabrielle', 'beatrice', 'annemarie', 'isabelle'] },
 };
+const STUDIED = 8; // games the enemy studies, as profile.js does
+// A skill level stands for every habit the profile does not set itself.
+const HABITS = ['marchRate', 'secondRate', 'burnRate', 'digRate', 'gambleRate'];
+const played = profile => (profile.skill === undefined ? profile : { ...Object.fromEntries(HABITS.map(k => [k, profile.skill])), ...profile });
+const fits = (name, side) => !PROFILES[name].sides || PROFILES[name].sides === side;
 
 // A copy of the game without the replay snapshots and log saving, which take most of the time.
 function fastCopy() {
@@ -43,23 +77,32 @@ function fastCopy() {
     writeFileSync(path, text.replace(from, to));
   };
   patch('game/logger.js', /if \(last\) last\.board = structuredClone\(state\.points\);/, '');
-  patch('game/logger.js', /board: structuredClone\(state\.points\),/, '');
+  // Study games keep only the number of units on each strongpoint, which is all the war record reads.
+  patch('game/logger.js', /board: structuredClone\(state\.points\),/, 'board: globalThis.BOARD ? state.points.map(p => ({ F: { length: p.F.length }, V: { length: p.V.length } })) : undefined,');
   patch('game/logger.js', /hands: structuredClone\(state\.hands\),/, '');
   patch('game/logger.js', /export async function save\(state\) \{/, '$& return;');
-  patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\n$&");
-  patch('game/ai.js', /const total = score \+ .*;/, 'const o = opt(side); const total = o.random ? 3 + Math.random() * 10 : score + massing + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0);');
-  patch('game/ai.js', /played < 8;/, 'played < (opt(side).cards || 8);');
-  patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (!opt(side).noMarch) aiMarch(state, side, plan);');
-  patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (!opt(side).noMarch) $&');
-  patch('game/ai.js', /if \(!canBurn\(state, side\)\) return false;/, 'if (opt(side).noBurn) return false; $&');
-  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'const o2 = opt(side); let other = o2.noSecond || o2.noSecondOf === id ? 0 : secondScore(state, id, point); if (other && o2.prefer === id) other += 100;');
+  patch('game/ai.js', /const SIDES = \{/, "const opt = side => globalThis.PLAY?.[side] || {};\nconst chance = (side, key) => opt(side)[key] === undefined || Math.random() < opt(side)[key];\n$&");
+  // A player short of full skill sometimes takes another sensible option in place of the best.
+  patch('game/ai.js', /let best = null;/, 'let best = null; const pool = [];');
+  patch('game/ai.js', /if \(value > 2 && /, 'if (value > 2) pool.push({ total: value, id, index, point, second: true }); $&');
+  patch('game/ai.js', /if \(total > 2 && /, 'if (total > 2) pool.push({ total, id, index, point, why }); $&');
+  patch('game/ai.js', /if \(!best\) \{/, "if (best && pool.length > 1 && !chance(side, 'skill')) { const rest = pool.filter(c => c.id !== best.id || c.point !== best.point || c.second !== best.second); if (rest.length) best = rest[Math.floor(Math.random() * rest.length)]; }\n    $&");
+  patch('game/yomi.js', /order\(state, side, choose\(state, side, p\)\);/, '{ const k = globalThis.PLAY?.[side]?.skill; order(state, side, k === undefined || Math.random() < k ? choose(state, side, p) : Object.keys(ORDERS[side])[Math.floor(Math.random() * Object.keys(ORDERS[side]).length)]); }');
+  // Each habit is decided once a turn. Burning a card does not use up one of the turn's card plays.
+  patch('game/ai.js', /const ai = SIDES\[side\];/, "$& const o = opt(side), marches = chance(side, 'marchRate'), seconds = chance(side, 'secondRate'), gambles = chance(side, 'gambleRate'), digs = chance(side, 'digRate');");
+  patch('game/ai.js', /const total = score \+ .*;/, 'const total = o.random ? 3 + Math.random() * 10 : score + massing + Math.random() + (o.noise ? (Math.random() - 0.5) * o.noise : 0) + (o.hold?.includes(point.id) && score > 0 ? 4 : 0);');
+  patch('game/ai.js', /let played = 0; played < 8;/, 'let played = 0, cap = o.cards ? Math.floor(o.cards + Math.random()) : 8; played < cap;');
+  patch('game/ai.js', /if \(aiBurn\(state, side, ai, plan\)\) continue;/, "if (chance(side, 'burnRate') && aiBurn(state, side, ai, plan)) { played--; continue; }");
+  patch('game/ai.js', /aiMarch\(state, side, plan\);/g, 'if (marches) aiMarch(state, side, plan);');
+  patch('game/ai.js', /aiForce\(state, side, plan\);/, 'if (marches && gambles) $&');
+  patch('game/ai.js', /const other = secondScore\(state, id, point\);/, 'let other = !seconds || o.noSecond || o.noSecondOf === id ? 0 : secondScore(state, id, point); if (other && o.prefer === id) other += 100;');
   // Head-to-head runs: a preferred card waits for its second ability wherever that would do something.
   patch('game/ai.js', /if \(blocked\(state, id, point\) \|\| /, 'if ((opt(side).prefer === id && state.points.some(x => secondScore(state, id, x))) || blocked(state, id, point) || ');
-  patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!opt(side).noWorks) $&');
-  patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (!opt(side).noGamble) aiDrop(state); if (!opt(side).noMarch && !opt(side).noCounter) aiCounter(state);');
-  patch('game/ai.js', /aiGamble\(state, side\);/, 'if (!opt(side).noGamble) $&');
-  patch('game/ai.js', /aiSap\(state\);/, 'if (!opt(side).noDig) $&');
-  patch('game/ai.js', /aiDig\(state\);/, 'if (!opt(side).noDig) $&');
+  patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!o.noWorks) $&');
+  patch('game/ai.js', /aiDrop\(state\); aiCounter\(state\);/, 'if (gambles && !o.noGamble) aiDrop(state); if (marches && !o.noMarch && !o.noCounter) aiCounter(state);');
+  patch('game/ai.js', /aiGamble\(state, side\);/, 'if (gambles && !o.noGamble) $&');
+  patch('game/ai.js', /aiSap\(state\);/, 'if (digs && !o.noDig) $&');
+  patch('game/ai.js', /aiDig\(state\);/, 'if (digs && !o.noDig) $&');
   patch('game/adapt.js', /import \{ lean, USUAL \}/, 'import { lean, USUAL, habit }');
   patch('game/adapt.js', /let out = score \* lean\(state\.approach, id\);/, '$& const only = globalThis.PLAY?.[side]?.only; if (only) out *= habit(id) === only ? 2.5 : 0.6;');
   patch('game/state.js', /const id = state\.decks\[side\]\.pop\(\);/, 'let id = state.decks[side].pop(); while (id && globalThis.PLAY?.[side]?.ban === id) id = state.decks[side].pop(); if (!id) continue;');
@@ -68,12 +111,14 @@ function fastCopy() {
 }
 
 async function work({ dir }) {
-  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  let record = '[]'; // the past games the computer can see
+  globalThis.localStorage = { getItem: () => record, setItem() {} };
   globalThis.fetch = async () => ({ ok: false });
   globalThis.document = { getElementById: () => ({}) };
   const load = file => import(pathToFileURL(join(dir, file)).href);
-  const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }, { tally }] = await Promise.all(
-    ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js', 'game/usage.js'].map(load));
+  const [{ RULES }, { newState }, { openGame, endTurn }, { playAI }, { resetLog, entries }, { tally }, war] = await Promise.all(
+    ['data/strongpoints.js', 'game/state.js', 'game/turn.js', 'game/ai.js', 'game/logger.js', 'game/usage.js', 'game/profile.js'].map(load));
+  const studied = new Map();
   const usual = { ...RULES };
   const { CARDS } = await load('data/cards.js');
   const printed = structuredClone(CARDS);
@@ -86,18 +131,46 @@ async function work({ dir }) {
     globalThis.PLAY = job.variant.play || null;
     const [F, V] = job.pair;
     const sum = { games: 0, french: 0, turns: 0, early: 0, claudine: 0, lost: 0, late: 0, idle: 0, sets: [], used: {} };
-    for (let i = job.from; i < job.to; i++) {
-      let seed = i * 2654435761 + F * 97 + V * 7919;
+    const deal = base => {
+      let seed = base;
       Math.random = () => {
         let t = (seed = (seed + 0x6D2B79F5) | 0);
         t = Math.imul(t ^ (t >>> 15), t | 1);
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
+    };
+    const yomi = job.variant.yomi !== 0;
+    const game = async lesson => {
       resetLog();
-      const s = newState('F', { F, V }, !!job.variant.yomi);
+      const s = newState('F', { F, V }, yomi);
+      // What the computer learnt from the study games: an approach to take, and the player's habits.
+      record = lesson ? lesson.record : '[]';
+      war.history();
+      if (lesson) { s.approach = war.chooseApproach('V'); s.read = war.tendencies('F'); }
       openGame(s);
       for (let k = 0; !s.over && k < 40; k++) { playAI(s, 'F'); await endTurn(s); }
+      return s;
+    };
+    let lesson = null;
+    if (job.variant.study) {
+      const key = `${job.variant.name} ${job.pair}`;
+      if (!studied.has(key)) {
+        const list = [];
+        globalThis.BOARD = true;
+        for (let i = 0; i < STUDIED; i++) {
+          deal(i * 40503 + 977);
+          await game(null);
+          list.push(war.summarise(`study-${String(i).padStart(2, '0')}`, entries));
+        }
+        globalThis.BOARD = false;
+        studied.set(key, { record: JSON.stringify(list.filter(Boolean)) });
+      }
+      lesson = studied.get(key);
+    }
+    for (let i = job.from; i < job.to; i++) {
+      deal(i * 2654435761 + F * 97 + V * 7919);
+      const s = await game(lesson);
       const taken = s.points.filter(p => p.owner === 'V').map(p => p.id);
       const french = s.over === 'French', turns = Math.min(RULES.turns, s.turn);
       const count = (key, n = 1) => { sum.used[key] = (sum.used[key] || 0) + n; };
@@ -112,7 +185,7 @@ async function work({ dir }) {
       }
       sum.games++; sum.turns += turns; sum.french += french; sum.lost += taken.length;
       sum.claudine += taken.includes('claudine');
-      if (!french) { sum.sets.push(taken.sort().join('+')); if (turns <= 7) sum.early++; }
+      if (!french) { sum.sets.push(taken.sort().join('+')); if (turns <= 8) sum.early++; }
     }
     parentPort.postMessage({ job, sum });
   });
@@ -123,10 +196,20 @@ async function main() {
   const all = name => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
   const games = +all('games')[0] || 600;
   const pairs = (all('pairs')[0] || '0-0,1-0,2-0,3-0,0-1,0-2,0-3').split(',').map(p => p.split('-').map(Number));
-  const styles = args.includes('--styles'), viable = args.includes('--viable'), seconds = args.includes('--seconds');
-  const variants = styles ? Object.entries(STYLES).flatMap(([style, play]) => ['F', 'V'].map(side => (
-    { name: `${side} ${style}`, style, side, rules: {}, play: { [side]: play } })))
-    : [{ name: 'current', rules: {} }, ...all('variant').map(text => {
+  const cross = args.includes('--cross'), profiles = args.includes('--profiles') || args.includes('--styles');
+  const viable = args.includes('--viable'), seconds = args.includes('--seconds'), study = !args.includes('--no-study');
+  if (args.includes('--check')) return check();
+  // --profile "name:key=value,..." adds a profile, or changes one of the built-in ones.
+  for (const text of all('profile')) {
+    const [name, body = ''] = text.split(/:(.*)/s);
+    const made = { ...PROFILES[name] };
+    for (const part of body.split(',').filter(Boolean)) {
+      const [key, value] = part.split(/=(.*)/s);
+      made[key] = key === 'only' || key === 'sides' ? value : key === 'hold' ? value.split('+') : +value;
+    }
+    PROFILES[name] = made;
+  }
+  const variants = [{ name: 'current', rules: {} }, ...all('variant').map(text => {
     const [name, body = ''] = text.split(/:(.*)/s);
     const variant = { name, rules: {} };
     for (const part of body.split(',').filter(Boolean)) {
@@ -139,20 +222,20 @@ async function main() {
     }
     return variant;
   })];
+  for (const v of variants) v.study = study;
   if (viable) {
     const { allOptions } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'game', 'usage.js')).href);
-    const yomi = variants.some(v => v.yomi) ? 1 : 0;
-    const rules = variants.find(v => v.yomi)?.rules || {}, cards = variants.find(v => v.yomi)?.cards;
+    const chosen = variants.at(-1), { rules, cards, yomi } = chosen;
     const DENY = { burn: { noBurn: true }, second: { noSecond: true }, works: { noWorks: true }, march: { noMarch: true }, dig: { noDig: true }, sap: { noDig: true }, counter: { noCounter: true }, 'gamble:drop': { noGamble: true }, 'gamble:hold': { noGamble: true } };
     variants.length = 0;
-    variants.push({ name: 'base', rules, cards, yomi });
+    variants.push({ name: 'base', rules, cards, yomi, study });
     for (const side of ['F', 'V']) {
       for (const key of allOptions(side)) {
         if (all('only')[0] && !all('only')[0].split(',').includes(key.replace('card:', ''))) continue;
         const play = key.startsWith('card:') ? { ban: key.slice(5) } : DENY[key];
         // The two gamble-only keys and the two digging orders share a switch, so each is run once.
         const label = play?.noGamble ? 'all gambles' : key;
-        if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules, cards, yomi, play: { [side]: play } });
+        if (play && !variants.some(v => v.name === `${side} ${label}`)) variants.push({ name: `${side} ${label}`, side, key: label, rules, cards, yomi, study, play: { [side]: play } });
       }
     }
     pairs.length = 1;
@@ -162,7 +245,7 @@ async function main() {
   let cardsOf = null;
   if (seconds) {
     ({ CARDS: cardsOf } = await import(pathToFileURL(join(here, '..', 'src', 'data', 'cards.js')).href));
-    const base = variants.find(v => v.yomi) || variants[0];
+    const base = variants.at(-1);
     const { rules, cards, yomi } = base;
     variants.length = 0;
     // A card that only a detachment brings is tested in that detachment's deck.
@@ -178,11 +261,33 @@ async function main() {
       if (all('side')[0] && c.side !== all('side')[0]) continue;
       if (all('only')[0] && !all('only')[0].split(',').includes(id)) continue;
       const pair = pairFor(id), base = `base ${pair}`;
-      if (!based.has(base)) variants.push({ name: base, pair, rules, cards, yomi });
+      if (!based.has(base)) variants.push({ name: base, pair, rules, cards, yomi, study });
       based.add(base);
-      variants.push({ name: `${id} printed`, id, pair, rules, cards, yomi, play: { [c.side]: { noSecondOf: id } } });
-      variants.push({ name: `${id} second`, id, pair, rules, cards, yomi, play: { [c.side]: { prefer: id } } });
+      variants.push({ name: `${id} printed`, id, pair, rules, cards, yomi, study, play: { [c.side]: { noSecondOf: id } } });
+      variants.push({ name: `${id} second`, id, pair, rules, cards, yomi, study, play: { [c.side]: { prefer: id } } });
     }
+  }
+
+  const chosen = [...variants];
+  const wanted = (() => {
+    const next = args[args.indexOf('--profiles') + 1];
+    const list = args.includes('--profiles') && next && !next.startsWith('--') ? next.split(',') : Object.keys(PROFILES);
+    for (const name of list) if (!PROFILES[name]) throw new Error(`no profile called ${name}: ${Object.keys(PROFILES).join(', ')}`);
+    return list.includes('standard') ? list : ['standard', ...list];
+  })();
+  if (profiles && !cross) {
+    variants.length = 0;
+    for (const v of chosen) for (const profile of wanted) for (const side of ['F', 'V']) {
+      if (fits(profile, side)) variants.push({ ...v, name: `${v.name}|${side}|${profile}`, base: v.name, side, profile, play: { [side]: played(PROFILES[profile]) } });
+    }
+  }
+  if (cross) {
+    variants.length = 0;
+    const v = chosen.at(-1);
+    for (const f of wanted.filter(n => fits(n, 'F'))) for (const e of wanted.filter(n => fits(n, 'V'))) {
+      variants.push({ ...v, name: `${f}|${e}`, f, e, play: { F: played(PROFILES[f]), V: played(PROFILES[e]) } });
+    }
+    if (!all('pairs')[0]) pairs.length = 1;
   }
 
   const started = Date.now(), dir = fastCopy(), CHUNK = 50;
@@ -247,20 +352,36 @@ async function main() {
     console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
     return;
   }
-  if (styles) {
-    const rate = (style, side) => {
-      const t = total(done.filter(d => d.job.variant.name === `${side} ${style}`));
-      return +pc(side === 'F' ? t.french : t.games - t.french, t.games);
-    };
-    console.log(`Win % of the side playing that way, against the standard computer (${games} games a matchup)`);
-    console.table(Object.fromEntries(Object.keys(STYLES).map(k => [k, { 'as French': rate(k, 'F'), 'as Viet Minh': rate(k, 'V') }])));
-    const usual = total(done.filter(d => d.job.variant.name === 'F standard'));
-    const cards = Object.entries((await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'cards.js')).href)).CARDS);
-    const per = id => ((usual.used[`F card:${id}`] || 0) + (usual.used[`V card:${id}`] || 0)) / usual.games;
-    console.log('Cards the standard computer plays less than once in 20 games:',
-      cards.filter(([id]) => per(id) < 0.05).map(([id, c]) => `${c.name} (${per(id).toFixed(3)})`).join(', ') || 'none');
-    console.log('Gambles and marches a game:', Object.fromEntries(Object.entries(usual.used).filter(([k]) => !/ card:|^drawn /.test(k))
-      .map(([k, n]) => [k, +(n / usual.games).toFixed(2)])));
+  const of = name => total(done.filter(d => d.job.variant.name === name));
+  if (profiles && !cross) {
+    const times = (t, key) => (t.used?.[key] || 0) / t.games;
+    const plays = (t, side) => Object.entries(t.used).filter(([k]) => k.startsWith(`${side} card:`)).reduce((n, [, c]) => n + c, 0) / t.turns;
+    for (const side of ['F', 'V']) {
+      const win = t => 100 * (side === 'F' ? t.french : t.games - t.french) / t.games;
+      console.log(`\n${side === 'F' ? 'Profiles playing the French' : 'Profiles playing the Viet Minh'}, against the standard computer (${games} games x ${pairs.length} matchups)`);
+      for (const v of chosen) {
+        const rows = {};
+        for (const profile of wanted.filter(n => fits(n, side))) {
+          const t = of(`${v.name}|${side}|${profile}`), was = of(`${chosen[0].name}|${side}|${profile}`);
+          rows[profile] = { 'win %': +win(t).toFixed(1), ...(v === chosen[0] ? {} : { change: +(win(t) - win(was)).toFixed(1) }),
+            turns: +(t.turns / t.games).toFixed(1), ...(side === 'F' ? { 'losses by turn 8 %': +pc(t.early, t.games - t.french) || 0 } : {}),
+            'cards/turn': +plays(t, side).toFixed(1), marches: +times(t, `${side} march`).toFixed(1),
+            gambles: +Object.keys(t.used).filter(k => k.startsWith(`${side} gamble:`)).reduce((n, k) => n + times(t, k), 0).toFixed(1),
+            seconds: +times(t, `${side} second`).toFixed(1), burns: +times(t, `${side} burn`).toFixed(1) };
+        }
+        console.log(`${v.name}:`);
+        console.table(rows);
+      }
+    }
+    if (side_record()) console.log('Your saved games (rules changed between them):', side_record());
+    console.log(`Noise: about ${(98 / Math.sqrt(games * pairs.length)).toFixed(1)} points either way on a single win %.`);
+    console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+    return;
+  }
+  if (cross) {
+    console.log(`French win % by profile: French down the side, Viet Minh across (${games} games a cell, "${chosen.at(-1).name}" rules)`);
+    console.table(Object.fromEntries(wanted.filter(n => fits(n, 'F')).map(f => [f, Object.fromEntries(wanted.filter(n => fits(n, 'V'))
+      .map(e => { const t = of(`${f}|${e}`); return [e, +pc(t.french, t.games)]; }))])));
     console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
     return;
   }
@@ -276,18 +397,61 @@ async function main() {
     t.sets.forEach(s => { count[s] = (count[s] || 0) + 1; });
     const top = Object.values(count).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0);
     return [v.name, { 'French %': +pc(t.french, t.games), 'French dead late turns %': +pc(t.idle, t.late), 'turns': +(t.turns / t.games).toFixed(2), 'lost': +(t.lost / t.games).toFixed(2),
-      'Claudine falls %': +pc(t.claudine, t.games), 'VM wins by T7 %': +pc(t.early, wins), 'no-Claudine wins %': +pc(t.sets.filter(s => !s.includes('claudine')).length, wins), 'winning mixes': Object.keys(count).length, 'top 5 mixes %': +pc(top, wins) }];
+      'Claudine falls %': +pc(t.claudine, t.games), 'VM wins by T8 %': +pc(t.early, wins), 'no-Claudine wins %': +pc(t.sets.filter(s => !s.includes('claudine')).length, wins), 'winning mixes': Object.keys(count).length, 'top 5 mixes %': +pc(top, wins) }];
   })));
   for (const v of variants) {
     const t = total(done.filter(d => d.job.variant.name === v.name));
     console.log(`${v.name}, second abilities and works a game:`, JSON.stringify(Object.fromEntries(Object.entries(t.used).filter(([k]) => /^x second| works$/.test(k)).map(([k, n]) => [k.replace('x ', ''), +(n / t.games).toFixed(2)]))));
     if (process.env.SECONDS && v.name === 'now') console.log('uses of each second ability a game', JSON.stringify(Object.entries(t.used).filter(([k]) => k[0] === 'w' && k[1] === ' ').map(([k, n]) => [k.slice(2), +(n / t.games).toFixed(2)]).sort((a, b) => b[1] - a[1])));
   }
-  for (const v of variants.filter(v => v.yomi)) {
+  for (const v of variants.filter(v => v.yomi !== 0)) {
     const t = total(done.filter(d => d.job.variant.name === v.name));
     console.log(`${v.name}, orders a game:`, Object.fromEntries(Object.entries(t.used).filter(([k]) => / order:|^read /.test(k)).map(([k, n]) => [k, +(n / t.games).toFixed(2)])));
   }
   console.log(`${done.reduce((n, d) => n + d.sum.games, 0)} games in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}
+
+// The same figures from the games actually played, out of the war record the game keeps.
+function side_record(side = 'F') {
+  let games;
+  try { games = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'logs', 'history.json'), 'utf8')); } catch { return null; }
+  const list = games.filter(g => g.me === side);
+  if (!list.length) return null;
+  const turns = list.reduce((n, g) => n + g.turns, 0);
+  const mean = f => +(list.reduce((n, g) => n + f(g), 0) / list.length).toFixed(1);
+  return { games: list.length, won: list.filter(g => g.won === side).length, 'cards/turn': +(list.reduce((n, g) => n + g.sides[side].plays, 0) / turns).toFixed(1),
+    marches: mean(g => g.sides[side].marches), gambles: mean(g => g.sides[side].gambles), seconds: mean(g => g.used?.[side]?.second || 0), burns: mean(g => g.used?.[side]?.burn || 0) };
+}
+
+// Does the harness do what it says? Runs itself on small samples and checks the answers.
+async function check() {
+  const { execFileSync } = await import('node:child_process');
+  const run = (...args) => execFileSync(process.execPath, [fileURLToPath(import.meta.url), ...args], { encoding: 'utf8' });
+  // The tables as rows of cells, without the timing line.
+  const rows = text => Object.fromEntries(text.split('\n').filter(l => l.startsWith('│')).map(l => l.split('│').slice(1, -1).map(c => c.trim()))
+    .filter(c => c[0] !== '(index)').map(c => [c[0].replace(/'/g, ''), c.slice(1)]));
+  const heads = text => text.split('\n').find(l => l.includes('(index)')).split('│').slice(2, -1).map(c => c.trim().replace(/'/g, ''));
+  let failed = 0;
+  const expect = (what, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); failed += !ok; };
+  const args = ['--profiles', 'standard,like-you,never-marches,printed-only,cautious,few-cards,skill-70,skill-50', '--games', '100', '--pairs', '0-0'];
+  const first = run(...args), second = run(...args);
+  const strip = t => t.replace(/games in \d+ s/, '');
+  expect('the same command gives the same result', strip(first) === strip(second));
+  const french = first.split('Profiles playing the Viet Minh')[0];
+  const table = rows(french), cols = heads(french), at = (p, col) => +table[p][cols.indexOf(col)];
+  expect('never-marches does not march', at('never-marches', 'marches') === 0 && at('standard', 'marches') > 0);
+  expect('printed-only uses no second abilities', at('printed-only', 'seconds') === 0 && at('standard', 'seconds') > 0);
+  expect('cautious takes no gambles', at('cautious', 'gambles') === 0 && at('standard', 'gambles') > 0);
+  expect('few-cards plays 2 cards a turn or fewer', at('few-cards', 'cards/turn') <= 2 && at('standard', 'cards/turn') > at('few-cards', 'cards/turn'));
+  expect('like-you plays like the saved games (1.5-2.5 cards a turn, no marches, under 4 gambles)',
+    at('like-you', 'cards/turn') >= 1.5 && at('like-you', 'cards/turn') <= 2.5 && at('like-you', 'marches') === 0 && at('like-you', 'gambles') < 4);
+  expect('less skill means fewer French wins (standard, 70%, 50%)', at('standard', 'win %') > at('skill-70', 'win %') && at('skill-70', 'win %') > at('skill-50', 'win %'));
+  const studied = run('--games', '200', '--pairs', '0-0'), unstudied = run('--games', '200', '--pairs', '0-0', '--no-study');
+  expect('studying the player changes how the enemy plays', strip(studied) !== strip(unstudied));
+  const changed = run('--games', '100', '--pairs', '0-0', '--variant', 'dear:card.wire.cost=9');
+  expect('a changed card changes the result, and the baseline stays put', JSON.stringify(rows(changed).current) !== JSON.stringify(rows(changed).dear));
+  console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
+  process.exitCode = failed ? 1 : 0;
 }
 
 if (isMainThread) await main();

@@ -341,3 +341,18 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
   58.6% with at least 1 French fire always (`RULES.coverFloor: 1`, kept at 0). Both softenings move away from even.
 - Right side: "Not used this turn" lists dig in, extend saps, counter-attack and the turn's gamble with strongpoint chips
   (src/ui/actions.js `unused`). It shows when no strongpoint or card is selected; × hides it until the next turn.
+
+## Test harness: player profiles (2026-12-26)
+- `tools/balance.mjs`: Orders are now on by default (`--variant open:yomi=0` turns them off), and the enemy studies each
+  French profile for 8 games first, as in the real game (`--no-study`).
+- `--profiles [names]` win % and habits of each kind of player (add `--variant` to see what a rule change does to each);
+  `--cross` French profile x Viet Minh profile grid; `--profile "name:cards=2,skill=0.6"` defines one; `--check` self-test.
+- Imperfect players: `skill-50/60/70/90` take the computer's best card play and order that share of the time, another
+  sensible one otherwise, and take the same share of chances to march, burn, gamble, dig and use second abilities.
+  "Best" is the computer's choice, not perfect play (holds-the-centre beats it by about 8 points).
+- The user does not want the game balanced against optimal play: judge balance on a 50-70% French player against the
+  standard Viet Minh. No target win rate chosen yet.
+- Baseline (current rules, about 1,400 games each): French standard 59%, skill-70 40%, skill-60 35%, skill-50 30%.
+- `like-you` (2 cards a turn, no marches or second abilities) wins only 4% against the user's 2 of 5 (rules changed
+  between those games), so it is not calibrated yet: it copies how much the user does, not how well they choose.
+- Old bug fixed: burning a card counted against a profile's cards-per-turn limit.

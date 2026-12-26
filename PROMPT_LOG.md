@@ -642,3 +642,11 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 11:16 · about 4 min
 
 "does the testing harness represent my games well"
+
+## 2026-12-26 11:22 · about 14 min
+
+"yes lets build that for now, lets make the testing harness robust and test for various kinds of playstyles"
+
+## 2026-12-26 11:24 · about 12 min (with the request above)
+
+"lets also plan a test  harness if a player is being suboptimal, 50-70% optimal, i dont want to balance against perfect optimal play"
