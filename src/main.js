@@ -84,6 +84,7 @@ const app = {
   chooseSide(open) { this.choosing = open; this.refresh(); },
   report(open) { this.reportOpen = open; this.refresh(); },
   waiting: false,
+  replayOpen: false, // the Replay pop-out in the header
   pending: null, // the turn whose results are still to be announced
   picked: null, // the strongpoint selected to show its actions
 

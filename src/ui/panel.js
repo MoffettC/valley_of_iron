@@ -59,15 +59,35 @@ const turns = () => [...new Set(entries.map(e => e.turn))];
 const firstOf = turn => entries.findIndex(e => e.turn === turn);
 const lastOf = turn => entries.findLastIndex(e => e.turn === turn);
 
-// Watch any turn again, from its first step to its last.
-function replayMenu(app) {
-  const menu = el('select', 'replay-menu');
-  menu.setAttribute('aria-label', 'Replay a turn');
-  menu.append(new Option('⟲ Replay', ''), ...turns().reverse().map(t => new Option(`Turn ${t}`, t)));
-  menu.value = app.replay === null ? '' : entries[app.replay].turn;
-  menu.onchange = () => (menu.value ? app.playTurn(firstOf(Number(menu.value)), lastOf(Number(menu.value))) : app.showEntry(null));
-  return menu;
+// One button in the header; the turns and the playback settings pop out under it.
+function replayPop(app) {
+  const wrap = el('div', 'replay-pop');
+  const toggle = button('⟲ Replay ▾', () => { app.replayOpen = !app.replayOpen; app.choosing = false; app.refresh(); });
+  toggle.setAttribute('aria-expanded', String(!!app.replayOpen));
+  wrap.append(toggle);
+  if (!app.replayOpen) return wrap;
+  const close = () => { app.replayOpen = false; app.refresh(); };
+  const menu = el('div', 'pop'), head = el('div', 'head'), list = el('div', 'turns');
+  const shut = button('×', close);
+  shut.setAttribute('aria-label', 'Close');
+  head.append(el('b', '', 'Replay a turn'), shut);
+  const watching = app.replay === null ? null : entries[app.replay].turn;
+  list.append(...turns().reverse().map(t => {
+    const b = button(`Turn ${t}`, () => { app.replayOpen = false; app.playTurn(firstOf(t), lastOf(t)); });
+    if (t === watching) b.className = 'on';
+    return b;
+  }));
+  if (!list.children.length) list.append(el('small', '', 'Nothing to replay yet.'));
+  menu.append(head, list, speedMenu(app, 'speed'), autoSkipBox(app, 'auto-skip'));
+  if (watching !== null) menu.append(button('Back to live', () => { app.replayOpen = false; app.showEntry(null); }));
+  wrap.append(menu);
+  return wrap;
 }
+// A click anywhere else, or Esc, puts the pop-out away.
+let appForPop;
+const shutPop = () => { if (appForPop?.replayOpen) { appForPop.replayOpen = false; appForPop.refresh(); } };
+document.addEventListener('click', e => { if (!e.target.closest?.('.replay-pop')) shutPop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shutPop(); });
 
 // The header can be squeezed to one line, which gives the map more room. The choice is remembered.
 const compactSaved = () => { try { return localStorage.getItem('hud-compact') === '1'; } catch { return false; } };
@@ -107,6 +127,7 @@ function renderHud(app) {
     el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
     el('small', '', `Next draw: French 1, Viet Minh ${vietDraw(next)}`));
 
+  appForPop = app;
   const actions = el('div', 'actions');
   const end = app.replay !== null ? button('Back to live', () => app.showEntry(null))
     : s.over ? button('📜 Battle report', () => app.report(true)) : button('End turn ▶', () => app.endTurn());
@@ -146,7 +167,7 @@ function renderHud(app) {
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
   const effort = ordersButton(app);
-  actions.append(...(effort ? [group(effort)] : []), group(replayMenu(app), autoSkipBox(app, 'auto-skip'), speedMenu(app, 'speed')),
+  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app)),
     group(newGame, button('📒 Record', showRecord), button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
 
   const claims = s.points.filter(p => p.claim).map(p => el('b', 'warning',

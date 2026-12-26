@@ -608,3 +608,7 @@ for the map keep the bigger size and re do positions according to this map attac
 ## 2026-12-26 10:43 · about 2 min
 
 "have it say 'turn' in header, also remove the 'pick a card, then..' text in header"
+
+## 2026-12-26 10:46 · about 4 min
+
+"add a replay button in top and have it pop out with controls instead of currently in header"

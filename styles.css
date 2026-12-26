@@ -845,3 +845,13 @@ dialog.gamblebox.results{width:min(420px,92vw);max-height:86vh;overflow:auto;bor
 .viewport .lane{cursor:pointer}
 .viewport .lane.picked{outline:3px solid var(--hi);outline-offset:5px}
 .effort-window .past{margin:8px 0 6px;border-top:1px solid #cbbf9433}
+
+/* Replay: one header button with its controls popping out under it. */
+.replay-pop{position:relative}
+.replay-pop .pop{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:230px;display:flex;flex-direction:column;gap:8px;padding:10px;background:#1d2118;border:1px solid #cbbf94aa;border-radius:6px;box-shadow:0 8px 22px #000b;text-align:left}
+.replay-pop .head{display:flex;justify-content:space-between;align-items:center;color:var(--hi)}
+.replay-pop .head button{width:26px;padding:0}
+.replay-pop .turns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.replay-pop .turns button{padding:4px 0}
+.replay-pop .turns button.on{background:var(--v);color:#fff}
+.replay-pop .turns small{grid-column:1/-1}
