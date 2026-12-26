@@ -191,6 +191,16 @@ pioneer needs French Defences.
 - Dead endgames: French choose to withdraw and score the days held; the game ends once the result is settled; a one-off
   last reinforcement drop; points for Viet losses so a lost game still has a goal; outer points worth less Ammo, inner more.
 
+## Explored, not adopted (2026-12-25 22:39)
+Measured in a throwaway copy; none of it is in the game. French win % with Orders, today's rules 51.1.
+- Two abilities per card (second use by type: troops +1 Defence or dig 1 sap, guns 1 damage, others heal 2): free 62.4; free once a turn 61.3; costs 1 once a turn 48.8 (French rarely use it).
+- Cards as payment (discard 1 = 1 Ammo/supply): 81.2; paid cards not replaced 65.7; also capped at 1 a turn, replacing Burn, 54.7; cards as the only price 37.0.
+- Wire: merged with Salvage 54.0; mines (1 damage) 52.6; mines (2) 53.9; merge and mines 56.6. Counter-Battery destroys guns 50.7 (no real change).
+- Mines (2) with second use at cost 1 once a turn: 51.2.
+- Detachments, all 16 pairs: 45.5 to 51.7 among the 9 detachment pairs. Picking second changes nothing (air v assault either way). +2 starting Ammo for the weaker is too much (about +9 French).
+- Endgames: a last drop on turn 7 or 8 adds 8 to 12 French and barely changes dead turns. Few games are decided early (about 16% at turn 6, 20% at turn 10, coarse measure). French withdrawal with days scored was not built.
+- The computer's judgement of the new options is new and untuned, so treat these as a guide.
+
 ## To do
 See the list in CLAUDE.md.
 

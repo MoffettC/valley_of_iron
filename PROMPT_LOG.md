@@ -483,3 +483,16 @@ also implement:
 
 
 also generate other possible solutions for 1-3"
+
+## 2026-12-25 22:39 · about 40 min
+
+"lets explore:
+
+* Two abilities per card: as in Gloomhaven. The two need to be similar in strength, or the choice is obvious.
+* Cards as payment: discard one to pay for another, as in Race for the Galaxy.
+
+
+Weak cards: merge Wire with Salvage Party, give Wire mines that hurt attackers, or let Counter-Battery destroy guns outright.
+
+1. Detachments: let the second side choose after seeing the first, or give the weaker one extra starting Ammo.
+2. Endgames: end the game once it's settled, let the French withdraw and score days held, or give one last reinforcement drop."
