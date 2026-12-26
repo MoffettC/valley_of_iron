@@ -201,6 +201,13 @@ Measured in a throwaway copy; none of it is in the game. French win % with Order
 - Endgames: a last drop on turn 7 or 8 adds 8 to 12 French and barely changes dead turns. Few games are decided early (about 16% at turn 6, 20% at turn 10, coarse measure). French withdrawal with days scored was not built.
 - The computer's judgement of the new options is new and untuned, so treat these as a guide.
 
+## Explored, not adopted (2026-12-25 23:22)
+French win % with Orders, today's rules 51.1. Throwaway copy, computer against computer.
+- Moves on weak cards (Salvage: Dig in, Wire: Hold to the wire, Counter-Battery and Artillery Barrage: Massed barrage, Night Dig: rush). Moved off the buttons 51.4 (52.6 if the card is the whole price), but the computer then almost never used them. Card as an extra, free way 50.1; mostly Salvage was used (Dig in 1.1 to 3.5 a game).
+- Burn a card for +1 Defences or trench (French) or +1 sap (Viet), sharing the once-a-turn burn: 52.6; burnt card replaced 59.9.
+- Relief when a strongpoint falls: 1 card 54.7; 1 card and 1 Ammo 64.7; 2 and 2 73.1.
+- Map: the plan is 2916 x 4703 at 100% with strongpoints in the middle 45% of the width. A wider spread (CSS mock-up) helps only a little. Untried: turning the map so north is left.
+
 ## To do
 See the list in CLAUDE.md.
 

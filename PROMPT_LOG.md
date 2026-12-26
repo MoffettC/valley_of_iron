@@ -496,3 +496,13 @@ Weak cards: merge Wire with Salvage Party, give Wire mines that hurt attackers, 
 
 1. Detachments: let the second side choose after seeing the first, or give the weaker one extra starting Ammo.
 2. Endgames: end the game once it's settled, let the French withdraw and score days held, or give one last reinforcement drop."
+
+## 2026-12-25 23:22 · about 15 min
+
+"what other options do we have for 2 abilites per card, can we shift dig in, massed barrage, hold the wire to some cards to make them more useful
+
+what if burn a card to increase a defense level or trench level?
+
+what other options for dead endgames or midgames, other solutions?
+
+would extending the map background help make things more proportional and less squished?"
