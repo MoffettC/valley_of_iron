@@ -696,3 +696,19 @@ this is a good example of what i want, some feelings that i had playing:
 French draw/playing cards seem limited mid/late game, while the french have fewer, stronger units, they seem to die quickly. instead i want the dynamic to have the player heal/retreat/move around, giving them more chances to save/ration the few units they have. also i want the fights for the strongpoints to be more drawn out, allowing more counterattacks from both sides if each decides to dig in
 
 when searching for ideas leave no option off the table, dont implement, just list"
+
+## 2026-12-26 21:59 · about 6 min
+
+"some more reference: for the french i want to provide multiple strategies, which may depend on their card draw and most realistically may apply a mix of strategies due to draws:
+
+1. fight for the outer points tenacioiusly, otherwise last stand at claudine (hq)
+2. fight for inner points tenanciously, last stand at claudine
+3. defense in depth, skirmish at outer, fallback to inner to defend, last stand at claudine
+4. point defenses, hold certain points (inner/outer) letting enemy take others
+
+
+the french while having fewer strong units that will require healings/counterattacks/feints/retreats, should also rely on strong air support, and weaker artillery support actions, as well as unit action cards"
+
+## 2026-12-26 22:00 · answered with the message above
+
+"also factor in say, expanding turn limit, or changing victory conditions if that might help or other broad game mechanics"
