@@ -3,10 +3,10 @@ import { hideTip } from './tooltip.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
 // The drawing is still measured against a scale of .65 (--k in styles.css), whatever BASE is.
-// BASE was 32.5 until 2026-12-27; the old 60% view (19.5) is now 100%. The detail levels below stay at the same
-// true sizes, so they are given as sizes, not as the percentages shown.
-const MIN = 13, MAX = 48.75, BASE = 19.5, STEP = 20;
-const NEAR = 39, CLOSE = 45.5, FULL = 32.5;
+// BASE was 32.5 until 2026-12-27; the old 60% view (19.5) is now 100%. Zoom runs 67% to 130%; strongpoints are
+// compact below 80% and full cards from 80%; finer ground detail comes in at 105% and 120%.
+const MIN = 13, MAX = 25.35, BASE = 19.5, STEP = 10;
+const FULL = 15.6, NEAR = 20.475, CLOSE = 23.4;
 const label = s => Math.round(s / BASE * 100);
 const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });

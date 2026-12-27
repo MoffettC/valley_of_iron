@@ -777,3 +777,7 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 08:11 · included in the 08:08 work
 
 "redo zoom as well, the current 60% should be 100%"
+
+## 2026-12-27 08:31 · about 10 min
+
+"make max zoom around 130%, compact is at 80%"

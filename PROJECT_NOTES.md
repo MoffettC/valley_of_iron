@@ -461,3 +461,7 @@ Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0,
 - Links (links.js): each split strongpoint has a trench-and-wire outline with its name, which turns red as it falls. Lines inside a strongpoint are dotted sand-coloured trenches; lines between strongpoints are march routes; every line has a chevron for the way the attack runs; a line between two lost positions fades. Pointing at a position lights its lines and strongpoint and dims the rest. The legend says all this.
 - Adjacency: Éliane 1 now opens from Béatrice or Dominique 1 (was Dominique 2), the nearer position on the map; it no longer crosses the Dominique 1-3 trench. Balance after (400 games): French skill-60 52.4%, 70 64.0, 50 44.4; Viet Minh skill-60 53.8, 70 54.9, 50 50.8. --check passes.
 - Zoom: the old 60% view is now 100% (view.js BASE 19.5, range 67% to 250%, buttons step 20%). Compact cards, near and close detail switch at the same true sizes as before (FULL 32.5, NEAR 39, CLOSE 45.5), so 100% shows compact cards and full cards start at 167%.
+
+## Zoom 67% to 130% (2026-12-27 08:31)
+- view.js: MAX 25.35 (130%). Compact strongpoints only below 80% (FULL 15.6); ground detail at 105% (NEAR) and 120% (CLOSE).
+- Full cards were too small at these sizes (zoom 1.7 x card, about .33 at 100%), so they now have a floor like the compact cards: --full is max(.45, card x 2.6) and the lane is 323px x --full wide. At 80-100% neighbouring cards in the Dominique/Éliane cluster nearly touch; spread them with Move strongpoints if needed.
