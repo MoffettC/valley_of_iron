@@ -930,3 +930,7 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .legend i.trench{border-top:5px dotted #d9c48f}
 /* The old outlines of single positions gave way to the strongpoint perimeters drawn with the links (2026-12-27). */
 .terrain .strongline{display:none}
+/* Rules box sections (2026-12-27) */
+.panelbox h3{margin:16px 0 4px;font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hi)}
+.panelbox ol{margin:0;padding-left:22px}
+.panelbox ol li{margin:0 0 7px}

@@ -4,7 +4,9 @@ import { POINTS, RULES } from '../data/strongpoints.js';
 import { CARDS } from '../data/cards.js';
 import { SECONDS } from '../data/seconds.js';
 import { canBurn, canWorks } from '../game/burn.js';
-import { canDrop } from '../game/gamble.js';
+import { moveOptions, moveCost } from '../game/retreat.js';
+import { fireCost } from '../game/guns.js';
+import { canDrop, hasGambled } from '../game/gamble.js';
 import { hasSecond } from '../game/second.js';
 import { weatherBlock } from '../game/effects.js';
 import { shortLines } from '../game/state.js';
@@ -28,15 +30,34 @@ function unused(app, map) {
   // Burning costs a card, so a name here only picks it up: the Burn button then does it.
   const hand = s.hands[s.me], gain = s.me === 'F' ? RULES.burnF + (shortLines(s) ? RULES.shortBurn : 0) : RULES.burnV;
   const spare = canBurn(s, s.me) ? [...new Set(hand)].map(id => `<button type="button" class="chip" data-pick="${hand.indexOf(id)}">${CARDS[id].name}</button>`).join('') : '';
+  // Marches: which positions have a unit that can go somewhere for nothing, and which only for a price.
+  const walks = lanes.map(({ p }) => {
+    const point = s.points.find(x => x.id === p.id);
+    let free = false, paid = false;
+    point[s.me].forEach((_, i) => moveOptions(s, point, s.me, i).forEach(to => {
+      if (moveCost(point, s.me, point[s.me][i], s.turn, to, s).cost === 0) free = true; else paid = true;
+    }));
+    return { p, free, paid };
+  });
+  const freeReasons = ['falling back toward Claudine', s.me === 'F' && s.freeMarch === s.turn ? 'your next march (Defence in depth)' : '',
+    s.me === 'F' && s.points.some(x => x.withdraw === s.turn) ? 'a fighting withdrawal' : ''].filter(Boolean).join(', ');
+  const worksCards = s.points.some(x => canWorks(s, s.me, x)) ? [...new Set(hand)].map(id => `<button type="button" class="chip" data-pick="${hand.indexOf(id)}">${CARDS[id].name}</button>`).join('') : '';
+  const gunsFree = s.me === 'F' && lanes.some(l => { const pt = s.points.find(x => x.id === l.p.id); return fireCost(s, pt) === 0 && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`); });
   return [
+    row('🆓 Free this turn', 'no Ammo or supply, no card played',
+      [walks.some(w => w.free) ? `<div class="bet"><span>⇄ Fall back or march free (${freeReasons || 'see the march hint'})</span>${chips(walks.filter(w => w.free).map(w => w.p))}</div>` : '',
+        worksCards && !(s.burned?.[s.me] === s.turn) ? `<div class="bet"><span>🧱 Burn a card for ${s.me === 'F' ? 'trenches (+1 Defence, or repair)' : 'a sap step'}: shares the once-a-turn burn</span><details><summary>Choose a card, then pick “Burn for trenches”</summary>${worksCards}</details></div>` : '',
+        gunsFree ? '<div class="bet"><span>🎯 Dominique\'s guns fire for nothing</span>' + chips(lanes.filter(l => fireCost(s, s.points.find(x => x.id === l.p.id)) === 0 && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`)).map(l => l.p)) + '</div>' : '',
+        s.me === 'V' && canAnnounce(s) ? `<div class="bet"><span>📣 General offensive, once a battle: every assault next turn +${RULES.offensiveBonus}, and the French are warned</span><button class="dig" data-offensive>Announce</button></div>` : '',
+        walks.some(w => w.free || w.paid) && !hasGambled(s, s.me) ? '<div class="bet"><span>🎲 Forced march: free, but it uses the turn\'s gamble. Pick up a unit to try it.</span></div>' : ''].join('')),
+    row('⇄ March a unit', `${RULES.moveCost} ${money}, ${RULES.moveEngaged} when leaving a fight (and it loses HP, never the last)`, chips(walks.filter(w => w.paid).map(w => w.p))),
     row(`🔥 Burn a card for +${gain} ${money}`, 'once a turn', spare && `<details><summary>Choose a card, then press Burn</summary>${spare}</details>`),
     row('⛏ Dig in', `+1 Defences, ${RULES.digCost} ${money}`, chips(at('data-dig'))),
     row('⛏ Extend saps', `+1 step, ${RULES.sapOrderCost} ${money}`, chips(at('data-extend'))),
     row('⚔ Counter-attack or relief attack', `${RULES.counterCost} ${money}, once a turn at each`, chips(at('data-counter'))),
-    row('🎯 Gun fire orders', 'each gun once a turn', chips(lanes.filter(l => l.p && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`)).map(l => l.p))),
+    row('🎯 Gun fire orders', `${RULES.fireCost} ${money} each, once a turn; free from Dominique while it is held`, chips(lanes.filter(l => l.p && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`)).map(l => l.p))),
     row('↩ Feigned withdrawal', `${RULES.feignCost} ${money}, once a turn`, chips(at('data-feignwd'))),
     row('🎭 Decoy garrison', `${RULES.decoyCost} ${money}, once a turn`, chips(at('data-decoy'))),
-    s.me === 'V' && canAnnounce(s) ? row('📣 General offensive', `free, once a battle: every assault next turn +${RULES.offensiveBonus}, and the French are warned`, '<button class="dig" data-offensive>Announce</button>') : '',
     row('🎲 Gamble', 'one of these a turn', bets.join('')),
   ].filter(Boolean);
 }

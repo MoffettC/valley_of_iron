@@ -119,7 +119,7 @@ function renderHud(app) {
   const vp = score(s);
 
   const supply = me === 'F' ? ammoBlock(s, app)
-    : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn`));
+    : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn (unspent supply is lost)`));
   const goal = block('goal', 'Victory',
     el('div', `goal-line ${lost ? 'done' : ''}`, `${lost === hq.length ? '✔' : '✖'} Claudine lost ${lost}/${hq.length}`),
     el('div', 'goal-line', `Points: French ${vp.F} · Viet Minh ${vp.V}`),
@@ -131,7 +131,7 @@ function renderHud(app) {
     el('small', (s.guns || 0) >= 3 ? 'flak-warn' : '', `Viet Minh guns ${s.guns || 0}/${RULES.gunsMax}`),
     ...(s.offensive >= s.turn ? [el('small', 'flak-warn', s.offensive === s.turn ? `General offensive: every assault +${RULES.offensiveBonus} this turn` : 'General offensive announced for next turn')] : []),
     el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
-    el('small', '', `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh ${vietDraw(next)}`));
+    el('small', '', `Next draw: French see ${RULES.offer + (holds(s, 'annemarie') ? 1 : 0)}, keep ${RULES.keep}; Viet Minh ${vietDraw(next)}`));
 
   appForPop = app;
   const actions = el('div', 'actions');
