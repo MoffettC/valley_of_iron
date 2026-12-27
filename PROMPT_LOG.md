@@ -825,3 +825,9 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 10:21 · about 10 min
 
 "also for main effort, why cant i see what the enemy player gains?"
+
+## 2026-12-27 10:27 · about 30 min (tests only, answered in chat)
+
+"are decoy garrisons worth it? also what if we did Air drop 1 → 2, night-drop gamble softened (60% chance of +2), no french burn
+
+for main effort is there other options for rewards/negatives"

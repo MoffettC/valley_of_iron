@@ -490,3 +490,10 @@ Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0,
 
 ## Main effort: both sides' gains (2026-12-27 10:21)
 - The 08:59 labels only said who came out ahead and gave one effect. Each line now reads "Against <order> · <who comes out ahead>. You: <what you get>. Enemy: <what they get> (they pay N)." from yomi.js gains(), which splits every pairing by side. The What beats what table is unchanged.
+
+## Tests only, no rule change (2026-12-27 10:27)
+- Decoy garrison: used about 0.2 times a game by the 60% French player. Turning it off (decoyCost 99) moved win rates by under 1 point (French 60%: 54.8 to 53.9; 70%: 58.1 to 58.8), inside the noise. It rarely matters: an empty position is usually taken without an assault, so there is nothing for the decoy to waste.
+- Air drop 2, night-drop gamble 60% +2 (30% lost, 10% the Viet Minh get 2), no French burn, no transport run (400 games against Regular):
+  with the outer-line bonus kept: French 60% 66.5, French 50% 60.8; Viet Minh 60% 40.9, 50% 37.7.
+  without it: French 60% 40.9, 50% 34.7; Viet Minh 60% 66.0, 50% 62.7.
+  The live rules plus that softened gamble (transport run kept): French 60% 56.5, 50% 49.6; Viet Minh 60% 50.2, 50% 49.3.
