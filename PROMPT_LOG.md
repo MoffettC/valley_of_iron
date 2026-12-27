@@ -678,3 +678,21 @@ Add \"Burn a card for +1 Ammo\" to the \"Not used this turn\" box. It changes no
 ## 2026-12-26 12:29 · about 2 min
 
 "can you please update the hint"
+
+## 2026-12-26 21:45 · under 1 min
+
+"I think the game is generally good but i think there are some overall game feelings i want to try and provide to the user when they play, which will require some gameplay adjustments/balancing"
+
+## 2026-12-26 21:49 · about 4 min
+
+"* French: besieged and rationing every shell, but still able to pull off a heroic stand or counter-attack
+* Viet Minh: patient, mounting pressure as the trenches close in, then a costly all-out assault that pays off
+* Both: reading the opponent and winning a bluff, or a game still in doubt on the last turns
+* Pacing: a quiet build-up, a mid-game crisis and a climax, so turns don't all feel alike
+
+
+this is a good example of what i want, some feelings that i had playing:
+
+French draw/playing cards seem limited mid/late game, while the french have fewer, stronger units, they seem to die quickly. instead i want the dynamic to have the player heal/retreat/move around, giving them more chances to save/ration the few units they have. also i want the fights for the strongpoints to be more drawn out, allowing more counterattacks from both sides if each decides to dig in
+
+when searching for ideas leave no option off the table, dont implement, just list"
