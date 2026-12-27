@@ -104,12 +104,14 @@ export function ordersWindow(app) {
       b.className = `pick ${mine === key ? 'on' : ''}`;
       b.setAttribute('aria-pressed', String(mine === key));
       b.disabled = !allowed.includes(key);
+      // Each line says who comes out ahead, so the enemy's gain is as plain as your own.
       const stakes = Object.keys(ORDERS[foe]).map(other => {
         const [v, f] = me === 'F' ? [other, key] : [key, other];
-        return `Against ${ORDERS[foe][other].name}: ${effect(v, f, Math.max(2, men(p)), Math.max(1, p.F.length))}`;
+        const won = winner(v, f), tag = !won ? '= Even' : won === me ? '✔ You gain' : '✖ Enemy gains';
+        return { text: `Against ${ORDERS[foe][other].name} · ${tag}: ${effect(v, f, Math.max(2, men(p)), Math.max(1, p.F.length))}`, cls: !won ? 'even' : won === me ? 'gain' : 'loss' };
       });
-      b.title = stakes.join('\n');
-      b.append(...stakes.map(t => el('small', '', t)));
+      b.title = stakes.map(x => x.text).join('\n');
+      b.append(...stakes.map(x => el('small', x.cls, x.text)));
       body.append(b);
     }
     body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'close up' : 'rush'}.`));

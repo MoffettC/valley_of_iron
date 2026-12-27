@@ -2,7 +2,7 @@
 // and order, and each chance to march, burn, gamble, dig and use a second ability. Figures are per side, set with
 // tools/balance.mjs so that a player right about 60% of the time wins a little over half their games.
 export const LEVELS = {
-  regular: { name: 'Regular', note: 'Makes some mistakes, as a person would.', F: 0.47, V: 0.74 },
+  regular: { name: 'Regular', note: 'Makes some mistakes, as a person would.', F: 0.42, V: 0.74 },
   veteran: { name: 'Veteran', note: 'Takes every chance it sees. How every game before this setting was played.', F: 1, V: 1 },
 };
 

@@ -15,9 +15,9 @@ export const POINTS = [
   { id: 'eliane', group: 'eliane', line: 'inner', name: 'Éliane 2', x: 690, y: 420, hp: 4, sap: 5, def: 2, km: '≈1.1 km south-east, the hill the French called Mont Mulet', after: ['eliane1'] },
   { id: 'eliane4', group: 'eliane', line: 'inner', name: 'Éliane 4', x: 620, y: 420, hp: 3, sap: 4, def: 1, km: '≈800 m south-east', after: ['eliane', 'dominique3'] },
   { id: 'claudine5', group: 'claudine', line: 'inner', name: 'Claudine 5', x: 390, y: 360, hp: 2, sap: 3, def: 1, km: '≈600 m west', after: ['huguette1', 'dominique3', 'eliane4'] },
-  { id: 'claudine', group: 'claudine', line: 'inner', name: 'Claudine', x: 420, y: 400, hp: 2, sap: 3, def: 0, km: '≈500 m south-west: the command post', after: ['claudine5'] },
+  { id: 'claudine', group: 'claudine', line: 'inner', name: 'Claudine 1', x: 420, y: 400, hp: 2, sap: 3, def: 0, km: '≈500 m south-west: the command post', after: ['claudine5'] },
   { id: 'isabelle5', group: 'isabelle', line: 'outer', name: 'Isabelle 5', x: 500, y: 560, hp: 2, sap: 3, def: 1, km: '≈6 km south, east of the river', after: [] },
-  { id: 'isabelle', group: 'isabelle', line: 'outer', name: 'Isabelle', x: 440, y: 580, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: ['isabelle5'] },
+  { id: 'isabelle', group: 'isabelle', line: 'outer', name: 'Isabelle 1', x: 440, y: 580, hp: 3, sap: 4, def: 1, km: '≈6 km south', after: ['isabelle5'] },
 ];
 // The strongpoint (group) a position belongs to, and helpers built on it.
 export const groupOf = id => POINTS.find(p => p.id === id)?.group || id;
@@ -42,7 +42,7 @@ export const DIST = (() => {
 })();
 // The three drop zones of the northern outer line: every turn one is held banks the French a victory point.
 export const DROP_ZONES = ['gabrielle', 'annemarie', 'beatrice'];
-export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], coverFloor: 0, shellContested: 1, frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 1, wireDef: 3, wireTrench: 1, salvageDef: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, secondCost: 1, secondMax: 1, lossDraw: 1, burn: 1, burnF: 1, burnV: 2, burnCardsF: 1, burnRefill: 0, burnLow: 12, dropFloor: 0, shortAt: 4, shortBurn: 1, shortHand: 1, counterReserve: true, freshTurns: 2, engagedStun: false,
+export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], coverFloor: 0, shellContested: 1, frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, dropOuter: 0, convoyEvery: 2, wireDef: 3, wireTrench: 1, salvageDef: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, secondCost: 1, secondMax: 1, lossDraw: 1, burn: 1, burnF: 1, burnV: 2, burnCardsF: 1, burnRefill: 0, burnLow: 0, dropFloor: 0, shortAt: 4, shortBurn: 1, shortHand: 1, counterReserve: true, freshTurns: 2, engagedStun: false,
   // Pace: damage taken is scaled (French and Viet Minh units), and every sap track is this much longer.
   hurtF: 0.75, hurtV: 1, sapExtra: 1,
   // Victory points, counted when the last turn ends with Claudine still held (see score.js).
@@ -73,7 +73,7 @@ export const GAMBLE = {
   march: { stragglers: 1 / 3, damage: 2 },
   barrage: { cost: 2, F: { good: 0.65, miss: 0.25 }, V: { good: 0.5, miss: 0.3 }, damage: 2 },
   hold: { good: 0.65 },
-  drop: { cost: 1, good: 0.5, lost: 0.25, ammo: 4, enemy: 3 },
+  drop: { cost: 1, good: 0.6, lost: 0.3, ammo: 3, enemy: 2, below: -1 },
   night: { cost: 2, surprise: 0.6, bonus: 2, flares: 3 },
   rush: { cost: 2, steps: 2, collapse: 0.35, collapseWet: 0.5, damage: 2 },
 };

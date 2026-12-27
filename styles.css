@@ -934,3 +934,8 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .panelbox h3{margin:16px 0 4px;font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hi)}
 .panelbox ol{margin:0;padding-left:22px}
 .panelbox ol li{margin:0 0 7px}
+/* Main effort: who gains on each line (2026-12-27) */
+.effort-window .pick small.gain{color:#9fd08a}
+.effort-window .pick small.loss{color:#ff9a7a}
+.effort-window .pick small.even{opacity:.65}
+.terrain .inner-siege{stroke-width:2.6px;opacity:.62}

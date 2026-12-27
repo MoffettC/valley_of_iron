@@ -105,7 +105,9 @@ export const rollWeather = () => {
 export function airdropSize(state, _turn, weather = 'Clear') {
   const parts = [['drop', RULES.dropBase]];
   const outer = Math.floor(state.points.filter(p => OUTER_LINE.includes(p.id) && p.owner === 'F').length / 2);
-  if (outer) parts.push(['outer line held', outer]);
+  if (outer && RULES.dropOuter) parts.push(['outer line held', outer]);
+  // A steady extra lift: the big transport run lands every few turns, on a timetable the player can plan around.
+  if (RULES.convoyEvery && _turn % RULES.convoyEvery === 0) parts.push(['transport run', 1]);
   if (holds(state, 'gabrielle')) parts.push(['northern drop zone', 1]);
   if ((state.flak || 0) >= 4) parts.push(['flak', -1]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);

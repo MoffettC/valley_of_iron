@@ -59,7 +59,7 @@ shock|Shock Company|U|4|6|4|2|Picked assault troops from Regiment 174.
 commissar|Political Commissars|A|1|0|0|2|This turn your units here fight at full attack despite their wounds.
 zigzag|Zigzag Trenches|A|1|0|0|2|Saps advance 1 at every open strongpoint where you have infantry.
 bangalore|Bangalore Teams|A|1|0|0|2|Saps 2+: wreck 2 trenches here.
-barrage|Artillery Barrage|A|0|0|0|3|3 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
+barrage|Artillery Barrage|A|0|0|0|3|2 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
 katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Contested strongpoints only.
 nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
 wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.

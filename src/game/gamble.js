@@ -19,7 +19,8 @@ const order = (state, side, text, data) => log(state, `${WHO[side]} orders`, tex
 const mark = (state, side, kind, text, data) => order(state, side, text, { ...data, gamble: kind, side });
 
 // Night air drop (French): more Ammo, or crates lost, sometimes into the wrong hands.
-export const canDrop = state => free(state, 'F') && state.ammo >= GAMBLE.drop.cost && state.weather !== 'Monsoon';
+// Only when stocks run low: a night drop is an emergency, not the way the garrison is kept supplied.
+export const canDrop = state => free(state, 'F') && state.ammo >= GAMBLE.drop.cost && state.ammo <= (GAMBLE.drop.below ?? 99) && state.weather !== 'Monsoon';
 export function nightDrop(state, roll = Math.random()) {
   if (!canDrop(state)) return 'No night drop can be flown now.';
   const d = GAMBLE.drop;

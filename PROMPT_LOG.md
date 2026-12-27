@@ -789,3 +789,31 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 08:51 · about 20 min
 
 "can you update the card text or tooltips if needed"
+
+## 2026-12-27 08:59 · about 70 min, with the messages below
+
+"let change it to 2 and retest, can we also give numbers to all strongpoints with more than 1 point"
+
+## 2026-12-27 09:06 · part of the 08:59 work
+
+"updated starting positions as well to be as default"
+
+## 2026-12-27 09:07 · part of the 08:59 work
+
+"the french are too reliant on night drops or burn a card for ammo, can we make it more consistent"
+
+## 2026-12-27 09:08 · part of the 08:59 work
+
+"readjust junon, lily, francoise map details, their position is off"
+
+## 2026-12-27 09:09 · part of the 08:59 work
+
+"there are red trench lines in map background, can you add more to the inner defense points area"
+
+## 2026-12-27 09:11 · part of the 08:59 work
+
+"for main effort can you add text to see what the enemy gains as well? is that better for gameplay"
+
+## 2026-12-27 09:17 · part of the 08:59 work
+
+"also update the reserve strip, sparrowhawk, hq icons and any other french icons positions in the background map"

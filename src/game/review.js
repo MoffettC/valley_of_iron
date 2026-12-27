@@ -38,7 +38,7 @@ function weaknesses(state, entries, side, you) {
   if (side === 'F') {
     const dry = ledger.filter(l => l.ammo <= 1), held = state.hands.F.length;
     if (state.me === 'F' && dry.length >= 3 && held >= 5) add(`${who} ran out of Ammo: ${plural(dry.length, 'turn')} of ${turns} ended with 1 or none, and ${plural(held, 'card')} were still in hand at the finish.`,
-      'Burn a spare card each turn for +1 Ammo, and keep the outer line: every two outer strongpoints held add 1 to the air drop.');
+      'Plan around the air drop: 2 Ammo a turn, 3 on even turns, 1 more while Gabrielle holds. Spend it where it counts; there is no other Ammo.');
     const empty = caps.filter(c => fate(state, entries, c).how === 'unheld').map(c => name(c.point));
     if (empty.length) add(`${list(empty)} fell with no garrison.`, 'Put at least a cheap unit in every strongpoint the Viet Minh can reach.');
     const early = caps.filter(c => c.turn <= 4).map(c => name(c.point));
@@ -71,7 +71,7 @@ function weaknesses(state, entries, side, you) {
   const won = orders.filter(o => o.win === side).length, lost = orders.filter(o => o.win === other).length;
   if (lost > won) add(`${who} lost the battle of orders: the enemy read ${whose} orders at the main effort ${lost} times to ${won}.`, 'Vary your order; a repeated one is easy to read.');
 
-  const idleMoves = ['burn', 'second', ...(side === 'F' ? ['counter', 'dig'] : ['sap']), 'march'].filter(k => !used[k]).map(k => MOVES[side][k].toLowerCase());
+  const idleMoves = [...(side === 'V' ? ['burn'] : []), 'second', ...(side === 'F' ? ['counter', 'dig'] : ['sap']), 'march'].filter(k => !used[k]).map(k => MOVES[side][k].toLowerCase());
   if (idleMoves.length) add(`${who} never used: ${idleMoves.join(', ')}.`);
   return found;
 }
@@ -79,13 +79,14 @@ function weaknesses(state, entries, side, you) {
 export function review(state, entries) {
   const me = state.me, won = state.over === WHO[me], loser = state.over === 'French' ? 'V' : 'F';
   const taken = state.points.filter(p => p.owner === 'V').map(p => name(p.id));
+  const hq = state.points.some(p => p.id === 'claudine' && p.owner === 'V');
   const reads = (state.orders || []).filter(o => o.win === me).length, met = (state.orders || []).length;
   const found = weaknesses(state, entries, loser, !won);
   return {
     title: `Why you ${won ? 'won' : 'lost'}`,
     lead: state.over === 'Viet Minh'
-      ? `The Viet Minh took ${plural(taken.length, 'strongpoint')}${taken.includes('Claudine') ? ', Claudine among them' : ''}.`
-      : `The French still held ${taken.includes('Claudine') ? 'out' : 'Claudine'} when the time ran out, with ${plural(state.points.length - taken.length, 'strongpoint')} in hand.`,
+      ? `The Viet Minh took ${plural(taken.length, 'strongpoint')}${hq ? ', the Claudine command post among them' : ''}.`
+      : `The French still held ${hq ? 'out' : 'the Claudine command post'} when the time ran out, with ${plural(state.points.length - taken.length, 'strongpoint')} in hand.`,
     causes: found.map(f => f.text),
     // A loser is told what to change; a winner, where the game could still have slipped.
     moreTitle: won ? 'Where you were exposed' : 'Try next time',

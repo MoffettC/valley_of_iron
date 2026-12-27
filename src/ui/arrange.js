@@ -6,8 +6,9 @@ import { follow } from './follow.js';
 
 // The key changed when the big strongpoints were split into positions (2026-12-26): older placings do not fit.
 const FILE = 'src/data/layout.json', KEY = 'map-layout-2';
-// Where the positions start: the stylesheet's grid. "Starting positions" comes back to these.
-const HOME = {};
+// Where the positions start: the user's arrangement of 2026-12-27 09:14, offsets from the stylesheet's grid.
+// "Starting positions" comes back to these, and a browser with nothing saved starts here.
+const HOME = { annemarie: [-703, 1], huguette: [-26, -171], huguette1: [38, 28], dominique3: [482, -607], eliane: [705, 545], eliane1: [842, 641], dominique1: [878, -282], beatrice: [529, 14], eliane4: [411, -343], claudine5: [-102, 41], claudine: [94, -310], isabelle5: [664, 108], isabelle: [512, 563], gabrielle: [148, -622] };
 let layout = { at: 0, points: { ...HOME } };
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 

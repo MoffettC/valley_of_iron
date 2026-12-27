@@ -250,7 +250,7 @@ const actions = {
     pushSaps(state, p, 1);
     draw(state, 'F', 1);
   },
-  barrage: (state, p) => barrage(state, 'Card effects', p, false, 3),
+  barrage: (state, p) => barrage(state, 'Card effects', p, false, 2),
   spotter(state, p) { p.spotter = true; reveal(p.V); },
   vmortar(state, p) {
     if (spotted(state, 'Card effects', p) || dummyDraws(state, 'Card effects', p)) return;

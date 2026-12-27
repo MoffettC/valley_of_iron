@@ -28,7 +28,7 @@ const ring = (step, seed) => {
   return spots;
 };
 const OUTER_WOODS = ring(13, 500).filter(([, , r]) => r > 0.3).map(([x, y, r]) => wood(x.toFixed(1), y.toFixed(1), 5 + Math.round(r * 4))).join('');
-const OUTER_PATHS = '<path class="river" d="M53 0C58-7 48-12 54-22S48-36 53-48M42 100C38 108 48 114 42 122S48 138 44 150"/>'
+const OUTER_PATHS = '<path class="river" d="M53 0C58-7 48-12 54-22S48-36 53-48"/><path class="river south-river" d="M42 100C38 108 48 114 42 122S48 138 44 150"/>'
   + '<path class="road" d="M42 0C40-7 30-11 28-22S14-36 12-48M53 100C52 108 58 114 56 122S62 138 60 150M100 12C109 8 118 6 126-2S142-8 150-14"/>';
 const OUTER_NAMES = [[-13, 17, 'Upland forest'], [107, 30, 'Eastern heights'], [-12, 92, 'Road to Laos']]
   .map(([x, y, name]) => `<span class="place" style="left:${x}%;top:${y}%">${name}</span>`).join('');
@@ -46,6 +46,7 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="road" d="M100 12L88 20C85 23 83 27 80 29S73 34 70 35S64 38 62 40S59 46 59 49S60 55 59 58S55 63 55 66S52 70 53 72S55 77 55 80S54 83 54 86S53 95 53 100"/>
     <path class="perimeter main-wire" d="M18 33C20 26 34 26 44 29S72 30 79 37S83 60 76 66S58 73 44 72S24 66 20 54S16 40 18 33Z"/>
     <path class="perimeter isa-wire" d="M36 84C38 78 58 77 61 83S58 94 48 94S34 90 36 84Z"/>
+    <path class="siege inner-siege" d="M0 0"/>
     <path class="strip-line main-strip" d="M40 31L47 51"/>
     <path class="strip-line reserve-strip" d="M50.5 72L52 78"/>
     <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0zM23.6 55.4c0-2.8 9.2-2.8 9.2 0s-9.2 2.8-9.2 0zM43.2 52.4c0-2.4 6-2.4 6 0s-6 2.4-6 0z"/>

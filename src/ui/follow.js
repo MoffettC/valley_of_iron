@@ -197,20 +197,68 @@ function landmarks(map) {
   cuts.push([ix, top(isa) - 160], [ix - 10, iy], [ix - 40, bottom(isa) + 260]);
   cuts.sort((a, b) => a[1] - b[1]);
   // It meets the river drawn beyond the map's edges (terrain.js) at 53% across the top and 42% across the bottom.
-  const river = [[0.53 * w, 0], ...cuts, [0.42 * w, h]];
+  const tail = cuts.at(-1)[0];
+  const river = [[0.53 * w, 0], ...cuts, [tail - 20, h]];
+  // On south past the map's edge, carrying on from wherever the river leaves it.
+  const south = [[tail - 20, h], [tail - 60, h * 1.08], [tail + 10, h * 1.2], [tail - 30, h * 1.35], [tail, h * 1.5]];
   // The reserve strip, just north of Isabelle and clear of the river.
   const iTop = top(isa), rx = left(isa) - 90;
   const reserve = [[rx, iTop - 260], [rx + 12, iTop - 60]];
   const all = MAIN.flatMap(g => boxes[g]);
+  // Viet Minh approach trenches dug in toward each position from outside the wire, zigzagging so no stretch can be
+  // fired along. A trench that would run through another position is left out.
+  const every = Object.values(boxes).flat();
+  const through = (a, b, own) => every.some(o => o !== own && [0.2, 0.35, 0.5, 0.65, 0.8].some(t => {
+    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    return x > o.x - 20 && x < o.x + o.w + 20 && y > o.y - 20 && y < o.y + o.h + 20;
+  }));
+  const sieges = [];
+  for (const [list, centre, reach] of [[all, mid(all), 330], [isa, mid(isa), 260]]) {
+    for (const b of list) {
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      let dx = cx - centre[0], dy = cy - centre[1];
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len; dy /= len;
+      const t = Math.min(b.w / 2 / Math.abs(dx || 1e-6), b.h / 2 / Math.abs(dy || 1e-6));
+      const end = [cx + dx * (t + 26), cy + dy * (t + 26)], start = [end[0] + dx * reach, end[1] + dy * reach];
+      if (through(start, end, b)) continue;
+      // A side branch: the parallel trench the assault forms up in.
+      const side = [end[0] + dx * reach * 0.45 - dy * 90, end[1] + dy * reach * 0.45 + dx * 90];
+      sieges.push([start, end], [[end[0] + dx * reach * 0.45, end[1] + dy * reach * 0.45], side]);
+    }
+  }
+  const zig = ([a, b]) => {
+    const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 34)), nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny) || 1;
+    return 'M' + Array.from({ length: n + 1 }, (_, k) => {
+      const f = k / n, off = k && k < n ? (k % 2 ? 12 : -12) : 0;
+      return `${((a[0] + (b[0] - a[0]) * f + nx / nl * off) / w * 100).toFixed(2)} ${((a[1] + (b[1] - a[1]) * f + ny / nl * off) / h * 100).toFixed(2)}`;
+    }).join('L');
+  };
   return {
-    river: smooth(river, false, w, h),
+    siege: sieges.map(zig).join(''),
+    river: smooth(river, false, w, h), south: smooth(south, false, w, h),
     mainWire: wire(all, 90, w, h), barbed: wire(all, 120, w, h), isaWire: wire(isa, 80, w, h),
     strip: smooth(strip, false, w, h), reserve: smooth(reserve, false, w, h),
-    labels: { airfield: [sx - tilt + 26, sTop - 10], reserve: [rx - 60, iTop - 300], stream: [ix + 50, bottom(isa) + 120],
+    labels: { airfield: [sx + 30, (sTop + sBot) / 2 - 40], reserve: [rx + 30, iTop - 200], stream: [ix + 50, bottom(isa) + 120],
       wire: [left(all) - 230, mid(all)[1]] },
+    // The small April positions, placed from their neighbours: Françoise west of Huguette, Lily between Huguette and
+    // Claudine on the west side, Junon south-east of Claudine by the river, Épervier below the airstrip's south end.
+    notes: { 'Françoise': [left(hug) - 190, mid(hug)[1] - 10], Lily: [Math.min(left(hug), left(cla)) - 150, (bottom(hug) + top(cla)) / 2 - 10],
+      Junon: [right(cla) + 24, bottom(cla) - 20], 'Épervier': [sx + 34, (sBot + top(cla)) / 2 + 10] },
   };
 }
-const OWN = { 'main-river': 'river', 'main-wire': 'mainWire', 'isa-wire': 'isaWire', 'main-strip': 'strip', 'reserve-strip': 'reserve', 'main-barbed': 'barbed' };
+// French units, guns and stores drawn beside the position they belonged to: [position, across, down], in card widths
+// from the card's top-left corner (so they keep their place at every zoom and wherever the card is dragged).
+const FRENCH_HOME = {
+  'V/7 RTA': ['gabrielle', 1.12, 0.1], 'III/13 DBLE': ['beatrice', 1.12, 0.2], 'BT 3': ['annemarie', -0.42, 0.15],
+  'BT 2': ['huguette', -0.42, 0.1], 'I/2 REI': ['huguette1', -0.42, 0.3], 'I/13 DBLE': ['claudine5', -0.42, 0.2],
+  'Chaffees': ['claudine', -0.42, 0.5], 'III/3 RTA': ['dominique', 1.12, 0.1], '8 BPC': ['dominique1', 1.12, 0.3],
+  'I/4 RTM': ['eliane1', 1.12, 0.1], '1 BEP': ['eliane', 1.12, 0.2], '5 BPVN': ['eliane4', -0.42, 0.2],
+  'III/3 REI': ['isabelle', -0.42, 0.1], 'II/1 RTA': ['isabelle5', 1.12, 0.1],
+  '155mm': ['claudine5', 1.08, 0.75], 'Gun pits': ['isabelle', 1.08, 0.75], 'Aid post': ['claudine', 1.08, 0.75],
+  'Ammunition': ['isabelle', -0.5, 0.75], Headquarters: ['claudine', 1.1, 0.05], 'Quartermaster': ['claudine5', -0.55, 0.85], 'G.M. Isabelle': ['isabelle', -0.1, 1.15],
+};
+const OWN = { 'main-river': 'river', 'main-wire': 'mainWire', 'isa-wire': 'isaWire', 'main-strip': 'strip', 'reserve-strip': 'reserve', 'main-barbed': 'barbed', 'inner-siege': 'siege', 'south-river': 'south' };
 
 export function follow(map, ground) {
   if (!map.offsetWidth) return;
@@ -246,6 +294,17 @@ export function follow(map, ground) {
   if (land) for (const [cls, [tx, ty]] of Object.entries(land.labels)) {
     const node = map.querySelector(cls === 'reserve' ? '.place.airfield.reserve' : `.place.${cls}:not(.reserve)`);
     if (node) node.style.translate = `${(tx - node.offsetLeft).toFixed(1)}px ${(ty - node.offsetTop).toFixed(1)}px`;
+  }
+  for (const node of map.querySelectorAll('div.deco.regiment.f, div.deco.gun.f, div.deco.aid, div.deco.dump, div.deco.tanks, div.deco.post, div.deco.note.f')) {
+    const key = (node.querySelector('small') || node.querySelector('b'))?.textContent.trim();
+    const home = FRENCH_HOME[key], lane = home && map.querySelector(`:scope > [data-point="${home[0]}"]`);
+    if (!lane) continue;
+    const tx = lane.offsetLeft + lane.offsetWidth * home[1], ty = lane.offsetTop + lane.offsetWidth * home[2];
+    node.style.translate = `${(tx - node.offsetLeft).toFixed(1)}px ${(ty - node.offsetTop).toFixed(1)}px`;
+  }
+  if (land) for (const node of map.querySelectorAll('div.deco.note.f')) {
+    const at = land.notes[node.textContent.trim()];
+    if (at) node.style.translate = `${(at[0] - node.offsetLeft).toFixed(1)}px ${(at[1] - node.offsetTop).toFixed(1)}px`;
   }
   cancelAnimationFrame(map.parting);
   // A frame later, when the hill names have been placed as well.
