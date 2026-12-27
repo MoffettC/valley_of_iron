@@ -136,11 +136,90 @@ function isabelle(map) {
   return (x, y) => [x + by[0], y + by[1]];
 }
 
+// The landmarks the strongpoints were built round are drawn from where the strongpoints stand now, so they still
+// make sense however far the positions are dragged (2026-12-27): the wire round the main position and round
+// Isabelle, the main airstrip between the Huguette and Dominique positions, the reserve strip by Isabelle, and the
+// Nam Youm running between the airstrip and the eastern hills, then between Claudine and Éliane, then past Isabelle.
+const MAIN = ['huguette', 'claudine', 'dominique', 'eliane'];
+const GROUP_OF = { huguette1: 'huguette', dominique1: 'dominique', dominique3: 'dominique', eliane1: 'eliane', eliane4: 'eliane', claudine5: 'claudine', isabelle5: 'isabelle' };
+const groupOf = id => GROUP_OF[id] || id;
+
+function hullOf(pts) {
+  const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => list.reduce((h, p) => { while (h.length >= 2 && cross(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); return h; }, []);
+  return [...half(s).slice(0, -1), ...half([...s].reverse()).slice(0, -1)];
+}
+// A smooth curve through the points (Catmull-Rom turned into Béziers), in per cent of the map.
+function smooth(pts, closed, w, h) {
+  const p = pts.map(([x, y]) => [x / w * 100, y / h * 100]), n = p.length, at = i => p[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+  const f = v => +v.toFixed(2);
+  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
+  }
+  return closed ? d + 'Z' : d;
+}
+// A wire round the boxes, PAD pixels clear of them, with its corners rounded off.
+function wire(boxes, pad, w, h) {
+  const corners = boxes.flatMap(b => [[b.x - pad, b.y - pad], [b.x + b.w + pad, b.y - pad], [b.x + b.w + pad, b.y + b.h + pad], [b.x - pad, b.y + b.h + pad]]);
+  const ring = hullOf(corners);
+  // More points along the long sides keep the curve close to the outline.
+  const dense = ring.flatMap((a, i) => { const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const k = Math.max(1, Math.round(len / 260)); return Array.from({ length: k }, (_, j) => [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); });
+  return smooth(dense, true, w, h);
+}
+function landmarks(map) {
+  const w = map.offsetWidth, h = map.offsetHeight;
+  const boxes = {};
+  for (const lane of map.querySelectorAll(':scope > [data-point]')) {
+    const id = lane.dataset.point, b = { x: lane.offsetLeft, y: lane.offsetTop, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 };
+    (boxes[groupOf(id)] ||= []).push(b);
+  }
+  if (!MAIN.every(g => boxes[g]) || !boxes.isabelle) return null;
+  const mid = list => [list.reduce((s, b) => s + b.x + b.w / 2, 0) / list.length, list.reduce((s, b) => s + b.y + b.h / 2, 0) / list.length];
+  const top = list => Math.min(...list.map(b => b.y)), bottom = list => Math.max(...list.map(b => b.y + b.h));
+  const left = list => Math.min(...list.map(b => b.x)), right = list => Math.max(...list.map(b => b.x + b.w));
+  const [hug, dom, cla, eli, isa] = ['huguette', 'dominique', 'claudine', 'eliane', 'isabelle'].map(g => boxes[g]);
+  // The airstrip: halfway between the Huguette and Dominique positions, from their northern ends down to Claudine.
+  const hx = mid(hug)[0], dx = mid(dom)[0], gapX = (right(hug) + left(dom)) / 2;
+  const sx = Math.min(Math.max(hx, gapX), dx), sTop = Math.min(top(hug), top(dom)) - 40, sBot = Math.max(top(cla) - 70, sTop + 300);
+  const tilt = (mid(cla)[0] - mid(hug)[0]) * 0.15;
+  const strip = [[sx - tilt, sTop], [sx + tilt, sBot]];
+  // The river: east of the airstrip, west of the Dominique hills, between Claudine and Éliane, past Isabelle.
+  const domEdge = left(dom), cuts = [];
+  const r1 = Math.max(sx + 60, (sx + domEdge) / 2);
+  cuts.push([r1, top(dom) - 220], [r1 + 10, mid(dom)[1]]);
+  cuts.push([(right(cla) + left(eli)) / 2, (mid(cla)[1] + mid(eli)[1]) / 2]);
+  const ib = isa.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
+  const ix = ib.length > 1 ? (ib[0][0] + ib[1][0]) / 2 : ib[0][0] + 110, iy = ib.reduce((s, p) => s + p[1], 0) / ib.length;
+  cuts.push([ix, top(isa) - 160], [ix - 10, iy], [ix - 40, bottom(isa) + 260]);
+  cuts.sort((a, b) => a[1] - b[1]);
+  // It meets the river drawn beyond the map's edges (terrain.js) at 53% across the top and 42% across the bottom.
+  const river = [[0.53 * w, 0], ...cuts, [0.42 * w, h]];
+  // The reserve strip, just north of Isabelle and clear of the river.
+  const iTop = top(isa), rx = left(isa) - 90;
+  const reserve = [[rx, iTop - 260], [rx + 12, iTop - 60]];
+  const all = MAIN.flatMap(g => boxes[g]);
+  return {
+    river: smooth(river, false, w, h),
+    mainWire: wire(all, 90, w, h), barbed: wire(all, 120, w, h), isaWire: wire(isa, 80, w, h),
+    strip: smooth(strip, false, w, h), reserve: smooth(reserve, false, w, h),
+    labels: { airfield: [sx - tilt + 26, sTop - 10], reserve: [rx - 60, iTop - 300], stream: [ix + 50, bottom(isa) + 120],
+      wire: [left(all) - 230, mid(all)[1]] },
+  };
+}
+const OWN = { 'main-river': 'river', 'main-wire': 'mainWire', 'isa-wire': 'isaWire', 'main-strip': 'strip', 'reserve-strip': 'reserve', 'main-barbed': 'barbed' };
+
 export function follow(map, ground) {
   if (!map.offsetWidth) return;
   const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map), own = isabelle(map);
+  const land = landmarks(map);
   for (const path of map.querySelectorAll('.terrain path')) {
     path.dataset.d ||= path.getAttribute('d');
+    const mine = land && Object.keys(OWN).find(c => path.classList.contains(c));
+    if (mine) { path.setAttribute('d', land[OWN[mine]]); continue; }
     // The perimeter is two closed lines: the main position, then Isabelle's.
     const bent = bend(path.dataset.d, path.matches('.perimeter ~ .perimeter') ? own : warp);
     path.setAttribute('d', path.classList.contains('strongline') ? draw(bent, pull) : bent);
@@ -162,6 +241,11 @@ export function follow(map, ground) {
       }
     }
     node.style.translate = `${((nx - x) * w / 100).toFixed(1)}px ${((ny - y) * h / 100).toFixed(1)}px`;
+  }
+  // The names of the landmarks go with them.
+  if (land) for (const [cls, [tx, ty]] of Object.entries(land.labels)) {
+    const node = map.querySelector(cls === 'reserve' ? '.place.airfield.reserve' : `.place.${cls}:not(.reserve)`);
+    if (node) node.style.translate = `${(tx - node.offsetLeft).toFixed(1)}px ${(ty - node.offsetTop).toFixed(1)}px`;
   }
   cancelAnimationFrame(map.parting);
   // A frame later, when the hill names have been placed as well.

@@ -40,14 +40,14 @@ const MIRROR = 'matrix(-1 0 0 1 90 0)';
 
 export const terrain = () => svg('terrain', '0 0 100 100', `
     ${OUTER_PATHS}
-    <path class="river" d="M53 0C54 7 58 13 58 19S53 30 52 34S49 44 49 50S53 61 53 64C53 68 48 71 44 74S41 79 43 80S51 84 50 86S47 90 46 92S43 97 42 100"/>
+    <path class="river main-river" d="M53 0C54 7 58 13 58 19S53 30 52 34S49 44 49 50S53 61 53 64C53 68 48 71 44 74S41 79 43 80S51 84 50 86S47 90 46 92S43 97 42 100"/>
     <path class="stream-line" d="M100 17C92 16 90 20 84 19S74 22 68 21S61 23 57 22"/>
     <path class="road west-road" d="M42 0C41 6 37 9 38 14S36 23 37 26S37 32 38 35S39 42 40 44S45 53 45 56S47 60 46 62C43 67 39 67 36 68S29 72 30 74S30 79 31 80L38 84"/>
     <path class="road" d="M100 12L88 20C85 23 83 27 80 29S73 34 70 35S64 38 62 40S59 46 59 49S60 55 59 58S55 63 55 66S52 70 53 72S55 77 55 80S54 83 54 86S53 95 53 100"/>
-    <path class="perimeter" d="M18 33C20 26 34 26 44 29S72 30 79 37S83 60 76 66S58 73 44 72S24 66 20 54S16 40 18 33Z"/>
-    <path class="perimeter" d="M36 84C38 78 58 77 61 83S58 94 48 94S34 90 36 84Z"/>
-    <path class="strip-line" d="M40 31L47 51"/>
-    <path class="strip-line" d="M50.5 72L52 78"/>
+    <path class="perimeter main-wire" d="M18 33C20 26 34 26 44 29S72 30 79 37S83 60 76 66S58 73 44 72S24 66 20 54S16 40 18 33Z"/>
+    <path class="perimeter isa-wire" d="M36 84C38 78 58 77 61 83S58 94 48 94S34 90 36 84Z"/>
+    <path class="strip-line main-strip" d="M40 31L47 51"/>
+    <path class="strip-line reserve-strip" d="M50.5 72L52 78"/>
     <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0zM23.6 55.4c0-2.8 9.2-2.8 9.2 0s-9.2 2.8-9.2 0zM43.2 52.4c0-2.4 6-2.4 6 0s-6 2.4-6 0z"/>
     ${lines()}`, 'none')
   + detail()
@@ -58,4 +58,4 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
   + attack(85, '46%', MIRROR, 'Div. 316', '30 March')
   + attack(74, '87.5%', MIRROR, 'Div. 304', 'cuts off Isabelle')
   + '<span class="place north">▲ North</span><span class="place airfield">Main airstrip</span><span class="place airfield reserve">Reserve strip</span><span class="place stream">Nam Youm</span><span class="place wire">French perimeter</span>'
-  + '<span class="legend"><i class="held"></i>Neighbours, both French<i class="open"></i>Neighbour taken<br>Isabelle is cut off: no neighbours</span>';
+  + '<span class="legend"><i class="held"></i>French march line<i class="open"></i>Attack route open<i class="trench"></i>Trench inside a strongpoint<br>› the way the attack runs · ⬡ a strongpoint\'s perimeter · Isabelle is cut off from the rest</span>';

@@ -24,7 +24,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Zoomable map with compact view, painted card and strongpoint art, card animations in playback, battle wear on the ground.
 - Arrival abilities fire on first contact; log and rules are pop-ups; French card on the right in card-vs-card animations.
 - French units go only on strongpoints they hold. Isabelle, once lost, stays lost.
-- Strongpoints can be dragged into place (src/data/layout.json; reset when the positions were split) and the ground follows (src/ui/follow.js).
+- Strongpoints can be dragged into place (src/data/layout.json; reset when the positions were split) and the ground follows (src/ui/follow.js; the wire, airstrips and river are drawn from the positions in landmarks()). links.js draws strongpoint outlines, trenches, march routes and attack chevrons. Zoom: view.js BASE 19.5 is 100%; detail levels are set by true size.
 - French rework (2026-12-26): victory points, free retreats and resting heals, relief attacks from next door, covering fire, feigned withdrawal and decoy garrison orders, draw 3 keep 2, strategy tags with pair bonuses, air as the backbone with a flak track, gun fire orders, unit action cards, perks for every strongpoint. The computer French pick one of four strategies a battle and fall back out of lost fights.
 
 ## To do, most useful first

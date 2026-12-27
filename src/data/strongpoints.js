@@ -11,7 +11,7 @@ export const POINTS = [
   { id: 'dominique', group: 'dominique', line: 'inner', name: 'Dominique 2', x: 680, y: 240, hp: 2, sap: 3, def: 1, km: '≈1.3 km east, the highest hill', after: ['beatrice', 'gabrielle'] },
   { id: 'dominique1', group: 'dominique', line: 'inner', name: 'Dominique 1', x: 620, y: 290, hp: 2, sap: 3, def: 1, km: '≈1 km east', after: ['dominique'] },
   { id: 'dominique3', group: 'dominique', line: 'inner', name: 'Dominique 3', x: 560, y: 330, hp: 2, sap: 3, def: 1, km: '≈700 m east, above the river', after: ['dominique1'] },
-  { id: 'eliane1', group: 'eliane', line: 'inner', name: 'Éliane 1', x: 730, y: 360, hp: 3, sap: 4, def: 1, km: '≈1.3 km south-east', after: ['beatrice', 'dominique'] },
+  { id: 'eliane1', group: 'eliane', line: 'inner', name: 'Éliane 1', x: 730, y: 360, hp: 3, sap: 4, def: 1, km: '≈1.3 km south-east', after: ['beatrice', 'dominique1'] },
   { id: 'eliane', group: 'eliane', line: 'inner', name: 'Éliane 2', x: 690, y: 420, hp: 4, sap: 5, def: 2, km: '≈1.1 km south-east, the hill the French called Mont Mulet', after: ['eliane1'] },
   { id: 'eliane4', group: 'eliane', line: 'inner', name: 'Éliane 4', x: 620, y: 420, hp: 3, sap: 4, def: 1, km: '≈800 m south-east', after: ['eliane', 'dominique3'] },
   { id: 'claudine5', group: 'claudine', line: 'inner', name: 'Claudine 5', x: 390, y: 360, hp: 2, sap: 3, def: 1, km: '≈600 m west', after: ['huguette1', 'dominique3', 'eliane4'] },

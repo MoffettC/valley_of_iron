@@ -769,3 +769,11 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 07:57 · about 20 min
 
 "not every strongpoint can be adjusted, i want to manually update positions, also map will need to be expanded"
+
+## 2026-12-27 08:08 · about 35 min
+
+"ive moved strongpoints to update positions, can you also update the map details background better? also look at strongpoint linking, see if there is a more logical way to link points and display clearly"
+
+## 2026-12-27 08:11 · included in the 08:08 work
+
+"redo zoom as well, the current 60% should be 100%"

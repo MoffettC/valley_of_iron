@@ -42,7 +42,7 @@ export const lines = () => line('grid', GRID) + line('flight', 'M100 74C86 80 70
   + line('track', 'M100 16C114 18 130 12 150 14M0 62C-14 60-30 66-48 62')
   + COMMS.map(p => line('comms', zigzag(p, 0.5, 1.3))).join('')
   + line('paddy', PADDY)
-  + line('barbed', 'M16 33C18 24 34 24 44 27S73 28 81 36S85 61 78 68S58 75 43 74S22 68 18 55S14 41 16 33Z')
+  + line('barbed main-barbed', 'M16 33C18 24 34 24 44 27S73 28 81 36S85 61 78 68S58 75 43 74S22 68 18 55S14 41 16 33Z')
   + line('track', 'M100 16C90 18 86 26 84 33M0 62C10 64 14 70 24 71');
 
 // Small drawings keep their shape, whatever the size of the map.
