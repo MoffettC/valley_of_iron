@@ -2,15 +2,16 @@
 import { CARDS, GUNS } from '../data/cards.js';
 import { digging } from './effects.js';
 import { isOpen, pointInfo, room } from './state.js';
+import { isHQ, DIST } from '../data/strongpoints.js';
 import { neighbours } from './retreat.js';
 
 const DEFENCE = ['wire', 'engineer', 'legion'];
 const STRIKES = ['counterbty', 'napalm', 'sally', 'mortar'];
 const recent = (state, ids) => state.played.filter(x => x.side === 'F' && x.turn >= state.turn - 1 && ids.includes(x.id)).length;
 
-// Lower = easier to take. Claudine counts for extra: it must fall to win.
+// Lower = easier to take. The road to Claudine counts for extra: it must fall to win outright.
 const strength = p => p.F.reduce((n, u) => n + (u.hidden ? 4 : u.hp), 0) + p.def + p.hp
-  - (p.id === 'claudine' ? 4 : 0) - p.sap - 2 * p.V.length;
+  - (isHQ(p.id) ? 4 : 0) - p.sap - 2 * p.V.length - Math.max(0, 4 - DIST[p.id]) * 1.5;
 
 export function vietPlan(state) {
   const open = state.points.filter(p => p.owner === 'F' && isOpen(state, p.id)).sort((a, b) => strength(a) - strength(b));
@@ -37,10 +38,11 @@ export function vietScore(state, id, p, plan) {
     const threatened = p.F.length || recent(state, ['legion', 'para', 'bigeard', 'chaffee']);
     return c.type === 'unit' && threatened && p.V.length < 2 ? [3 + c.hp / 2, 'holding captured ground'] : [0, ''];
   }
-  const target = (plan.targets.includes(p.id) ? 3 : 0) + (p.id === 'claudine' ? 6 : 0);
+  // A garrison seen pulling out (for real, or feigning) invites the rush.
+  const target = (plan.targets.includes(p.id) ? 3 : 0) + (isHQ(p.id) ? 6 : 0) + (p.pullout === state.turn ? 3 : 0);
   const masked = p.F.some(u => u.hidden) || p.traps.some(t => CARDS[t].side === 'F');
   // Behind the line only the guns reach: worth it when there are men there to hit.
-  if (c.type === 'unit' && !isOpen(state, p.id)) return [p.F.length && !p.V.length ? 2 + p.F.length + (p.id === 'claudine' ? 2 : 0) : 0, 'shelling the rear'];
+  if (c.type === 'unit' && !isOpen(state, p.id)) return [p.F.length && !p.V.length ? 2 + p.F.length + (isHQ(p.id) ? 2 : 0) : 0, 'shelling the rear'];
   if (c.type === 'unit') {
     if (c.hidden) return plan.name === 'deceive' && p.V.length ? [7 + target, 'bluff'] : [1 + target, 'bluff'];
     let score = 2 + c.atk + target - p.V.length * 1.5 - (masked && c.cost > 1 ? 2 : 0);
@@ -67,7 +69,7 @@ export function vietScore(state, id, p, plan) {
     wave: () => [p.V.reduce((n, u) => n + u.atk, 0) - p.def - 1, 'rushing before you can react'],
     porters: () => [8, 'bringing up supplies'],
     smoke: () => [p.V.filter(u => !GUNS.includes(u.id)).length * 2 + Math.min(3, p.F.reduce((n, u) => n + u.atk, 0)) - 2, 'hiding the assault'],
-    assembly: () => [p.V.length >= 3 && state.hands.V.some(x => CARDS[x].type === 'unit' && !CARDS[x].hidden && !GUNS.includes(x)) && (p.id === 'claudine' || p.F.length >= 2) ? 8 : 0, 'making room to mass'],
+    assembly: () => [p.V.length >= 3 && state.hands.V.some(x => CARDS[x].type === 'unit' && !CARDS[x].hidden && !GUNS.includes(x)) && (isHQ(p.id) || p.F.length >= 2) ? 8 : 0, 'making room to mass'],
     leaflet: () => [state.hands.F.length >= 2 || state.ammo >= 2 ? 6 : 0, 'your men look shaken'],
     feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
   };

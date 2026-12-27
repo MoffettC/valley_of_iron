@@ -1,7 +1,7 @@
 // The second ability on every card: once a turn each side may play a card for it instead of the printed text.
 import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY } from '../data/cards.js';
 import { SECONDS } from '../data/seconds.js';
-import { RULES } from '../data/strongpoints.js';
+import { RULES, isHQ } from '../data/strongpoints.js';
 import { take, draw, addAmmo, isOpen, other, pointInfo, room } from './state.js';
 import { neighbours, overrun } from './retreat.js';
 import { hit, sweep, absorb, cleanUp, pushSaps } from './combat.js';
@@ -106,7 +106,7 @@ const LEAN = { salvage: 5, porters: 6, wave: 4, d308: 2 };
 export function secondScore(state, id, p) {
   if (secondBlocked(state, id, p)) return 0;
   const side = CARDS[id].side, mine = p[side], theirs = p[other(side)];
-  const key = p.id === 'claudine' ? 1 : 0;
+  const key = isHQ(p.id) ? 1 : 0;
   const fought = p.F.length && p.V.length;
   const value = ({ kind, n }) => {
     if (!works(state, side, id, p, { kind, n })) return 0;
@@ -120,7 +120,7 @@ export function secondScore(state, id, p) {
     if (kind === 'shot') return Math.min(n, theirs[0].hp) * 1.3 + (n >= theirs[0].hp ? 2 : 0);
     if (kind === 'volley') return theirs.reduce((a, u) => a + Math.min(n, u.hp) + (n >= u.hp ? 1.5 : 0), 0);
     // Worth it only to save a garrison about to be overrun. Claudine is never given up.
-    if (kind === 'withdraw') return overrun(p) && p.id !== 'claudine' ? mine.length * 4 : 0;
+    if (kind === 'withdraw') return overrun(p) && !isHQ(p.id) ? mine.length * 4 : 0;
     if (kind === 'draw') return 2.3 * n;
     if (kind === 'pool') return state[POOL[side]] < 3 ? n * 1.8 : n * 0.7;
     if (kind === 'drain') return state.ammo >= n ? 4 : 1.5;

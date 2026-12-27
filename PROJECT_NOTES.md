@@ -376,3 +376,59 @@ Contour lines (src/ui/relief.js): all hills feed one height field, so lines merg
 ## Decoy popups (2026-12-26)
 - A log entry from a face-down card carries `fooled` (side) and `decoy` (card id, or `trap` for Trip-Flares).
 - `ui/results.js`: your own move shows "A decoy!" at once; decoys sprung while the turn plays out appear in the turn results, including "Your decoy worked". `TRICKS` holds the explanations: add a line for any new decoy card.
+
+## French rework (2026-12-26)
+Asked for: split strongpoints on a bigger map, neighbours join counter-attacks, dummy positions and fake withdrawals,
+free retreats and resting heals, draw-and-choose, a longer game with less damage and slower saps, victory points,
+outer and inner bonuses, strategy tags with pair bonuses, air as the backbone, a flak track, French guns on fire
+orders, unit action cards, computer fall-back, and a check that the harness plays with only what a person can see.
+
+- Positions (src/data/strongpoints.js, POINTS): 15. Main positions keep the old ids (huguette = Huguette 6,
+  dominique = Dominique 2, eliane = Éliane 2, claudine = the command post); new ones are huguette1, dominique1,
+  dominique3, eliane1, eliane4, claudine5, isabelle5. `group` names the strongpoint for art, perk and story.
+  The next position of the same strongpoint opens at once (state.js gate); a new strongpoint waits a turn.
+  Viet Minh units may also be placed on ground they hold. Map: a 12-column grid in styles.css; layout key reset.
+- Victory (score.js): all of Claudine falls = Viet Minh win at once. Otherwise at turn 14: Viet Minh 2 per outer and
+  3 per inner position held, 1 per French unit destroyed; French 1 per turn per drop zone held (Gabrielle, Anne-Marie,
+  Béatrice), 1 per 3 Viet Minh units destroyed. Ties to the French. Decoys do not count.
+- Pace: RULES.turns 14, hurtF 0.75 (French units take a quarter less; every blow at least 1), sapExtra 1.
+- Survival: a French march back to a held position nearer Claudine (behind) is free with no HP loss; units with no
+  enemy present heal 1, Claudine hospital 2 more, drop-zone garrisons heal 1 even under attack (zoneHeal).
+- Help from next door: covering fire (up to +2) from neighbouring positions with a gun or 2 fighting units; relief
+  attack (1 Ammo, once a turn per position) strikes the attackers and the survivors join the garrison.
+- Bluffs: feigned withdrawal (1 Ammo, 2 infantry, attackers take 2 first); real withdrawals set the same visible
+  `pullout` flag. Decoy garrison (1 Ammo) puts a face-down Hollow Bunker in an empty open position.
+- Draw and choose: see 3 keep 2 (4 with Anne-Marie); the hand top-up counts the 2 kept. Computer picks in ai.js.
+- Strategies (cards.js STRATEGIES): Forward defence, Inner keep, Defence in depth, Point defence. The second card of one
+  strategy in a turn gives its bonus (effects.js strategyBonus). Face-down cards carry none.
+- Air and flak: more air cards (Airlift 3, Napalm 2 at cost 2, Strafe 3, B-26 2 at cost 2 and C-119 2 in the base
+  deck), Flak Suppression card. Flak rises 1 a turn from turn 3 to 6 (+2 for a 37mm Flak unit): strikes −1 at 2,
+  −2 and drops −1 at 4. Counter-Battery 2 damage (3 with Isabelle).
+- Guns (guns.js): Mortars and 105mm fire only on orders, 1 Ammo (free from Dominique), once a turn, own position or
+  next door; the 105 picks its target. Removed the automatic end-of-turn fire.
+- Unit action cards: Bayonet Charge, Paratroop Reserve, Tank Sortie, Legion Stands Fast, Demolition Charges
+  (NEEDS in cards.js). Art for these and Flak Suppression made with Hugging Face Z-Image Turbo, same style.
+- Computer French: picks a strategy each battle (state.style.F: outer, inner, depth, points), falls back out of
+  doomed or unwanted fights, fires its guns, feigns, decoys, sends relief. Fair play fixes: it no longer reads the
+  attack or HP of face-down units (counter-battery choice, overrun, counter-attack odds).
+- Harness: profiles outer-60, inner-60, depth-60, points-60; columns for points, retreats, reliefs, fire orders,
+  feints, strategy bonuses; a check that the computer falls back. Victory variants (`win=`) no longer apply.
+
+Results (400 games x 7 matchups, against Regular): skill-60 French 52.9%, skill-70 62, skill-50 45; strategies
+outer 52.4, inner 54.7, depth 55.8, points 54.8. Almost every game is decided on points (Claudine falls under 5%).
+French lose about 11 units a game over 14 turns (was about 13 in 10). like-you (2 cards, no marches) 0.1%.
+Viet Minh as a player (skill-60) 67%. Tuning used: zoneHeal 1, vpVietUnits 3, outer strategy = drop zones only.
+
+## Viet Minh proposals (2026-12-26, for the owner's review; none built)
+1. General offensive: once a game, announced a turn ahead, every assault +2 and units may march twice (the three waves: 13 March, 30 March, 1 May).
+2. Rolling up a strongpoint: units that take a position may assault the next position of the same strongpoint that turn.
+3. Trench net: a full sap track at one position starts the next position of the same strongpoint at 1.
+4. Exhausted victors: units that just took a position fight at half strength next turn unless fresh units join them (a window for French counter-attacks).
+5. Viet Minh counter-attacks: retaken positions can be stormed back at once with +1, free.
+6. Flak as a choice: the Viet Minh spend supply to raise flak instead of it rising by itself.
+7. Choking the airstrip: +1 point a turn while they hold Huguette 6; drops −1.
+8. Manpower pool: destroyed Viet Minh infantry come back as cheap Regional Infantry a few turns later; the French score for kills stays.
+9. Late monsoon: from turn 9 the monsoon is more likely (it came in late April).
+10. The mine at Éliane 2: Underground Mine does double there (the 6 May crater).
+11. Viet Minh bluffs to match: a false withdrawal of their own, and dummy saps that show progress that is not there.
+12. Computer Viet Minh: mass on one strongpoint at a time and push toward Claudine once inside; use captured inner positions as staging.

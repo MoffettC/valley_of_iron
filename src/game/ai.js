@@ -1,13 +1,14 @@
 // Runs whichever side the player is not. Each card and strongpoint pair is scored, best first.
 import { CARDS } from '../data/cards.js';
-import { RULES } from '../data/strongpoints.js';
-import { pointInfo, take } from './state.js';
+import { RULES, isHQ } from '../data/strongpoints.js';
+import { pointInfo, take, keepOffer } from './state.js';
 import { blocked, costOf, resolveCard } from './effects.js';
 import { log } from './logger.js';
 import { canBurn, burnCard, canWorks, burnWorks } from './burn.js';
 import { use, secondScore } from './second.js';
 import { SECONDS } from '../data/seconds.js';
-import { aiMarch, aiDig, aiSap, aiCounter, aiForce } from './retreat.js';
+import { aiMarch, aiDig, aiSap, aiCounter, aiForce, aiFeign, aiDecoy } from './retreat.js';
+import { aiFire } from './guns.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
@@ -56,9 +57,18 @@ function aiWorks(state, side, ai, plan) {
   const rated = printed(state, side, ai, plan);
   const worst = rated.indexOf(Math.min(...rated));
   if (rated[worst] > 4) return;
-  const rank = p => (p.id === 'claudine' ? 10 : 0) + p.V.length;
+  const rank = p => (isHQ(p.id) ? 10 : 0) + p.V.length;
   const spot = state.points.filter(p => canWorks(state, side, p) && p.V.length).sort((a, b) => rank(b) - rank(a))[0];
   burnWorks(state, side, worst, spot);
+}
+
+// Draw and choose: the computer keeps the cards it rates highest now.
+function aiKeep(state, ai, plan) {
+  const have = state.ammo;
+  state.ammo = 99;
+  const rated = state.offer.map((card, i) => [Math.max(0, ...state.points.map(p => (blocked(state, card.id, p) ? 0 : ai.score(state, card.id, p, plan)[0]))) + Math.random(), i]);
+  state.ammo = have;
+  keepOffer(state, rated.sort((a, b) => b[0] - a[0]).map(r => r[1]));
 }
 
 export function playAI(state, side) {
@@ -67,6 +77,7 @@ export function playAI(state, side) {
   const [marches, seconds, gambles, digs] = ['march', 'second', 'gamble', 'dig'].map(h => takes(state, side, h));
   const plan = ai.plan(state);
   state.aiPlan = plan.name;
+  if (side === 'F' && state.offer?.length) aiKeep(state, ai, plan);
   log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
   const report = state.aiReport = { side: ai.label, plan: plan.name, why: plan.why, plays: [], held: 0 };
   // With orders in play the French keep 1 Ammo back to stand to with. (The computer only gives both sides orders in test runs.)
@@ -78,6 +89,7 @@ export function playAI(state, side) {
   if (side === 'F') {
     if (gambles) aiDrop(state);
     if (marches) aiCounter(state);
+    aiFire(state);
   }
   for (let played = 0; played < 8; played++) {
     let best = null;
@@ -132,6 +144,8 @@ export function playAI(state, side) {
   if (side === 'F') {
     if (marches) aiMarch(state, side, plan);
     if (digs) aiDig(state);
+    if (gambles) { aiFeign(state); aiDecoy(state); }
+    aiFire(state);
   }
   // A march that matters first, otherwise a gamble at the front.
   if (marches && gambles) aiForce(state, side, plan);

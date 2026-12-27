@@ -1,6 +1,6 @@
 // Explains who a unit fights and what is changing its numbers right now.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES, ARMOUR, PERKS, TRENCH_BUFFS } from '../data/strongpoints.js';
+import { RULES, ARMOUR, PERKS, TRENCH_BUFFS, groupOf } from '../data/strongpoints.js';
 import { holds } from './state.js';
 import { canTake, strike } from './combat.js';
 
@@ -27,7 +27,7 @@ export function conditions(state, id) {
 }
 
 export function matchupText(point, unit, state) {
-  const perk = point.owner === 'F' && PERKS[point.id] ? `\n${PERKS[point.id]}` : '';
+  const perk = point.owner === 'F' && PERKS[groupOf(point.id)] ? `\n${PERKS[groupOf(point.id)]}` : '';
   const french = CARDS[unit.id].side === 'F';
   const enemies = french ? point.V : point.F;
   const front = (french ? point.V : point.F)[0];
@@ -46,7 +46,7 @@ export function matchupText(point, unit, state) {
     if (unit.id === 'legion' && point.hp > 0) lines.push('Modifier: takes 1 less damage per hit (a trench is still standing).');
     if (unit.id === 'bigeard') lines.push('Modifier: French fire here does 1 more.');
     if (held) lines.push(...TRENCH_BUFFS.filter(b => point.hp >= b.need).map(b => `Trench buff, ${b.name}: ${b.text}.`));
-    if (unit.id === 'bty105') lines.push('Each turn: 2 damage to the front Viet Minh unit here. Cannot capture.');
+    if (unit.id === 'bty105') lines.push('Fire order (1 Ammo, once a turn): 2 damage to one Viet Minh unit here or next door. Cannot capture.');
     if (unit.id === 'quad50') lines.push('Against 2 or more attacking infantry: 3 damage to them first.');
     if (unit.id === 'mortar') lines.push('Each turn: 1 damage to every Viet Minh unit here.');
     if (unit.id === 'engineer') lines.push(`Each new turn: +1 Defences here, up to ${RULES.maxDef}.`);

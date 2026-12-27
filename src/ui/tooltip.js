@@ -1,5 +1,5 @@
 import { SECONDS } from '../data/seconds.js';
-import { CARDS, GUNS } from '../data/cards.js';
+import { CARDS, GUNS, STRATEGIES, strategyOf } from '../data/cards.js';
 import { strike } from '../game/combat.js';
 import { matchupText, conditions } from '../game/matchup.js';
 import { FLAVOUR } from '../data/flavour.js';
@@ -21,6 +21,7 @@ export function cardText(id, state, tag = {}) {
     + (c.type === 'unit' ? `<div class="stats"><span>⚔ <b>${c.atk}</b> attack</span><span>♥ <b>${c.hp}</b> HP</span></div>` : '')
     + (c.text ? `<div class="rule">${emphasize(c.text)}</div>` : '')
     + (SECONDS[id] ? `<div class="rule"><b>Or ${SECONDS[id].name.replace(/!$/, '')}</b> (1 a turn): ${SECONDS[id].text}</div>` : '')
+    + (strategyOf(id) ? `<div class="rule strat-rule"><b>${STRATEGIES[strategyOf(id)].icon} ${STRATEGIES[strategyOf(id)].name}</b>: play a second card of this strategy in one turn and it gives ${STRATEGIES[strategyOf(id)].bonus}.</div>` : '')
     + (mods.length ? `<div class="mods">${mods.map(m => `<div>⚠ ${m}</div>`).join('')}</div>` : '')
     + (quote ? `<div class="flavour">${quote}</div>` : '');
 }

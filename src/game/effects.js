@@ -1,19 +1,34 @@
 // What every card does when it is played.
-import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY } from '../data/cards.js';
-import { RULES, CUT_OFF } from '../data/strongpoints.js';
+import { CARDS, RANGED, GUNS, SHELLING, contested, CONTESTED_ONLY, NEEDS, strategyOf } from '../data/cards.js';
+import { RULES, CUT_OFF, groupOf, neighbours } from '../data/strongpoints.js';
 import { draw, makeUnit, pointInfo, isOpen, gate, other, holds, addAmmo, serve, airstripLost, room } from './state.js';
-import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike } from './combat.js';
+import { spotted, barrage, hit, sweep, vietAssault, pushSaps, cleanUp, discardFrench, dummyDraws, ready, lose, strike, power, charge, capture } from './combat.js';
 import { log } from './logger.js';
 
 const name = p => pointInfo(p.id).name;
 const reveal = units => units.forEach(u => { u.hidden = false; });
-const flak = state => state.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden));
+// Viet Minh flak: the track rises through the battle, and a 37mm Flak unit on the board adds 2.
+export const flakLevel = state => Math.min(RULES.flakMax + 2, (state.flak || 0) + (state.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden)) ? 2 : 0));
+// What flak takes off air strikes (in damage) and off air drops (in Ammo).
+export const airCut = state => (flakLevel(state) >= 4 ? 2 : flakLevel(state) >= 2 ? 1 : 0);
+export const dropCut = state => (flakLevel(state) >= 4 ? 1 : 0);
+// The northern drop zone adds to every drop while Gabrielle holds.
+const dropBonus = state => (holds(state, 'gabrielle') ? 1 : 0) - dropCut(state);
+const flak = state => flakLevel(state) >= 2;
 
-export const costOf = (id, point) => (id === 'tirail' && point.id === 'isabelle' ? 0 : CARDS[id].cost);
+export const costOf = (id, point) => (id === 'tirail' && groupOf(point.id) === 'isabelle' ? 0 : CARDS[id].cost);
 
 // Cards the weather keeps out of the game this turn.
 export const weatherBlock = (state, id) =>
-  (['napalm', 'strafe', 'b26'].includes(id) && state.weather === 'Monsoon' ? `Grounded by the monsoon: ${CARDS[id].name} cannot be played this turn.` : '');
+  (['napalm', 'strafe', 'b26', 'flaksup'].includes(id) && state.weather === 'Monsoon' ? `Grounded by the monsoon: ${CARDS[id].name} cannot be played this turn.` : '');
+
+// Units of the kinds a card needs: here, or (Paratroop Reserve) at French positions next door.
+export const needed = (state, id, p) => {
+  if (!NEEDS[id]) return [];
+  if (id === 'reserve') return neighbours(p.id).map(n => state.points.find(x => x.id === n)).filter(x => x.owner === 'F')
+    .flatMap(from => ready(state, from.F).filter(u => NEEDS.reserve.includes(u.id) && u.moved !== state.turn).map(u => ({ u, from })));
+  return ready(state, p.F).filter(u => NEEDS[id].includes(u.id)).map(u => ({ u, from: p }));
+};
 
 // Where the Viet Minh have infantry at work against a position open to them.
 export const digging = state => state.points.filter(p => p.owner === 'F' && isOpen(state, p.id) && p.V.some(u => !GUNS.includes(u.id)));
@@ -25,7 +40,7 @@ export function blocked(state, id, p) {
   if (costOf(id, p) > supply) return c.side === 'F' ? 'Not enough Ammo.' : 'Not enough supply.';
   const ranged = RANGED.includes(id);
   if (RULES.shellContested && SHELLING.includes(id) && !contested(p)) return CONTESTED_ONLY;
-  if (c.side === 'V' && !ranged && c.type === 'unit' && pointInfo(p.id).after.length) return 'New units gather on the outer line first, then march inward.';
+  if (c.side === 'V' && !ranged && c.type === 'unit' && pointInfo(p.id).after.length && p.owner !== 'V') return 'New units gather on the outer line or on ground you hold, then march inward.';
   if (c.side === 'V' && !ranged && p.owner === 'F' && !isOpen(state, p.id)) {
     const { from } = gate(state.points, p.id, state.turn);
     return from ? `The Viet Minh are consolidating: this opens on turn ${from}.` : 'Take a neighbouring strongpoint first.';
@@ -58,6 +73,12 @@ export function blocked(state, id, p) {
   if (['nightdig', 'wave', 'feint'].includes(id) && !p.V.length) return 'Needs a Viet Minh unit there.';
   if (id === 'mine' && p.sap < RULES.sapClose) return `Needs saps at ${RULES.sapClose} or more.`;
   if (id === 'leaflet' && !state.hands.F.length && !state.ammo) return 'The French have nothing left to lose.';
+  if (id === 'flaksup' && !(state.flak > 0)) return 'There is no flak to suppress yet.';
+  if (NEEDS[id] && !needed(state, id, p).length) return `Needs ${NEEDS[id].map(n => CARDS[n].name).join(' or ')} ${id === 'reserve' ? 'at a French position next door' : 'here'}.`;
+  if (id === 'reserve' && !(p.V.length && (p.owner === 'V' || p.F.length))) return 'Needs Viet Minh units here to counter-attack.';
+  if (id === 'reserve' && p.owner === 'V' && CUT_OFF.includes(p.id)) return `${pointInfo(p.id).name} is cut off.`;
+  if (['bayonet', 'tanksortie'].includes(id) && !p.V.length) return 'No Viet Minh unit here.';
+  if (id === 'demolish' && !p.sap && p.def >= RULES.maxDef) return 'No saps to blow and the Defences are full.';
   return '';
 }
 
@@ -113,11 +134,55 @@ const arrive = {
 
 const actions = {
   b26(state, p) {
+    state.flak = Math.max(0, (state.flak || 0) - 1);
     if (decoy(state, p, ['quak', 'straw'])) return;
-    hit(state, 'Card effects', p, p.V, flak(state) ? 2 : 3, 'B-26 bombs');
+    hit(state, 'Card effects', p, p.V, Math.max(1, 3 - airCut(state)), 'B-26 bombs');
     pushSaps(state, p, 1);
   },
-  packet(state) { addAmmo(state, 2 - (flak(state) ? 1 : 0)); draw(state, 'F', 1); },
+  packet(state) { addAmmo(state, 2 + dropBonus(state)); draw(state, 'F', 1); },
+  flaksup(state) {
+    const before = state.flak || 0;
+    state.flak = Math.max(0, before - 2);
+    log(state, 'Card effects', `Fighter-bombers hunt the flak guns: flak ${before} → ${state.flak}.`, { fx: 'shell' });
+  },
+  bayonet(state, p) {
+    const men = ready(state, p.F).filter(u => u.atk > 0 && !GUNS.includes(u.id));
+    hit(state, 'Card effects', p, p.V, charge(state, men), 'The bayonet charge', { french: true });
+    if (p.V.length) hit(state, 'Card effects', p, p.F, Math.ceil(power(ready(state, p.V)) / 2), 'Viet Minh defenders');
+  },
+  tanksortie(state, p) {
+    sweep(state, p, 'V', 2, 'Tank sortie', 'Card effects', { french: true });
+    pushSaps(state, p, 1);
+    const tank = p.F.find(u => u.id === 'chaffee');
+    if (tank) hit(state, 'Card effects', p, [tank], 1, 'Return fire');
+  },
+  standfast(state, p) { p.standfast = state.turn; },
+  demolish(state, p) { pushSaps(state, p, 2); p.def = Math.min(RULES.maxDef, p.def + 1); },
+  // Up to two paratroop units next door go in at once, with +2.
+  reserve(state, p) {
+    const force = needed(state, 'reserve', p).sort((a, b) => strike(b.u) - strike(a.u)).slice(0, 2);
+    hit(state, 'Card effects', p, p.V, charge(state, force.map(x => x.u)) + 2, 'The paratroop reserve', { french: true });
+    let reply = power(ready(state, p.V));
+    for (const { u, from } of force) {
+      if (reply <= 0) break;
+      const before = u.hp;
+      hit(state, 'Card effects', from, [u], reply, 'Viet Minh defenders');
+      reply -= before;
+    }
+    // Whoever is left moves in.
+    for (const { u, from } of force) {
+      if (u.hp <= 0 || !from.F.includes(u) || p.F.length >= 3) continue;
+      from.F.splice(from.F.indexOf(u), 1);
+      u.moved = state.turn;
+      p.F.push(u);
+      serve(state, p, u);
+    }
+    if (p.owner === 'V' && !p.V.some(u => u.atk > 0 && !GUNS.includes(u.id)) && p.F.length) {
+      p.V.forEach(u => lose(state, p, u, 'The paratroop reserve'));
+      p.V = [];
+      capture(state, p, 'F');
+    }
+  },
   commissar: (state, p) => p.V.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 3); }),
   zigzag: state => digging(state).forEach(p => pushSaps(state, p, -1)),
   bangalore(state, p) { p.hp = Math.max(0, p.hp - 2); },
@@ -127,16 +192,16 @@ const actions = {
     draw(state, 'F', 1);
   },
   galard(state, p) { p.F.forEach(u => { u.hp = u.maxHp; }); draw(state, 'F', 1); },
-  airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) - (flak(state) ? 1 : 0)); if (!airstripLost(state)) p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
+  airdrop(state, p) { addAmmo(state, 3 + (holds(state, 'huguette') ? 1 : 0) - (state.weather === 'Monsoon' ? 1 : 0) + dropBonus(state)); if (!airstripLost(state)) p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
   counterbty(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
     const target = [...p.V].sort((a, b) => b.atk - a.atk)[0];
     if (!target) return;
-    hit(state, 'Card effects', p, [target], holds(state, 'isabelle') ? 4 : 3, 'Counter-Battery');
+    hit(state, 'Card effects', p, [target], holds(state, 'isabelle') ? 3 : 2, 'Counter-Battery');
   },
   napalm(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
-    sweep(state, p, 'V', flak(state) ? 1 : 2, 'Napalm');
+    sweep(state, p, 'V', airCut(state) >= 2 ? 1 : 2, 'Napalm');
     pushSaps(state, p, 1);
   },
   sally(state, p) {
@@ -156,7 +221,8 @@ const actions = {
   salvage(state, p) { p.def = Math.min(RULES.maxDef, p.def + RULES.salvageDef); draw(state, 'F', 1); },
   strafe(state, p) {
     if (decoy(state, p, ['quak', 'straw'])) return;
-    sweep(state, p, 'V', 1, 'Fighter-bombers');
+    if (airCut(state) < 2) sweep(state, p, 'V', 1, 'Fighter-bombers');
+    else log(state, 'Card effects', `Flak drives the fighter-bombers off ${name(p)}.`, { point: p.id, fx: 'block' });
     pushSaps(state, p, 1);
     draw(state, 'F', 1);
   },
@@ -211,10 +277,29 @@ function spring(state, id, p) {
   log(state, 'Card effects', `Feint Attack at Dawn! ${moved.length} Viet Minh unit(s) slip from ${name(p)} to ${name(to)}.`, { point: p.id, fooled: 'F', decoy: 'feint' });
 }
 
+// Strategy bonus: the second card of one strategy in a turn, and every one after it.
+const BONUS = {
+  forward(state, p) { if (p.owner === 'F' && p.def < RULES.maxDef) p.def += 1; },
+  keep(state, p) { p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 2); }); },
+  depth(state) { state.freeMarch = state.turn; },
+  point(state, p) { p.steady = state.turn; },
+};
+const BONUS_TEXT = { forward: '+1 Defences', keep: 'units heal 2', depth: 'the next march is free', point: 'French fire +1 this turn' };
+function strategyBonus(state, id, p) {
+  const kind = strategyOf(id);
+  if (!kind || CARDS[id].side !== 'F' || CARDS[id].hidden || CARDS[id].trap) return;
+  if (state.tagTurn !== state.turn) { state.tagTurn = state.turn; state.tags = {}; }
+  state.tags[kind] = (state.tags[kind] || 0) + 1;
+  if (state.tags[kind] < 2) return;
+  BONUS[kind](state, p);
+  log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Strategy' : CARDS[id].name}: strategy bonus at ${name(p)}, ${BONUS_TEXT[kind]}.`, { point: p.id, fx: 'card', strategy: kind });
+}
+
 export function resolveCard(state, id, p, tag) {
   spring(state, id, p);
   const before = snapshot(state, p);
   apply(state, id, p, tag);
+  strategyBonus(state, id, p);
   const after = snapshot(state, p);
   const changes = Object.keys(after).filter(k => after[k] !== before[k]).map(k => `${k}: ${before[k]} → ${after[k]}`);
   if (changes.length) log(state, 'Card effects', `${CARDS[id].hidden || CARDS[id].trap ? 'Face-down card' : CARDS[id].name} at ${name(p)}. ${changes.join('; ')}.`,

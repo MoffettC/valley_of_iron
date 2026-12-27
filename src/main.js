@@ -1,17 +1,19 @@
 import { askGamble } from './ui/gamblebox.js';
 import { showResults, showFooled } from './ui/results.js';
-import { newState } from './game/state.js';
+import { newState, keepOffer } from './game/state.js';
 import { playCard, moveToFront, openGame, endTurn } from './game/turn.js';
 import { entries, log, save, resetLog, getStage, rewind, setStage, getGameId } from './game/logger.js';
 import { order, nameEffort } from './game/yomi.js';
 import { LEVELS } from './game/level.js';
 import { burnCard, burnWorks } from './game/burn.js';
 import { playSecond } from './game/second.js';
-import { march, digIn, extendSaps, counterAttack } from './game/retreat.js';
+import { march, digIn, extendSaps, counterAttack, decoyGarrison, feignWithdrawal } from './game/retreat.js';
+import { fireGun, gunTargets } from './game/guns.js';
+import { showOffer } from './ui/offer.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
-import { POINTS, STORIES } from './data/strongpoints.js';
+import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import { renderPanels } from './ui/panel.js';
 import { remember, loadRecord, chooseApproach, tendencies, history } from './game/profile.js';
@@ -39,6 +41,8 @@ const app = {
   selected: null,
   mode: 'play', // what the picked card is for: 'play', 'second' or 'works'
   moving: null, // a unit waiting to be told where to march
+  firing: null, // a French gun waiting to be told where to fire
+  fireReach: null, // the positions that gun can reach
   replay: null, // log entry number being viewed, or null for the live game
   timer: null, // set while a turn is playing itself out
   history: [], // what to go back to, one per action this turn
@@ -149,7 +153,7 @@ const app = {
   },
 
   view() { return this.replay === null ? this.state.points : entries[this.replay].board; },
-  refresh() { hideTip(); renderPanels(this); },
+  refresh() { hideTip(); renderPanels(this); showOffer(this); },
 
   // The strongpoint named in the step being viewed, to highlight it.
   focus() {
@@ -160,7 +164,7 @@ const app = {
 
   hoverPoint(id, event) {
     if (this.replay === null && !this.state.over) return showTip(lanePreview(this.state, id, this.selected, this.mode), event);
-    showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[id]}</div>`, event);
+    showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[groupOf(id)]}</div>`, event);
   },
 
   pause() { clearTimeout(this.timer); this.timer = null; this.waiting = false; },
@@ -214,10 +218,42 @@ const app = {
   // Stop watching and go back to the live board.
   skip() { this.showEntry(null); },
 
-  select(i) { this.selected = this.selected === i ? null : i; this.mode = 'play'; this.moving = null; this.refresh(); },
+  select(i) { this.selected = this.selected === i ? null : i; this.mode = 'play'; this.moving = this.firing = null; this.refresh(); },
   pickUp(id, index) {
     const same = this.moving?.id === id && this.moving.index === index;
     this.moving = same ? null : { id, index };
+    this.firing = null;
+    this.refresh();
+  },
+  // A gun's fire order: pick the gun, then a lit position (its front unit) or one Viet Minh unit in reach.
+  aimGun(id, index) {
+    const same = this.firing?.id === id && this.firing.index === index;
+    this.firing = same ? null : { id, index };
+    this.fireReach = this.firing ? gunTargets(this.state, this.point(id)).map(p => p.id) : null;
+    this.moving = null;
+    this.refresh();
+  },
+  fireAt(toId, target = 0) {
+    if (!this.firing || this.replay !== null) return;
+    const { id, index } = this.firing;
+    const error = this.act(() => { setStage('yours'); return fireGun(this.state, this.point(id), index, toId, target); });
+    this.firing = this.fireReach = null;
+    this.refresh();
+    if (error) document.getElementById('message').textContent = error;
+  },
+  decoy(id) {
+    const error = this.act(() => { setStage('yours'); return decoyGarrison(this.state, this.point(id)); });
+    this.refresh();
+    if (error) document.getElementById('message').textContent = error;
+  },
+  feign(id) {
+    const error = this.act(() => { setStage('yours'); return feignWithdrawal(this.state, this.point(id)); });
+    this.refresh();
+    if (error) document.getElementById('message').textContent = error;
+  },
+  // Draw and choose: the picked cards go to the hand.
+  keep(picks) {
+    this.act(() => { setStage('yours'); keepOffer(this.state, picks); return ''; });
     this.refresh();
   },
   showEntry(n) {
@@ -299,6 +335,7 @@ const app = {
   },
   clickPoint(id) {
     if (this.replay !== null) return;
+    if (this.firing) return this.fireReach?.includes(id) ? this.fireAt(id) : this.aimGun(this.firing.id, this.firing.index);
     if (this.moving) {
       const { id: from, index } = this.moving;
       const error = this.act(() => { setStage('yours'); return march(this.state, this.point(from), this.state.me, index, id); });
@@ -321,7 +358,7 @@ const app = {
 
   async endTurn() {
     if (this.state.over) return;
-    this.selected = this.moving = this.picked = null;
+    this.selected = this.moving = this.picked = this.firing = null;
     this.history = [];
     const from = entries.length, played = this.state.turn;
     await endTurn(this.state);
@@ -336,7 +373,8 @@ const app = {
 
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (app.moving) app.pickUp(app.moving.id, app.moving.index); else if (app.picked) app.pick(null);
+  if (app.firing) app.aimGun(app.firing.id, app.firing.index);
+  else if (app.moving) app.pickUp(app.moving.id, app.moving.index); else if (app.picked) app.pick(null);
 });
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); } });
 

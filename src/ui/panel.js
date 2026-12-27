@@ -1,13 +1,14 @@
-import { CARDS, DETACHMENTS } from '../data/cards.js';
+import { CARDS, DETACHMENTS, STRATEGIES, strategyOf } from '../data/cards.js';
+import { score } from '../game/score.js';
 import { doctrine } from '../data/doctrines.js';
 import { conditions } from '../game/matchup.js';
-import { POINTS, RULES, GAMBLE } from '../data/strongpoints.js';
+import { POINTS, RULES, GAMBLE, isHQ } from '../data/strongpoints.js';
 import { vietSupply, vietDraw, holds } from '../game/state.js';
 import { entries } from '../game/logger.js';
 import { ammoForecast } from '../game/preview.js';
 import { canDrop, ODDS } from '../game/gamble.js';
 import { hideTip, showTip, emphasize } from './tooltip.js';
-import { weatherBlock } from '../game/effects.js';
+import { weatherBlock, flakLevel, airCut, dropCut } from '../game/effects.js';
 import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
@@ -114,19 +115,21 @@ const SKY_NOTE = { Clear: '☀ Clear', Monsoon: '🌧 Monsoon', Fog: '🌫 Fog' 
 function renderHud(app) {
   const s = app.state, me = s.me, next = s.turn + 1;
   const num = (value, small) => { const n = el('div', 'big-num', value); if (small) n.append(el('small', '', small)); return n; };
-  const taken = s.points.filter(p => p.owner === 'V').length;
-  const claudine = s.points.find(p => p.id === 'claudine').owner === 'V';
-  const others = taken - (claudine ? 1 : 0);
+  const hq = s.points.filter(p => isHQ(p.id)), lost = hq.filter(p => p.owner === 'V').length;
+  const vp = score(s);
 
   const supply = me === 'F' ? ammoBlock(s, app)
     : block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${vietSupply(next)} next turn`));
-  const goal = block('goal', me === 'F' ? 'Viet Minh need' : 'You need',
-    el('div', `goal-line ${claudine ? 'done' : ''}`, `${claudine ? '✔' : '✖'} Claudine`),
-    el('div', 'goal-line', `+ others ${Math.min(others, RULES.othersWithClaudine)}/${RULES.othersWithClaudine}`),
-    el('div', 'goal-line alt', `or any ${Math.min(taken, RULES.anyToWin)}/${RULES.anyToWin}`));
+  const goal = block('goal', 'Victory',
+    el('div', `goal-line ${lost ? 'done' : ''}`, `${lost === hq.length ? '✔' : '✖'} Claudine lost ${lost}/${hq.length}`),
+    el('div', 'goal-line', `Points: French ${vp.F} · Viet Minh ${vp.V}`),
+    el('div', 'goal-line alt', `All of Claudine wins at once; otherwise points at turn ${RULES.turns}, ties to the French`));
+  goal.title = [...vp.lines.F.map(([t, n]) => `French +${n}: ${t}`), ...vp.lines.V.map(([t, n]) => `Viet Minh +${n}: ${t}`)].join('\n');
+  const level = flakLevel(s), cut = airCut(s);
   const sky = block('sky-stat', 'Weather', el('div', 'mid-text', SKY_NOTE[s.weather]),
+    el("small", cut ? "flak-warn" : "", `Flak ${level}/${RULES.flakMax}${cut ? `: air strikes −${cut}${dropCut(s) ? ', drops −1' : ''}` : ''}`),
     el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
-    el('small', '', `Next draw: French 1, Viet Minh ${vietDraw(next)}`));
+    el('small', '', `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh ${vietDraw(next)}`));
 
   appForPop = app;
   const actions = el('div', 'actions');
@@ -235,6 +238,7 @@ function renderHand(app) {
       + (grounded ? `<span class="grounded">🌧 ✖ Monsoon</span>` : '')
       + `<b class="cname">${c.name}</b><span class="unitno">${tag.title}</span>`
       + `<span class="badge">${c.type === 'unit' ? (c.hidden ? 'Face-down unit' : 'Unit') : (c.trap ? 'Face-down trap' : 'Action')} · ${doctrine(id)}</span>`
+      + (strategyOf(id) && s.me === 'F' ? `<span class="strat ${strategyOf(id)}" title="Play a second ${STRATEGIES[strategyOf(id)].name} card this turn: ${STRATEGIES[strategyOf(id)].bonus}.">${STRATEGIES[strategyOf(id)].icon} ${STRATEGIES[strategyOf(id)].name}${s.tagTurn === s.turn && s.tags?.[strategyOf(id)] ? ' · bonus ready' : ''}</span>` : '')
       + (c.text ? `<span class="rule">${emphasize(c.text)}</span>` : '')
       + (SECONDS[id] ? `<span class="or"><b>Or ${SECONDS[id].name.replace(/!$/, '')}:</b> ${SECONDS[id].text}</span>` : '')
       + (mods.length ? `<span class="mods">${mods.map(m => `⚠ ${m}`).join('<br>')}</span>` : '')

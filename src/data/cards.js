@@ -5,16 +5,16 @@ const TABLE = {
 para|Colonial Paratroopers|U|3|4|5|2|First contact: 1 damage to the front Viet Minh unit and saps back 1.
 tirail|Algerian Tirailleurs|U|1|2|5|3|Free to play at Isabelle.
 chaffee|M24 Chaffee|U|4|5|8|1|First saps here: pushes them back 1. Armour: marches out of a fight cheaply.
-mortar|120mm Mortars|U|2|2|4|2|End of your turn: 1 damage to every Viet Minh unit here.
+mortar|120mm Mortars|U|2|2|4|2|Fire order, 1 Ammo once a turn: 1 damage to every Viet Minh unit here or next door.
 engineer|Combat Engineers|U|2|1|5|2|Each new turn: +1 Defences here.
 bigeard|Bigeard’s Battalion|U|4|4|6|1|French fire here +1. First saps here: pushes them back 1.
 dummy|Dummy Tanks|C|1|0|3|1|Face-down. Wastes one enemy barrage or assault here.
 hollow|Hollow Bunker|C|1|0|3|1|Face-down. The next assault here hits nothing.
 wire|Wire and Mines|A|1|0|0|3|+3 Defences (maximum 4) and repair 1 trench at one strongpoint.
-triage|Triage|A|1|0|0|3|Restore 4 HP to every French unit here (3 once the airstrip is lost), draw 1.
-airdrop|Airlift Supply Drop|A|0|0|0|2|+3 Ammo and heal units here by 2 (no healing once the airstrip is lost).
-counterbty|155mm Counter-Battery|A|1|0|0|3|3 damage to the strongest Viet Minh unit here. Any strongpoint.
-napalm|Napalm Strike|A|3|0|0|1|2 damage to every Viet Minh unit here and saps back 1. Any strongpoint.
+triage|Triage|A|1|0|0|2|Restore 4 HP to every French unit here (3 once the airstrip is lost), draw 1.
+airdrop|Airlift Supply Drop|A|0|0|0|3|+3 Ammo and heal units here by 2 (no healing once the airstrip is lost).
+counterbty|155mm Counter-Battery|A|1|0|0|2|2 damage to the strongest Viet Minh unit here. Any strongpoint.
+napalm|Napalm Strike|A|2|0|0|2|2 damage to every Viet Minh unit here and saps back 1. Any strongpoint.
 sally|Sally Sortie|A|1|0|0|1|French units here strike now and push saps back 2.
 flare|Star Shells|A|1|0|0|1|Reveals hidden units here, stops saps this turn, draw 1.
 searchlight|Searchlight Sweep|A|1|0|0|1|Reveals every hidden Viet Minh unit, draw 1.
@@ -22,17 +22,23 @@ trap|Trip-Flares|T|1|0|0|1|Face-down. Next Viet Minh unit played here: 3 damage 
 phantom|Phantom Sortie|C|1|0|1|2|Face-down. At the next assault here, the strongest Viet Minh unit hesitates and does not attack.
 galard|Geneviève de Galard|A|1|0|0|1|Every French unit here returns to full HP, draw 1.
 feign|Feigned Retreat|T|2|0|0|1|Face-down. Next assault: French take nothing, attackers take 3.
-volunteers|Volunteer Jumpers|U|0|1|3|3|Costs no Ammo. Untried men who parachuted in to share the siege.
-patrol|Night Patrol|A|0|0|0|2|Saps here are pushed back 1.
-salvage|Salvage Party|A|1|0|0|2|+2 Defences here, draw 1.
-strafe|Fighter-Bomber Strafe|A|1|0|0|2|1 damage to every Viet Minh unit here and saps back 1, draw 1. Grounded by the monsoon. Any strongpoint.
-bty105|105mm Battery|U|2|1|6|2|End of your turn: 2 damage to the front Viet Minh unit here. Cannot capture.
+volunteers|Volunteer Jumpers|U|0|1|3|2|Costs no Ammo. Untried men who parachuted in to share the siege.
+patrol|Night Patrol|A|0|0|0|1|Saps here are pushed back 1.
+salvage|Salvage Party|A|1|0|0|1|+2 Defences here, draw 1.
+strafe|Fighter-Bomber Strafe|A|1|0|0|3|1 damage to every Viet Minh unit here and saps back 1, draw 1. Grounded by the monsoon. Any strongpoint.
+bty105|105mm Battery|U|2|1|6|2|Fire order, 1 Ammo once a turn: 2 damage to one Viet Minh unit here or next door. Cannot capture.
 moroc|Moroccan Tirailleurs|U|2|3|5|2|Counter-attacks with +1 attack.
 bpvn|Vietnamese Paratroopers|U|3|3|5|2|First contact: reveals hidden units here and saps back 1.
-b26|B-26 Marauder Raid|A|3|0|0|2|3 damage, front Viet Minh unit first, and saps back 1. Grounded by the monsoon. Any strongpoint.
+b26|B-26 Marauder Raid|A|2|0|0|2|3 damage, front Viet Minh unit first, saps back 1, and flak −1. Grounded by the monsoon. Any strongpoint.
 packet|C-119 Air Drop|A|1|0|0|2|+2 Ammo, draw 1.
 quad50|Quad .50s|U|0|1|5|2|When 2 or more infantry assault here: 3 damage to the front attackers first.
-spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.`,
+spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.
+flaksup|Flak Suppression|A|1|0|0|2|Fighter-bombers hunt the flak guns: Viet Minh flak −2. Grounded by the monsoon. Any strongpoint.
+bayonet|Bayonet Charge|A|1|0|0|2|Needs Legion or Tirailleurs here. Your infantry here strike every Viet Minh unit here now, and take only half the reply.
+reserve|Paratroop Reserve|A|1|0|0|2|Needs Paratroopers or Bigeard's next door. Up to 2 of them counter-attack here at once with +2.
+tanksortie|Tank Sortie|A|1|0|0|1|Needs an M24 Chaffee here. 2 damage to every Viet Minh unit here and saps back 1. The tank takes 1.
+standfast|Legion Stands Fast|A|0|0|0|2|Needs Foreign Legion here. This turn French units here take 1 less damage from each hit.
+demolish|Demolition Charges|A|1|0|0|1|Needs Combat Engineers here. Saps back 2 and +1 Defences.`,
   V: `regional|Regional Infantry|U|1|4|5|10|Cheap, massed infantry.
 bodoi|Bo Doi Infantry|U|2|5|6|7|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
@@ -80,7 +86,7 @@ for (const [side, rows] of Object.entries(TABLE)) {
 }
 
 // Aircraft and artillery reach any strongpoint, whoever holds it and however far behind the line.
-export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
+export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'flaksup', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
 // Viet Minh artillery is laid on for a fight in progress: it needs their infantry and French defenders together.
 export const SHELLING = ['barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
 export const contested = p => p.F.length > 0 && p.V.some(u => !GUNS.includes(u.id));
@@ -112,13 +118,27 @@ export const DETACHMENTS = {
 // Takes an id, or the place in the list counting from 1.
 export const detachment = (side, pick) => DETACHMENTS[side].find((d, i) => d.id === pick || i + 1 === pick || (pick === true && !i));
 // Cards that only a detachment brings.
-const extras = new Set(['bty105', 'quad50', 'spotter', 'moroc', 'bpvn', 'b26', 'packet', 'gun75', 'vmortar', 'sniper', 'shock', 'commissar', 'zigzag', 'bangalore']);
+const extras = new Set(['bty105', 'quad50', 'spotter', 'moroc', 'bpvn', 'gun75', 'vmortar', 'sniper', 'shock', 'commissar', 'zigzag', 'bangalore']);
 const swap = (list, change) => {
   const out = { ...list };
   Object.entries(change?.add || {}).forEach(([id, n]) => { out[id] = (out[id] || 0) + n; });
-  Object.entries(change?.drop || {}).forEach(([id, n]) => { out[id] -= n; });
+  Object.entries(change?.drop || {}).forEach(([id, n]) => { out[id] = Math.max(0, (out[id] || 0) - n); });
   return out;
 };
+// Aircraft: weakened as Viet Minh flak builds up.
+export const AIR = ['airdrop', 'packet', 'napalm', 'strafe', 'b26', 'flaksup', 'spotter'];
+// Cards that work only with a certain unit: here, or (Paratroop Reserve) next door.
+export const NEEDS = {
+  bayonet: ['legion', 'tirail', 'moroc'], tanksortie: ['chaffee'], standfast: ['legion'], demolish: ['engineer'], reserve: ['para', 'bpvn', 'bigeard'],
+};
+// French strategies. Each card suits one; a second card of the same strategy in one turn earns that strategy's bonus.
+export const STRATEGIES = {
+  forward: { name: 'Forward defence', icon: '⛨', bonus: '+1 Defences where it is played', cards: 'wire salvage patrol flare trap quad50 airdrop packet engineer tirail volunteers spotter' },
+  keep: { name: 'Inner keep', icon: '✚', bonus: 'French units where it is played heal 2', cards: 'triage galard legion mortar bty105 counterbty chaffee standfast demolish' },
+  depth: { name: 'Defence in depth', icon: '↩', bonus: 'your next march this turn is free', cards: 'sally para bpvn searchlight moroc reserve' },
+  point: { name: 'Point defence', icon: '◎', bonus: 'French fire +1 where it is played, this turn', cards: 'bigeard napalm strafe b26 flaksup tanksortie bayonet' },
+};
+export const strategyOf = id => Object.keys(STRATEGIES).find(k => STRATEGIES[k].cards.split(' ').includes(id)) || '';
 // The end of a deck is drawn first: these arrive early for the French.
 export const EARLY = ['legion', 'para', 'tirail', 'chaffee'];
 export const DECKS = Object.fromEntries(['F', 'V'].map(side => [side,

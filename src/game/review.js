@@ -45,8 +45,8 @@ function weaknesses(state, entries, side, you) {
     if (early.length >= 2) add(`The line broke early: ${list(early)} were gone by turn 4.`, 'Choose which outer positions to fight for and reinforce those first.');
   } else {
     const taken = state.points.filter(p => p.owner === 'V').length, claudine = state.points.find(p => p.id === 'claudine').owner === 'V';
-    if (state.over === 'French') add(`${who} ran out of time, holding ${taken} of ${state.points.length} strongpoints${claudine ? '' : ' and not Claudine'}. Victory needs Claudine and ${RULES.othersWithClaudine} others, or any ${RULES.anyToWin}.`,
-      'Aim for an inner strongpoint by turn 6 so that Claudine is open with turns to spare.');
+    if (state.over === 'French') add(`${who} lost on points${state.final ? `, ${state.final.V} to ${state.final.F}` : ''}, holding ${taken} of ${state.points.length} positions${claudine ? '' : ' and not Claudine'}. Taking every Claudine position wins at once; otherwise points decide.`,
+      'Positions held at the end and French units destroyed score for you; every turn the French keep a drop zone scores for them. Take the drop zones early.');
     const idle = ledger.filter(l => l.supply >= 5).length;
     if (state.me === 'V' && idle >= 3) add(`Supply sat unused at the end of ${plural(idle, 'turn')}.`, 'Spend it each turn: push a sap or bring up another battalion.');
   }

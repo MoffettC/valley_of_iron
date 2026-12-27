@@ -1,6 +1,7 @@
 import { CARDS } from '../data/cards.js';
-import { RULES } from '../data/strongpoints.js';
-import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, shortLines, airstripLost, grade } from './state.js';
+import { RULES, isHQ, DROP_ZONES } from '../data/strongpoints.js';
+import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, shortLines, airstripLost, grade, offerCards, keepOffer, holds } from './state.js';
+import { score, bank, claudineFallen } from './score.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
@@ -34,13 +35,16 @@ export function moveToFront(state, point, index) {
   log(state, `${LABEL[state.me]} orders`, `${unit.hidden ? 'A face-down card' : CARDS[unit.id].name} moves to the front at ${pointInfo(point.id).name}.`, { point: point.id, fx: 'march' });
 }
 
+// The Viet Minh win the moment every Claudine position is theirs. Otherwise the score decides when time runs out.
 function checkWinner(state) {
   if (state.over) return;
-  const taken = state.points.filter(p => p.owner === 'V');
-  const broken = (taken.some(p => p.id === 'claudine') && taken.length > RULES.othersWithClaudine) || taken.length >= RULES.anyToWin;
-  if (broken) state.over = 'Viet Minh';
-  else if (state.turn > RULES.turns) state.over = 'French';
-  if (state.over) log(state, 'Result', `${state.over} win. ${grade(state)} victory.`);
+  if (claudineFallen(state)) state.over = 'Viet Minh';
+  else if (state.turn > RULES.turns) {
+    const s = score(state);
+    state.final = { F: s.F, V: s.V };
+    state.over = s.V > s.F ? 'Viet Minh' : 'French';
+  }
+  if (state.over) log(state, 'Result', `${state.over} win${state.final ? ` on points, ${state.final.F} to ${state.final.V}` : ': Claudine has fallen'}. ${grade(state)} victory.`, { final: state.final || null });
 }
 
 // Why the computer played as it did, written once the turn has played out.
@@ -68,7 +72,6 @@ function supplyFrench(state) {
 function frenchPhase(state) {
   setStage('ffire');
   firstContact(state);
-  state.points.forEach(p => mortar(state, p));
   state.points.forEach(p => frenchAssault(state, p));
 }
 
@@ -83,14 +86,22 @@ function vietPhase(state) {
   explain(state);
   checkWinner(state);
   if (state.over) return;
+  const banked = bank(state);
+  if (banked) log(state, 'Supply', `The French hold ${banked} drop zone${banked > 1 ? 's' : ''}: +${banked} victory point${banked > 1 ? 's' : ''} (${state.vpBank} banked).`, { fx: 'drop' });
   state.turn += 1;
   if (state.turn > RULES.turns) return checkWinner(state);
   setStage('start');
   state.supply = vietSupply(state.turn);
   state.weather = rollWeather();
   supplyFrench(state);
-  draw(state, 'F', 1);
-  const extra = RULES.frenchHand + (shortLines(state) ? RULES.shortHand : 0) - (!RULES.burnRefill && state.burned?.F === state.turn - 1 ? 1 : 0) - state.hands.F.length;
+  // Viet Minh flak builds up as the guns come forward.
+  if (state.turn >= RULES.flakFrom && (state.flak || 0) < RULES.flakMax) {
+    state.flak = Math.min(RULES.flakMax, (state.flak || 0) + RULES.flakStep);
+    log(state, 'New turn', `Viet Minh flak thickens: ${state.flak} of ${RULES.flakMax}.`, { fx: 'warn', flak: state.flak });
+  }
+  // Draw and choose: the French player picks on screen; the computer picks as it plays.
+  offerCards(state);
+  const extra = RULES.frenchHand + (shortLines(state) ? RULES.shortHand : 0) - (!RULES.burnRefill && state.burned?.F === state.turn - 1 ? 1 : 0) - state.hands.F.length - RULES.keep;
   if (extra > 0) {
     draw(state, 'F', extra);
     log(state, 'Supply', `Reinforcement drop: the French are running low, and draw ${extra} more card${extra > 1 ? 's' : ''}.`, { fx: 'drop' });
@@ -111,6 +122,15 @@ function vietPhase(state) {
     if (p.owner !== 'F' || p.hp < 4 || !p.F.some(u => u.hp < u.maxHp)) return;
     p.F.forEach(u => { u.hp = Math.min(u.maxHp, u.hp + 1); });
     log(state, 'New turn', `Dugouts at ${pointInfo(p.id).name}: French units recover 1 HP.`, { point: p.id, fx: 'heal' });
+  });
+  // Rest: French units at a position with no enemy on it heal; the Claudine hospital heals more.
+  // At the drop zones supplies land on the garrison itself, so it heals even under attack.
+  state.points.forEach(p => {
+    const zone = DROP_ZONES.includes(p.id) && RULES.zoneHeal;
+    if (p.owner !== 'F' || (p.V.length && !zone) || !p.F.some(u => u.hp < u.maxHp && !u.hidden)) return;
+    const n = (p.V.length ? RULES.zoneHeal : RULES.restHeal) + (isHQ(p.id) && holds(state, 'claudine') ? RULES.hospital : 0);
+    p.F.forEach(u => { if (!u.hidden) u.hp = Math.min(u.maxHp, u.hp + n); });
+    log(state, 'New turn', `${isHQ(p.id) ? 'The hospital at' : p.V.length ? 'Supplies dropped on' : 'Resting at'} ${pointInfo(p.id).name}: French units recover ${n} HP.`, { point: p.id, fx: 'heal' });
   });
   log(state, 'New turn', `Turn ${state.turn}. Weather: ${state.weather}. French hand ${state.hands.F.length}. Viet Minh supply ${state.supply} and draw ${vietDraw(state.turn)}.`);
   if (state.me === 'F') declareEffort(state);
@@ -159,6 +179,8 @@ function record(state) {
 
 export async function endTurn(state) {
   if (state.over) return;
+  // Cards offered and not yet chosen: the first ones are kept.
+  if (state.me === 'F' && state.offer?.length) keepOffer(state, [0, 1, 2].slice(0, RULES.keep));
   record(state);
   if (state.me === 'F') {
     frenchPhase(state);

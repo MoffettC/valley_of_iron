@@ -32,6 +32,12 @@ b26|Bomb the approaches|raid:2+shot:2
 packet|Drop reinforcements|draw:2
 quad50|Sweep the wire|shot:1
 spotter|Correct the guns|shot:2
+flaksup|Recon pass|draw:1
+bayonet|Trench raid|raid:2
+reserve|Stand by|draw:1
+tanksortie|Hull down|works:1+shot:1
+standfast|Sandbag the line|works:1
+demolish|Booby-trap the saps|raid:2
 regional|Diggers|dig:2
 bodoi|Storm the parapet|wreck:2+breach:1
 sapper|Gallery charge|wreck:1+dig:1

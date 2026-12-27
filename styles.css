@@ -866,3 +866,35 @@ dialog.gamblebox.results{width:min(420px,92vw);max-height:86vh;overflow:auto;bor
 .compact-hud #hud .mapbar{padding-left:8px}
 .act-panel .todo summary{cursor:pointer;font-size:12px;text-decoration:underline;margin-bottom:4px}
 @media(max-width:760px){#hud .mapbar{display:none}}
+/* Split strongpoints (2026-12-26): 15 positions on a 12-column grid. Each card spans two columns. */
+.viewport .map{grid-template-columns:repeat(12,calc((var(--lane) - var(--gap)) / 2))}
+[data-point=annemarie]{grid-area:1/1/auto/span 2;margin-top:230px}
+[data-point=gabrielle]{grid-area:1/5/auto/span 2;margin-top:0}
+[data-point=beatrice]{grid-area:1/11/auto/span 2;margin-top:180px}
+[data-point=huguette]{grid-area:2/1/auto/span 2}
+[data-point=dominique]{grid-area:2/8/auto/span 2}
+[data-point=huguette1]{grid-area:3/2/auto/span 2}
+[data-point=dominique1]{grid-area:3/7/auto/span 2}
+[data-point=eliane1]{grid-area:3/11/auto/span 2}
+[data-point=claudine5]{grid-area:4/3/auto/span 2}
+[data-point=dominique3]{grid-area:4/6/auto/span 2}
+[data-point=eliane]{grid-area:4/10/auto/span 2}
+[data-point=claudine]{grid-area:5/4/auto/span 2}
+[data-point=eliane4]{grid-area:5/8/auto/span 2}
+[data-point=isabelle]{grid-area:6/4/auto/span 2;margin-top:240px}
+[data-point=isabelle5]{grid-area:6/7/auto/span 2;margin-top:240px}
+/* French strategies on cards. */
+.strat{display:inline-block;align-self:flex-start;margin:2px 0;padding:1px 6px;border-radius:3px;font:600 12px/1.4 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#fff}
+.strat.forward{background:#4f7a4a}.strat.keep{background:#8a3a3a}.strat.depth{background:#5a5f8e}.strat.point{background:#9a6a1f}
+.strat-rule b{color:#5a3b10}
+/* Gun fire orders: the gun's button, and enemy units it can reach. */
+.u .fire{background:#7a2f1c;color:#fff}
+.u.target{outline:3px solid var(--hi);cursor:crosshair}
+/* Draw and choose. */
+dialog.gamblebox.offer{width:min(760px,96vw)}
+.offer-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.offer-cards .c{flex:0 1 168px;min-width:0;min-height:260px;cursor:pointer;font-size:14px;border:2px solid transparent}
+.offer-cards .c.sel{border-color:var(--f);box-shadow:0 0 0 3px #46709c88}
+.offer-cards .kept{font-style:normal;font-weight:700;color:var(--f);margin-top:auto}
+.offer-cards .art{max-height:96px}
+.flak-warn{color:#f3b27a;font-weight:600}

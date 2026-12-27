@@ -7,7 +7,7 @@ import { pointInfo, other, airdropSize } from './state.js';
 import { use, secondBlocked } from './second.js';
 import { burnWorks, canWorks } from './burn.js';
 import { SECONDS } from '../data/seconds.js';
-import { RULES, TRENCH_BUFFS, STORIES } from '../data/strongpoints.js';
+import { RULES, TRENCH_BUFFS, STORIES, groupOf } from '../data/strongpoints.js';
 
 const WHO = { F: 'French', V: 'Viet Minh' };
 const items = (lines, cls) => `<ul class="${cls}">${lines.map(t => `<li>${t}</li>`).join('')}</ul>`;
@@ -69,11 +69,11 @@ function changes(a, b, me) {
 
 // Effects that keep working, or wait, after the turn the card is played.
 const LATER = {
-  mortar: 'Every turn: 1 damage to each Viet Minh unit here.',
+  mortar: 'Fire order (1 Ammo): 1 damage to each Viet Minh unit here or next door.',
   engineer: 'Every new turn: +1 Defences here.',
   sapper: 'Every turn: saps here advance 2 steps.',
   howitzer: 'Every assault: shells the point first.',
-  bty105: 'Every turn: 2 damage to the front Viet Minh unit here.',
+  bty105: 'Fire order (1 Ammo): 2 damage to one Viet Minh unit here or next door.',
   quad50: 'Every assault by 2 or more infantry: 3 damage to them first.',
   spotter: 'Waits: the next enemy shelling here misses.',
   gun75: 'Every assault: 2 damage to the front French unit.',
@@ -107,7 +107,7 @@ export function lanePreview(state, pointId, cardIndex = null, mode = 'play') {
   const out = [`<h4>${pointInfo(pointId).name}</h4><div class="meta">${WHO[p.owner]} hold · trenches ${p.hp}/${p.maxHp} · Defences ${p.def} · saps ${p.sap}/${p.maxSap}</div>`];
   let id = null;
   // The strongpoint's history is shown here only, and not while a card is being aimed.
-  if (cardIndex === null) out.push(`<div class="story">${STORIES[pointId]}</div>`);
+  if (cardIndex === null) out.push(`<div class="story">${STORIES[groupOf(pointId)]}</div>`);
 
   if (cardIndex !== null) {
     id = copy.hands[state.me][cardIndex];

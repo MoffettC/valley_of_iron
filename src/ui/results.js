@@ -1,5 +1,5 @@
 // What the turn's gambles and main effort came to, shown once the turn has played out.
-import { POINTS } from '../data/strongpoints.js';
+import { POINTS, RULES } from '../data/strongpoints.js';
 import { ORDERS } from '../game/yomi.js';
 import { entries } from '../game/logger.js';
 import { GAMBLES } from './gamblebox.js';
@@ -55,6 +55,7 @@ const TRICKS = {
   phantom: 'It was a Phantom Sortie: nobody was really coming out. The strongest Viet Minh unit held back and did not attack.',
   feign: 'The retreat was feigned. The attackers walked into a crossfire: 3 damage to each of them, and the French took none.',
   trap: 'Hidden Trip-Flares lit up the approach: 3 damage to every Viet Minh unit there.',
+  feignwd: `The French withdrawal was feigned. The garrison stayed in its trenches, and every attacker took ${RULES.feignDamage} damage in the crossfire before the assault.`,
 };
 // Face-down cards that fooled someone, not yet announced.
 function tricked(list, me) {

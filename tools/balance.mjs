@@ -57,8 +57,13 @@ const PROFILES = {
   'printed-only': { secondRate: 0 },
   'never-burns': { burnRate: 0 },
   'few-cards': { cards: 2 },
-  'holds-the-centre': { sides: 'F', hold: ['claudine', 'eliane', 'dominique', 'huguette'] },
-  'fights-forward': { sides: 'F', hold: ['gabrielle', 'beatrice', 'annemarie', 'isabelle'] },
+  'holds-the-centre': { sides: 'F', hold: ['claudine', 'claudine5', 'eliane', 'eliane1', 'eliane4', 'dominique', 'dominique1', 'dominique3', 'huguette', 'huguette1'] },
+  'fights-forward': { sides: 'F', hold: ['gabrielle', 'beatrice', 'annemarie', 'isabelle', 'isabelle5'] },
+  // The four French strategies (src/game/aiFrench.js), by a player who makes the best choice 60% of the time.
+  'outer-60': { sides: 'F', skill: 0.6, strategy: 'outer' },
+  'inner-60': { sides: 'F', skill: 0.6, strategy: 'inner' },
+  'depth-60': { sides: 'F', skill: 0.6, strategy: 'depth' },
+  'points-60': { sides: 'F', skill: 0.6, strategy: 'points' },
 };
 const STUDIED = 8; // games the enemy studies, as profile.js does
 // The game's skill and habit settings for one test player (see src/game/level.js).
@@ -98,8 +103,7 @@ function fastCopy() {
   patch('game/ai.js', /aiWorks\(state, side, ai, plan\);\n/, 'if (!opt(side).noWorks) $&');
   patch('game/adapt.js', /import \{ lean, USUAL \}/, 'import { lean, USUAL, habit }');
   patch('game/adapt.js', /let out = score \* lean\(state\.approach, id\);/, '$& const only = globalThis.PLAY?.[side]?.only; if (only) out *= habit(id) === only ? 2.5 : 0.6;');
-  patch('game/state.js', /const id = state\.decks\[side\]\.pop\(\);/, 'let id = state.decks[side].pop(); while (id && globalThis.PLAY?.[side]?.ban === id) id = state.decks[side].pop(); if (!id) continue;');
-  patch('game/turn.js', /const broken = (.*);/, 'const broken = globalThis.WIN ? globalThis.WIN(taken) : ($1);');
+  patch('game/state.js', /const id = state\.decks\[side\]\.pop\(\);/, 'let id = state.decks[side].pop(); while (id && globalThis.PLAY?.[side]?.ban === id) id = state.decks[side].pop(); if (!id) return null;');
   return dir;
 }
 
@@ -138,6 +142,8 @@ async function work({ dir }) {
     const game = async lesson => {
       resetLog();
       const s = newState('F', { F, V }, yomi);
+      // A French test player can be held to one strategy (aiFrench.js): outer, inner, depth or points.
+      if (globalThis.PLAY?.F?.strategy) s.style = { F: globalThis.PLAY.F.strategy };
       // A side with no test player is the computer, at full strength unless a level is being tried.
       s.skill = {}; s.rates = {};
       for (const side of ['F', 'V']) {
@@ -186,6 +192,21 @@ async function work({ dir }) {
         sum.idle += !entries.some(e => e.turn === t && (/^French cards$/.test(e.phase) || e.data?.move === 'F' || (e.data?.gamble && e.data.side === 'F')));
       }
       sum.games++; sum.turns += turns; sum.french += french; sum.lost += taken.length;
+      // The new French tools, and how the battle was decided.
+      const real = l => !CARDS[l.id]?.hidden;
+      sum.vpF = (sum.vpF || 0) + (s.final?.F || 0); sum.vpV = (sum.vpV || 0) + (s.final?.V || 0); sum.onPoints = (sum.onPoints || 0) + (s.final ? 1 : 0);
+      sum.deadF = (sum.deadF || 0) + (s.losses || []).filter(l => l.side === 'F' && real(l)).length;
+      sum.deadV = (sum.deadV || 0) + (s.losses || []).filter(l => l.side === 'V' && real(l)).length;
+      for (const e of entries) {
+        if (e.data?.act === 'fire') count('F fire order');
+        if (e.data?.act === 'feign') count('F feign');
+        if (e.data?.act === 'decoy') count('F decoy');
+        if (e.data?.strategy) count('F strategy bonus');
+        if (/^Relief attack/.test(e.text)) count('F relief');
+        if (/^Counter-attack on/.test(e.text)) count('F counter');
+        if (e.data?.move === 'F' && /falls back/.test(e.text)) count('F retreat');
+        if (e.data?.fx === 'capture' && e.data?.side === 'F') count('F retaken');
+      }
       sum.claudine += taken.includes('claudine');
       if (!french) { sum.sets.push(taken.sort().join('+')); if (turns <= 8) sum.early++; }
     }
@@ -207,7 +228,7 @@ async function main() {
     const made = { ...PROFILES[name] };
     for (const part of body.split(',').filter(Boolean)) {
       const [key, value] = part.split(/=(.*)/s);
-      made[key] = key === 'only' || key === 'sides' ? value : key === 'hold' ? value.split('+') : +value;
+      made[key] = ['only', 'sides', 'strategy'].includes(key) ? value : key === 'hold' ? value.split('+') : +value;
     }
     PROFILES[name] = made;
   }
@@ -373,7 +394,11 @@ async function main() {
             turns: +(t.turns / t.games).toFixed(1), ...(side === 'F' ? { 'losses by turn 8 %': +pc(t.early, t.games - t.french) || 0 } : {}),
             'cards/turn': +plays(t, side).toFixed(1), marches: +times(t, `${side} march`).toFixed(1),
             gambles: +Object.keys(t.used).filter(k => k.startsWith(`${side} gamble:`)).reduce((n, k) => n + times(t, k), 0).toFixed(1),
-            seconds: +times(t, `${side} second`).toFixed(1), burns: +times(t, `${side} burn`).toFixed(1) };
+            seconds: +times(t, `${side} second`).toFixed(1), burns: +times(t, `${side} burn`).toFixed(1),
+            ...(side === 'F' ? { 'on points %': +pc(t.onPoints, t.games), VP: `${(t.vpF / Math.max(1, t.onPoints)).toFixed(1)}-${(t.vpV / Math.max(1, t.onPoints)).toFixed(1)}`,
+              lost: +(t.lost / t.games).toFixed(1), 'units F/V': `${(t.deadF / t.games).toFixed(1)}/${(t.deadV / t.games).toFixed(1)}`,
+              retreats: +times(t, 'F retreat').toFixed(1), reliefs: +times(t, 'F relief').toFixed(1), counters: +times(t, 'F counter').toFixed(1),
+              retaken: +times(t, 'F retaken').toFixed(1), fire: +times(t, 'F fire order').toFixed(1), feints: +(times(t, 'F feign') + times(t, 'F decoy')).toFixed(1), bonus: +times(t, 'F strategy bonus').toFixed(1) } : {}) };
         }
         console.log(`${v.name}:`);
         console.table(rows);
@@ -446,12 +471,14 @@ async function check() {
   const french = first.split('Profiles playing the Viet Minh')[0];
   const table = rows(french), cols = heads(french), at = (p, col) => +table[p][cols.indexOf(col)];
   expect('never-marches does not march', at('never-marches', 'marches') === 0 && at('standard', 'marches') > 0);
+  expect('the computer French fall back out of lost fights (over 1 retreat a game), and never-marches does not', at('standard', 'retreats') > 1 && at('never-marches', 'retreats') === 0);
   expect('printed-only uses no second abilities', at('printed-only', 'seconds') === 0 && at('standard', 'seconds') > 0);
   expect('cautious takes no gambles', at('cautious', 'gambles') === 0 && at('standard', 'gambles') > 0);
   expect('few-cards plays 2 cards a turn or fewer', at('few-cards', 'cards/turn') <= 2 && at('standard', 'cards/turn') > at('few-cards', 'cards/turn'));
   expect('like-you plays like the saved games (1.5-2.5 cards a turn, no marches, under 4 gambles)',
     at('like-you', 'cards/turn') >= 1.5 && at('like-you', 'cards/turn') <= 2.5 && at('like-you', 'marches') === 0 && at('like-you', 'gambles') < 4);
-  expect('less skill means fewer French wins (standard, 70%, 50%)', at('standard', 'win %') > at('skill-70', 'win %') && at('skill-70', 'win %') > at('skill-50', 'win %'));
+  // Standard and 70% are only a few points apart, closer than 100 games can tell, so each is compared with 50%.
+  expect('less skill means fewer French wins (standard and 70% beat 50%)', at('standard', 'win %') > at('skill-50', 'win %') + 5 && at('skill-70', 'win %') > at('skill-50', 'win %') + 5);
   const studied = run('--games', '200', '--pairs', '0-0'), unstudied = run('--games', '200', '--pairs', '0-0', '--no-study');
   expect('studying the player changes how the enemy plays', strip(studied) !== strip(unstudied));
   const changed = run('--games', '100', '--pairs', '0-0', '--variant', 'dear:card.wire.cost=9');

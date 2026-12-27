@@ -712,3 +712,28 @@ the french while having fewer strong units that will require healings/counteratt
 ## 2026-12-26 22:00 · answered with the message above
 
 "also factor in say, expanding turn limit, or changing victory conditions if that might help or other broad game mechanics"
+
+## 2026-12-26 22:23 · about 60 min
+
+"lets try this for french:
+
+1. split strong points up into multiple per (also will require bigger map)
+2. 34. neighboring strongpoints can assist/join counter attacks
+3. dummy positions/fake withdraws
+4. free retreats, unit resting heals
+5. draw x cards, choose x
+6. extend turns, reduce dmg/saps
+7. victory points scored
+8. give outer points and inner points bonuses, like ammo/safer drops/hospital/etc.
+9. cards showing strategy and bonus playing matches together for now
+10. air as backbone
+11. add air vs flak track, artillery as a mediocre backup for french
+12. add french guns use ammo, but also allow more control for player
+13. unit action cards
+
+
+lets add testing for fall back for ai, also check if testing harness is playing like a user (only limited sight into cards, not enemy cards viewable) that way the testing is more realistic
+
+playtest the french changes first, the viet side will most likely  need changes, please list them as well before implementing, i want to have a review of their updates and which ones will fit thematically"
+
+Answers to my questions: split the big strongpoints only; Claudine wins, otherwise points; guns on fire orders (pick the target); draw 3 keep 2.

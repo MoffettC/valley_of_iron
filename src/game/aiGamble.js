@@ -1,11 +1,11 @@
 // When the computer takes a chance. One gamble a turn, so the likeliest to pay comes first.
-import { GAMBLE, RULES } from '../data/strongpoints.js';
+import { GAMBLE, RULES, isHQ } from '../data/strongpoints.js';
 import { canTake, strike } from './combat.js';
 import { canDrop, nightDrop, canBarrage, massedBarrage, canHold, holdVolley, canNight, nightAssault, canRush, sapRush } from './gamble.js';
 
 const best = (list, score) => list.map(p => [score(p), p]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0])[0]?.[1];
 const attackers = p => p.V.filter(canTake);
-const weight = p => (p.id === 'claudine' ? 2 : 0);
+const weight = p => (isHQ(p.id) ? 2 : 0);
 
 // Before the cards: short of Ammo, the French send for a night drop.
 export function aiDrop(state) {

@@ -1,6 +1,6 @@
 // Damage, assaults, saps and capture.
 import { CARDS, GUNS } from '../data/cards.js';
-import { RULES, POINTS, GAMBLE, SMOKE, SMOKE_RUSH } from '../data/strongpoints.js';
+import { RULES, POINTS, GAMBLE, SMOKE, SMOKE_RUSH, neighbours, isHQ } from '../data/strongpoints.js';
 import { pointInfo, holds, take, addAmmo, isOpen, serve } from './state.js';
 import { log } from './logger.js';
 import { reveal, stakes } from './yomi.js';
@@ -46,6 +46,7 @@ export function lose(state, p, u, by) {
 // data.french marks a step of French fire, which playback waits on.
 function damage(state, phase, p, u, amount, source, data = {}) {
   if (u.id === 'legion' && p.hp > 0) amount -= 1;
+  if (CARDS[u.id].side === 'F' && p.standfast === state.turn) amount -= 1;
   const dealt = Math.max(0, Math.min(u.hp, amount));
   u.hp -= dealt;
   // Paper Battalion is found out only by shooting at it.
@@ -57,8 +58,16 @@ function damage(state, phase, p, u, amount, source, data = {}) {
   return dealt;
 }
 
+// The pace of the battle: blows on each side are scaled (RULES.hurtF, hurtV), never to nothing.
+const scaled = (state, units, amount) => {
+  const side = units[0] && CARDS[units[0].id].side;
+  const k = side === 'F' ? RULES.hurtF ?? 1 : RULES.hurtV ?? 1;
+  return amount > 0 && k !== 1 ? Math.max(1, Math.round(amount * k)) : amount;
+};
+
 // Hits the front unit first and spills onto the next.
 export function hit(state, phase, p, units, amount, source, data) {
+  amount = scaled(state, units, amount);
   for (const u of units) {
     if (amount <= 0) break;
     // What the Legion shrugs off is used up: it does not pass to the man behind.
@@ -70,7 +79,8 @@ export function hit(state, phase, p, units, amount, source, data) {
 
 // Hits every unit on one side.
 export function sweep(state, p, side, amount, source, phase = 'Card effects', data) {
-  p[side].forEach(u => damage(state, phase, p, u, amount, source, data));
+  const each = scaled(state, p[side], amount);
+  p[side].forEach(u => damage(state, phase, p, u, each, source, data));
   cleanUp(p);
 }
 
@@ -109,12 +119,8 @@ export function barrage(state, phase, p, far, power = 2) {
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
 
-export function mortar(state, p) {
-  ready(state, p.F).filter(u => u.id === 'bty105').forEach(() => {
-    if (p.V.length) hit(state, 'French guns', p, p.V.slice(0, 1), 2, '105mm Artillery', { french: true });
-  });
-  if (ready(state, p.F).some(u => u.id === 'mortar') && p.V.length) sweep(state, p, 'V', 1, 'Mortars', 'French mortars', { french: true });
-}
+// French guns fire only on orders now (guns.js). Kept so older callers do nothing.
+export function mortar() {}
 
 // Positive steps push the saps back, negative steps advance them.
 export function pushSaps(state, p, steps) {
@@ -188,7 +194,12 @@ function volley(state, p, attackers, aim, night, extra = 0) {
   const add = (n, why) => { reply += n; fire.push(`${why} ${n > 0 ? '+' : '−'}${Math.abs(n)}`); };
   if (p.hp >= 3) add(1, 'fire steps');
   if (extra) add(extra, 'standing to');
-  if (p.id === 'claudine' && holds(state, 'eliane')) add(1, 'Éliane heights');
+  if (isHQ(p.id) && holds(state, 'eliane')) add(1, 'Éliane heights');
+  if (p.steady === state.turn) add(1, 'point defence');
+  // Neighbouring positions with guns or a strong garrison put down covering fire.
+  const helpers = neighbours(p.id).map(id => state.points.find(x => x.id === id))
+    .filter(x => x.owner === 'F' && (ready(state, x.F).some(u => GUNS.includes(u.id) || u.id === 'mortar') || ready(state, x.F).filter(u => u.atk > 0).length >= 2)).length;
+  if (helpers && RULES.coverFire) add(Math.min(RULES.coverFire, helpers), 'covering fire from next door');
   if (ready(state, p.F).some(u => u.id === 'bigeard')) add(1, 'Bigeard directs it');
   if (attackers.length >= 3 && !p.wide) add(1, 'attackers bunched');
   if (aim === 'trenches') add(-1, 'attackers hug the parapet');
@@ -275,6 +286,15 @@ export function vietAssault(state, p, orders = false) {
     if (!attackers.length) return;
   }
 
+  // A feigned withdrawal: the attackers come on into prepared crossfire.
+  if (p.feign === state.turn) {
+    p.feign = null;
+    log(state, phase, `The French at ${name(p)} were not pulling out: the attackers walk into crossfire.`, { point: p.id, fooled: 'V', decoy: 'feignwd' });
+    attackers.forEach(u => damage(state, phase, p, u, RULES.feignDamage, 'Crossfire', { french: true }));
+    cleanUp(p);
+    attackers = attackers.filter(u => p.V.includes(u));
+    if (!attackers.length) return;
+  }
   const extra = orders ? ordersFight(state, p, attackers) : { fire: 0, charge: 0 };
   attackers = attackers.filter(u => p.V.includes(u));
   const aim = (state.me === 'V' ? p.aim : chooseAim(state, p)) === 'trenches' && p.hp > 0 ? 'trenches' : 'units';

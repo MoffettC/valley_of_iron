@@ -2,12 +2,13 @@
 import { secondBlocked } from '../game/second.js';
 import { canWorks } from '../game/burn.js';
 import { CARDS, GUNS } from '../data/cards.js';
-import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS, SMOKE, SMOKE_RUSH, PACKED } from '../data/strongpoints.js';
+import { POINTS, RULES, GAMBLE, CUT_OFF, PERKS, POSITIONS, TRENCH_BUFFS, SAP_BUFFS, SMOKE, SMOKE_RUSH, PACKED, groupOf, GROUP_NAMES, isHQ, DROP_ZONES } from '../data/strongpoints.js';
 import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate, isOpen } from '../game/state.js';
 import { blocked } from '../game/effects.js';
-import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter } from '../game/retreat.js';
+import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter, besieged, canDecoy, canFeign } from '../game/retreat.js';
+import { canFire, fireCost, gunTargets } from '../game/guns.js';
 import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
 import { links } from './links.js';
 import { show } from './view.js';
@@ -25,16 +26,21 @@ import { unitText, cardText, cardView, trenchText, sapText, emphasize, showTip, 
 
 const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
 
-function unit(app, u, index, acting, movable = false) {
+function unit(app, u, index, acting, movable = false, p = null) {
   const c = CARDS[u.id], me = app.state.me, unknown = u.hidden && c.side !== me;
   const live = app.replay === null && !app.state.over;
   const moving = acting && !unknown && acting.includes(c.name);
-  return `<div class="u ${c.side} ${moving ? 'acting' : ''}" data-unit="${c.side}" data-index="${index}">${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: c.side === 'V' && !GUNS.includes(u.id) ? strike(u) : u.atk, hp: `${u.hp}/${u.maxHp}` })}`
+  // A French gun can be given a fire order; while one is aimed, enemy units in its reach can be picked.
+  const gun = live && p && me === 'F' && c.side === 'F' && app.selected === null && canFire(app.state, p, u);
+  const aiming = app.firing && app.firing.id === p?.id && app.firing.index === index;
+  const target = live && app.firing && c.side === 'V' && p && app.fireReach?.includes(p.id);
+  return `<div class="u ${c.side} ${moving ? 'acting' : ''} ${target ? 'target' : ''}" data-unit="${c.side}" data-index="${index}"${target ? ' data-target' : ''}>${badged(unknown ? null : u.id, c.side, unknown ? null : { atk: c.side === 'V' && !GUNS.includes(u.id) ? strike(u) : u.atk, hp: `${u.hp}/${u.maxHp}` })}`
     + (unknown ? '<b>Masked Intel (?)</b>'
       : `<b>${c.name}</b><br><small class="unitno">${u.title || ''}</small><br><small>${doctrine(u.id)}</small>${u.hidden ? ' · face-down' : ''}${u.marched === app.state.turn ? ' · fell back' : u.stun === app.state.turn ? ' · pinned' : ''}`
       + (c.text ? `<small class="ability">${u.pending ? '⏳ ' : u.pending === false ? '✓ ' : ''}${emphasize(c.text)}</small>` : '') + (u.quote ? `<i class="quote">${u.quote}</i>` : ''))
     + (index === 0 ? ' <b>▸ FRONT</b>' : c.side === me && live ? ' <button data-front>To front</button>' : '')
     + (movable ? `<button data-move class="move">${app.moving?.id === movable && app.moving.index === index ? '✕ Cancel march' : '⇄ March'}</button>` : '')
+    + (gun || aiming ? `<button data-fire class="move fire">${aiming ? '✕ Cancel fire' : `🎯 Fire (${fireCost(app.state, p)} Ammo)`}</button>` : '')
     + '</div>';
 }
 
@@ -46,13 +52,13 @@ function trapCard(app, id) {
 // Which line a strongpoint is on, and whether it can be attacked yet.
 function role(info, access, p) {
   const held = p.owner === 'F';
-  const title = `${!info.after.length ? 'Outer line' : info.id === 'claudine' ? 'Command post' : 'Inner line'} · ${info.km}`;
+  const kind = info.id === 'claudine' ? 'Command post' : isHQ(info.id) ? 'Before the command post' : info.line === 'outer' ? (DROP_ZONES.includes(info.id) ? 'Outer line · drop zone' : 'Outer line') : 'Inner line';
+  const title = `${kind} · ${info.km}`;
   if (p.claim) return `${title} · <b class="tag claim">⏳ ${p.claim.side === 'V' ? 'Viet Minh take' : 'French retake'} it next turn</b>`;
   if (!held) return `${title} · <b class="tag taken">⚑ Viet Minh</b>`;
   if (access.open) return `${title} · <b class="tag open">⚔ Open to assault</b>`;
   if (access.from) return `${title} · <b class="tag shut">⏳ Viet Minh consolidating: opens turn ${access.from}</b>`;
-  const needs = info.id === 'claudine' ? 'an inner point falls'
-    : `${info.after.map(id => POINTS.find(i => i.id === id).name).join(' or ')} falls`;
+  const needs = `${info.after.map(id => POINTS.find(i => i.id === id).name).join(' or ')} falls`;
   return `${title} · <b class="tag shut">🔒 Closed until ${needs}</b>`;
 }
 
@@ -111,7 +117,8 @@ function lane(app, p, points) {
   const acting = focused ? entries[app.replay].text : '';
   const live = app.replay === null && app.selected === null;
   const units = side => p[side].map((u, i) => unit(app, u, i, acting,
-    live && side === me && (moveOptions(app.state, p, side, i).length || forceOptions(app.state, p, side, i).length) ? p.id : false));
+    live && side === me && (moveOptions(app.state, p, side, i).length || forceOptions(app.state, p, side, i).length) ? p.id : false, p));
+  const inReach = app.replay === null && app.firing && app.fireReach?.includes(p.id);
   // With a unit ordered to march, the places it can reach are picked out.
   const marching = app.moving && app.replay === null ? app.point(app.moving.id) : null;
   const walker = marching && marching[me][app.moving.index];
@@ -123,7 +130,7 @@ function lane(app, p, points) {
   const access = gate(points, p.id, app.replay === null ? app.state.turn : entries[app.replay].turn);
   const warning = !p.claim ? '' : p.claim.side === 'V'
     ? '⚠ No defenders: falls next turn unless the French return' : '⚠ No Viet Minh: retaken next turn unless they return';
-  const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach ? 'ok' : ''} ${focused ? 'hit' : ''} ${app.picked === p.id && app.replay === null ? 'picked' : ''}` };
+  const node = { className: `lane ${p.claim ? 'warn' : ''} ${held ? (access.open ? 'threat' : 'closed') : 'fall'} ${playable || reach || inReach ? 'ok' : ''} ${focused ? 'hit' : ''} ${app.picked === p.id && app.replay === null ? 'picked' : ''}` };
   node.html = `
     <div class="top"><div class="slots">${units('V').reverse().join('')}${traps('V')}</div></div>
     <div class="mid">
@@ -134,11 +141,15 @@ function lane(app, p, points) {
         <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
         <div class="buffs">${sapBuffs(p)}</div>
       </div>
-      <img class="pointart" src="src/art/point_${p.id}.jpg" alt="" loading="eager">
-      <h2>${EMBLEM[p.id]}${info.name} <small class="posn" title="Numbered positions">${POSITIONS[p.id]}</small></h2>
+      <img class="pointart" src="src/art/point_${groupOf(p.id)}.jpg" alt="" loading="eager">
+      <h2>${EMBLEM[groupOf(p.id)]}${info.name} <small class="posn" title="Numbered positions">${info.group !== info.id || POINTS.some(i => i.group === info.group && i.id !== info.id) ? `part of ${GROUP_NAMES[info.group]}` : POSITIONS[p.id]}</small></h2>
       <div class="role">${role(info, access, p)}</div>
       ${app.replay === null ? wagers(app.state, p) : ''}
       ${p.spotter ? '<div class="spotted">✈ Spotter Planes: the next enemy shelling misses</div>' : ''}
+      ${p.standfast === app.state.turn ? '<div class="spotted">🛡 Legion stands fast: French units here take 1 less from each hit</div>' : ''}
+      ${p.steady === app.state.turn ? '<div class="spotted">◎ Point defence: French fire +1 here this turn</div>' : ''}
+      ${p.feign === app.state.turn && me === 'F' ? '<div class="spotted">↩ Feigned withdrawal: the next assault here walks into crossfire</div>' : ''}
+      ${p.pullout === app.state.turn && me === 'V' ? '<div class="spotted">↩ The French here seem to be pulling out</div>' : ''}
       <div class="trench" data-trench>
         <div class="works">
           <div style="flex:${p.maxHp}"><small class="bar-label">Trenches ${p.hp}/${p.maxHp} · ⓘ</small>
@@ -148,11 +159,10 @@ function lane(app, p, points) {
         </div>
         <div class="buffs">${buffs(p)}</div>
       </div>
-      ${normal ? `<div class="march-here">⇄ March here: ${moveCost(marching, me, walker, app.state.turn).cost} ${me === 'F' ? 'Ammo' : 'supply'}${moveCost(marching, me, walker, app.state.turn).engaged
-        ? `${walker.hp > 1 ? `, loses ${Math.min(moveCost(marching, me, walker, app.state.turn).loss, walker.hp - 1)} HP getting clear` : ', leaves safely (a march never takes the last HP)'}${RULES.engagedStun ? ' and cannot fight this turn' : ''}` : ''}</div>` : ''}
+      ${normal ? marchHint(moveCost(marching, me, walker, app.state.turn, p, app.state), walker, me) : ''}
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Special condition: cut off. No units can march in or out, and if it is lost it can never be retaken.'
         : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
-      ${PERKS[p.id] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[p.id]}</div>` : ''}
+      ${PERKS[groupOf(p.id)] ? `<div class="perk ${held ? '' : 'off'}">${held ? '' : 'Lost while the Viet Minh hold it: '}${PERKS[groupOf(p.id)]}</div>` : ''}
       ${outlook ? `<div class="outlook">Next fight: ${outlook}</div>` : ''}
     </div>
     <div class="bot"><div class="slots">${units('F').join('')}${traps('F')}</div></div>`;
@@ -162,7 +172,12 @@ function lane(app, p, points) {
       ${me === 'F' && app.replay === null && app.selected === null && canDig(app.state, p)
         ? `<button class="dig" data-dig title="Once a turn, at one strongpoint">⛏ Dig in: +1 Defences (${RULES.digCost} Ammo)</button>` : ''}
       ${me === 'F' && app.replay === null && app.selected === null && canCounter(app.state, p)
-        ? `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Covering fire hits every Viet Minh unit, then your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>` : ''}
+        ? (besieged(p) ? `<button class="dig strike" data-counter title="Infantry from the French positions next door strike the attackers here, take their reply, and join the garrison. Once a turn here.">⚔ Relief attack from next door (${RULES.counterCost} Ammo)</button>`
+          : `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>`) : ''}
+      ${me === 'F' && app.replay === null && app.selected === null && canFeign(app.state, p)
+        ? `<button class="dig" data-feignwd title="Once a turn. The garrison is seen pulling out but stays. If the Viet Minh assault here this turn, every attacker takes ${RULES.feignDamage} first.">↩ Feigned withdrawal (${RULES.feignCost} Ammo)</button>` : ''}
+      ${me === 'F' && app.replay === null && app.selected === null && canDecoy(app.state, p)
+        ? `<button class="dig" data-decoy title="Once a turn. Troops are seen moving into this empty position: a face-down Hollow Bunker that wastes the next assault here.">🎭 Decoy garrison (${RULES.decoyCost} Ammo)</button>` : ''}
       ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
         ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
       ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}
@@ -170,6 +185,10 @@ function lane(app, p, points) {
       ${aimPicker(app, p)}`.trim();
 
   node.onclick = e => {
+    const fire = e.target.closest('[data-fire]');
+    if (fire) return app.aimGun(p.id, Number(fire.closest('[data-unit]').dataset.index));
+    const shot = e.target.closest('[data-target]');
+    if (shot) return app.fireAt(p.id, Number(shot.dataset.index));
     const move = e.target.closest('[data-move]');
     if (move) return app.pickUp(p.id, Number(move.closest('[data-unit]').dataset.index));
     const front = e.target.closest('[data-front]');
@@ -190,6 +209,14 @@ function lane(app, p, points) {
   };
   node.onmouseleave = hideTip;
   return node;
+}
+
+// What a march to this position will cost, and what it does to the men.
+function marchHint(cost, walker, me) {
+  const money = me === 'F' ? 'Ammo' : 'supply';
+  if (cost.retreat) return `<div class="march-here">↩ Fall back here: free${cost.engaged ? ', no HP lost' : ''}</div>`;
+  const hurt = cost.engaged ? (walker.hp > 1 ? `, loses ${Math.min(cost.loss, walker.hp - 1)} HP getting clear` : ', leaves safely (a march never takes the last HP)') : '';
+  return `<div class="march-here">⇄ March here: ${cost.cost ? `${cost.cost} ${money}` : 'free'}${cost.free ? ' (strategy bonus)' : ''}${hurt}${RULES.engagedStun && cost.engaged ? ' and cannot fight this turn' : ''}</div>`;
 }
 
 let board;

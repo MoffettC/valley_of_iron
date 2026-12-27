@@ -2,6 +2,7 @@
 // Each order beats one of the other side's, loses to one and is even with the third. The stakes are not equal
 // and grow with the men on the ground, so the right choice depends on the board and on what the enemy tends to do.
 import { GUNS } from '../data/cards.js';
+import { isHQ } from '../data/strongpoints.js';
 import { pointInfo, isOpen, draw } from './state.js';
 import { log } from './logger.js';
 import { takes } from './level.js';
@@ -131,7 +132,7 @@ export function declareEffort(state) {
   state.effort = null;
   if (!state.yomi || state.over) return;
   const open = state.points.filter(p => p.owner === 'F' && isOpen(state, p.id));
-  const weight = p => 3 * Math.min(4, infantry(p.V)) + p.sap + (p.id === 'claudine' ? 4 : 0)
+  const weight = p => 3 * Math.min(4, infantry(p.V)) + p.sap + (isHQ(p.id) ? 4 : 0)
     - p.F.reduce((n, u) => n + u.hp, 0) / 6 - p.def / 2 + Math.random() * 3;
   // Where there are defenders. With none in reach (as on the first turn) any position not already falling.
   const manned = open.filter(p => p.F.length);
