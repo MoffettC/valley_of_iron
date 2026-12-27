@@ -737,3 +737,25 @@ lets add testing for fall back for ai, also check if testing harness is playing 
 playtest the french changes first, the viet side will most likely  need changes, please list them as well before implementing, i want to have a review of their updates and which ones will fit thematically"
 
 Answers to my questions: split the big strongpoints only; Claudine wins, otherwise points; guns on fire orders (pick the target); draw 3 keep 2.
+
+## 2026-12-27 02:59 · about 10 min
+
+"do the unit action cards have a viable second option incase the player doesnt have that unit
+
+viet changes for theme, depending on the change other areas may be buffed or nerfed, please add suggestions:
+
+viet theme is massed cheap infantry, with little to no healing mimicing poor medical support. it has no air support but artillery that starts out supportive and slowly becomes amazing (like history). many units should die during combat as retreats/medical support was non existent. supporting action cards should be either for the infantry or artillery, or flak focused, with maybe some other ones if you can suggest them. units should also not be redeployed, so they dont have false withdrawl, but have decoy units 
+
+several viet strategies (some historical some fictional for gameplay) that a player might try that we want to be viable:
+
+1. mass rush, all out assault with no prep, take massive casualties but try and overrun quickly
+2. slow build up, mass units as each point, build saps/wear down trenches, attack methodically and slowly
+3.use artillery, use firepower to wear down points then assault
+
+maybe other higher level  strats:
+1. attack wide, spread forces thin and find weak spots and push thru 
+2. attack wide, wear down all available points at the same time
+3. attack deep, attack a few points but heavily focus units and firepower there
+4. grind them down, the focus is on taking out as many units to gain pts
+
+there may other meta strategies you can think of"
