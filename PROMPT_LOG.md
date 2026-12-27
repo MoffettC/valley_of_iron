@@ -817,3 +817,11 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 09:17 · part of the 08:59 work
 
 "also update the reserve strip, sparrowhawk, hq icons and any other french icons positions in the background map"
+
+## 2026-12-27 10:16 · about 5 min (answered in chat)
+
+"'several in-between versions' can u go over those, and are there any unresolved or open ended tasks or issues"
+
+## 2026-12-27 10:21 · about 10 min
+
+"also for main effort, why cant i see what the enemy player gains?"

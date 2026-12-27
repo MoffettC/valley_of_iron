@@ -1,7 +1,7 @@
 // Orders: the header button, the window where the main effort and order are chosen, and the table of what beats what.
 import { POINTS } from '../data/strongpoints.js';
 import { isOpen } from '../game/state.js';
-import { ORDERS, effect, legal, seen, winner } from '../game/yomi.js';
+import { ORDERS, effect, gains, legal, seen, winner } from '../game/yomi.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -107,8 +107,10 @@ export function ordersWindow(app) {
       // Each line says who comes out ahead, so the enemy's gain is as plain as your own.
       const stakes = Object.keys(ORDERS[foe]).map(other => {
         const [v, f] = me === 'F' ? [other, key] : [key, other];
-        const won = winner(v, f), tag = !won ? '= Even' : won === me ? '✔ You gain' : '✖ Enemy gains';
-        return { text: `Against ${ORDERS[foe][other].name} · ${tag}: ${effect(v, f, Math.max(2, men(p)), Math.max(1, p.F.length))}`, cls: !won ? 'even' : won === me ? 'gain' : 'loss' };
+        const won = winner(v, f), tag = !won ? '= Even' : won === me ? '✔ You come out ahead' : '✖ They come out ahead';
+        const g = gains(v, f, Math.max(2, men(p)), Math.max(1, p.F.length)), cost = ORDERS[foe][other].cost;
+        const theirs = `${g[foe] || 'nothing'}${cost ? ` (they pay ${cost} ${foe === 'F' ? 'Ammo' : 'supply'})` : ''}`;
+        return { text: `Against ${ORDERS[foe][other].name} · ${tag}. You: ${g[me] || 'nothing'}. Enemy: ${theirs}.`, cls: !won ? 'even' : won === me ? 'gain' : 'loss' };
       });
       b.title = stakes.map(x => x.text).join('\n');
       b.append(...stakes.map(x => el('small', x.cls, x.text)));

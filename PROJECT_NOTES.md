@@ -487,3 +487,6 @@ Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0,
 - Main effort orders: each line says "You gain", "Enemy gains" or "Even" before the effect, coloured (orders.js, styles.css).
 - Map: Françoise, Lily, Junon and Épervier placed from their neighbours; the French battalions, guns, aid post, stores, Chaffees and headquarters each sit beside their own position (follow.js FRENCH_HOME, in card widths); the river leaves the map and runs on south from where it actually ends; airstrip and reserve-strip names sit beside their strips. Red Viet Minh approach trenches zigzag in toward every position from outside the wire, with a side trench each (follow.js landmarks, .inner-siege).
 - Results (400 games against Regular): French skill-60 54.8%, 70 58.1, 50 50.0; Viet Minh skill-60 51.2, 70 56.5, 50 48.6. Strategies (300 games): outer 57.0, inner 52.2, depth 54.2, points 55.8; rush 54.0, buildup 52.1, artillery 51.8, wide 53.7, deep 47.8, grind 55.3. --check passes.
+
+## Main effort: both sides' gains (2026-12-27 10:21)
+- The 08:59 labels only said who came out ahead and gave one effect. Each line now reads "Against <order> · <who comes out ahead>. You: <what you get>. Enemy: <what they get> (they pay N)." from yomi.js gains(), which splits every pairing by side. The What beats what table is unchanged.

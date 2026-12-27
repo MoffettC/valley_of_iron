@@ -36,6 +36,16 @@ export function effect(v, f, n, m) {
   }[v][f];
 }
 
+// What each side gets out of one pairing, split by side, for the order picker. '' means nothing.
+export function gains(v, f, n, m) {
+  const s = stakes(n, m);
+  return {
+    rush: { stand: { F: `French fire +${s.killing} at the assault`, V: '' }, cover: { F: '', V: `Assault +${s.charge}` }, sortie: { F: '', V: '' } },
+    bombard: { stand: { F: '', V: '1 damage to every French unit there' }, cover: { F: 'Draw a card', V: 'French lose 1 Defence' }, sortie: { F: '2 damage to every Viet Minh unit there, saps −1', V: '' } },
+    infiltrate: { stand: { F: '', V: '' }, cover: { F: '2 damage to every attacker, and draw a card', V: '' }, sortie: { F: '', V: 'French trenches −1, saps +1, French front unit takes 2' } },
+  }[v][f];
+}
+
 // What a side may order: it must be able to pay, and a sortie needs infantry to send.
 export function legal(state, side, p) {
   const paid = state.effort?.[side.toLowerCase()];
