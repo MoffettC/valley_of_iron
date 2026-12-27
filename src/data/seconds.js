@@ -90,7 +90,7 @@ const SAY = {
   draw: n => `Draw ${plural(n, 'card')}.`,
   pool: (n, side) => `+${n} ${side === 'F' ? 'Ammo' : 'supply'}.`,
   drain: n => `The French lose ${n} Ammo.`,
-  march: () => 'Your units here may march, even if they just arrived or already moved.',
+  march: (n, side) => `Your units here may march${side === 'V' ? ' forward' : ''}, even if they just arrived or already moved.`,
   withdraw: () => 'This turn your units here may march out free and with no HP loss, even if they just arrived or already moved.',
   callup: () => 'The strongest unit at a Claudine position marches here at once, free.',
 };

@@ -5,16 +5,16 @@ const TABLE = {
 para|Colonial Paratroopers|U|3|4|5|2|First contact: 1 damage to the front Viet Minh unit and saps back 1.
 tirail|Algerian Tirailleurs|U|1|2|5|3|Free to play at Isabelle.
 chaffee|M24 Chaffee|U|4|5|8|1|First saps here: pushes them back 1. Armour: marches out of a fight cheaply.
-mortar|120mm Mortars|U|2|2|4|2|Fire order, 1 Ammo once a turn: 1 damage to every Viet Minh unit here or next door.
+mortar|120mm Mortars|U|2|2|4|2|Fire order, once a turn, 1 Ammo (free from Dominique): 1 damage to every Viet Minh unit here or next door.
 engineer|Combat Engineers|U|2|1|5|2|Each new turn: +1 Defences here.
 bigeard|Bigeard’s Battalion|U|4|4|6|1|French fire here +1. First saps here: pushes them back 1.
-dummy|Dummy Tanks|C|1|0|3|1|Face-down. Wastes one enemy barrage or assault here.
+dummy|Dummy Tanks|C|1|0|3|1|Face-down. Wastes one enemy shelling or assault here; an assault wasted on it also gives +1 Ammo.
 hollow|Hollow Bunker|C|1|0|3|1|Face-down. The next assault here hits nothing.
 wire|Wire and Mines|A|1|0|0|3|+3 Defences (maximum 4) and repair 1 trench at one strongpoint.
 triage|Triage|A|1|0|0|2|Restore 4 HP to every French unit here (3 once the airstrip is lost), draw 1.
-airdrop|Airlift Supply Drop|A|0|0|0|3|+3 Ammo and heal units here by 2 (no healing once the airstrip is lost).
-counterbty|155mm Counter-Battery|A|1|0|0|2|2 damage to the strongest Viet Minh unit here. Any strongpoint.
-napalm|Napalm Strike|A|2|0|0|2|2 damage to every Viet Minh unit here and saps back 1. Any strongpoint.
+airdrop|Airlift Supply Drop|A|0|0|0|3|+3 Ammo (+1 while Huguette holds, 1 less in monsoon) and heal units here by 2 (no healing once the airstrip is lost).
+counterbty|155mm Counter-Battery|A|1|0|0|2|2 damage to the strongest Viet Minh unit here (3 while Isabelle holds; half once their guns reach 5). Any strongpoint.
+napalm|Napalm Strike|A|2|0|0|2|2 damage to every Viet Minh unit here (1 at flak 2+) and saps back 1. Grounded by the monsoon. Any strongpoint.
 sally|Sally Sortie|A|1|0|0|1|French units here strike now and push saps back 2.
 flare|Star Shells|A|1|0|0|1|Reveals hidden units here, stops saps this turn, draw 1.
 searchlight|Searchlight Sweep|A|1|0|0|1|Reveals every hidden Viet Minh unit, draw 1.
@@ -25,11 +25,11 @@ feign|Feigned Retreat|T|2|0|0|1|Face-down. Next assault: French take nothing, at
 volunteers|Volunteer Jumpers|U|0|1|3|2|Costs no Ammo. Untried men who parachuted in to share the siege.
 patrol|Night Patrol|A|0|0|0|1|Saps here are pushed back 1.
 salvage|Salvage Party|A|1|0|0|1|+2 Defences here, draw 1.
-strafe|Fighter-Bomber Strafe|A|1|0|0|3|1 damage to every Viet Minh unit here and saps back 1, draw 1. Grounded by the monsoon. Any strongpoint.
-bty105|105mm Battery|U|2|1|6|2|Fire order, 1 Ammo once a turn: 2 damage to one Viet Minh unit here or next door. Cannot capture.
+strafe|Fighter-Bomber Strafe|A|1|0|0|3|1 damage to every Viet Minh unit here (none at flak 2+) and saps back 1, draw 1. Grounded by the monsoon. Any strongpoint.
+bty105|105mm Battery|U|2|1|6|2|Fire order, once a turn, 1 Ammo (free from Dominique): 2 damage to one Viet Minh unit here or next door. Cannot capture.
 moroc|Moroccan Tirailleurs|U|2|3|5|2|Counter-attacks with +1 attack.
 bpvn|Vietnamese Paratroopers|U|3|3|5|2|First contact: reveals hidden units here and saps back 1.
-b26|B-26 Marauder Raid|A|2|0|0|2|3 damage, front Viet Minh unit first, saps back 1, and flak −1. Grounded by the monsoon. Any strongpoint.
+b26|B-26 Marauder Raid|A|2|0|0|2|3 damage (1 less at flak 2+, 2 less at 4+), front Viet Minh unit first, saps back 1, and flak −1. Grounded by the monsoon. Any strongpoint.
 packet|C-119 Air Drop|A|1|0|0|2|+2 Ammo, draw 1.
 quad50|Quad .50s|U|0|1|5|2|When 2 or more infantry assault here: 3 damage to the front attackers first.
 spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.
@@ -43,7 +43,7 @@ demolish|Demolition Charges|A|1|0|0|1|Needs Combat Engineers here. Saps back 2 a
 bodoi|Bo Doi Infantry|U|2|5|6|8|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
-howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture. Contested strongpoints only.
+howitzer|105mm Howitzer|U|3|2|3|2|Shells for 2 before each assault (+1 once your guns reach 2), Defences first. Guns cannot capture. Contested strongpoints only.
 rr|Recoilless Rifle|U|2|3|3|1|Its attack also wrecks 1 extra Defence.
 pioneer|Shock Pioneers|U|3|2|3|1|First time it faces Defences: destroys them all.
 d308|Division 308 Veterans|U|4|4|5|1|French cannot push saps back here.
@@ -51,7 +51,7 @@ dac|Night Commandos|U|2|2|2|1|If it breaks a French trench, the French discard a
 quak|Bamboo Artillery|C|1|0|2|1|Face-down. Wastes a Counter-Battery or Napalm strike.
 straw|Straw Garrison|C|1|0|2|1|Face-down. Wastes a Counter-Battery, Napalm or Sortie.
 paper|Paper Battalion|C|1|0|3|1|Face-down decoy at the front. Soaks French fire.
-aa|37mm Flak|U|2|1|4|1|While on the board: Airlift gives 1 less Ammo and Napalm does 1 less damage.
+aa|37mm Flak|U|2|1|4|1|While it stands: Viet Minh flak +2.
 observers|Forward Observers|U|2|1|2|1|First contact: clears French traps here and does 1 damage to every French unit.
 tunnel|False Sapper Tunnel|C|1|1|2|1|Face-down. A French sortie here collapses: 2 damage to every French unit.
 column|Dummy Assault Column|C|1|0|2|2|Face-down. Wastes the next French air strike here (Napalm, Strafe or B-26).
@@ -59,14 +59,14 @@ shock|Shock Company|U|4|6|4|2|Picked assault troops from Regiment 174.
 commissar|Political Commissars|A|1|0|0|2|This turn your units here fight at full attack despite their wounds.
 zigzag|Zigzag Trenches|A|1|0|0|2|Saps advance 1 at every open strongpoint where you have infantry.
 bangalore|Bangalore Teams|A|1|0|0|2|Saps 2+: wreck 2 trenches here.
-barrage|Artillery Barrage|A|0|0|0|3|2 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
+barrage|Artillery Barrage|A|0|0|0|3|3 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
 katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Contested strongpoints only.
 nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
 wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.
-porters|Cycle Porters|A|0|0|0|2|+2 supply, draw 1.
+porters|Cycle Porters|A|0|0|0|2|+2 supply, draw 1, and your guns +1.
 mine|Underground Mine|A|4|0|0|1|Saps 3+: 5 damage to French units, trenches lose 1.
 leaflet|Leaflet Drop|A|1|0|0|1|French discard 2 cards and lose 2 Ammo.
-gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences. Cannot capture. Contested strongpoints only.
+gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences (+1 once your guns reach 2). Cannot capture. Contested strongpoints only.
 vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Contested strongpoints only.
 sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.
 smoke|Smoke Screen|A|1|0|0|3|Assault here this turn: French fire 3 less, +2 damage. Next turn the French can slip out of here without loss.

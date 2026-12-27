@@ -785,3 +785,7 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 ## 2026-12-27 08:41 · about 25 min
 
 "if there are free actions somewhere, also include that in the possible moves popup. relook at all the text, ensure that includes all the new or updated game info, as well as any missing info that the player should know (and it not hidden by valid gameplay)"
+
+## 2026-12-27 08:51 · about 20 min
+
+"can you update the card text or tooltips if needed"

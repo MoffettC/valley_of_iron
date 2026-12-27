@@ -86,7 +86,7 @@ export const ARMOUR = ['chaffee'];
 export const PERKS = {
   gabrielle: 'Northern drop zone: every air drop brings 1 more Ammo.',
   annemarie: 'Western drop zone: you see 1 more card when you draw and choose.',
-  beatrice: 'High ground: Viet Minh shelling does 1 damage instead of 2.',
+  beatrice: 'High ground: Viet Minh shelling (Barrage, howitzers, their massed barrage) does 1 less damage here.',
   huguette: 'Airstrip: Airlift gives 1 more Ammo. If all of Huguette falls the wounded cannot be flown out.',
   dominique: 'Guns over open sights: gun fire orders from Dominique positions cost no Ammo.',
   eliane: 'The heights: French at Claudine positions fire back with 1 more.',
@@ -113,7 +113,7 @@ export const POSITIONS = {
 export const TRENCH_BUFFS = [
   { need: 2, name: 'Cover', text: 'assaults on your units do 1 less damage' },
   { need: 3, name: 'Fire steps', text: 'French fire back with 1 more' },
-  { need: 4, name: 'Dugouts', text: 'French here heal 1 each turn' },
+  { need: 4, name: 'Dugouts', text: 'French here heal 1 each turn (not in monsoon or once the airstrip is lost)' },
 ];
 // What the Viet Minh sap track gives their assaults. The full track is each strongpoint's own length.
 export const SAP_BUFFS = [

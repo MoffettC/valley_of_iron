@@ -43,7 +43,6 @@ function ammoBlock(s, app) {
     f.parts.forEach(([label, n]) => why.append(chip(`${signed(n)} ${label === 'drop' ? 'air drop' : label}`, n > 0 ? 'good' : 'bad')));
     if (f.night) why.append(chip(`+${f.night} night drop`, 'good'));
     if (f.monsoon !== f.total) why.append(chip('−1 if monsoon', 'maybe'));
-    if (s.points.some(p => p.V.some(u => u.id === 'aa' && !u.hidden))) why.append(chip('37mm Flak: Airlift −1', 'bad'));
     if (!holds(s, 'huguette')) why.append(chip('airstrip lost: Airlift −1', 'bad'));
     nodes.push(next, why);
   }

@@ -249,7 +249,7 @@ const EMBLEM = Object.fromEntries(Object.entries({
 
 const SKY = {
   Clear: ['☀', 'Clear', 'no weather effect'],
-  Monsoon: ['🌧', 'Monsoon', 'Trenches flood: air drop and Airlift −1, no Napalm, no healing in dugouts, saps stall'],
+  Monsoon: ['🌧', 'Monsoon', 'Trenches flood: air drop and Airlift −1, aircraft grounded (Napalm, Strafe, B-26, Flak Suppression), no healing in dugouts, saps stall'],
   Fog: ['🌫', 'Fog', 'Night assault: French defensive fire reply −1, Night Sapper Dig +1 step'],
 };
 
