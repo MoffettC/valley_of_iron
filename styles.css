@@ -709,14 +709,19 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
    the northern hills spread from north-west to north-east. Shifts are parts of the map's width, so they hold at any zoom. */
 @media(min-width:761px){
   .viewport .map{--across:calc((100vw + 416px) * var(--k))}
-  .viewport [data-point=annemarie]{left:calc(var(--across) * -.04 + var(--dx, 0) * var(--k) * 1px);top:calc(299px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=gabrielle]{left:calc(var(--across) * .02 + var(--dx, 0) * var(--k) * 1px);top:calc(-182px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=beatrice]{left:calc(var(--across) * .112 + var(--dx, 0) * var(--k) * 1px);top:calc(71px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=huguette]{left:calc(var(--across) * -.015 + var(--dx, 0) * var(--k) * 1px);top:calc(253px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=dominique]{left:calc(var(--across) * .08 + var(--dx, 0) * var(--k) * 1px);top:calc(34px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=claudine]{left:calc(var(--across) * .025 + var(--dx, 0) * var(--k) * 1px);top:calc(174px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=isabelle]{left:calc(var(--across) * 0 + var(--dx, 0) * var(--k) * 1px);top:calc(70px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
-  .viewport [data-point=eliane]{left:calc(var(--across) * .015 + var(--dx, 0) * var(--k) * 1px);top:calc(13px * var(--k) + var(--dy, 0) * var(--k) * 1px)}
+  /* Every position moves the same way: a base shift (--ax part of the map's width, --ay map units) plus the owner's drag. */
+  .viewport .map>[data-point]{left:calc(var(--across) * var(--ax, 0) + var(--dx, 0) * var(--k) * 1px);top:calc((var(--ay, 0) + var(--dy, 0)) * var(--k) * 1px)}
+  .viewport [data-point=annemarie]{--ax:-.04;--ay:299}
+  .viewport [data-point=gabrielle]{--ax:.02;--ay:-182}
+  .viewport [data-point=beatrice]{--ax:.112;--ay:71}
+  .viewport [data-point=huguette]{--ax:-.015;--ay:253}
+  .viewport [data-point=dominique]{--ax:.08;--ay:34}
+  .viewport [data-point=claudine]{--ax:.025;--ay:174}
+  .viewport [data-point=isabelle]{--ax:0;--ay:70}
+  .viewport [data-point=eliane]{--ax:.015;--ay:13}
+  /* Room to drag: the map grows by --gl/--gr/--gt/--gb map units, set from the farthest drags (arrange.js), plus a margin. */
+  .viewport .map{padding:calc(170px * var(--card) + var(--gt, 0) * var(--k) * 1px) calc(320px * var(--card) + var(--gr, 0) * var(--k) * 1px)
+    calc(240px * var(--card) + var(--gb, 0) * var(--k) * 1px) calc(320px * var(--card) + var(--gl, 0) * var(--k) * 1px)}
 }
 
 #message button.burn { margin-left: .6em; font: inherit; cursor: pointer; padding: .1em .7em; border: 1px solid #a5542c; border-radius: 3px; background: #f3e6c8; color: #5a2a10; }
@@ -898,3 +903,5 @@ dialog.gamblebox.offer{width:min(760px,96vw)}
 .offer-cards .kept{font-style:normal;font-weight:700;color:var(--f);margin-top:auto}
 .offer-cards .art{max-height:96px}
 .flak-warn{color:#f3b27a;font-weight:600}
+/* While strongpoints are being moved, the pop-up panels and the hand stand aside so every card on the map can be grabbed. */
+body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,body.arranging .mapwrap>.forecast{display:none!important}

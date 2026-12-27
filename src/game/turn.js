@@ -1,7 +1,8 @@
 import { CARDS } from '../data/cards.js';
-import { RULES, isHQ, DROP_ZONES } from '../data/strongpoints.js';
+import { RULES, isHQ, DROP_ZONES, behind, groupOf } from '../data/strongpoints.js';
 import { serve, makeUnit, draw, pointInfo, airdropSize, addAmmo, vietSupply, vietDraw, other, rollWeather, take, shortLines, airstripLost, grade, offerCards, keepOffer, holds } from './state.js';
 import { score, bank, claudineFallen } from './score.js';
+import { airDrop, raiseGuns } from './effects.js';
 import { frenchAssault, vietAssault, advanceSaps, mortar } from './combat.js';
 import { blocked, costOf, resolveCard, firstContact } from './effects.js';
 import { playAI } from './ai.js';
@@ -60,7 +61,7 @@ function explain(state) {
 // The air drop arrives.
 function supplyFrench(state) {
   const drop = airdropSize(state, state.turn, state.weather);
-  addAmmo(state, drop.total);
+  airDrop(state, drop.total);
   const night = Math.max(0, RULES.minAmmo - state.ammo);
   addAmmo(state, night);
   log(state, 'Supply', `Air drop: +${drop.total} Ammo (${drop.parts.map(([l, n]) => `${l} ${n > 0 ? '+' : ''}${n}`).join(', ')}).`
@@ -94,11 +95,20 @@ function vietPhase(state) {
   state.supply = vietSupply(state.turn);
   state.weather = rollWeather();
   supplyFrench(state);
-  // Viet Minh flak builds up as the guns come forward.
-  if (state.turn >= RULES.flakFrom && (state.flak || 0) < RULES.flakMax) {
-    state.flak = Math.min(RULES.flakMax, (state.flak || 0) + RULES.flakStep);
-    log(state, 'New turn', `Viet Minh flak thickens: ${state.flak} of ${RULES.flakMax}.`, { fx: 'warn', flak: state.flak });
+  // Viet Minh guns come forward through the battle; from level 4 they give a free Artillery Barrage each turn.
+  if (state.turn >= RULES.gunsFrom && (state.turn - RULES.gunsFrom) % RULES.gunsEvery === 0) raiseGuns(state, 'More guns dragged into the hills');
+  if ((state.guns || 0) >= 4 && state.hands.V.length < 10) {
+    state.hands.V.push('barrage');
+    state.names.V.push({ title: 'Massed guns', quote: '' });
   }
+  // Trench network: a full sap track runs on toward the next position of the same strongpoint.
+  state.points.forEach(p => {
+    if (p.owner !== 'F' || p.sap < p.maxSap) return;
+    state.points.filter(x => x.owner === 'F' && !x.sap && behind(p.id, x.id) && groupOf(x.id) === groupOf(p.id)).forEach(x => {
+      x.sap = 1;
+      log(state, 'Sapping', `The trench net runs on from ${pointInfo(p.id).name}: saps at ${pointInfo(x.id).name} start at 1.`, { point: x.id, fx: 'dig' });
+    });
+  });
   // Draw and choose: the French player picks on screen; the computer picks as it plays.
   offerCards(state);
   const extra = RULES.frenchHand + (shortLines(state) ? RULES.shortHand : 0) - (!RULES.burnRefill && state.burned?.F === state.turn - 1 ? 1 : 0) - state.hands.F.length - RULES.keep;
@@ -126,7 +136,8 @@ function vietPhase(state) {
   // Rest: French units at a position with no enemy on it heal; the Claudine hospital heals more.
   // At the drop zones supplies land on the garrison itself, so it heals even under attack.
   state.points.forEach(p => {
-    const zone = DROP_ZONES.includes(p.id) && RULES.zoneHeal;
+    // Harassing fire: with Viet Minh infantry dug in close, nobody rests.
+    const zone = DROP_ZONES.includes(p.id) && RULES.zoneHeal && !p.sap;
     if (p.owner !== 'F' || (p.V.length && !zone) || !p.F.some(u => u.hp < u.maxHp && !u.hidden)) return;
     const n = (p.V.length ? RULES.zoneHeal : RULES.restHeal) + (isHQ(p.id) && holds(state, 'claudine') ? RULES.hospital : 0);
     p.F.forEach(u => { if (!u.hidden) u.hp = Math.min(u.maxHp, u.hp + n); });

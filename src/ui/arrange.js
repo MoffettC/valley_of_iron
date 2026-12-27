@@ -19,12 +19,23 @@ function take(found) {
   if (found?.points && found.at > layout.at) layout = found;
 }
 
+// Spare ground on every side of the farthest strongpoint, in map units, so there is always room to drag further.
+const MARGIN = 500;
 export function place(map) {
   if (!map) return;
   for (const lane of map.querySelectorAll(':scope > [data-point]')) {
     const [dx, dy] = layout.points[lane.dataset.point] || [0, 0];
     lane.style.setProperty('--dx', dx);
     lane.style.setProperty('--dy', dy);
+  }
+  // The map grows to hold strongpoints dragged past its edge (not while dragging: the map would run away from the mouse).
+  if (!map.classList.contains('dragging')) {
+    const all = Object.values(layout.points);
+    const most = (f, sign) => Math.max(0, ...all.map(([x, y]) => sign * f(x, y)));
+    map.style.setProperty('--gl', MARGIN + most(x => x, -1));
+    map.style.setProperty('--gr', MARGIN + most(x => x, 1));
+    map.style.setProperty('--gt', MARGIN + most((x, y) => y, -1));
+    map.style.setProperty('--gb', MARGIN + most((x, y) => y, 1));
   }
   // The ground is bent again whenever the map changes size (window, zoom or a card growing).
   if (!map.followed) {

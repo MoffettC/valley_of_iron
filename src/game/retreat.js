@@ -44,8 +44,10 @@ export function moveOptions(state, p, side, index) {
   if (state.over || !unit || unit.entered === state.turn || unit.moved === state.turn || unit.stun === state.turn) return [];
   return reach(state, p, side).filter(to => state[POOL[side]] >= moveCost(p, side, unit, state.turn, to, state).cost);
 }
-const reach = (state, p, side) => neighbours(p.id).map(id => state.points.find(x => x.id === id))
-  .filter(to => to[side].length < room(to, side) && (side === 'F' || to.owner === 'V' || isOpen(state, to.id)));
+// The Viet Minh do not redeploy: their men march only forward, toward the command post, and never out of a fight.
+const forward = (p, to) => behind(p.id, to.id) || DIST[to.id] < DIST[p.id];
+const reach = (state, p, side) => (side === 'V' && p.F.some(u => !GUNS.includes(u.id)) ? [] : neighbours(p.id).map(id => state.points.find(x => x.id === id))
+  .filter(to => to[side].length < room(to, side) && (side === 'F' || ((to.owner === 'V' || isOpen(state, to.id)) && forward(p, to)))));
 
 // A forced march is free and open to men who have already moved, at the risk of stragglers.
 export function forceOptions(state, p, side, index) {

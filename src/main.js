@@ -10,6 +10,7 @@ import { playSecond } from './game/second.js';
 import { march, digIn, extendSaps, counterAttack, decoyGarrison, feignWithdrawal } from './game/retreat.js';
 import { fireGun, gunTargets } from './game/guns.js';
 import { showOffer } from './ui/offer.js';
+import { announce } from './game/offensive.js';
 import { nightDrop, massedBarrage, holdVolley, nightAssault, sapRush } from './game/gamble.js';
 import { CARDS, DETACHMENTS, detachment } from './data/cards.js';
 import { lanePreview } from './game/preview.js';
@@ -248,6 +249,11 @@ const app = {
   },
   feign(id) {
     const error = this.act(() => { setStage('yours'); return feignWithdrawal(this.state, this.point(id)); });
+    this.refresh();
+    if (error) document.getElementById('message').textContent = error;
+  },
+  offensive() {
+    const error = this.act(() => { setStage('yours'); return announce(this.state); });
     this.refresh();
     if (error) document.getElementById('message').textContent = error;
   },

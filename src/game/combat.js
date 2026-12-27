@@ -107,14 +107,17 @@ function support(state, phase, p) {
   const far = !isOpen(state, p.id);
   for (const u of ready(state, p.V)) {
     if (u.id === 'howitzer') barrage(state, phase, p, far);
-    if (u.id === 'gun75' && p.F.length && !spotted(state, phase, p) && !dummyDraws(state, phase, p)) hit(state, phase, p, p.F.slice(0, 1), far ? 1 : 2, 'Mountain gun');
+    if (u.id === 'gun75' && p.F.length && !spotted(state, phase, p) && !dummyDraws(state, phase, p)) hit(state, phase, p, p.F.slice(0, 1), (far ? 1 : 2) + gunBonus(state), 'Mountain gun');
     if (u.id === 'sniper' && p.F.length) hit(state, phase, p, [[...p.F].sort((a, b) => a.hp - b.hp)[0]], 1, 'Sniper fire');
   }
 }
 
+// Viet Minh guns grow through the battle: from level 2 every shell does 1 more.
+export const gunBonus = state => ((state.guns || 0) >= 2 ? 1 : 0);
 export function barrage(state, phase, p, far, power = 2) {
   if (spotted(state, phase, p)) return;
   if (dummyDraws(state, phase, p)) return;
+  power += gunBonus(state);
   const left = absorb(state, phase, p, far ? 1 : power - (holds(state, 'beatrice') ? 1 : 0));
   if (left) hit(state, phase, p, p.F, left, 'Artillery');
 }
@@ -125,6 +128,14 @@ export function mortar() {}
 // Positive steps push the saps back, negative steps advance them.
 export function pushSaps(state, p, steps) {
   if (steps > 0 && p.V.some(u => u.id === 'd308')) return;
+  // Dummy Saps: a French raid clears the dummies before it reaches the real diggings.
+  if (steps > 0 && p.fake) {
+    const cleared = Math.min(p.fake, steps);
+    p.fake -= cleared;
+    steps -= cleared;
+    log(state, 'Sapping', `${cleared} of the saps at ${name(p)} were dummies: the raid finds empty trenches.`, { point: p.id, fooled: 'F', decoy: 'fakesap' });
+    if (!steps) return;
+  }
   const before = p.sap;
   p.sap = Math.max(0, Math.min(p.maxSap, p.sap - steps));
   if (p.sap !== before) log(state, 'Sapping', `Saps at ${name(p)}: ${before} to ${p.sap} of ${p.maxSap}.`, { point: p.id, fx: 'dig' });
@@ -181,7 +192,8 @@ function ambush(state, phase, p, attackers) {
   return true;
 }
 
-const sapBonus = (p, units) => units.reduce((n, u) => n + strike(u) + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
+// Political Commissars: men who fight at full attack whatever their wounds (p.fearless is the turn).
+const sapBonus = (p, units, fearless = false) => units.reduce((n, u) => n + (fearless ? u.atk : strike(u)) + (u.id === 'bodoi' && p.sap >= RULES.sapClose ? 1 : 0), 0)
   + (units.some(u => u.atk > 0) ? (p.sap >= RULES.sapClose ? 1 : 0) + (p.sap >= p.maxSap ? 2 : 0) + (p.hp === 0 ? 1 : 0) : 0);
 
 // Defensive fire. It lands before the assault, so attackers it kills never strike.
@@ -201,7 +213,8 @@ function volley(state, p, attackers, aim, night, extra = 0) {
     .filter(x => x.owner === 'F' && (ready(state, x.F).some(u => GUNS.includes(u.id) || u.id === 'mortar') || ready(state, x.F).filter(u => u.atk > 0).length >= 2)).length;
   if (helpers && RULES.coverFire) add(Math.min(RULES.coverFire, helpers), 'covering fire from next door');
   if (ready(state, p.F).some(u => u.id === 'bigeard')) add(1, 'Bigeard directs it');
-  if (attackers.length >= 3 && !p.wide) add(1, 'attackers bunched');
+  // A Rush order comes on in a mass that does not stop to bunch.
+  if (attackers.length >= 3 && !p.wide && !(state.effort?.point === p.id && state.effort?.v === 'rush')) add(1, 'attackers bunched');
   if (aim === 'trenches') add(-1, 'attackers hug the parapet');
   // Approach trenches carry the attackers across the open ground.
   const cover = p.sap >= p.maxSap ? RULES.sapCover[1] : p.sap >= RULES.sapClose ? RULES.sapCover[0] : 0;
@@ -315,7 +328,9 @@ export function vietAssault(state, p, orders = false) {
     p.V = p.V.filter(u => u.id !== 'paper');
     return;
   }
-  let attack = sapBonus(p, attackers) + (night === 'surprise' ? GAMBLE.night.bonus : 0) + (p.smoke === state.turn ? SMOKE_RUSH : 0) + extra.charge;
+  const offensive = state.offensive === state.turn ? RULES.offensiveBonus : 0;
+  let attack = sapBonus(p, attackers, p.fearless === state.turn) + (night === 'surprise' ? GAMBLE.night.bonus : 0) + (p.smoke === state.turn ? SMOKE_RUSH : 0) + extra.charge + offensive;
+  if (offensive) log(state, phase, `General offensive: the assault at ${name(p)} gets +${offensive}.`, { point: p.id, fx: 'assault' });
   log(state, phase, `${attackers.map(u => CARDS[u.id].name).join(', ')} strike ${name(p)} with ${attack} damage.`,
     { point: p.id, fx: 'assault', n: attack, by: attackers.map(u => u.id), on: p.F.slice(0, 3).map(u => (u.hidden ? '' : u.id)), side: 'V' });
 

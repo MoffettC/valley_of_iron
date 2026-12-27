@@ -64,6 +64,13 @@ const PROFILES = {
   'inner-60': { sides: 'F', skill: 0.6, strategy: 'inner' },
   'depth-60': { sides: 'F', skill: 0.6, strategy: 'depth' },
   'points-60': { sides: 'F', skill: 0.6, strategy: 'points' },
+  // The Viet Minh approaches and scopes (src/game/aiViet.js), at 60%.
+  'rush-60': { sides: 'V', skill: 0.6, strategy: 'rush' },
+  'buildup-60': { sides: 'V', skill: 0.6, strategy: 'buildup' },
+  'artillery-60': { sides: 'V', skill: 0.6, strategy: 'artillery' },
+  'wide-60': { sides: 'V', skill: 0.6, strategy: 'wide' },
+  'deep-60': { sides: 'V', skill: 0.6, strategy: 'deep' },
+  'grind-60': { sides: 'V', skill: 0.6, strategy: 'grind' },
 };
 const STUDIED = 8; // games the enemy studies, as profile.js does
 // The game's skill and habit settings for one test player (see src/game/level.js).
@@ -143,7 +150,10 @@ async function work({ dir }) {
       resetLog();
       const s = newState('F', { F, V }, yomi);
       // A French test player can be held to one strategy (aiFrench.js): outer, inner, depth or points.
-      if (globalThis.PLAY?.F?.strategy) s.style = { F: globalThis.PLAY.F.strategy };
+      if (globalThis.PLAY?.F?.strategy) s.style.F = globalThis.PLAY.F.strategy;
+      // A Viet Minh test player can be held to one approach (rush, buildup, artillery) or one scope (wide, deep, grind).
+      const vs = globalThis.PLAY?.V?.strategy;
+      if (vs) s.style.V = ['rush', 'buildup', 'artillery'].includes(vs) ? { ...s.style.V, how: vs } : { ...s.style.V, where: vs };
       // A side with no test player is the computer, at full strength unless a level is being tried.
       s.skill = {}; s.rates = {};
       for (const side of ['F', 'V']) {

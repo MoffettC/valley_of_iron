@@ -42,7 +42,9 @@ export function frenchScore(state, id, p, plan) {
   const aim = RANGED.includes(id) ? 0 : wants(state, p.id) ? 2 : -1.5;
   // A second card of a strategy already played this turn earns its bonus.
   const kind = strategyOf(id), pair = kind && state.tagTurn === state.turn && state.tags?.[kind] ? 1.5 : 0;
-  const [base, why] = rate(state, id, p, plan, c, key);
+  // The French see the dummy saps as real.
+  const seen = p.fake ? { ...p, sap: p.sap + p.fake } : p;
+  const [base, why] = rate(state, id, seen, plan, c, key);
   return [base > 0 ? base + aim + pair : base, why];
 }
 

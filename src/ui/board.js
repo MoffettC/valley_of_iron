@@ -119,6 +119,8 @@ function lane(app, p, points) {
   const units = side => p[side].map((u, i) => unit(app, u, i, acting,
     live && side === me && (moveOptions(app.state, p, side, i).length || forceOptions(app.state, p, side, i).length) ? p.id : false, p));
   const inReach = app.replay === null && app.firing && app.fireReach?.includes(p.id);
+  // Dummy Saps: the French see dug steps that are not there.
+  const shownSap = me === 'F' ? Math.min(p.maxSap, p.sap + (p.fake || 0)) : p.sap;
   // With a unit ordered to march, the places it can reach are picked out.
   const marching = app.moving && app.replay === null ? app.point(app.moving.id) : null;
   const walker = marching && marching[me][app.moving.index];
@@ -137,8 +139,8 @@ function lane(app, p, points) {
       ${app.replay === null && app.state.effort?.point === p.id ? '<div class="effort-mark">⚑ Main effort: orders will be shown here</div>' : ''}
       ${warning ? `<div class="alert" role="status">${warning}</div>` : ''}
       <div class="trench" data-sap>
-        <small class="bar-label">Viet Minh saps ${p.sap}/${p.maxSap} · ⓘ</small>
-        <div class="tr">${segments(p.maxSap, p.sap, 'V')}</div>
+        <small class="bar-label">Viet Minh saps ${shownSap}/${p.maxSap}${me === 'V' && p.fake ? ` (the French see ${Math.min(p.maxSap, p.sap + p.fake)}: ${p.fake} dummy)` : ''} · ⓘ</small>
+        <div class="tr">${segments(p.maxSap, shownSap, 'V')}</div>
         <div class="buffs">${sapBuffs(p)}</div>
       </div>
       <img class="pointart" src="src/art/point_${groupOf(p.id)}.jpg" alt="" loading="eager">
@@ -146,6 +148,8 @@ function lane(app, p, points) {
       <div class="role">${role(info, access, p)}</div>
       ${app.replay === null ? wagers(app.state, p) : ''}
       ${p.spotter ? '<div class="spotted">✈ Spotter Planes: the next enemy shelling misses</div>' : ''}
+      ${p.flaktrap && me === 'V' ? '<div class="spotted">🎯 Flak trap: the next French aircraft here is shot down</div>' : ''}
+      ${p.fearless === app.state.turn ? '<div class="spotted">⚑ Political Commissars: Viet Minh units here fight at full attack this turn</div>' : ''}
       ${p.standfast === app.state.turn ? '<div class="spotted">🛡 Legion stands fast: French units here take 1 less from each hit</div>' : ''}
       ${p.steady === app.state.turn ? '<div class="spotted">◎ Point defence: French fire +1 here this turn</div>' : ''}
       ${p.feign === app.state.turn && me === 'F' ? '<div class="spotted">↩ Feigned withdrawal: the next assault here walks into crossfire</div>' : ''}

@@ -759,3 +759,13 @@ maybe other higher level  strats:
 4. grind them down, the focus is on taking out as many units to gain pts
 
 there may other meta strategies you can think of"
+
+## 2026-12-27 03:21 · about 40 min
+
+"unit action cards let have stronger or options
+
+for theme rules those look good, maybe tune down rush/artillery tools since viet wins ahead already"
+
+## 2026-12-27 07:57 · about 20 min
+
+"not every strongpoint can be adjusted, i want to manually update positions, also map will need to be expanded"

@@ -39,8 +39,8 @@ reserve|Paratroop Reserve|A|1|0|0|2|Needs Paratroopers or Bigeard's next door. U
 tanksortie|Tank Sortie|A|1|0|0|1|Needs an M24 Chaffee here. 2 damage to every Viet Minh unit here and saps back 1. The tank takes 1.
 standfast|Legion Stands Fast|A|0|0|0|2|Needs Foreign Legion here. This turn French units here take 1 less damage from each hit.
 demolish|Demolition Charges|A|1|0|0|1|Needs Combat Engineers here. Saps back 2 and +1 Defences.`,
-  V: `regional|Regional Infantry|U|1|4|5|10|Cheap, massed infantry.
-bodoi|Bo Doi Infantry|U|2|5|6|7|+1 attack once saps reach 2.
+  V: `regional|Regional Infantry|U|1|4|5|12|Cheap, massed infantry.
+bodoi|Bo Doi Infantry|U|2|5|6|8|+1 attack once saps reach 2.
 sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
 hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
 howitzer|105mm Howitzer|U|3|2|3|2|Shells before each assault. Guns cannot capture. Contested strongpoints only.
@@ -54,12 +54,12 @@ paper|Paper Battalion|C|1|0|3|1|Face-down decoy at the front. Soaks French fire.
 aa|37mm Flak|U|2|1|4|1|While on the board: Airlift gives 1 less Ammo and Napalm does 1 less damage.
 observers|Forward Observers|U|2|1|2|1|First contact: clears French traps here and does 1 damage to every French unit.
 tunnel|False Sapper Tunnel|C|1|1|2|1|Face-down. A French sortie here collapses: 2 damage to every French unit.
-feint|Feint Attack at Dawn|T|1|0|0|1|Face-down. When the French next play a card here, the Viet Minh units slip to another open strongpoint.
+column|Dummy Assault Column|C|1|0|2|2|Face-down. Wastes the next French air strike here (Napalm, Strafe or B-26).
 shock|Shock Company|U|4|6|4|2|Picked assault troops from Regiment 174.
-commissar|Political Commissars|A|2|0|0|2|Every Viet Minh unit here recovers 3 HP.
+commissar|Political Commissars|A|1|0|0|2|This turn your units here fight at full attack despite their wounds.
 zigzag|Zigzag Trenches|A|1|0|0|2|Saps advance 1 at every open strongpoint where you have infantry.
 bangalore|Bangalore Teams|A|1|0|0|2|Saps 2+: wreck 2 trenches here.
-barrage|Artillery Barrage|A|0|0|0|3|3 damage: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
+barrage|Artillery Barrage|A|0|0|0|3|2 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
 katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Contested strongpoints only.
 nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
 wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.
@@ -70,7 +70,12 @@ gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front Fre
 vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Contested strongpoints only.
 sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.
 smoke|Smoke Screen|A|1|0|0|3|Assault here this turn: French fire 3 less, +2 damage. Next turn the French can slip out of here without loss.
-assembly|Assembly Trenches|A|1|0|0|2|Saps 1+: four Viet Minh units fit here without bunching, and the saps move up 1. Lasts until retaken.`,
+assembly|Assembly Trenches|A|1|0|0|2|Saps 1+: five Viet Minh units fit here without bunching, and the saps move up 1. Lasts until retaken.
+flakpit|Flak Emplacement|A|1|0|0|3|Flak +1 for the rest of the battle. Any strongpoint.
+flaktrap|Flak Trap|A|1|0|0|1|Flak +1, and the next French air card played here is shot down and does nothing.
+shootdrop|Shoot Down the Drop|A|1|0|0|1|The next French air drop gives them half its Ammo; the rest lands in your lines as supply. Any strongpoint.
+fakesap|Dummy Saps|A|0|0|0|2|The French see 2 more sap steps here than are dug. Their sap raids clear the dummies first.
+probe|Probing Attack|A|0|0|0|2|Needs your infantry here. Reveals face-down French cards here; 1 damage to the front French unit, and your front unit takes 1.`,
 };
 
 export const CARDS = {};
@@ -86,7 +91,7 @@ for (const [side, rows] of Object.entries(TABLE)) {
 }
 
 // Aircraft and artillery reach any strongpoint, whoever holds it and however far behind the line.
-export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'flaksup', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
+export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'flaksup', 'flakpit', 'shootdrop', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
 // Viet Minh artillery is laid on for a fight in progress: it needs their infantry and French defenders together.
 export const SHELLING = ['barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
 export const contested = p => p.F.length > 0 && p.V.some(u => !GUNS.includes(u.id));
@@ -108,11 +113,11 @@ export const DETACHMENTS = {
   ],
   V: [
     { id: 'heavy', name: 'Heavy weapons', note: '75mm Mountain Gun, 120mm Mortar Salvo, Sniper Team',
-      add: { gun75: 2, vmortar: 2, sniper: 2 }, drop: { regional: 2, barrage: 1, feint: 1, quak: 1, straw: 1 } },
+      add: { gun75: 2, vmortar: 2, sniper: 2 }, drop: { regional: 2, barrage: 1, column: 1, quak: 1, straw: 1 } },
     { id: 'assault', name: 'Assault regiments', note: 'Shock Companies, Political Commissars, more Bo Doi',
-      add: { shock: 2, commissar: 2, bodoi: 1 }, drop: { regional: 2, feint: 1, leaflet: 1, straw: 1 } },
+      add: { shock: 2, commissar: 2, bodoi: 1 }, drop: { regional: 2, column: 1, leaflet: 1, straw: 1 } },
     { id: 'siege', name: 'Siege engineers', note: 'Zigzag Trenches, Bangalore Teams, more Sapper Tunnelers',
-      add: { zigzag: 2, bangalore: 2, sapper: 2 }, drop: { regional: 3, wave: 1, feint: 1, porters: 1 } },
+      add: { zigzag: 2, bangalore: 2, sapper: 2 }, drop: { regional: 3, wave: 1, column: 1, porters: 1 } },
   ],
 };
 // Takes an id, or the place in the list counting from 1.

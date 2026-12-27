@@ -14,7 +14,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Commit to git after each change. The owner pushes: `git push origin main` (Claude cannot).
 - Log every request verbatim, with time and duration, in `PROMPT_LOG.md`. Keep this file and `PROJECT_NOTES.md` current.
 - Keep the original layout and look. Do not bring back Morale. Victory (owner's choice, 2026-12-26): the Viet Minh win at once if every Claudine position falls; otherwise victory points at turn 14, ties to the French.
-- The French rework of 2026-12-26 is in; the Viet Minh side is next, but the owner wants to review a list of Viet Minh changes before any is built.
+- The French rework (2026-12-26) and the Viet Minh rework (2026-12-27) are in. Viet Minh theme: massed cheap infantry, no healing, no redeployment, guns that grow, flak by choice, decoys.
 
 ## Done
 - Full game for either side: 14 turns, 15 positions (big strongpoints split; see PROJECT_NOTES "French rework"), decks plus 3 detachments a side, weather, a 13 March opening,
@@ -28,9 +28,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 - French rework (2026-12-26): victory points, free retreats and resting heals, relief attacks from next door, covering fire, feigned withdrawal and decoy garrison orders, draw 3 keep 2, strategy tags with pair bonuses, air as the backbone with a flak track, gun fire orders, unit action cards, perks for every strongpoint. The computer French pick one of four strategies a battle and fall back out of lost fights.
 
 ## To do, most useful first
-1. The owner reviews the proposed Viet Minh changes (listed in the chat of 2026-12-26 and in PROJECT_NOTES "Viet Minh proposals"); build only the ones chosen.
+1. Viet Minh rework is in (PROJECT_NOTES "Viet Minh rework", 2026-12-27). Repaint the four stand-in card pictures (flaktrap, shootdrop, fakesap, probe).
 2. Human playtest of the French rework. A player who plays 2 cards a turn and never marches now almost never wins (harness `like-you` 0.1%).
-3. Viet Minh as a player is too easy (skill-60 wins 67% against the Regular French computer); Claudine almost never falls (under 5%).
+3. Claudine almost never falls (under 5%); the deep strategy for the Viet Minh is the weakest (48.5%).
 4. Under discussion, do not implement until the owner agrees: secret per-strongpoint orders chosen by both sides at once (Sirlin's Yomi layers).
 
 ## Where things are
@@ -42,6 +42,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | March, counter-attack, relief, feint, decoy / gambles | src/game/retreat.js / gamble.js |
 | French gun fire orders | src/game/guns.js |
 | Victory points | src/game/score.js |
+| General offensive | src/game/offensive.js |
 | Draw and choose pop-up | src/ui/offer.js |
 | Gamble pop-up | src/ui/gamblebox.js |
 | Computer opponent | src/game/ai.js, aiFrench.js, aiViet.js, aiGamble.js |

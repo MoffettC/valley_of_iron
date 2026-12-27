@@ -8,6 +8,7 @@ import { canDrop } from '../game/gamble.js';
 import { hasSecond } from '../game/second.js';
 import { weatherBlock } from '../game/effects.js';
 import { shortLines } from '../game/state.js';
+import { canAnnounce } from '../game/offensive.js';
 
 let panel, current;
 let quiet = 0; // the turn whose reminder has been closed
@@ -35,6 +36,7 @@ function unused(app, map) {
     row('🎯 Gun fire orders', 'each gun once a turn', chips(lanes.filter(l => l.p && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`)).map(l => l.p))),
     row('↩ Feigned withdrawal', `${RULES.feignCost} ${money}, once a turn`, chips(at('data-feignwd'))),
     row('🎭 Decoy garrison', `${RULES.decoyCost} ${money}, once a turn`, chips(at('data-decoy'))),
+    s.me === 'V' && canAnnounce(s) ? row('📣 General offensive', `free, once a battle: every assault next turn +${RULES.offensiveBonus}, and the French are warned`, '<button class="dig" data-offensive>Announce</button>') : '',
     row('🎲 Gamble', 'one of these a turn', bets.join('')),
   ].filter(Boolean);
 }
@@ -96,6 +98,7 @@ function build() {
       return;
     }
     if (e.target.closest('[data-burn]')) return current.app.burn();
+    if (e.target.closest('[data-offensive]')) return current.app.offensive();
     const group = e.target.closest('[data-at]');
     if (!group) return;
     const id = group.dataset.at, { app, map } = current;

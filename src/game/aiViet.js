@@ -28,7 +28,30 @@ export function vietPlan(state) {
   return plan;
 }
 
+// How the computer Viet Minh mean to fight (state.style.V): how (rush, buildup, artillery) and where (wide, deep, grind).
+const SAPPING = ['sapper', 'nightdig', 'zigzag', 'assembly', 'bangalore', 'fakesap', 'mine'];
+const ARTILLERY = ['barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75', 'observers', 'flakpit', 'porters'];
+function leaning(state, id, p, plan) {
+  const { how, where } = state.style?.V || {};
+  const c = CARDS[id], infantry = c.type === 'unit' && c.atk > 0 && !GUNS.includes(id) && !c.hidden;
+  let n = 0;
+  if (how === 'rush') n += (infantry ? 1.5 : 0) + (id === 'wave' ? 3 : 0) - (SAPPING.includes(id) ? 2 : 0);
+  if (how === 'buildup') n += (SAPPING.includes(id) ? 2.5 : 0) + (infantry && p.owner === 'F' && !p.sap ? -2 : 0);
+  if (how === 'artillery') n += (ARTILLERY.includes(id) ? 2.5 : 0) + (infantry && p.owner === 'F' && p.F.length && p.def > 0 ? -1.5 : 0);
+  if (p.owner === 'F') {
+    if (where === 'wide') n += !p.V.length ? 1.5 : -0.5 * p.V.length;
+    if (where === 'deep') n += plan.targets.slice(0, 1).includes(p.id) ? 2.5 : -1.5;
+    if (where === 'grind') n += 0.6 * p.F.filter(u => !u.hidden).length + (id === 'sniper' ? 2 : 0);
+  }
+  return n;
+}
+
 export function vietScore(state, id, p, plan) {
+  const [score, why] = rate(state, id, p, plan);
+  return [score > 0 ? score + leaning(state, id, p, plan) : score, why];
+}
+
+function rate(state, id, p, plan) {
   const c = CARDS[id];
   if (p.owner === 'V') { // hold what has been taken
     if (c.type === 'unit' && p.claim?.side === 'F') return [7 + c.hp / 2, 'stopping your counter-attack'];
@@ -58,7 +81,12 @@ export function vietScore(state, id, p, plan) {
   }
   const wounded = p.F.filter(u => u.hp < u.maxHp).length;
   const table = {
-    commissar: () => [p.V.reduce((n, u) => n + Math.min(3, u.maxHp - u.hp), 0) - 1, 'rallying the men'],
+    commissar: () => [p.F.length && p.V.filter(u => u.atk > 0).length >= 2 ? p.V.reduce((n, u) => n + (u.atk - Math.max(1, Math.round(u.atk * u.hp / u.maxHp))), 0) * 1.5 + 1 : 0, 'no one falls back'],
+    flakpit: () => [(state.flak || 0) < 4 ? 5 - (state.flak || 0) : 0, 'closing the sky'],
+    flaktrap: () => [p.F.length && p.V.length ? 4 : 0, 'waiting for the aircraft'],
+    shootdrop: () => [state.dropTrap ? 0 : 5, 'cutting the air bridge'],
+    fakesap: () => [p.V.length && p.sap ? 3 : 0, 'bluff'],
+    probe: () => [p.F.some(u => u.hidden) || p.traps.length ? 6 : p.F.length ? 2 : 0, 'feeling for the wire'],
     zigzag: () => [digging(state).filter(x => x.sap < x.maxSap).length * 3, 'digging everywhere at once'],
     bangalore: () => [4 + Math.min(2, p.hp) + (p.F.length ? 1 : 0), 'blowing gaps in the works'],
     barrage: () => [p.F.length || p.def ? 4 + p.def : 0, 'breaking the defences'],
@@ -71,7 +99,6 @@ export function vietScore(state, id, p, plan) {
     smoke: () => [p.V.filter(u => !GUNS.includes(u.id)).length * 2 + Math.min(3, p.F.reduce((n, u) => n + u.atk, 0)) - 2, 'hiding the assault'],
     assembly: () => [p.V.length >= 3 && state.hands.V.some(x => CARDS[x].type === 'unit' && !CARDS[x].hidden && !GUNS.includes(x)) && (isHQ(p.id) || p.F.length >= 2) ? 8 : 0, 'making room to mass'],
     leaflet: () => [state.hands.F.length >= 2 || state.ammo >= 2 ? 6 : 0, 'your men look shaken'],
-    feint: () => [p.V.length > 1 && !p.traps.includes('feint') ? 6 : 0, 'bluff'],
   };
   const [score, why] = table[id]?.() || [0, ''];
   return [score + (plan.name === 'bombard' && ['barrage', 'katyusha', 'vmortar', 'mine'].includes(id) ? 3 : 0) + (target ? 1 : 0), why];

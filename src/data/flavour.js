@@ -23,6 +23,9 @@ export const FLAVOUR = {
   porters: 'Bicycles bent under rice and shells.', nightdig: 'By morning the trench is closer.', wave: 'Bugles in the dark.',
   katyusha: 'The sky howls.', mine: 'A tonne of explosive beneath the hill.', leaflet: 'Paper falls softer than shells.',
   observers: 'One man with field glasses, many guns behind.', feint: 'Look left while they go right.',
+  column: 'From the air, straw men look like any others.', flakpit: 'Every gun dragged up the hill closes a little more sky.',
+  flaktrap: 'Let them come low.', shootdrop: 'Their parachutes are our supply train.', fakesap: 'Dig where they can see. Fight where they cannot.',
+  probe: 'Touch the wire. Count the guns that answer.',
 };
 
 // Historical formations, one per physical card, so no two cards share one.

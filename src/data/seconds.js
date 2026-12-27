@@ -33,11 +33,11 @@ packet|Drop reinforcements|draw:2
 quad50|Sweep the wire|shot:1
 spotter|Correct the guns|shot:2
 flaksup|Recon pass|draw:1
-bayonet|Trench raid|raid:2
-reserve|Stand by|draw:1
-tanksortie|Hull down|works:1+shot:1
-standfast|Sandbag the line|works:1
-demolish|Booby-trap the saps|raid:2
+bayonet|Trench raid|raid:2+shot:2
+reserve|Call up the reserve|callup
+tanksortie|Hull-down gun|shot:2+works:1
+standfast|Sandbag the line|works:2+shore:1
+demolish|Blow the approaches|raid:2+volley:1
 regional|Diggers|dig:2
 bodoi|Storm the parapet|wreck:2+breach:1
 sapper|Gallery charge|wreck:1+dig:1
@@ -53,15 +53,15 @@ paper|Noise and lamps|draw:1+dig:1
 aa|Cut the air bridge|drain:3
 observers|Spot for the guns|shot:2
 tunnel|A real tunnel|dig:1
-feint|Slip forward|march
+column|Porter column|pool:2
 shock|Assault drill|wreck:2+breach:1
-commissar|Forward!|march+heal:2
-zigzag|Reinforce|heal:3
+commissar|Forward!|march+dig:1
+zigzag|Deepen the zigzags|dig:2
 bangalore|Breach the wire|breach:2+dig:1
 barrage|Shell the trenches|wreck:2+breach:1
 katyusha|Flatten the works|breach:3+wreck:1
 nightdig|Night march|march+draw:1
-wave|Rally|heal:2
+wave|Second line|breach:1+wreck:1
 porters|Dig for the front|dig:2
 mine|Countermine|dig:2
 leaflet|Propaganda teams|draw:2
@@ -69,7 +69,12 @@ gun75|Direct fire|shot:3
 vmortar|Plunging fire|breach:1+shot:2
 sniper|Pick off officers|shot:3
 smoke|Creep forward|dig:2
-assembly|Form up|march+dig:1`;
+assembly|Form up|march+dig:1
+flakpit|Haul up shells|pool:2
+flaktrap|Camouflage the guns|dig:1
+shootdrop|Scavenge the drop|pool:2
+fakesap|Dig for real|dig:1
+probe|Feel for the wire|breach:1+draw:1`;
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const SAY = {
@@ -87,6 +92,7 @@ const SAY = {
   drain: n => `The French lose ${n} Ammo.`,
   march: () => 'Your units here may march, even if they just arrived or already moved.',
   withdraw: () => 'This turn your units here may march out free and with no HP loss, even if they just arrived or already moved.',
+  callup: () => 'The strongest unit at a Claudine position marches here at once, free.',
 };
 
 const F_CARDS = new Set(TABLE.split('\n').slice(0, TABLE.split('\n').findIndex(r => r.startsWith('regional|'))).map(r => r.split('|')[0]));

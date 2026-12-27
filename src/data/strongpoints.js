@@ -46,15 +46,20 @@ export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClos
   // Pace: damage taken is scaled (French and Viet Minh units), and every sap track is this much longer.
   hurtF: 0.75, hurtV: 1, sapExtra: 1,
   // Victory points, counted when the last turn ends with Claudine still held (see score.js).
-  vpOuter: 2, vpInner: 3, vpFrenchUnit: 1, vpHeldTurn: 1, vpVietUnits: 3,
+  vpOuter: 2, vpInner: 3, vpFrenchUnit: 1, vpHeldTurn: 1, vpVietUnits: 2,
   // French upkeep: units out of contact heal; the Claudine hospital heals more.
   restHeal: 1, hospital: 2, zoneHeal: 1,
   // Draw and choose at the start of each French turn.
   offer: 3, keep: 2,
   // Orders that cost Ammo: gun fire, a decoy garrison, a feigned withdrawal.
   fireCost: 1, decoyCost: 1, feignCost: 1, feignDamage: 2,
-  // Viet Minh flak: rises each turn from flakFrom, to flakMax; air strikes and drops weaken as it climbs.
-  flakFrom: 3, flakMax: 6, flakStep: 1,
+  // Viet Minh flak: raised by their cards and 37mm Flak units, up to flakMax; air strikes and drops weaken as it climbs.
+  flakFrom: 99, flakMax: 6, flakStep: 1,
+  // Viet Minh guns: the artillery track rises every gunsEvery turns from gunsFrom, to 5 (Cycle Porters add 1).
+  // 2: shelling +1. 3: guns may shell French positions next to ground they hold. 4: a free Artillery Barrage each turn. 5: Counter-Battery halved.
+  gunsFrom: 4, gunsEvery: 3, gunsMax: 5,
+  // Viet Minh room at a position, and the general offensive (once a game, announced a turn ahead).
+  roomV: 4, offensiveBonus: 1, offensiveFrom: 3,
   // Neighbouring French positions add covering fire, up to this much.
   coverFire: 2 };
 // The outer line: holding it keeps the drop zones open.
@@ -63,7 +68,7 @@ export const OUTER_LINE = ['gabrielle', 'annemarie', 'beatrice', 'isabelle'];
 // Smoke Screen takes this much off French fire. Assembly Trenches make room for this many Viet Minh units.
 export const SMOKE = 3;
 export const SMOKE_RUSH = 2;
-export const PACKED = 4;
+export const PACKED = 5;
 export const GAMBLE = {
   march: { stragglers: 1 / 3, damage: 2 },
   barrage: { cost: 2, F: { good: 0.65, miss: 0.25 }, V: { good: 0.5, miss: 0.3 }, damage: 2 },

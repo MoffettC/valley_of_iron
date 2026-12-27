@@ -9,6 +9,7 @@ import { use, secondScore } from './second.js';
 import { SECONDS } from '../data/seconds.js';
 import { aiMarch, aiDig, aiSap, aiCounter, aiForce, aiFeign, aiDecoy } from './retreat.js';
 import { aiFire } from './guns.js';
+import { aiAnnounce } from './offensive.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
 import { vietPlan, vietScore } from './aiViet.js';
 import { frenchPlan, frenchScore } from './aiFrench.js';
@@ -141,6 +142,7 @@ export function playAI(state, side) {
   }
   // Whatever supply the cards leave over goes into digging.
   if (side === 'V' && digs) aiSap(state);
+  if (side === 'V') aiAnnounce(state);
   if (side === 'F') {
     if (marches) aiMarch(state, side, plan);
     if (digs) aiDig(state);

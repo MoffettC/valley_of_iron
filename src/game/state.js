@@ -58,9 +58,10 @@ export function take(state, side, index) {
 
 export function newState(me = 'F', detach = {}, yomi = false) {
   const state = {
-    yomi, effort: null, orders: [], me, flak: 0, vpBank: 0, offer: null,
+    yomi, effort: null, orders: [], me, flak: 0, vpBank: 0, offer: null, guns: 0, offensive: null,
     // How the computer French mean to fight this battle (aiFrench.js); a test run may set it.
-    style: { F: ['outer', 'inner', 'depth', 'points'][Math.floor(Math.random() * 4)] }, detach: { F: detachment('F', detach.F)?.id || '', V: detachment('V', detach.V)?.id || '' }, weather: 'Clear', played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
+    style: { F: ['outer', 'inner', 'depth', 'points'][Math.floor(Math.random() * 4)],
+      V: { how: ['rush', 'buildup', 'artillery'][Math.floor(Math.random() * 3)], where: ['wide', 'deep', 'grind'][Math.floor(Math.random() * 3)] } }, detach: { F: detachment('F', detach.F)?.id || '', V: detachment('V', detach.V)?.id || '' }, weather: 'Clear', played: [], turn: 1, over: '', ammo: 10, supply: 8, aiPlan: '',
     decks: { F: buildDeck(deckFor('F', detach.F)), V: buildDeck(deckFor('V', detach.V)) },
     hands: { F: [], V: [] }, names: { F: [], V: [] }, drawn: {},
     points: POINTS.map(p => ({
@@ -126,7 +127,7 @@ export function grade(state) {
 export const shortLines = state => state.points.filter(p => p.owner === 'F').length <= RULES.shortAt;
 export const frenchUnits = state => state.points.reduce((n, p) => n + p.F.length, 0);
 // Units one side can stand on a strongpoint.
-export const room = (p, side) => (side === 'V' && p.wide ? PACKED : 3);
+export const room = (p, side) => (side === 'V' ? (p.wide ? PACKED : RULES.roomV || 3) : 3);
 export const addAmmo = (state, n) => { state.ammo = Math.max(0, Math.min(RULES.ammoCap, state.ammo + n)); };
 export const vietSupply = turn => Math.min(19, 9 + turn);
 export const vietDraw = () => 6;

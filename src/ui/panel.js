@@ -128,6 +128,8 @@ function renderHud(app) {
   const level = flakLevel(s), cut = airCut(s);
   const sky = block('sky-stat', 'Weather', el('div', 'mid-text', SKY_NOTE[s.weather]),
     el("small", cut ? "flak-warn" : "", `Flak ${level}/${RULES.flakMax}${cut ? `: air strikes −${cut}${dropCut(s) ? ', drops −1' : ''}` : ''}`),
+    el('small', (s.guns || 0) >= 3 ? 'flak-warn' : '', `Viet Minh guns ${s.guns || 0}/${RULES.gunsMax}`),
+    ...(s.offensive >= s.turn ? [el('small', 'flak-warn', s.offensive === s.turn ? `General offensive: every assault +${RULES.offensiveBonus} this turn` : 'General offensive announced for next turn')] : []),
     el('small', '', `Enemy plan: ${s.aiPlan || 'unknown'}`),
     el('small', '', `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh ${vietDraw(next)}`));
 

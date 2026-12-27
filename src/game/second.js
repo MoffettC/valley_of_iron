@@ -14,6 +14,14 @@ export const hasSecond = (state, side) => state.seconded?.[side] === state.turn;
 const hurt = units => units.some(u => u.hp < u.maxHp);
 
 // Whether one effect would do anything at this strongpoint.
+// Call up the reserve: the strongest unit at another Claudine position that has not moved, for a French position with room.
+function reserveUnit(state, p) {
+  if (p.owner !== 'F' || p.F.length >= room(p, 'F')) return null;
+  return state.points.filter(x => isHQ(x.id) && x !== p && x.owner === 'F')
+    .flatMap(from => from.F.filter(u => !u.hidden && u.atk > 0 && u.moved !== state.turn && u.stun !== state.turn).map(u => ({ u, from })))
+    .sort((a, b) => b.u.atk - a.u.atk)[0] || null;
+}
+
 function works(state, side, id, p, { kind }) {
   const mine = p[side], theirs = p[other(side)];
   if (kind === 'draw') return true;
@@ -22,6 +30,7 @@ function works(state, side, id, p, { kind }) {
   if (kind === 'heal') return hurt(mine);
   if (kind === 'march') return mine.some(u => u.moved === state.turn || u.entered === state.turn);
   // Somewhere to fall back to: a strongpoint next door that is still held and has room.
+  if (kind === 'callup') return !!reserveUnit(state, p);
   if (kind === 'withdraw') return mine.length > 0 && neighbours(p.id).some(to => {
     const q = state.points.find(x => x.id === to);
     return q.owner === 'F' && q.F.length < room(q, 'F');
@@ -76,6 +85,14 @@ const APPLY = {
   drain: (state, side, p, n) => addAmmo(state, -n),
   march: (state, side, p) => p[side].forEach(u => { delete u.moved; delete u.entered; }),
   withdraw(state, side, p) { p.withdraw = state.turn; APPLY.march(state, side, p); },
+  callup(state, side, p) {
+    const pick = reserveUnit(state, p);
+    if (!pick) return;
+    pick.from.F.splice(pick.from.F.indexOf(pick.u), 1);
+    pick.u.moved = state.turn;
+    p.F.push(pick.u);
+    log(state, 'Card effects', `${CARDS[pick.u.id].name} come up from ${pointInfo(pick.from.id).name} to ${pointInfo(p.id).name}.`, { point: p.id, fx: 'march', move: 'F' });
+  },
 };
 
 export function playSecond(state, index, p) {

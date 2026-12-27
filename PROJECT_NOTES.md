@@ -432,3 +432,25 @@ Viet Minh as a player (skill-60) 67%. Tuning used: zoneHeal 1, vpVietUnits 3, ou
 10. The mine at Éliane 2: Underground Mine does double there (the 6 May crater).
 11. Viet Minh bluffs to match: a false withdrawal of their own, and dummy saps that show progress that is not there.
 12. Computer Viet Minh: mass on one strongpoint at a time and push toward Claudine once inside; use captured inner positions as staging.
+
+## Viet Minh rework and unit action "Or" options (2026-12-27)
+Owner: stronger "Or" options for the unit action cards; build the Viet Minh theme rules, with the rush and artillery tools toned down (Viet Minh were already ahead).
+
+- "Or" options: Bayonet Charge = saps back 2 + 2 damage; Paratroop Reserve = Call up the reserve (strongest unit at another Claudine position marches here free, new kind `callup` in second.js); Tank Sortie = 2 damage + 1 Defence; Legion Stands Fast = +2 Defences and 1 trench repaired; Demolition Charges = saps back 2 + 1 damage to every Viet Minh unit.
+- Massed infantry: Bo Doi 8 copies, Regional Infantry 12; Viet Minh room 4 a position (RULES.roomV), 5 with Assembly; no bunching under a Rush order.
+- No healing: Political Commissars (cost 1) now give full attack despite wounds this turn (p.fearless, combat.js sapBonus). Healing "Or" options replaced with digging or wrecking.
+- No redeployment: Viet Minh march only forward (retreat.js reach: behind or nearer Claudine) and never out of a position with French defenders. Feint Attack at Dawn replaced by Dummy Assault Column.
+- Guns track (state.guns, effects.js raiseGuns): +1 on turn 4 and every 3 turns, +1 per Cycle Porters. 2: shells +1 (combat.js gunBonus); 3: shelling reaches French positions next to Viet Minh ground (effects.js inRange); 4: free Artillery Barrage each turn; 5: Counter-Battery halved. Barrage is now 2 damage base.
+- Flak by choice: no automatic rise (RULES.flakFrom 99). Flak Emplacement, Flak Trap (p.flaktrap), Shoot Down the Drop (state.dropTrap, effects.js airDrop).
+- Decoys and scouting: Dummy Assault Column, Dummy Saps (p.fake; shown to the French; pushSaps clears dummies first; French computer sees them as real), Probing Attack.
+- General offensive (offensive.js): once a battle from turn 3, announced a turn ahead, assaults +1. Trench net and harassing fire in turn.js.
+- Computer Viet Minh: state.style.V = { how: rush|buildup|artillery, where: wide|deep|grind } (aiViet.js leaning). Harness profiles rush-60, buildup-60, artillery-60, wide-60, deep-60, grind-60.
+- Tuning: French kills score 1 per 2 Viet Minh units (vpVietUnits 2), guns from turn 4 every 3 turns, Regional Infantry stays at 1 supply, Regular French computer 0.34 to 0.47 (level.js).
+- Art: Dummy Assault Column and Flak Emplacement painted with Hugging Face; Flak Trap, Shoot Down the Drop, Dummy Saps and Probing Attack use stand-in copies of aa, airdrop, zigzag and dac art (Hugging Face quota ran out; ComfyUI unreachable) and should be repainted.
+
+Results (400 games x 7, against Regular): French skill-60 52.9%, skill-70 63, skill-50 44.5; outer 56.2, inner 51.3, depth 55.7, points 52.3.
+Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0, artillery 54.1, wide 55.0, deep 48.5, grind 56.3.
+
+## Moving positions (2026-12-27)
+- The seven new positions could not be dragged: the drag offset was applied only in per-strongpoint left/top rules for the old eight. One rule in styles.css now moves every position (--ax/--ay base shift plus --dx/--dy drag).
+- The map grows to hold the farthest drag plus 500 map units each side (arrange.js sets --gl/--gr/--gt/--gb). While moving strongpoints, the hand and pop-up panels are hidden so every card can be grabbed.
