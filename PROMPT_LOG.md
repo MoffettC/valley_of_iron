@@ -895,3 +895,7 @@ for main effort cards, are the payoffs unequal enough? is there a big enough dif
 ## 2026-12-27 22:16 · about 15 min (order-boost cards tested, doc updated)
 
 "yes please proceed"
+
+## 2026-12-27 22:21 · about 4 min (doc updated)
+
+"for step order, can we simplify french non combat moves? some happen before and after combat?"
