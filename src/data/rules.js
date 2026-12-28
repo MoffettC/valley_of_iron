@@ -69,7 +69,8 @@ export const RULES = {
   // Computer French clear a lone guard with a support card so they can retake (test setting).
   aiCounter: false,
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
-  contestBy: 'near', contestCost: 0,
+  // Owner 2026-12-28 09:29: a unit next door spends its turn contesting, for 2 on the track.
+  contestBy: 'unit', contestCost: 0,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
@@ -121,8 +122,8 @@ export const TRACK = { start: -9, win: 12, outer: 1, inner: 2, cut: 2, claudine5
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).
   // contest: track towards the French each End step for every front the Viet Minh took but left unguarded,
   // with French units next door (so the Viet Minh have a reason to keep a guard).
-  // contest 1: owner 2026-12-28 08:21.
-  whole: 0, holdTurn: 0, set: 0, contest: 1 };
+  // contest: owner 2026-12-28 08:21 (1), raised to 2 at 09:29 when it became an action (RULES.contestBy).
+  whole: 0, holdTurn: 0, set: 0, contest: 2 };
 // Sets of strongpoints worth extra when the Viet Minh hold all of them (TRACK.set).
 export const SETS = [
   { id: 'outer', name: 'the northern outposts', groups: ['gabrielle', 'annemarie', 'beatrice'] },

@@ -1,7 +1,7 @@
 // The panel down the right side of the map: what is left to do this turn, the picked card, and the actions at the
 // picked position (dig in, saps, reinforcements, and the face-down Assault or Reserve card for its front).
-import { POINTS } from '../data/strongpoints.js';
-import { FRONTS, RULES, ORDERS, UNITS } from '../data/rules.js';
+import { POINTS, neighbours } from '../data/strongpoints.js';
+import { FRONTS, RULES, ORDERS, UNITS, TRACK } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import * as E from '../game/engine.js';
 
@@ -72,7 +72,19 @@ function here(app) {
       out.push(`<div class="todo"><b>⚔ Assault card for ${FRONTS[f].name}</b><small>Added to your Attack. The French see that a card is here, not its value. A 0 is a free feint: the front still fights, but draws no defensive fire.</small><div class="aim values">${values}</div>${now !== undefined ? `${s.commit.effort === f ? '<small>⚑ This is the main assault.</small>' : '<button type="button" class="chip" data-effort>⚑ Make it the main assault</button>'}<button type="button" class="chip" data-assault="none">✕ Take it back</button>` : ''}</div>`);
     }
   }
-  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it, and each turn it stands unguarded the track moves 1 towards the French.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. While it stands unguarded, you gain 1 on the track each turn.' : 'Nothing to order here now.'}</p>`);
+  // Contesting an unguarded taken position: a French unit next door spends its turn on it.
+  if (me === 'F' && p.owner === 'V' && RULES.contestBy === 'unit') {
+    const by = s.mods.contest[f];
+    if (by) out.push(`<p class="note">⚑ Contested this turn from ${E.name(by)}: the track moves ${TRACK.contest} towards you at the End step if the Viet Minh leave it unguarded.</p>`);
+    else for (const n of neighbours(id)) {
+      const q = E.point(s, n), i = q.owner === 'F' ? q.F.findIndex(u => u.moved !== s.turn) : -1;
+      if (i < 0) continue;
+      const error = E.canContest(s, n, i, id);
+      if (error && /still hold|Cut|Contest a lost/.test(error)) continue;
+      out.push(act(`data-contest="${n}:${i}"`, `⚑ Contest it from ${E.name(n)} (${UNITS[q.F[i].type].name})`, `The unit stays put this turn. If no Viet Minh unit is here at the End step, the track moves ${TRACK.contest} towards you.${RULES.contestCost ? ` ${RULES.contestCost} Ammo.` : ''}`, error));
+    }
+  }
+  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it, and each turn it stands unguarded a French unit next door can contest it, moving the track 2 towards the French.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. While it stands unguarded, a unit next door can contest it instead, for 2 on the track.' : 'Nothing to order here now.'}</p>`);
   return `<section class="spot" data-at="${id}"><div class="head"><h3>${name}</h3><button type="button" data-close aria-label="Close">×</button></div>${out.join('')}</section>`;
 }
 
@@ -98,6 +110,8 @@ function build() {
     const at = e.target.closest('[data-at]')?.dataset.at;
     if (!at) return;
     const f = E.point(app.state, at).front;
+    const con = e.target.closest('[data-contest]');
+    if (con) { const [n, i] = con.dataset.contest.split(':'); return app.run(s => E.contest(s, n, Number(i), at)); }
     if (e.target.closest('[data-dig]')) return app.run(s => E.dig(s, at));
     if (e.target.closest('[data-guns]')) return app.run(s => E.guns(s, f));
     if (e.target.closest('[data-sap]')) return app.run(s => E.sap(s, f));

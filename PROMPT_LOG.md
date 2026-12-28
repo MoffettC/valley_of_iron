@@ -1080,3 +1080,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 09:15 · about 15 min (contest points only for a French unit that spends its turn contesting; tested, setting off)
 
 "what if only score contest points if the french actually contest point (not just be near one)"
+
+## 2026-12-28 09:29 · about 20 min (contesting is now an action: a unit next door spends its turn, +2; button added; text updated)
+
+"lets do A unit spends its turn, +2 and smart guards, a small change but still leaves it an option in a few cases"

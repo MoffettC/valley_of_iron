@@ -807,3 +807,9 @@ New settings: `RULES.contestBy` ('near' today, or 'unit') and `contestCost` (Amm
 | A unit spends its turn, +2 | 52.1 / 51.1 | 55.1 / 46.2 |
 
 Per battle with no guards: near 8.0 contest points; unit 5.4 contest orders and 5.4 points. With smart guards contests almost never happen (0.06). The "never guard" column is the test of a Viet Minh player who strips guards: the unit rule at +1 lets that player reach 54%; at +2 it stays below the guard plan. With 1 Ammo the French cannot afford it and stripping guards wins 66%.
+
+## Contesting is an action (2026-12-28 09:29)
+
+Now on: `RULES.contestBy 'unit'`, `contestCost 0`, `TRACK.contest 2`, computer smart guards. A French unit next to an unguarded taken position can contest it from the position's panel ("⚑ Contest it from …"): it stays put that turn, and the track moves 2 towards the French at the End step if the front is still unguarded. The panel then says the front is contested. Rules text, track tooltip and both sides' panel notes updated.
+
+3000 battles: 60% player French 52.1, Viet Minh 51.1; profiles 50/60/70 French 46.8/52.1/58.3, Viet Minh 46.5/51.1/54.9; both at 60% Viet Minh 49.2; no fixed plan over 54.0. A Viet Minh side that never guards: 55.1 / 46.2, so guarding stays the better plan.

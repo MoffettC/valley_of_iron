@@ -36,7 +36,7 @@ function trackBlock(s) {
   const lo = -14, hi = TRACK.win, at = Math.max(lo, Math.min(hi, s.track));
   const bar = el('div', 'trackbar');
   bar.innerHTML = `<i class="side f" style="width:${(-lo / (hi - lo)) * 100}%"></i><i class="side v"></i><b class="mark" style="left:${((at - lo) / (hi - lo)) * 100}%"></b>`;
-  bar.title = 'Viet Minh take an outer position +1, an inner or Isabelle position +2, Claudine 5 +3, each French unit destroyed +1. French: every 3 Viet Minh units destroyed −1, a turn with no position lost −2, each taken front left without a Viet Minh unit beside a French position −1 a turn, a position retaken takes its value back.';
+  bar.title = 'Viet Minh take an outer position +1, an inner or Isabelle position +2, Claudine 5 +3, each French unit destroyed +1. French: every 3 Viet Minh units destroyed −1, a turn with no position lost −2, each unguarded taken front a French unit contests −2, a position retaken takes its value back.';
   const box = block('goal', 'Victory track', el('div', 'goal-line', E.trackText(s.track)), bar,
     el('div', 'goal-line alt', `Viet Minh win at once at 12 on their side, or if both Claudine positions fall. After turn ${TURNS}, the side the marker is on wins (level: French).`));
   return box;
