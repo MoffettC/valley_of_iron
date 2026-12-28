@@ -23,7 +23,7 @@ export function play(U, opt = {}, seed = 1) {
   const TV = opt.track ?? { pos: { outer: 1, inner: 2, cut: 2, hq: 3 }, fkill: 1, vkill: 2, quiet: 2, start: -10, vlimit: 12, flimit: 99 }; let track = TV.start ?? 0;
   const mk = (type) => ({ type, s: U[type].s, hp: U[type].hp, max: U[type].hp });
   // positions
-  const P = {}; for (const [f, d] of Object.entries(FRONTS)) d.pos.forEach((id, i) => P[id] = { id, front: f, i, owner: 'F', works: 2, units: [], since: -9 });
+  const P = {}; for (const [f, d] of Object.entries(FRONTS)) d.pos.forEach((id, i) => P[id] = { id, front: f, i, owner: 'F', works: opt.works0 ?? 2, units: [], since: -9 });
   const garrison = opt.garrison ?? { gabrielle: ['col', 'col'], annemarie: ['col'], beatrice: ['leg', 'col'], huguette6: ['col'], huguette1: ['leg'],
     dominique2: ['col'], dominique1: ['col'], dominique3: ['leg'], eliane1: ['col'], eliane2: ['para'], eliane4: ['col'], claudine5: ['leg'], claudine1: ['para', 'tank'], isabelle5: ['col'], isabelle1: ['leg'] };
   for (const [id, us] of Object.entries(garrison)) P[id].units = us.map(mk);
@@ -31,8 +31,9 @@ export function play(U, opt = {}, seed = 1) {
   const open = opt.opening ?? ['beatrice', 'gabrielle', 'annemarie'].at(Math.floor(r() * 3));
   const others = ['beatrice', 'gabrielle', 'annemarie'].filter(f => f !== open);
   [open, open, open, others[0], others[1], 'isabelle'].forEach(f => V[f].push(mk('reg')));
-  P[FRONTS[open].pos[0]].works = 1;
-  const st = { ammo: opt.ammo0 ?? 6, sup: 0, fights: 0, flost: 0, vlost: 0, falls: 0, turnFell: [], paraUsed: -9 };
+  P[FRONTS[open].pos[0]].works = Math.max(0, (opt.works0 ?? 2) - 1);
+  if (opt.holdOuter) { const p = P[FRONTS[open].pos[0]]; for (const id of ['claudine1', 'eliane2']) if (P[id].units.length > 1) p.units.push(P[id].units.shift()); }
+  const st = { opening: FRONTS[open].pos[0], ammo: opt.ammo0 ?? 6, sup: 0, fights: 0, flost: 0, vlost: 0, falls: 0, turnFell: [], paraUsed: -9 };
   const target_of = (f) => FRONTS[f].pos.map(id => P[id]).find(p => p.owner === 'F');
   const vHolds = (f) => FRONTS[f].pos.some(id => P[id].owner === 'V');
   const active = (f, turn) => {
@@ -49,7 +50,7 @@ export function play(U, opt = {}, seed = 1) {
   for (let turn = 1; turn <= T; turn++) {
     // income
     st.ammo = Math.min(12, st.ammo + 2 + (FRONTS.huguette.pos.some(id => P[id].owner === 'F') ? 1 : 0));
-    st.sup = Math.min(opt.supCap ?? 16, (opt.supBase ?? 6) + turn);
+    st.sup = Math.min(opt.supCap ?? 16, (opt.supBase ?? 6) + turn * (opt.supStep ?? 1));
     const act = Object.keys(FRONTS).filter(f => active(f, turn));
     // Viet buys units, spending ~half supply, placing on active fronts with most promise
     let budget = Math.floor(st.sup * (opt.vBuy ?? 0.5));
@@ -87,6 +88,7 @@ export function play(U, opt = {}, seed = 1) {
     for (const f of seen.slice(0, nRes)) { let v = Math.min(3, 1 + Math.floor(r() * 3)); if (v > st.ammo) v = st.ammo; if (v < 1) break; reserve[f] = v; st.ammo -= v; }
     // orders at main effort
     let vo = pick(r, opt.vOrd ?? { wave: 4, bombard: 3, infil: 3 }); let fo = pick(r, opt.fOrd ?? { stand: 3, cover: 3, counter: 3 });
+    if (opt.force && turn === opt.force.turn) { vo = opt.force.vo; fo = opt.force.fo; }
     if (OCOST[vo] > st.sup) vo = 'wave';
     if (st.sup >= OCOST[vo]) st.sup -= OCOST[vo];
     if (OCOST[fo] > st.ammo) fo = 'cover'; else st.ammo -= OCOST[fo];
@@ -99,7 +101,7 @@ export function play(U, opt = {}, seed = 1) {
       const fire = opt.fire ? p.units.length * opt.fire : 0;
       if (A > D) hurt(p.units, A - D, 'F'); else if (D > A) hurt(V[f], D - A, 'V');
       if (fire) hurt(V[f], fire, 'V');
-      if (!p.units.length && V[f].length) { p.owner = 'V'; st.falls++; st.turnFell.push(turn); p.since = turn; track += TV.pos[FRONTS[f].line]; fellNow = true; }
+      if (!p.units.length && V[f].length) { p.owner = 'V'; st.falls++; st.turnFell.push(turn); (st.fellAt ??= {})[p.id] = turn; p.since = turn; track += TV.pos[FRONTS[f].line]; fellNow = true; }
     }
     // fall back: a weak garrison (1 unit at 1 HP) moves to the next position in its front
     for (const p of Object.values(P)) if (p.owner === 'F' && p.units.length === 1 && p.units[0].hp === 1 && r() < fSkill) { const next = FRONTS[p.front].pos.map(id => P[id]).find(q => q.i > p.i && q.owner === 'F'); if (next) { next.units.push(p.units.pop()); p.owner = V[p.front].length ? 'V' : 'F'; if (p.owner === 'V') { st.falls++; st.turnFell.push(turn); track += TV.pos[FRONTS[p.front].line]; fellNow = true; } } }

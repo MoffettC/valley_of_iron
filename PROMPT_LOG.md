@@ -877,3 +877,9 @@ The user's message quoted the "A simpler core to consider" section of the previo
 ## 2026-12-27 21:53 · (stray keystrokes, no request)
 
 "o9-0p\'"
+
+## 2026-12-27 22:06 · about 15 min (simulator tests, doc updated)
+
+"for first position it can fall early that is okay, but it should be possible to delay longer
+
+for main effort cards, are the payoffs unequal enough? is there a big enough difference between the 3"
