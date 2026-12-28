@@ -684,3 +684,15 @@ on Gabrielle or Anne-Marie wins about 56%. Chores: the owner's force push; delet
   56.6; both at 60%: Viet Minh 50.1%. No fixed order wins (best 42.9%); fixed main assault on Gabrielle 55.9% (watch).
 - 2026-12-28 04:11: a click on open map ground (not a position or a button) puts down the picked card, the unit waiting to march and
   the picked position (app.deselect). Dragging to pan does not count as a click. Esc still does the same one step at a time.
+
+## Analysis of the owner's game of 11:38 (2026-12-28 04:15)
+French (owner) against Regular, opening at Gabrielle. French won after turn 12 with the track 20 spaces on the French side (it never
+came near the Viet Minh side: low point 9 French). Positions lost: Gabrielle (twice), Anne-Marie, Béatrice, Isabelle 5, Isabelle 1;
+the French retook Gabrielle twice and Béatrice once. Six quiet turns gave −12. The owner placed Reserve cards in only 2 of 12 turns.
+Bugs fixed: the Siege level 1 and 4 messages were empty or vague; units killed in the even exchange (Human wave against
+Counter-attack) were left out of the "Destroyed" counts; a French unit killed by a Viet Minh card in the Plan step was logged as
+Combat. Balance points for the owner:
+- Retaking is free now (marches are free) and worth 1-2 track each time; the owner retook 3 times for +3. The computer French never
+  retake (0 a battle in tests), so the balance tool does not see it. Setting added, off: RULES.retakeCost (Ammo); costs 1 or 2 change
+  nothing for the computer. Options: a retake cost, the computer Viet Minh leaving a unit behind on taken ground, or both.
+- The computer Viet Minh lose about 4 fights a battle with a single attacking unit (free feints still fight and take defensive fire).

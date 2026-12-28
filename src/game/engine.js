@@ -120,7 +120,7 @@ export function startTurn(s) {
   s.fought = {};
   s.fights = [];
   s.moves = [];
-  if (SIEGE_TURNS.includes(s.turn)) { s.siege += 1; log(s, 'Supply', `Siege level ${s.siege}: ${['', '', 'Viet Minh artillery does 1 more', 'French air cards do 1 less', 'the siege tightens', 'the air drop brings 1 less Ammo'][s.siege]}.`); }
+  if (SIEGE_TURNS.includes(s.turn)) { s.siege += 1; log(s, 'Supply', `Siege level ${s.siege}: ${['', 'no effect yet (Viet Minh artillery does 1 more from level 2)', 'Viet Minh artillery does 1 more', 'French air cards do 1 less', 'no new effect (the air drop brings 1 less from level 5)', 'the air drop brings 1 less Ammo'][s.siege]}.`); }
   const drop = dropNext(s);
   s.dropCut = 0;
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
@@ -171,7 +171,7 @@ function hurt(s, list, n, side, where, why) {
     if (u.hp <= 0) {
       list.shift();
       s.kills[side] += 1;
-      if (side === 'F') { s.track += TRACK.frenchUnit; log(s, 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
+      if (side === 'F') { s.track += TRACK.frenchUnit; log(s, s.step === 'plan' ? 'Plan' : 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
       else {
         s.vKills += 1;
         if (s.vKills % TRACK.vietUnits === 0) s.track -= 1;
@@ -298,6 +298,7 @@ export function playOr(s, side, i) {
 // Claudine is always free.
 export const fallBack = (s, from, to) => point(s, to).owner === 'F' && DIST[to] < DIST[from];
 export function marchCost(s, from, to) {
+  if (point(s, to).owner === 'V') return RULES.retakeCost;
   return fallBack(s, from, to) ? 0 : RULES.marchF;
 }
 export function canMarch(s, from, index, to) {
@@ -556,6 +557,7 @@ function fight(s, f) {
   // Who stands here as the fight starts (Mobile reserve included), before any damage.
   hits.length = 0;
   r.before = { V: roster(t.V), F: roster(t.F) };
+  const unitsF = t.F.length, unitsV = t.V.length; // before any damage, the even exchange included
   let order = null;
   if (isMain) {
     order = { ...RESULT[c.order.V][c.order.F] };
@@ -582,7 +584,6 @@ function fight(s, f) {
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 : 0);
   const fire = defenders * RULES.fire;
-  const unitsF = t.F.length, unitsV = t.V.length;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
   r.toF = hurt(s, t.F, toF, 'F', t.id);
