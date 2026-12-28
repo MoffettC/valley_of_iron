@@ -247,12 +247,12 @@ export function playCard(s, side, i, at = null, choice = null) {
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
   } else switch (id) {
     case 'napalm': { const n = air(2), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
-    case 'b26': { const n = air(3); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the front attacker at ${FRONTS[f].name}.`, { point: camp(s, f).id, fx: 'shell' }); break; }
-    case 'guns105': hurt(s, vUnits(s, f), 2, 'V', camp(s, f).id); say(`2 damage to the front attacker at ${FRONTS[f].name}.`, { point: camp(s, f).id, fx: 'shell' }); break;
+    case 'b26': { const n = air(3); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
+    case 'guns105': hurt(s, vUnits(s, f), 2, 'V', camp(s, f).id); say(`2 damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
     case 'counterbty':
       if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); } else { s.cbUntil = s.turn + 1; say('The Siege level counts 1 lower this turn and next.'); }
       break;
-    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the front attacker' : ''}.`, { fx: 'fire' }); break; }
+    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the attackers, front unit first' : ''}.`, { fx: 'fire' }); break; }
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
     case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
@@ -263,10 +263,10 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'barrage': {
       const works = choice === 'works' || (!choice && t.works > 0 && !t.F.length);
       if (works) { t.works = Math.max(0, t.works - 1); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
-      else { const n = 2 + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the front defender at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
+      else { const n = 2 + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the defenders at ${name(t.id)}, front unit first.`, { point: t.id, fx: 'shell' }); }
       break;
     }
-    case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the front one' : ''}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
     case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
     case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
     case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;

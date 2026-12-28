@@ -988,3 +988,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:32 · about 10 min (log and results show what each card hit)
 
 "can the logs also show what actions cards plays so i can tell and factor in that dmg"
+
+## 2026-12-28 03:36 · about 5 min (card text: damage carries on past the front unit)
+
+"can you update action card text when it says damage to unit in front, it also spills over?"

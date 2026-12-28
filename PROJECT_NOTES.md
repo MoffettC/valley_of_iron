@@ -640,3 +640,6 @@ keeps the board as it was when it was logged.
 - Every card's log line ends with each unit it hurt, before and after: "Hit: Colonial infantry 3 → 1 HP" (or "destroyed").
 - Each fight's log line and results entry list the attackers and defenders with their HP as the fight starts, then every hit.
 - The results window opens with "Cards played this turn": every card both sides played that turn, with its hits.
+- 2026-12-28 03:36: card text, log lines and the unit tooltip now say damage hits the front unit first and what it cannot take
+  carries on to the next (B-26 raid, 105mm fire, Bearcat strafing, Artillery barrage, Katyusha's Siege bonus). The rule was
+  already working that way.
