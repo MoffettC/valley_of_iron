@@ -137,7 +137,7 @@ function worksText(s, p) {
     + `<li><b>Down:</b> each sap step −1 (${RULES.sapCost} supply, or free each turn with a Sapper company there), Artillery barrage, Mountain guns, Zig-zag trenches, and a Bombard that beats Stand to.</li></ul>`;
 }
 
-let board;
+let board, currentApp;
 function paint(el, { className, html, onclick, onmouseover, onmouseleave }) {
   el.querySelectorAll(':scope > .fx').forEach(n => n.remove());
   if (el.drawn !== html) el.innerHTML = el.drawn = html;
@@ -167,7 +167,14 @@ export function renderBoard(app) {
   if (!board?.isConnected) {
     board = Object.assign(document.createElement('div'), { innerHTML: terrain() });
     board.append(...POINTS.map(i => { const el = document.createElement('div'); el.dataset.point = i.id; return el; }));
+    // A click on open ground (not a position, not a button) puts down whatever is picked: card, marching unit, position.
+    // A drag to pan the map is not a click (view.js swallows it).
+    board.addEventListener('click', e => {
+      if (e.target.closest('.lane, button, a, input, select, label') || board.closest('.editing')) return;
+      currentApp?.deselect();
+    });
   }
+  currentApp = app;
   const map = board, s = app.state;
   map.className = 'map clear';
   map.querySelectorAll('.fx-drop').forEach(n => n.remove());

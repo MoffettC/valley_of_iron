@@ -682,3 +682,5 @@ on Gabrielle or Anne-Marie wins about 56%. Chores: the owner's force push; delet
   last attackers (it falls empty to the Viet Minh, and the track moves). Retest, 3,000 battles, Regular unchanged (French 0.57,
   Viet Minh 0.56): 60% player French 52.5%, Viet Minh 53.0%; profiles 50/60/70 French 45.1 / 52.5 / 58.7, Viet Minh 44.6 / 53.0 /
   56.6; both at 60%: Viet Minh 50.1%. No fixed order wins (best 42.9%); fixed main assault on Gabrielle 55.9% (watch).
+- 2026-12-28 04:11: a click on open map ground (not a position or a button) puts down the picked card, the unit waiting to march and
+  the picked position (app.deselect). Dragging to pan does not count as a click. Esc still does the same one step at a time.

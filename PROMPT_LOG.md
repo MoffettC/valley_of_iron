@@ -1024,3 +1024,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:03 · about 5 min (a winning Attack takes the position even if wiped out; retested)
 
 "lets try 2 and retest"
+
+## 2026-12-28 04:11 · about 5 min (click on open map ground to deselect)
+
+"if user clicks on map, can you add a deselection feature"

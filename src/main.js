@@ -117,6 +117,14 @@ const app = {
     if (!this.run(s => E.playOr(s, s.me, i))) this.selected = null;
     this.refresh();
   },
+  // Puts down whatever is picked: a card, a unit waiting to march, a position.
+  deselect() {
+    if (this.selected === null && !this.moving && !this.picked) return;
+    this.selected = this.moving = this.picked = null;
+    this.choice = null;
+    this.notice = '';
+    this.refresh();
+  },
   pickUp(id, side, index) {
     const same = this.moving?.id === id && this.moving.index === index && this.moving.side === side;
     this.moving = same ? null : { id, side, index };
