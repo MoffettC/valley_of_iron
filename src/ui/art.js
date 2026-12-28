@@ -8,12 +8,18 @@ export function pic(art, side, label = '') {
     + '<path d="M0 34q16-6 32-2t32-3v11H0z" opacity=".25"/><text x="32" y="30" text-anchor="middle" font-size="28">?</text></svg>';
 }
 
+// Cost icons: a shell for French Ammo, a rice sack for Viet Minh supply.
+const COST_ICON = {
+  F: '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0C2 3 2 6 2 7v7h6V7c0-1 0-4-3-7z" fill="currentColor"/><rect x="1.5" y="14" width="7" height="2" fill="currentColor"/></svg>',
+  V: '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M4 1h6l-1 3c3 2 4 5 4 8 0 3-2 4-6 4s-6-1-6-4c0-3 1-6 4-8z" fill="currentColor"/><path d="M4 4h6" stroke="#0008" stroke-width="1"/></svg>',
+};
+
 // The picture with its numbers gathered in one corner, so the painting stays clear.
 // stats: { atk, hp } for a unit. kind: [symbol, label].
 export function badged(art, side, stats, cost, kind = ['★', 'Card'], label = '') {
   const badge = (cls, text, title) => `<em class="ic ${cls}" title="${title}">${text}</em>`;
   return `<div class="pic">${pic(art, side, label)}<span class="corner">`
-    + (cost === undefined ? '' : badge(`cost ${side}`, cost, 'Cost'))
+    + (cost === undefined ? '' : badge(`cost ${side}`, `${COST_ICON[side]}${cost}`, `Costs ${cost} ${side === 'F' ? 'Ammo' : 'supply'}`))
     + (stats ? badge('atk', `⚔${stats.atk}`, 'Attack') + badge('hp', `♥${stats.hp}`, 'Hit points') : '')
     + badge('kind', kind[0], kind[1]) + '</span></div>';
 }

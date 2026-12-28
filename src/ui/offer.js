@@ -4,6 +4,7 @@ import { CARDS, KINDS } from '../data/cards.js';
 import { RULES, UNITS } from '../data/rules.js';
 import { badged } from './art.js';
 import { emphasize } from './tooltip.js';
+import { deckLine } from './panel.js';
 
 let box, picks = [], shownFor = '';
 
@@ -28,7 +29,7 @@ export function showOffer(app) {
       const c = CARDS[id], u = c.unit && UNITS[c.unit], on = picks.includes(i);
       return `<button type="button" class="c ${c.kind === 'unit' ? 'unit' : 'action'} F ${on ? 'sel' : ''}" data-i="${i}" aria-pressed="${on}">${badged(c.art, 'F', u ? { atk: u.str, hp: u.hp } : null, c.cost, c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)}
         <b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}</span>
-        <span class="rule">${emphasize(c.text)}</span><span class="or"><b>Or:</b> +${RULES.orAmmo} Ammo</span>
+        <span class="rule">${emphasize(c.text)}</span><span class="or"><b>Or:</b> +${RULES.orAmmo} Ammo</span>${deckLine(s, 'F', id)}
         ${on ? '<em class="kept">✓ Keep</em>' : ''}</button>`;
     }).join('')}</div>
     <div class="row"><button data-keep ${picks.length === want ? '' : 'disabled'}>${want ? `Keep ${picks.length}/${want}` : 'Continue'}</button></div>`;

@@ -137,6 +137,18 @@ function dockToggle(app) {
   b.onclick = () => { document.body.classList.toggle('hand-hidden'); dockToggle(app); };
 }
 
+// How many of this card the deck holds, how many have been played this battle, how many are still to come.
+export function deckLine(s, side, id) {
+  const d = E.deckCount(s, side, id);
+  return `<span class="deckline" title="${d.copies} in your deck. ${d.played} played so far this battle. ${d.toDraw} still in the draw pile (played cards are shuffled back when it runs out).">`
+    + `🂠 ${d.copies} in deck · ${d.played} played · ${d.toDraw} left to draw</span>`;
+}
+// The same, short, in the corner of the picture: played so far out of the copies in the deck.
+export function deckBadge(s, side, id) {
+  const d = E.deckCount(s, side, id);
+  return `<em class="ic decks" title="${d.played} of the ${d.copies} in your deck played so far; ${d.toDraw} left to draw">${d.played}/${d.copies}</em>`;
+}
+
 function renderHand(app) {
   dockToggle(app);
   const s = app.state, me = s.me, have = E.funds(s, me);
@@ -146,9 +158,10 @@ function renderHand(app) {
     const c = CARDS[id], u = c.unit && UNITS[c.unit];
     const card = el('button', `c ${c.kind === 'unit' ? 'unit' : 'action'} ${me} ${app.selected === i ? 'sel' : ''} ${have < c.cost ? 'no' : ''}`);
     card.innerHTML = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, c.cost, c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
-      + `<b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}${c.units ? ` · ${c.units} units` : ''}</span>`
+      + deckBadge(s, me, id) + `<b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}${c.units ? ` · ${c.units} units` : ''}</span>`
       + `<span class="rule">${emphasize(c.text)}</span>`
       + `<span class="or"><b>Or:</b> +${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}</span>`
+      + deckLine(s, me, id)
       + (FLAVOUR[id] || FLAVOUR[c.art] ? `<i class="quote">${FLAVOUR[id] || FLAVOUR[c.art]}</i>` : '');
     card.onclick = () => app.select(i);
     card.onmouseenter = e => showTip(cardView(id), e);

@@ -976,3 +976,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:21 (sent while the above was being built)
 
 "also can we re add batle animations as well as any cards the viet player plays"
+
+## 2026-12-28 03:25 · about 10 min (cost icons and deck counts on cards)
+
+"can you also update the cost icon in the card ui, and somewhere on the card ui how many cards of a certain type are in the deck and how many have been played so far to let player know this info?"

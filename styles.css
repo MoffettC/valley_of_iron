@@ -963,3 +963,10 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .trackbar .side.v{flex:1;background:linear-gradient(90deg,#a3452f,#6e2a1b);border-radius:0 6px 6px 0}
 .trackbar .mark{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;background:#f4e6b8;border:1px solid #000;border-radius:2px;box-shadow:0 1px 3px #000}
 .compact .lane .commit-mark{font-size:10px;padding:1px 3px}
+
+.ic.cost{display:inline-flex;gap:2px;align-items:center}
+.ic.cost svg{width:8px;height:11px}
+.ic.cost.V svg{width:10px;height:11px}
+.c .deckline{display:block;font-size:11px;opacity:.75;margin-top:2px;line-height:1.25}
+.c{position:relative}
+.c .ic.decks{top:4px;right:4px;left:auto;font-size:11px;background:#14170fd9}

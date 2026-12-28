@@ -61,6 +61,11 @@ export const mobileUnit = s => {
   return all.sort((a, b) => UNITS[b.u.type].str - UNITS[a.u.type].str || b.u.hp - a.u.hp)[0] || null;
 };
 // The fronts the French can see an Assault card on (real or dummy).
+// How many copies of a card a side's deck has, how many have been played this battle, and how many are still to be drawn.
+export function deckCount(s, side, id) {
+  const copies = CARDS[id].count, played = s.tally?.[side]?.[id] || 0;
+  return { copies, played, toDraw: s.decks[side].filter(x => x === id).length, inHand: s.hands[side].filter(x => x === id).length };
+}
 export const marked = s => [...new Set([...Object.keys(s.commit.assault), ...s.mods.dummy])];
 
 // ---------- setting up ----------
@@ -77,7 +82,7 @@ export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
-    hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F')), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
+    tally: { F: {}, V: {} }, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F')), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
@@ -219,6 +224,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
   s.mods.played[side].push(id);
+  s.tally[side][id] = (s.tally[side][id] || 0) + 1;
   const say = (text, data = {}) => log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}`, { card: id, side, point: data.point ?? at, ...data });
   const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
   if (c.unit) {
@@ -271,6 +277,7 @@ export function playOr(s, side, i) {
   if (!id) return 'No such card.';
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
+  s.tally[side][id] = (s.tally[side][id] || 0) + 1;
   if (side === 'F') s.ammo = Math.min(RULES.ammoCap, s.ammo + RULES.orAmmo); else s.supply += RULES.orSupply;
   log(s, 'Plan', `${SIDE[side]}: ${CARDS[id].name} played for its Or line: +${side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(side)}.`, { side, card: id });
   return '';

@@ -620,3 +620,9 @@ does not fight (no defensive fire taken): 31 / 71, far too strong without retuni
   with the attacking and defending units, both sums and the losses. Skip jumps to the results. src/ui/spotlight.js (rewritten for the
   new rules); the engine puts each fight's details in its log entry (data.fight).
 - Owner's idea, not built: French decoy cards to bluff the Viet Minh into attacking. Options are in the chat reply of 03:21.
+
+## Cost icons and deck counts on cards (2026-12-28 03:25)
+- The cost badge now shows a shell (French Ammo) or a rice sack (Viet Minh supply) beside the number.
+- Each card in the hand has a corner badge "played/copies" (for example 1/2), and a line under the Or line: copies in the deck,
+  played so far this battle, still left to draw (the draw-and-keep cards show the line too). The engine keeps a tally of plays
+  (state.tally, counting Or-line plays) and E.deckCount() gives the numbers.
