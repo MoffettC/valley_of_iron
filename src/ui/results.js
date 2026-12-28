@@ -2,6 +2,7 @@
 import { FRONTS, ORDERS, UNITS, winner } from '../data/rules.js';
 import { name, SIDE, trackText } from '../game/engine.js';
 import { outcome } from './orders.js';
+import { entries } from '../game/logger.js';
 
 const sum = parts => parts.filter(([, n]) => n).map(([label, n]) => `${label} ${n}`).join(' + ') || '0';
 
@@ -20,10 +21,11 @@ function fight(r, me) {
   const cls = !won ? '' : won === me ? 'good' : 'bad';
   return `<section class="${cls}"><h4>${r.main ? '⚑ ' : ''}${FRONTS[r.front].name} · ${name(r.pos)}</h4>
     <small>Attack ${atk} against Defence ${def}</small>
+    ${r.before ? `<p>Attackers: ${r.before.V}.<br>Defenders: ${r.before.F}.</p>` : ''}
     <p>Attack: ${sum(r.a)}${r.card === 0 ? ' (the Assault card was a feint)' : ''}.</p>
     <p>Defence: ${sum(r.d)}${r.mobile ? ` (the Mobile reserve brought ${r.mobile})` : ''}.</p>
     ${r.even ? '<p>The orders were even: both front units took 1 first.</p>' : ''}
-    <p>${outcomeText(r)}</p>
+    <p>${outcomeText(r)}</p>${r.hits ? `<p><small>Hit: ${r.hits}.</small></p>` : ''}
     ${r.fell ? `<p><b>${name(r.pos)} fell.</b></p>` : ''}</section>`;
 }
 
@@ -43,7 +45,10 @@ export function showResults(app) {
   if (!last) return;
   const spent = me === 'F' ? Object.entries(last.reserve).filter(([f]) => last.assault[f] === undefined) : [];
   const fell = last.lost.filter(id => !last.fights.some(r => r.fell && r.pos === id));
-  const html = effort(last, me) + last.fights.map(r => fight(r, me)).join('')
+  // Every card played this turn, by both sides, with what it hit: damage taken before the fights counts in them.
+  const played = entries.filter(e => e.turn === last.turn && e.data.card && e.phase === 'Plan');
+  const cards = played.length ? `<section><h4>Cards played this turn</h4><ul>${played.map(e => `<li>${e.text}</li>`).join('')}</ul></section>` : '';
+  const html = cards + effort(last, me) + last.fights.map(r => fight(r, me)).join('')
     + (spent.length ? `<section><h4>🛡 Reserve cards spent with no assault</h4><p>${spent.map(([f, v]) => `${FRONTS[f].name} (${v === 'mobile' ? 'Mobile reserve' : v})`).join(', ')}: the Assault card there was a dummy, or there was none.</p></section>` : '')
     + (fell.length ? `<section class="${me === 'V' ? 'good' : 'bad'}"><h4>Left empty</h4><p>${fell.map(name).join(', ')} fell without a fight: no defenders were left.</p></section>` : '')
     + `<section><h4>The track</h4><p>${trackText(last.from)} → ${trackText(last.to)}. The Viet Minh win at once 12 spaces on their side; otherwise the side the marker is on after turn 12 wins (level goes to the French).</p></section>`;

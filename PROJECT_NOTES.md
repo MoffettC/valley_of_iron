@@ -635,3 +635,8 @@ fell to 0 (Bombard against Stand to); the empty position fell. All correct.
 Found on the way: each log entry's board was copied again when the next entry started, a leftover from the old rules, so the
 playback showed every action one step early (the barrage's damage appeared on the Mountain guns step). Fixed in logger.js: an entry
 keeps the board as it was when it was logged.
+
+## Card damage in the log and results (2026-12-28 03:32)
+- Every card's log line ends with each unit it hurt, before and after: "Hit: Colonial infantry 3 → 1 HP" (or "destroyed").
+- Each fight's log line and results entry list the attackers and defenders with their HP as the fight starts, then every hit.
+- The results window opens with "Cards played this turn": every card both sides played that turn, with its hits.

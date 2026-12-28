@@ -153,10 +153,19 @@ export function keepOffer(s, picks) {
 }
 
 // ---------- step 3: plan ----------
+// Every hit taken, so the log can say who was hurt and by how much.
+const hits = [];
+const hitText = () => {
+  const out = hits.map(h => `${UNITS[h.type].name} ${h.to > 0 ? `${h.from} → ${h.to} HP` : `${h.from} HP, destroyed`}`).join('; ');
+  hits.length = 0;
+  return out;
+};
+const roster = units => units.map(u => `${UNITS[u.type].name} ${u.hp}/${UNITS[u.type].hp}`).join(', ') || 'nobody';
 function hurt(s, list, n, side, where, why) {
   let left = n;
   while (left > 0 && list.length) {
     const u = list[0], take = Math.min(left, u.hp);
+    hits.push({ type: u.type, from: u.hp, to: u.hp - take });
     u.hp -= take;
     left -= take;
     if (u.hp <= 0) {
@@ -225,12 +234,14 @@ export function playCard(s, side, i, at = null, choice = null) {
   s.discard[side].push(id);
   s.mods.played[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
-  const say = (text, data = {}) => log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}`, { card: id, side, point: data.point ?? at, ...data });
+  hits.length = 0;
+  // The card's log line ends with every unit it hurt: before and after.
+  const say = (text, data = {}) => { const h = hitText(); log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}${h ? ` Hit: ${h}.` : ''}`, { card: id, side, point: data.point ?? at, ...data }); };
   const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
   if (c.unit) {
     const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
     for (let k = 0; k < n; k++) home.push(newUnit(s, c.unit));
-    say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name} unit`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
+    say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name}`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
   } else if (c.boost) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
@@ -519,6 +530,9 @@ function fight(s, f) {
     const m = mobileUnit(s);
     if (m) { m.p.F.splice(m.p.F.indexOf(m.u), 1); t.F.push(m.u); mobile = m; r.mobile = UNITS[m.u.type].name; }
   }
+  // Who stands here as the fight starts (Mobile reserve included), before any damage.
+  hits.length = 0;
+  r.before = { V: roster(t.V), F: roster(t.F) };
   let order = null;
   if (isMain) {
     order = { ...RESULT[c.order.V][c.order.F] };
@@ -553,7 +567,9 @@ function fight(s, f) {
   r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
+  const hurtNow = hitText();
+  r.hits = hurtNow;
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
     fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV } });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);
