@@ -46,12 +46,15 @@ const app = {
     E.setRandom(seeded(seed));
     this.state = newGame(side, { skill: { F: k, V: k } });
     this.state.seed = seed;
+    // The computer's opening moves play out on the map.
+    this.autoStart = side === 'F' ? entries.findIndex(e => e.phase === 'Plan') : -1;
     log(this.state, 'Setup', `New game: you play the ${side === 'F' ? 'French' : 'Viet Minh'} against the ${LEVELS[this.level].name} computer. Opening at ${this.state.opening}. Seed ${seed}.`, { debug: true, seed, level: this.level, side });
     this.selected = this.replay = this.moving = this.picked = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
     save(this.state);
     this.refresh();
+    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; this.play(n); }
   },
 
   // Runs one action. On success it can be taken back, unless it drew cards (they have been seen).
@@ -141,10 +144,11 @@ const app = {
     this.history = [];
     save(s);
     if (s.over) this.reportOpen = true;
-    showResults(this);
-    this.replay = null;
-    this.refresh();
     this.lastTurn = [from, entries.length - 1];
+    // The turn plays out on the map (cards, the reveal, every fight), then the results come up.
+    this.afterPlay = () => showResults(this);
+    const first = entries.findIndex((e, i) => i >= from && !e.data.debug);
+    if (first >= 0) this.play(first); else { this.replay = null; this.afterPlay(); this.afterPlay = null; this.refresh(); }
   },
 
   // Playback of the log.
@@ -175,7 +179,13 @@ const app = {
     this.refresh();
   },
   skip() { this.showEntry(null); },
-  showEntry(n) { this.pause(); this.moving = null; this.replay = n; this.refresh(); },
+  showEntry(n) {
+    this.pause();
+    this.moving = null;
+    this.replay = n;
+    this.refresh();
+    if (n === null && this.afterPlay) { const then = this.afterPlay; this.afterPlay = null; then(); }
+  },
 
   hoverPoint(id, event) { showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[groupOf(id)]}</div>`, event); },
   refresh() { hideTip(); renderPanels(this); showOffer(this); },

@@ -224,7 +224,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (c.unit) {
     const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
     for (let k = 0; k < n; k++) home.push(newUnit(s, c.unit));
-    say(`${n > 1 ? `${n} ${UNITS[c.unit].name}` : UNITS[c.unit].name} ${side === 'F' ? `at ${name(p.id)}` : `join the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
+    say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name} unit`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
   } else if (c.boost) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
@@ -397,7 +397,8 @@ export function sap(s, f) {
 }
 
 // ---------- step 4: commit (secret) ----------
-const cardCost = v => (v === 'mobile' ? RULES.mobileCost : Math.max(1, v));
+// A card costs its value: a 0 Assault card (a feint) is free. French Reserve cards are 1 to 3, or the Mobile reserve.
+const cardCost = v => (v === 'mobile' ? RULES.mobileCost : v);
 export function canAssault(s, f, v) {
   if (s.commit.done.V) return 'The Viet Minh have already committed.';
   if (!active(s, f)) return 'That front is not open.';
@@ -446,7 +447,7 @@ export function canReserve(s, f, v) {
     if (f === 'claudine') return 'The Mobile reserve is already at Claudine.';
     if (!mobileUnit(s)) return 'No unit at Claudine to send.';
     if (Object.entries(s.commit.reserve).some(([k, x]) => x === 'mobile' && k !== f)) return 'Only one Mobile reserve.';
-  } else if (!(v >= 0 && v <= RULES.cardMax)) return 'Reserve cards are 0 to 3.';
+  } else if (!(v >= 1 && v <= RULES.cardMax)) return 'Reserve cards are 1 to 3.';
   if (cardCost(v) > s.ammo + (old === undefined ? 0 : cardCost(old))) return `Needs ${cardCost(v)} Ammo.`;
   return '';
 }
@@ -518,6 +519,7 @@ function fight(s, f) {
     if (order.even) { hurt(s, t.V, 1, 'V', t.id); hurt(s, t.F, 1, 'F', t.id); r.even = true; }
   }
   const defenders = t.F.length;
+  const attackers = t.V.map(u => u.type), defendersAt = t.F.map(u => u.type); // for the playback
   const A = strength(t.V), D = strength(t.F);
   r.a.push(['Units', A], ['Assault card', card]);
   r.d.push(['Units', D], ['Works', t.works]);
@@ -544,7 +546,8 @@ function fight(s, f) {
   r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
+    fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV } });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);
     const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');

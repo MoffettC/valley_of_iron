@@ -968,3 +968,11 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:12 · about 6 min (options tested, answered in chat, no rule change yet)
 
 "i would like to keep the 0 card so u can bluff, are there alternatives?"
+
+## 2026-12-28 03:21 · about 30 min (0 card: free Viet Minh feint, French Reserve 1-3; playback of every turn with the cards and fights; Regular retuned)
+
+"for now lets do: A and D for now, what if we give french a few decoy cards to bluff viet into attacking?"
+
+## 2026-12-28 03:21 (sent while the above was being built)
+
+"also can we re add batle animations as well as any cards the viet player plays"

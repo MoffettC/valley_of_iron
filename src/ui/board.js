@@ -12,6 +12,7 @@ import { hills } from './hills.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
 import { scars } from './scars.js';
+import { spotlight, clearSpotlight } from './spotlight.js';
 import { badged } from './art.js';
 import { unitText, cardView, showTip, hideTip } from './tooltip.js';
 
@@ -157,7 +158,7 @@ const EMBLEM = Object.fromEntries(Object.entries({
 }).map(([id, d]) => [id, emblem(d)]));
 
 function hurry(speed) {
-  for (const a of document.getAnimations()) if (a.effect?.target?.closest?.('.fx, .fx-drop, .lane.hit')) a.playbackRate = speed;
+  for (const a of document.getAnimations()) if (a.effect?.target?.closest?.('.fx, .fx-drop, .spotlight, .spot-link, .lane.hit')) a.playbackRate = speed;
 }
 
 export function renderBoard(app) {
@@ -186,9 +187,10 @@ export function renderBoard(app) {
   links(map, points);
   const upto = app.replay ?? entries.length - 1;
   scars(map, entries, upto, Math.min(1, ((entries[upto]?.turn || 1) - 1) / (TURNS - 1)));
-  if (live) return;
+  if (live) return clearSpotlight();
   queueMicrotask(() => {
     effects(map, entries[app.replay ?? 0]);
+    spotlight(entries[app.replay ?? 0], map);
     requestAnimationFrame(() => hurry(app.speed));
   });
 }

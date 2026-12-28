@@ -609,3 +609,14 @@ does not fight (no defensive fire taken): 31 / 71, far too strong without retuni
 - 2026-12-28 03:12, keeping the 0 (owner wants bluffing). Tested, 3,000 battles, French / Viet Minh win for a 60% player vs Regular:
   a 0 that costs nothing (cost = value): 54.7 / 46.1. A Viet Minh 0 that does not fight, at most 1 a turn: 33.8 / 68.6 (the
   computer Viet Minh stop throwing units at hopeless fronts; needs retuning). Both: 38.6 / 66.3. Not changed yet.
+
+## Free feints, French Reserve 1-3, turn playback (2026-12-28 03:21)
+- Cards cost their value. A Viet Minh 0 Assault card is a free feint: the French cannot tell it from a real card, and the front still
+  fights (the attackers take defensive fire). French Reserve cards are 1 to 3 (a French 0 could fool nobody: the Viet Minh never see
+  Reserve cards before the reveal). Regular retuned: French 0.57, Viet Minh 0.56. 60% player: French 52.2-52.9%, Viet Minh
+  52.3-52.6%. Profiles 50/60/70: French 46.0 / 52.2 / 58.0, Viet Minh 45.2 / 52.3 / 56.2.
+- After End turn (and at the start of a French game), the turn plays out on the map before the results window: every card played
+  (the computer's too) shown large in the middle with a line to its position, the cards turning over at the reveal, and each fight
+  with the attacking and defending units, both sums and the losses. Skip jumps to the results. src/ui/spotlight.js (rewritten for the
+  new rules); the engine puts each fight's details in its log entry (data.fight).
+- Owner's idea, not built: French decoy cards to bluff the Viet Minh into attacking. Options are in the chat reply of 03:21.

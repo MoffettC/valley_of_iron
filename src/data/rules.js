@@ -105,6 +105,6 @@ export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontO
 
 // Computer opponents: how often each choice is the sensible one.
 export const LEVELS = {
-  regular: { name: 'Regular', F: 0.6, V: 0.52 },
+  regular: { name: 'Regular', F: 0.57, V: 0.56 },
   veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
 };

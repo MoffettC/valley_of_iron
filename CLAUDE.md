@@ -29,7 +29,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 - The combat rebuild (2026-12-27): 8 fronts opening line by line, face-down Assault and Reserve cards, a main effort with free
   secret orders and order-boost cards, one combat sum with defensive fire, Works per position, Siege level, tug-of-war track,
   varied opening, about 20 cards a side in four kinds with a generic Or line. Either side can be played. Undo, turn replay,
-  results window after each turn, battle report.
+  results window after each turn, battle report. Each turn plays out on the map before the results (src/ui/spotlight.js):
+  every card played, the reveal, each fight with both sums.
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 

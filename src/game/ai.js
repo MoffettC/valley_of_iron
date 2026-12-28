@@ -136,8 +136,7 @@ export function commitV(s, k) {
     else if (m >= -4) v = R() < 0.5 ? 0 : 2;
     else v = R() < 0.35 ? 0 : null;
     if (v === null) continue;
-    if (s.supply < 1) break;
-    while (v > 0 && Math.max(1, v) > s.supply) v--;
+    while (v > 0 && v > s.supply) v--;
     E.setAssault(s, f, v);
   }
   const placed = Object.keys(s.commit.assault);
@@ -236,11 +235,11 @@ export function commitF(s, k) {
   const order = wise(k) ? ranked : [...seen].sort(() => R() - 0.5);
   for (const f of order.slice(0, E.reserveMax(s))) {
     const d = danger(s, f);
-    let v = !wise(k) ? Math.floor(R() * 4) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
+    let v = !wise(k) ? 1 + Math.floor(R() * 3) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
     const m = E.mobileUnit(s);
     if (wise(k) && d >= 2 && f !== 'claudine' && m && m.u.hp > 1 && !Object.values(s.commit.reserve).includes('mobile')) v = 'mobile';
     if (s.ammo < 1) break;
-    if (v !== 'mobile') while (v > 0 && Math.max(1, v) > s.ammo) v--;
+    if (v !== 'mobile') while (v > 1 && v > s.ammo) v--;
     E.setReserve(s, f, v);
   }
   if (s.commit.effort) E.setOrder(s, 'F', chooseOrder(s, 'F', k));
