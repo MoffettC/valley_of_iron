@@ -907,3 +907,15 @@ for main effort cards, are the payoffs unequal enough? is there a big enough dif
 ## 2026-12-27 22:25 · about 40 min (the rebuild built into the game, old rules removed, balance tool rewritten)
 
 "no replace everything outright"
+
+## 2026-12-28 02:31 · about 5 min (balance tests of alternatives, answered in chat, no rule change)
+
+"can u go over pros and cons of each and any alternatives
+
+* Claudine opens once the Viet Minh hold Huguette 1, Dominique 3 or Éliane 4, not as soon as any inner position falls.
+* Claudine starts at Works 4, the best-built ground in the camp. At Works 2, Claudine decided 30% of battles; at 4, about 17%.
+* New Viet Minh units arrive at the outer line, Isabelle, or a front where they already hold a position. Anywhere else they march in from a neighbouring front (1 supply a unit).
+* Viet Minh reinforcements without a card: Regional infantry 1 supply, Main-force battalion 3.
+* French marches cost 1 Ammo; falling back to a position nearer Claudine is free; marching into a lost position whose front has no Viet Minh units left retakes it (Works 0). Isabelle cannot be retaken.
+* Room: 3 French units a position, 6 Viet Minh units a front. Hands: French 7, Viet Minh 8. Thai partisans are Strength 1, HP 2.
+* Not built yet: the main-effort access reward (fronts now open line by line, with no waiting turn to shorten) and secret objective cards."

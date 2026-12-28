@@ -556,3 +556,10 @@ Endings: about 17% Claudine, 10% the track, 73% after turn 12. Losses about 38 V
 Fixed-plan test (`--fixed`): no fixed order wins (best: Viet Minh always Bombard 46%, French always Stand to 43%). A Viet Minh
 main effort fixed on one outpost wins 56-58%, about as well as a 70% player: watch it, it may mean the computer French over-react to
 the named main effort. Opening outpost (computer French at 60%): falls at a median of turn 7, by turn 3 in 24%, never in 13%.
+
+## Alternatives tested for the build decisions (2026-12-28 02:31, no rule change)
+60% player against Regular, 1,500 battles a line (French win when the French play / Viet Minh win when they play; now 54 / 51):
+- Claudine Works 3: 51 / 53, Claudine ends 21-24%. Works 2: 49 / 55, Claudine 26-29%.
+- Viet Minh room 5 a front: 67 / 37. Room 4: 88 / 14. Room is the strongest lever in the game.
+- Main-force for 2 supply: 33 / 72. No Main-force without a card: 76 / 29. No Regional without a card: 60 / 47.
+- French room 4: 54 / 49. Free French marches: 55 / 50 (small effect).
