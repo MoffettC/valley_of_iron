@@ -29,7 +29,7 @@ export function endTurn(s) {
   learn(s);
   // Kept for the results window: what the turn came to.
   s.last = { turn: s.turn, fights: s.fights, order: s.orders.at(-1)?.turn === s.turn ? s.orders.at(-1) : null, boost: s.mods.boost,
-    reserve: s.commit.reserve, assault: s.commit.assault, lost: s.lostNow, from: before, to: s.track };
+    reserve: s.commit.reserve, assault: s.commit.assault, lost: s.lostNow, lostHow: { ...s.lostHow }, from: before, to: s.track };
   if (!s.over) beginTurn(s);
   return '';
 }

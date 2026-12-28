@@ -1032,3 +1032,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:15 · about 15 min (last game analysed; three small bugs fixed; retake cost setting added, off)
 
 "can you look at last game, do an analysis for balance and any bugs"
+
+## 2026-12-28 04:20 · about 20 min (retake options and fire on feints tested; nothing changed in play)
+
+"for retaking lets test various options before implementing / for 2. lets only apply defensive fire to where viet player has played assault cards with more than 0? or is that how it currently works"
+
+## 2026-12-28 04:21 · about 10 min (positions record how they fell: by assault, abandoned, or found empty)
+
+"can you update logic/logs/events to take into effect whether a position was taken by force, was taken because it was empty or because a unit previously fell back"

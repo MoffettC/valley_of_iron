@@ -56,7 +56,12 @@ export const RULES = {
   // Room
   roomF: 3, roomV: 6,
   // Moves
-  marchF: 0, marchV: 1, retakeCost: 0, // Ammo to march into a lost position and retake it // French marches are free (owner, 2026-12-28)
+  marchF: 0, marchV: 1, // French marches are free (owner, 2026-12-28)
+  // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
+  // back, and whether defensive fire hits a 0 Assault card.
+  retakeCost: 0, retakeWorth: 1, fireOnFeint: true,
+  // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
+  abandonWorth: 1,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front

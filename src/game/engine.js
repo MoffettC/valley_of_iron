@@ -76,7 +76,7 @@ const GARRISON = {
   claudine5: ['legion'], claudine: ['para', 'chaffee'], isabelle5: ['colonial', 'colonial'], isabelle: ['legion'],
 };
 const blankCommit = () => ({ assault: {}, effort: null, order: { V: null, F: null }, reserve: {}, done: { V: false, F: false } });
-const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, dumps: false, played: { F: [], V: [] } });
+const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, left: {}, dumps: false, played: { F: [], V: [] } });
 
 export function newState(me, opts = {}) {
   const s = {
@@ -117,6 +117,7 @@ export function startTurn(s) {
   s.commit = blankCommit();
   s.mods = blankMods();
   s.lostNow = [];
+  s.lostHow = {};
   s.fought = {};
   s.fights = [];
   s.moves = [];
@@ -322,12 +323,15 @@ export function march(s, from, index, to) {
   const a = point(s, from), b = point(s, to), cost = marchCost(s, from, to);
   const [u] = a.F.splice(index, 1);
   u.moved = s.turn;
+  // A position emptied by the French this turn: if it falls, it was given up, not taken.
+  if (!a.F.length) s.mods.left[from] = fallBack(s, from, to) ? 'fell back' : 'marched away';
   s.ammo -= cost;
   b.F.push(u);
   if (b.owner === 'V') {
     b.owner = 'F';
     b.works = 0;
-    s.track -= worth(to);
+    delete b.lostHow;
+    s.track -= Math.round(worth(to) * RULES.retakeWorth);
     log(s, 'Plan', `The French retake ${name(to)}: the track moves ${worth(to)} back.`, { point: to, fx: 'capture', side: 'F' });
   } else log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
   return '';
@@ -538,7 +542,7 @@ export function resolve(s) {
     const t = target(s, f);
     if (!t || !t.V.length) continue;
     if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
-    if (!t.F.length && t.V.length) fall(s, t);
+    if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
   // A reserve committed where no assault came is spent all the same.
   end(s);
@@ -583,7 +587,8 @@ function fight(s, f) {
   let toF = 0, toV = 0;
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 : 0);
-  const fire = defenders * RULES.fire;
+  // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
+  const fire = RULES.fireOnFeint === false && card === 0 ? 0 : defenders * RULES.fire;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
   r.toF = hurt(s, t.F, toF, 'F', t.id);
@@ -603,18 +608,24 @@ function fight(s, f) {
   // The position falls when no defenders are left and attackers are there to take it, or when the Attack won even if
   // defensive fire killed the last attackers (owner, 2026-12-28): the winners' follow-up troops take the empty ground.
   r.fell = !t.F.length && (t.V.length > 0 || atk > def);
-  if (r.fell && !t.V.length) fall(s, t);
+  if (r.fell && !t.V.length) fall(s, t, 'force');
   s.fights.push(r);
 }
 
-function fall(s, p) {
+// How a position changed hands: 'force' (taken in a fight), 'abandoned' (the French left it this turn and the Viet Minh walked in),
+// or 'empty' (no defenders were left from earlier: shelling, or a fight on another turn).
+function fall(s, p, how = 'force') {
   p.owner = 'V';
+  p.lostHow = how;
   s.lostNow.push(p.id);
+  s.lostHow = { ...(s.lostHow || {}), [p.id]: how };
   const f = p.front, next = target(s, f);
   if (next) { next.V.push(...p.V); p.V = []; }
   if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
-  else s.track += worth(p.id);
-  log(s, 'Combat', `${name(p.id)} falls to the Viet Minh${p.id === 'claudine' ? '' : `: the track moves ${worth(p.id)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V' });
+  // A position the French gave up of their own accord can be set to count for less (RULES.abandonWorth, a share).
+  else s.track += how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id);
+  const why = { force: 'taken by assault', abandoned: `abandoned: the French ${s.mods.left[p.id]} this turn, and the Viet Minh walked in`, empty: 'found empty: no defenders were left, and the Viet Minh walked in' }[how];
+  log(s, 'Combat', `${name(p.id)} falls to the Viet Minh, ${why}${p.id === 'claudine' ? '' : `: the track moves ${how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V', how });
 }
 
 function end(s) {

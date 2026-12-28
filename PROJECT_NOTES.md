@@ -696,3 +696,23 @@ Combat. Balance points for the owner:
   retake (0 a battle in tests), so the balance tool does not see it. Setting added, off: RULES.retakeCost (Ammo); costs 1 or 2 change
   nothing for the computer. Options: a retake cost, the computer Viet Minh leaving a unit behind on taken ground, or both.
 - The computer Viet Minh lose about 4 fights a battle with a single attacking unit (free feints still fight and take defensive fire).
+
+## Retake and feint-fire tests (2026-12-28 04:20, nothing changed in play)
+
+3000 battles each, 60% player against Regular. To test retakes fairly, the computer French were given a test-only retake routine (about 0.7 retakes a battle); it was not kept.
+
+| Option | French player | Viet Minh player |
+|---|---|---|
+| Free retakes (today) | 46.9 | 57.8 |
+| Retake costs 1 Ammo | 51.6 | 52.8 |
+| Retake costs 2 Ammo | 51.9 | 52.1 |
+| Computer Viet Minh leave one unit behind | 69.0 | 36.4 |
+| Retake wins back no track | 44.4 | 60.3 |
+
+At 1 Ammo the computer retakes almost never (0.06 a battle); at 2, never. The owner's free retakes came from the computer Viet Minh moving every unit forward.
+
+Defensive fire hits every Viet Minh assault today, 0 feints included. With no fire on 0 cards: French 40.9 / Viet Minh 64.0. Track start −13 brings it back to 47.7 / 57.4; supply 11 to 55.4 / 47.3. Settings `retakeCost`, `retakeWorth`, `fireOnFeint` are in rules.js at today's values.
+
+## How a position fell (2026-12-28 04:21)
+
+Every fall now records how: `force` (taken in a fight), `abandoned` (the French fell back or marched out this turn and it stood empty), or `empty` (no defenders were left from shelling or an earlier fight). The log line says which, the event data carries `how`, the turn results list falls without a fight with the reason, and the point keeps `lostHow` until retaken. In 300 battles: 7.8 by assault, 0.5 empty, 0.3 abandoned per battle. A new setting `abandonWorth` (share of track value for an abandoned position, today 1) was tested: 0 gives 54.1 / 51.3, 0.5 gives 53.3 / 52.6.
