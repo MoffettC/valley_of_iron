@@ -1020,3 +1020,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:01 · about 4 min (answered in chat from the game log, no change)
 
 "can you look at last fight in game at beatrice, why didnt it switch hands"
+
+## 2026-12-28 04:03 · about 5 min (a winning Attack takes the position even if wiped out; retested)
+
+"lets try 2 and retest"

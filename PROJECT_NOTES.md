@@ -678,3 +678,7 @@ on Gabrielle or Anne-Marie wins about 56%. Chores: the owner's force push; delet
   won by 5 and killed the Legion, but defensive fire killed the last attacker, so nobody was left to take the position: it stays
   French and empty (a position falls only with Viet Minh units there). The turn still counted as "no position lost" (−2 track).
   Options offered: keep it; the winning Attack takes the position even if wiped out; or defensive fire lands only on survivors.
+- 2026-12-28 04:03: a position now also falls when the Attack wins and no defenders are left, even if defensive fire killed the
+  last attackers (it falls empty to the Viet Minh, and the track moves). Retest, 3,000 battles, Regular unchanged (French 0.57,
+  Viet Minh 0.56): 60% player French 52.5%, Viet Minh 53.0%; profiles 50/60/70 French 45.1 / 52.5 / 58.7, Viet Minh 44.6 / 53.0 /
+  56.6; both at 60%: Viet Minh 50.1%. No fixed order wins (best 42.9%); fixed main assault on Gabrielle 55.9% (watch).

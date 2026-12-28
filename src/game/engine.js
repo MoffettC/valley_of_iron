@@ -599,7 +599,10 @@ function fight(s, f) {
     const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');
     (home || t).F.push(mobile.u);
   }
-  r.fell = !t.F.length && t.V.length > 0;
+  // The position falls when no defenders are left and attackers are there to take it, or when the Attack won even if
+  // defensive fire killed the last attackers (owner, 2026-12-28): the winners' follow-up troops take the empty ground.
+  r.fell = !t.F.length && (t.V.length > 0 || atk > def);
+  if (r.fell && !t.V.length) fall(s, t);
   s.fights.push(r);
 }
 
