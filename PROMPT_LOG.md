@@ -964,3 +964,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:09 · about 6 min (tested, answered in chat, no rule change yet)
 
 "also for french reserve cards why place a 0 card for 1 ammo when i can place 1  val for 1 ammo"
+
+## 2026-12-28 03:12 · about 6 min (options tested, answered in chat, no rule change yet)
+
+"i would like to keep the 0 card so u can bluff, are there alternatives?"

@@ -606,3 +606,6 @@ A 0 costs the same as a 1 (cost is at least 1) and the other side never learns t
 better, on both sides (French Reserve cards are never seen by the Viet Minh at all). Tested, 3,000 battles, 60% player vs Regular,
 French / Viet Minh win (now 51.2 / 51.5): cards 1-3 only (a 0 counts as 1): 50.4 / 53.7. A Viet Minh 0 that shows the marker but
 does not fight (no defensive fire taken): 31 / 71, far too strong without retuning. Owner to choose.
+- 2026-12-28 03:12, keeping the 0 (owner wants bluffing). Tested, 3,000 battles, French / Viet Minh win for a 60% player vs Regular:
+  a 0 that costs nothing (cost = value): 54.7 / 46.1. A Viet Minh 0 that does not fight, at most 1 a turn: 33.8 / 68.6 (the
+  computer Viet Minh stop throwing units at hopeless fronts; needs retuning). Both: 38.6 / 66.3. Not changed yet.
