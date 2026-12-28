@@ -643,3 +643,6 @@ keeps the board as it was when it was logged.
 - 2026-12-28 03:36: card text, log lines and the unit tooltip now say damage hits the front unit first and what it cannot take
   carries on to the next (B-26 raid, 105mm fire, Bearcat strafing, Artillery barrage, Katyusha's Siege bonus). The rule was
   already working that way.
+- 2026-12-28 03:41, Isabelle's worth (3,000 battles, computer French at 60% vs Regular): Isabelle is fully lost by the end in 77%
+  of battles, one position held in 8%, both in 15%. Holding it brings no gain of its own: only denial (2 track spaces a position,
+  units tied down there, about 2.8 Viet Minh units a turn). Ideas for a reason to hold it are in the chat reply.

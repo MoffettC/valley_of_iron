@@ -992,3 +992,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:36 · about 5 min (card text: damage carries on past the front unit)
 
 "can you update action card text when it says damage to unit in front, it also spills over?"
+
+## 2026-12-28 03:41 · about 5 min (answered in chat, with a test)
+
+"whats the advantage for the player to hold onto isabelle/"
