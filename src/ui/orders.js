@@ -1,4 +1,4 @@
-// The main-effort window: where the main effort falls, and each side's secret order there.
+// The main-assault window: where the main assault falls, and each side's secret order there.
 import { FRONTS, ORDERS, RESULT, RULES, winner } from '../data/rules.js';
 import * as E from '../game/engine.js';
 
@@ -32,7 +32,7 @@ function table(app) {
   }).join('')}</tr>`).join('');
   const past = [...s.orders].reverse().map(o => `<li>Turn ${o.turn}, ${FRONTS[o.front].name}: ${ORDERS.V[o.v].name} against ${ORDERS.F[o.f].name} · ${winner(o.v, o.f) ? `${winner(o.v, o.f) === 'F' ? 'French' : 'Viet Minh'} read it right` : 'even'}</li>`).join('');
   box.innerHTML = `<div class="log-head"><h2>What beats what</h2><button type="button">Close</button></div>
-    <p>Once a turn the Viet Minh name a main effort among their Assault cards. Both sides choose an order there in secret, and both are shown at the reveal. Orders are free. Each order beats one, loses to one and is even against one, and the stakes differ: Human wave against Stand to swings the most.</p>
+    <p>Once a turn the Viet Minh name a main assault among their Assault cards. Both sides choose an order there in secret, and both are shown at the reveal. Orders are free. Each order beats one, loses to one and is even against one, and the stakes differ: Human wave against Stand to swings the most.</p>
     <p>Order-boost cards, played face up in the Plan step, add +${RULES.boost} to one order that turn, so the other side can see what you are tempted to do.</p>
     <div class="tablewrap"><table class="orders-table"><tr><th>Viet Minh ↓ · French →</th>${Object.values(ORDERS.F).map(o => `<th>${o.name}</th>`).join('')}</tr>${rows}</table></div>
     <h3>This battle</h3>${past ? `<ul>${past}</ul>` : '<p>No orders shown yet.</p>'}`;
@@ -54,7 +54,7 @@ export function ordersWindow(app) {
   let box = wrap.querySelector('.effort-window');
   if (!box) {
     box = el('aside', 'effort-window');
-    box.setAttribute('aria-label', 'Main effort');
+    box.setAttribute('aria-label', 'Main assault');
     wrap.append(box);
   }
   const s = app.state, me = s.me, foe = E.foe(me), c = s.commit;
@@ -64,19 +64,19 @@ export function ordersWindow(app) {
   const head = el('div', 'head');
   const shut = button('–', () => { hidden = { turn: s.turn, me }; app.refresh(); });
   shut.title = 'Minimise (reopen with the order button in the header)';
-  head.append(el('h3', '', `⚑ Main effort: ${FRONTS[c.effort].name}`), shut);
+  head.append(el('h3', '', `⚑ Main assault: ${FRONTS[c.effort].name}`), shut);
   const body = el('div', 'body');
   if (me === 'V') {
     const placed = Object.keys(c.assault);
     if (placed.length > 1) {
-      body.append(el('p', '', 'Which Assault card is the main effort? The French will see where, not how strong.'));
+      body.append(el('p', '', 'Which Assault card is the main assault? The French will see where, not how strong.'));
       for (const f of placed) {
         const b = button(`${FRONTS[f].name} · card ${c.assault[f]}${c.assault[f] === 0 ? ' (feint)' : ''}`, () => app.run(st => E.setEffort(st, f)));
         b.className = `pick ${c.effort === f ? 'on' : ''}`;
         body.append(b);
       }
     }
-  } else body.append(el('p', '', `The Viet Minh have named ${FRONTS[c.effort].name} as their main effort. How hard it is pushed stays hidden until the reveal.`));
+  } else body.append(el('p', '', `The Viet Minh have named ${FRONTS[c.effort].name} as their main assault. How hard it is pushed stays hidden until the reveal.`));
   const boost = s.mods.boost;
   if (boost[foe]) body.append(el('p', 'note', `They played an order boost face up: ${ORDERS[foe][boost[foe]].name} +${RULES.boost} this turn.`));
   if (boost[me]) body.append(el('p', 'note', `Your boost: ${ORDERS[me][boost[me]].name} +${RULES.boost} this turn.`));
@@ -95,7 +95,7 @@ export function ordersWindow(app) {
   }
   body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'stay Under cover' : 'Bombard'}.`));
   const last = s.orders.at(-1);
-  if (last) body.append(el('p', 'note', `Last main effort (turn ${last.turn}): ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}.`));
+  if (last) body.append(el('p', 'note', `Last main assault (turn ${last.turn}): ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}.`));
   const why = button('What beats what', () => table(app));
   why.className = 'why';
   body.append(why);

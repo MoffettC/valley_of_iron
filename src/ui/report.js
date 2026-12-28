@@ -18,7 +18,7 @@ export function renderReport(app) {
     <table><tr><th></th><th>French</th><th>Viet Minh</th></tr>
     <tr><td>Units destroyed</td><td>${s.kills.F}</td><td>${s.kills.V}</td></tr>
     <tr><td>Positions held at the end</td><td>${s.points.filter(p => p.owner === 'F').length}</td><td>${s.points.filter(p => p.owner === 'V').length}</td></tr>
-    <tr><td>Main efforts read right</td><td>${s.orders.filter(x => ({ wave: { stand: 1 }, bombard: { counter: 1 }, infil: { cover: 1 } })[x.v][x.f]).length}</td><td>${s.orders.filter(x => ({ wave: { cover: 1 }, bombard: { stand: 1 }, infil: { counter: 1 } })[x.v][x.f]).length}</td></tr></table>
+    <tr><td>Main assaults read right</td><td>${s.orders.filter(x => ({ wave: { stand: 1 }, bombard: { counter: 1 }, infil: { cover: 1 } })[x.v][x.f]).length}</td><td>${s.orders.filter(x => ({ wave: { cover: 1 }, bombard: { stand: 1 }, infil: { counter: 1 } })[x.v][x.f]).length}</td></tr></table>
     <h3>Ground changing hands</h3>${falls.length ? `<ul>${falls.map(e => `<li>Turn ${e.turn}: ${e.text}</li>`).join('')}</ul>` : '<p>None: every position held.</p>'}
     <h3>Fronts</h3><ul>${Object.entries(FRONTS).map(([f, x]) => `<li>${x.name}: ${x.pos.map(id => `${name(id)} ${s.points.find(p => p.id === id).owner === 'F' ? 'held' : 'lost'}`).join(', ')}</li>`).join('')}</ul>
     <div class="bar"><button type="button" data-close>Close</button></div></div>`;

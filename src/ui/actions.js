@@ -17,13 +17,13 @@ function todo(app) {
     if (s.offer) rows.push('<div class="todo"><b>Draw</b><small>Keep 2 of the 3 cards offered first.</small></div>');
     const seen = E.marked(s);
     rows.push(`<div class="todo"><b>Assault cards seen</b><small>${seen.length ? 'Face down: you see where, not how strong.' : 'None this turn: the Viet Minh are holding back.'}</small>${fronts(seen)}</div>`);
-    if (c.effort) rows.push(`<div class="todo"><b>⚑ Main effort: ${FRONTS[c.effort].name}</b><small>${c.order.F ? `Your order: ${ORDERS.F[c.order.F].name}.` : 'Choose your order in the Main effort window (Under cover if you do not).'}${s.mods.boost.V ? ` Viet Minh boost in play: ${ORDERS.V[s.mods.boost.V].name} +${RULES.boost}.` : ''}</small></div>`);
+    if (c.effort) rows.push(`<div class="todo"><b>⚑ Main assault: ${FRONTS[c.effort].name}</b><small>${c.order.F ? `Your order: ${ORDERS.F[c.order.F].name}.` : 'Choose your order in the Main assault window (Under cover if you do not).'}${s.mods.boost.V ? ` Viet Minh boost in play: ${ORDERS.V[s.mods.boost.V].name} +${RULES.boost}.` : ''}</small></div>`);
     const placed = Object.keys(c.reserve);
     rows.push(`<div class="todo"><b>🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}</b><small>Face down on any open front but Isabelle: 0 to 3, costing that much Ammo (at least 1), or the Mobile reserve. Pick a position to place one.</small>${fronts(placed)}</div>`);
   } else {
     const placed = Object.keys(c.assault);
     rows.push(`<div class="todo"><b>⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}</b><small>Face down, one per open front where you have units: 0 to 3, costing that much supply (at least 1). A 0 is a feint. Every front with one fights.</small>${fronts(placed)}</div>`);
-    rows.push(`<div class="todo"><b>⚑ Main effort</b><small>${c.effort ? `${FRONTS[c.effort].name}. ${c.order.V ? `Your order: ${ORDERS.V[c.order.V].name}.` : 'Choose your order (Bombard if you do not).'}` : placed.length ? 'Pick one of your Assault cards to be the main effort: the French see where, not how strong.' : 'Needs an Assault card first.'}${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}</small></div>`);
+    rows.push(`<div class="todo"><b>⚑ Main assault</b><small>${c.effort ? `${FRONTS[c.effort].name}. ${c.order.V ? `Your order: ${ORDERS.V[c.order.V].name}.` : 'Choose your order (Bombard if you do not).'}` : placed.length ? 'Pick one of your Assault cards to be the main assault: the French see where, not how strong.' : 'Needs an Assault card first.'}${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}</small></div>`);
     const fresh = E.activeFronts(s).filter(f => E.canArrive(s, f));
     rows.push(`<div class="todo"><b>➕ Reinforcements</b><small>Regional infantry ${RULES.recruit.regional} supply, Main-force ${RULES.recruit.main}, at the outer line, Isabelle, or a front where you hold a position. Supply left over at the end of the turn is lost.</small>${fronts(fresh)}</div>`);
   }
@@ -60,11 +60,11 @@ function here(app) {
     }
   } else if (t) {
     out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
-    for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${RULES.recruit[type]} supply)`, `Strength ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
+    for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${RULES.recruit[type]} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
       const now = s.commit.assault[f];
       const values = [0, 1, 2, 3].map(v => `<button type="button" data-assault="${v}" class="${now === v ? 'on' : ''}"${E.canAssault(s, f, v) && now !== v ? ` disabled title="${E.canAssault(s, f, v)}"` : ''}>${v}<small>${Math.max(1, v)} supply</small></button>`).join('');
-      out.push(`<div class="todo"><b>⚔ Assault card for ${FRONTS[f].name}</b><small>Added to your Attack. The French see that a card is here, not its value. 0 is a feint.</small><div class="aim values">${values}</div>${now !== undefined ? `${s.commit.effort === f ? '<small>⚑ This is the main effort.</small>' : '<button type="button" class="chip" data-effort>⚑ Make it the main effort</button>'}<button type="button" class="chip" data-assault="none">✕ Take it back</button>` : ''}</div>`);
+      out.push(`<div class="todo"><b>⚔ Assault card for ${FRONTS[f].name}</b><small>Added to your Attack. The French see that a card is here, not its value. 0 is a feint.</small><div class="aim values">${values}</div>${now !== undefined ? `${s.commit.effort === f ? '<small>⚑ This is the main assault.</small>' : '<button type="button" class="chip" data-effort>⚑ Make it the main assault</button>'}<button type="button" class="chip" data-assault="none">✕ Take it back</button>` : ''}</div>`);
     }
   }
   if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front.' : 'Nothing to order here now.'}</p>`);
@@ -104,7 +104,7 @@ function build() {
       const v = asl.dataset.assault;
       return app.run(s => {
         const error = E.setAssault(s, f, v === 'none' ? null : Number(v));
-        // The first Assault card placed becomes the main effort until another is chosen.
+        // The first Assault card placed becomes the main assault until another is chosen.
         if (!error && v !== 'none' && !s.commit.effort) E.setEffort(s, f);
         return error;
       });

@@ -3,7 +3,7 @@ import { POINTS } from './strongpoints.js';
 
 export const TURNS = 12;
 
-// Units: Strength is what a unit adds to its side's sum in a fight, HP how much damage it takes to destroy.
+// Units: Attack (str) is what a unit adds to its side's sum in a fight, HP how much damage it takes to destroy.
 export const UNITS = {
   legion: { side: 'F', name: 'Foreign Legion', str: 3, hp: 4, art: 'legion' },
   para: { side: 'F', name: 'Paratroops', str: 3, hp: 3, art: 'para' },
@@ -51,10 +51,12 @@ export const RULES = {
   cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1,
   // Works per position
   worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
+  // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
+  claudineOpens: 'gate',
   // Room
   roomF: 3, roomV: 6,
   // Moves
-  marchF: 1, marchV: 1,
+  marchF: 0, marchV: 1, // French marches are free (owner, 2026-12-28)
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Healing
@@ -73,7 +75,7 @@ export const RULES = {
 export const SIEGE_TURNS = [3, 5, 7, 9, 11];
 export const SIEGE = { artillery: 2, air: 3, drop: 5 };
 
-// Main-effort orders. RESULT[viet][french]: a = Attack bonus, d = Defence bonus, works = Works lost, even = both front units take 1.
+// Main-assault orders. RESULT[viet][french]: a = Attack bonus, d = Defence bonus, works = Works lost, even = both front units take 1.
 export const ORDERS = {
   V: {
     wave: { name: 'Human wave', short: 'the gamble', text: 'Biggest stakes: ±5. Beats Under cover, loses to Stand to, even against Counter-attack (both front units take 1).' },
@@ -103,6 +105,6 @@ export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontO
 
 // Computer opponents: how often each choice is the sensible one.
 export const LEVELS = {
-  regular: { name: 'Regular', F: 0.58, V: 0.52 },
+  regular: { name: 'Regular', F: 0.55, V: 0.52 },
   veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
 };

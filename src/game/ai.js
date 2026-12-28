@@ -34,7 +34,7 @@ export function equilibrium(boost) {
   }
   return (eqCache[key] = { V: norm(cv), F: norm(cf) });
 }
-// After each main effort, both sides learn how each of their orders would have done against what was actually chosen.
+// After each main assault, both sides learn how each of their orders would have done against what was actually chosen.
 export function learn(s) {
   const o = s.orders.at(-1);
   if (!o || o.turn !== s.turn) return;
@@ -152,7 +152,7 @@ export function commitV(s, k) {
 }
 
 // ---------- French ----------
-// How much a front threatens, as the French see it: units, any Assault card they can see, and the main effort.
+// How much a front threatens, as the French see it: units, any Assault card they can see, and the main assault.
 const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 : 0) + (s.commit.effort === f ? 2 : 0) - def0(s, f);
 
 export function keepF(s, k) {

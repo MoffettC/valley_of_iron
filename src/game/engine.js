@@ -37,7 +37,9 @@ export function active(s, f) {
   const line = FRONTS[f].line;
   if (line === 'outer' || line === 'cut') return true;
   if (line === 'inner') return FRONT_LINKS[f].some(n => n !== 'claudine' && vHolds(s, n));
-  // Claudine: once the Viet Minh hold a position joined to it by a line (Huguette 1, Dominique 3 or Éliane 4).
+  // Claudine: once the Viet Minh hold a position joined to it by a line (Huguette 1, Dominique 3 or Éliane 4),
+  // or, with claudineOpens 'two', once they hold a position on two of the three inner strongpoints.
+  if (RULES.claudineOpens === 'two') return INNER.filter(n => vHolds(s, n)).length >= 2;
   return CLAUDINE_GATES.some(id => point(s, id).owner === 'V');
 }
 export const CLAUDINE_GATES = POINTS.filter(p => p.group !== 'claudine' && neighbours(p.id).some(n => FRONTS.claudine.pos.includes(n))).map(p => p.id);
@@ -225,7 +227,7 @@ export function playCard(s, side, i, at = null, choice = null) {
     say(`${n > 1 ? `${n} ${UNITS[c.unit].name}` : UNITS[c.unit].name} ${side === 'F' ? `at ${name(p.id)}` : `join the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
   } else if (c.boost) {
     s.mods.boost[side] = c.boost;
-    say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main effort this turn.`, { point: null });
+    say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
   } else switch (id) {
     case 'napalm': { const n = air(2), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
     case 'b26': { const n = air(3); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the front attacker at ${FRONTS[f].name}.`, { point: camp(s, f).id, fx: 'shell' }); break; }
@@ -274,10 +276,11 @@ export function playOr(s, side, i) {
   return '';
 }
 
-// French marches: along a line, once a turn per unit. Falling back to a position you hold nearer Claudine is free.
+// French marches: along a line, once a turn per unit, free (RULES.marchF). Falling back to a position you hold nearer
+// Claudine is always free.
+export const fallBack = (s, from, to) => point(s, to).owner === 'F' && DIST[to] < DIST[from];
 export function marchCost(s, from, to) {
-  const a = point(s, from), b = point(s, to);
-  return b.owner === 'F' && DIST[to] < DIST[from] ? 0 : RULES.marchF;
+  return fallBack(s, from, to) ? 0 : RULES.marchF;
 }
 export function canMarch(s, from, index, to) {
   if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
@@ -291,7 +294,7 @@ export function canMarch(s, from, index, to) {
     if (vUnits(s, b.front).length) return 'The Viet Minh still have units at that front: it cannot be retaken.';
   }
   if (b.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
-  if (marchCost(s, from, to) > s.ammo) return `Needs ${RULES.marchF} Ammo.`;
+  if (marchCost(s, from, to) > s.ammo) return `Needs ${marchCost(s, from, to)} Ammo.`;
   return '';
 }
 export function march(s, from, index, to) {
@@ -307,7 +310,7 @@ export function march(s, from, index, to) {
     b.works = 0;
     s.track -= worth(to);
     log(s, 'Plan', `The French retake ${name(to)}: the track moves ${worth(to)} back.`, { point: to, fx: 'capture', side: 'F' });
-  } else log(s, 'Plan', `${UNITS[u.type].name} ${cost ? 'march' : 'fall back'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ' (free)'}.`, { point: to, fx: 'march', side: 'F' });
+  } else log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
   return '';
 }
 
@@ -423,7 +426,7 @@ export function setAssault(s, f, v) {
 }
 export function setEffort(s, f) {
   if (s.commit.done.V) return 'Already committed.';
-  if (s.commit.assault[f] === undefined) return 'The main effort needs an Assault card on that front.';
+  if (s.commit.assault[f] === undefined) return 'The main assault needs an Assault card on that front.';
   s.commit.effort = f;
   return '';
 }
@@ -462,7 +465,7 @@ export function setReserve(s, f, v) {
 }
 // What still has to be chosen before this side can commit.
 export function missing(s, side) {
-  if (side === 'V') return Object.keys(s.commit.assault).length && !s.commit.effort ? 'Pick the main effort.' : '';
+  if (side === 'V') return Object.keys(s.commit.assault).length && !s.commit.effort ? 'Pick the main assault.' : '';
   return '';
 }
 export function commit(s, side) {
@@ -473,7 +476,7 @@ export function commit(s, side) {
   s.commit.done[side] = true;
   if (side === 'V') {
     const n = Object.keys(s.commit.assault).length;
-    log(s, 'Commit', n ? `The Viet Minh commit: Assault cards on ${marked(s).map(f => FRONTS[f].name).join(', ')}. Main effort: ${FRONTS[s.commit.effort].name}.` : 'The Viet Minh hold back this turn: no Assault cards.', { side: 'V', point: s.commit.effort ? target(s, s.commit.effort).id : null });
+    log(s, 'Commit', n ? `The Viet Minh commit: Assault cards on ${marked(s).map(f => FRONTS[f].name).join(', ')}. Main assault: ${FRONTS[s.commit.effort].name}.` : 'The Viet Minh hold back this turn: no Assault cards.', { side: 'V', point: s.commit.effort ? target(s, s.commit.effort).id : null });
   } else log(s, 'Commit', `The French commit ${Object.keys(s.commit.reserve).length} Reserve card${Object.keys(s.commit.reserve).length === 1 ? '' : 's'}.`, { side: 'F' });
   return '';
 }
@@ -482,7 +485,11 @@ export function commit(s, side) {
 export function resolve(s) {
   s.step = 'combat';
   const c = s.commit, main = c.effort;
-  if (main) log(s, 'Reveal', `Reveal. Main effort at ${FRONTS[main].name}: ${ORDERS.V[c.order.V].name} against ${ORDERS.F[c.order.F].name}${s.mods.boost.V ? ` (Viet Minh boost: ${ORDERS.V[s.mods.boost.V].name})` : ''}${s.mods.boost.F ? ` (French boost: ${ORDERS.F[s.mods.boost.F].name})` : ''}.`, { point: target(s, main).id, fx: 'warn' });
+  if (main) log(s, 'Reveal', `Reveal. Main assault at ${FRONTS[main].name}: ${ORDERS.V[c.order.V].name} against ${ORDERS.F[c.order.F].name}${s.mods.boost.V ? ` (Viet Minh boost: ${ORDERS.V[s.mods.boost.V].name})` : ''}${s.mods.boost.F ? ` (French boost: ${ORDERS.F[s.mods.boost.F].name})` : ''}.`, { point: target(s, main).id, fx: 'warn' });
+  // Every card turned over, for the record.
+  const shown = Object.entries(c.assault).map(([f, v]) => `${FRONTS[f].name} ${v}`);
+  const held = Object.entries(c.reserve).map(([f, v]) => `${FRONTS[f].name} ${v === 'mobile' ? 'Mobile reserve' : v}`);
+  log(s, 'Reveal', `Cards turned over. Viet Minh Assault: ${shown.join(', ') || 'none'}${s.mods.dummy.length ? ` (dummy at ${s.mods.dummy.map(f => FRONTS[f].name).join(', ')})` : ''}. French Reserve: ${held.join(', ') || 'none'}.`, { assault: c.assault, reserve: c.reserve, dummy: s.mods.dummy });
   if (main) s.orders.push({ turn: s.turn, front: main, v: c.order.V, f: c.order.F, boost: { ...s.mods.boost } });
   for (const f of FRONT_IDS) {
     const t = target(s, f);
@@ -534,7 +541,7 @@ function fight(s, f) {
   r.toV = hurt(s, t.V, toV + fire, 'V', t.id);
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main effort)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `The defenders take ${toF}` : toV ? `The attackers take ${toV}` : 'Neither side gains'}, and defensive fire does ${fire} to the attackers.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `The defenders take ${toF}` : toV ? `The attackers take ${toV}` : 'Neither side gains'}, and defensive fire does ${fire} to the attackers.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);
     const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');

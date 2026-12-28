@@ -15,7 +15,7 @@ export function cardText(id) {
   const quote = FLAVOUR[id] || FLAVOUR[c.art];
   const u = c.unit && UNITS[c.unit];
   return `<h4>${c.name}</h4><div class="meta">${KINDS[c.kind]} · ${c.side === 'F' ? 'French' : 'Viet Minh'} · cost ${c.cost} ${money(c.side)}</div>`
-    + (u ? `<div class="stats"><span>⚔ <b>${u.str}</b> Strength</span><span>♥ <b>${u.hp}</b> HP</span>${c.units ? `<span>× ${c.units}</span>` : ''}</div>` : '')
+    + (u ? `<div class="stats"><span>⚔ <b>${u.str}</b> Attack</span><span>♥ <b>${u.hp}</b> HP</span>${c.units ? `<span>× ${c.units}</span>` : ''}</div>` : '')
     + `<div class="rule">${emphasize(c.text)}</div>`
     + (c.air ? `<div class="rule">Air: 1 less at Siege level ${SIEGE.air} or more, and 1 less after 37mm flak.</div>` : '')
     + (c.artillery ? `<div class="rule">Artillery: played on the position a front is attacking; damage +1 at Siege level ${SIEGE.artillery} or more.</div>` : '')
@@ -28,8 +28,8 @@ export function unitText(u) {
   const t = UNITS[u.type];
   return `<div class="bigart">${pic(t.art, t.side, t.name)}</div><div class="info"><h4>${t.name}</h4>`
     + `<div class="meta">${t.side === 'F' ? 'French' : 'Viet Minh'} unit</div>`
-    + `<div class="stats"><span>⚔ <b>${t.str}</b> Strength</span><span>♥ <b>${u.hp}/${t.hp}</b> HP</span></div>`
-    + `<div class="rule">Strength adds to its side's sum in a fight. Damage goes to the front unit first.${t.side === 'F' ? ` In a fight, every French unit defending also does ${RULES.fire} damage to the attackers (defensive fire).` : ''}</div>`
+    + `<div class="stats"><span>⚔ <b>${t.str}</b> Attack</span><span>♥ <b>${u.hp}/${t.hp}</b> HP</span></div>`
+    + `<div class="rule">Attack adds to its side's sum in every fight, attacking or defending. Damage goes to the front unit first.${t.side === 'F' ? ` In a fight, every French unit defending also does ${RULES.fire} damage to the attackers (defensive fire).` : ''}</div>`
     + (t.note ? `<div class="rule">${t.note}</div>` : '')
     + (FLAVOUR[t.art] ? `<div class="flavour">${FLAVOUR[t.art]}</div>` : '') + '</div>';
 }

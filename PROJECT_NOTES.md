@@ -563,3 +563,24 @@ the named main effort. Opening outpost (computer French at 60%): falls at a medi
 - Viet Minh room 5 a front: 67 / 37. Room 4: 88 / 14. Room is the strongest lever in the game.
 - Main-force for 2 supply: 33 / 72. No Main-force without a card: 76 / 29. No Regional without a card: 60 / 47.
 - French room 4: 54 / 49. Free French marches: 55 / 50 (small effect).
+
+## Free French marches, renames, Claudine options (2026-12-28 02:42)
+- French marches are free (RULES.marchF 0); falling back is still shown as a fall-back. Regular computer retuned: French 0.55
+  (was 0.58), Viet Minh 0.52. A 60% player now wins 54.5% as the French and 53.7% as the Viet Minh (3,000 battles).
+- On screen, a unit's Strength is now "Attack" (it counts in Defence too) and the main effort is the "main assault". In the code
+  the names stay str and effort.
+- Kept as recommended: the Viet Minh arrival rule; buying Regional (1) and Main-force (3) without a card.
+- Reminder owed: the main-assault access reward and secret objective cards (left out for now).
+- New setting RULES.claudineOpens: 'gate' (now: Huguette 1, Dominique 3 or Éliane 4 falls) or 'two' (two inner strongpoints
+  broken). balance.mjs --set now takes plain words too. With free marches, 2,000 battles a line, French / Viet Minh win:
+  gate, Works 4: 54.5 / 53.7, Claudine 16-17% · gate, Works 3: 50.9 / 52.1, Claudine 21-22% · two, Works 3: 57.4 / 44.8,
+  Claudine 12-13% · two, Works 3, track start −8: 54.0 / 50.0, Claudine 10-12%. Not changed yet: the owner chooses.
+
+## Logs for debugging, git author (2026-12-28 02:46)
+- Game logs still go to src/logs/game-<time>.json and .txt through start.bat (server.py), now grouped by step.
+- New in the log: the game's seed, side and computer level (the shuffle and computer use a seeded random, so a logged game can be
+  replayed move for move); every Assault and Reserve card at the reveal; refused moves with the reason; any script error with its
+  stack; the track and Siege level with each entry's Ammo and supply. Debug notes are skipped in the playback.
+- Git: 96 commits were authored "Valley of Iron <dev@localhost>" (the repo's own git config), so GitHub did not count them as the
+  owner's. The repo now commits as Christopher Moffett <MoffettC@users.noreply.github.com>, the identity of the owner's own commit.
+  Rewriting the older commits needs a force push: owner to decide.

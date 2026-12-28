@@ -18,7 +18,8 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] !== '--set') continue;
   const [key, v] = args[i + 1].split('=');
   const [a, b] = key.split('.');
-  if (a === 'TRACK') TRACK[b] = JSON.parse(v); else if (b) RULES[a][b] = JSON.parse(v); else RULES[a] = JSON.parse(v);
+  const val = (() => { try { return JSON.parse(v); } catch { return v; } })(); // numbers, or plain words such as two
+  if (a === 'TRACK') TRACK[b] = val; else if (b) RULES[a][b] = val; else RULES[a] = val;
 }
 mute(true);
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

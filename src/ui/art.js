@@ -14,6 +14,6 @@ export function badged(art, side, stats, cost, kind = ['★', 'Card'], label = '
   const badge = (cls, text, title) => `<em class="ic ${cls}" title="${title}">${text}</em>`;
   return `<div class="pic">${pic(art, side, label)}<span class="corner">`
     + (cost === undefined ? '' : badge(`cost ${side}`, cost, 'Cost'))
-    + (stats ? badge('atk', `⚔${stats.atk}`, 'Strength') + badge('hp', `♥${stats.hp}`, 'Hit points') : '')
+    + (stats ? badge('atk', `⚔${stats.atk}`, 'Attack') + badge('hp', `♥${stats.hp}`, 'Hit points') : '')
     + badge('kind', kind[0], kind[1]) + '</span></div>';
 }

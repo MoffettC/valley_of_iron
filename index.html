@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Valley of Iron</title>
-<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954, for either side. Eight strongpoint fronts, face-down Assault and Reserve cards, a secret main-effort order each turn, and a tug-of-war victory track.">
+<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954, for either side. Eight strongpoint fronts, face-down Assault and Reserve cards, a secret main-assault order each turn, and a tug-of-war victory track.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/fonts/fonts.css">
@@ -37,18 +37,18 @@
 <li>Supply: the French air drop lands (2 Ammo, +1 while any Huguette position holds, the airstrip; Ammo carries over up to 12). Viet Minh supply refills to 12 + the turn number (at most 22); unspent supply is lost. Sapper companies dig one sap step.</li>
 <li>Draw: the French see 3 cards and keep 2 (hand of 7 at most); the Viet Minh draw 4 (hand of 8).</li>
 <li>Plan: play cards, march units, dig. This is the only time units move. The Viet Minh plan and commit first; the French then see where.</li>
-<li>Commit, in secret: the Viet Minh place face-down Assault cards and name one as the main effort; the French place face-down Reserve cards. Both choose an order for the main effort.</li>
+<li>Commit, in secret: the Viet Minh place face-down Assault cards and name one as the main assault; the French place face-down Reserve cards. Both choose an order for the main assault.</li>
 <li>Reveal: all cards turn over at once.</li>
 <li>Combat: every front with an Assault card fights.</li>
 <li>End: positions change hands, units heal, the track moves. No choices.</li>
 </ol>
 <h3>The fight</h3>
 <ol>
-<li>Attack = the attacking units' Strength + the Assault card + the main-effort order result. Defence = the defending units' Strength + the position's Works + the Reserve card + the order result. The loser takes the difference as damage, front unit first. Equal: no damage.</li>
+<li>Attack = the attacking units' Attack + the Assault card + the main-assault order result. Defence = the defending units' Attack (a unit's Attack counts in defence too) + the position's Works + the Reserve card + the order result. The loser takes the difference as damage, front unit first. Equal: no damage.</li>
 <li>Defensive fire: whatever the result, the attackers take 1 damage for each French unit defending.</li>
 <li>A position falls when it has no defenders and the Viet Minh have units at its front, with or without a fight.</li>
 <li>Works (0 to 4) is one number per position: trenches, wire and dugouts. The French dig in for +1 (1 Ammo, once a turn per position); each sap step takes 1 off (2 supply, once a turn per front), and so do some cards. Claudine starts at 4.</li>
-<li>Units (Strength / HP): Foreign Legion 3/4, Paratroops 3/3, Colonial infantry 2/3, Chaffee tanks 4/4, Thai partisans 1/2; Regional infantry 1/1, Main-force battalion 2/3, Sapper company 2/2, Heavy weapons company 3/3. A French position holds 3 units, a Viet Minh front 6.</li>
+<li>Units (Attack / HP): Foreign Legion 3/4, Paratroops 3/3, Colonial infantry 2/3, Chaffee tanks 4/4, Thai partisans 1/2; Regional infantry 1/1, Main-force battalion 2/3, Sapper company 2/2, Heavy weapons company 3/3. A French position holds 3 units, a Viet Minh front 6.</li>
 </ol>
 <h3>Assault and Reserve cards</h3>
 <ol>
@@ -56,15 +56,15 @@
 <li>French Reserve cards: 0 to 3, costing that much Ammo (at least 1), up to 2 (3 once an inner front is open), on any open front except Isabelle. Spent even if no assault comes.</li>
 <li>Mobile reserve: one Reserve card may instead send the strongest French unit at Claudine to fight at that front (1 Ammo). It goes back afterwards.</li>
 </ol>
-<h3>The main effort</h3>
+<h3>The main assault</h3>
 <ol>
-<li>The Viet Minh name one Assault card as the main effort: the French see where, not how strong. Both sides then choose an order in secret. Orders are free.</li>
+<li>The Viet Minh name one Assault card as the main assault: the French see where, not how strong. Both sides then choose an order in secret. Orders are free.</li>
 <li>Human wave beats Under cover (Attack +5), loses to Stand to (Defence +5), even against Counter-attack (both front units take 1). Bombard beats Stand to (Attack +3, Works −1), loses to Counter-attack (Defence +3), even against Under cover. Infiltrate beats Counter-attack (Attack +4), loses to Under cover (Defence +4), even against Stand to.</li>
 <li>Order-boost cards, played face up in the Plan step, add +3 to one order that turn: Napalm on call, Deep dugouts and Counter-attack plan (French); Human wave doctrine and Night infiltration (Viet Minh).</li>
 </ol>
 <h3>Moving and reinforcing</h3>
 <ol>
-<li>French marches: along a line to a neighbouring position you hold, 1 Ammo, once a turn per unit. Falling back to a position nearer Claudine is free. Marching into a Viet Minh position whose front has no Viet Minh units left retakes it (Works 0).</li>
+<li>French marches: along a line to a neighbouring position you hold, free, once a turn per unit. Marching into a Viet Minh position whose front has no Viet Minh units left retakes it (Works 0).</li>
 <li>Viet Minh marches: to a neighbouring open front, 1 supply, once a turn per unit.</li>
 <li>New Viet Minh units (cards, or Regional infantry for 1 supply and Main-force battalions for 3) arrive at the outer line, Isabelle, or a front where the Viet Minh already hold a position. Anywhere else they must march in.</li>
 <li>French units heal 1 at a position that was not attacked, 1 more at Claudine (the hospital). Viet Minh units do not heal.</li>

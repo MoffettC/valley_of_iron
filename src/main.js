@@ -1,7 +1,7 @@
 // The app: holds the game, takes the player's clicks and hands them to the engine, then redraws.
 import { newGame, endTurn } from './game/flow.js';
 import * as E from './game/engine.js';
-import { entries, save, resetLog, rewind, getStage } from './game/logger.js';
+import { entries, save, resetLog, rewind, getStage, log } from './game/logger.js';
 import { LEVELS } from './data/rules.js';
 import { CARDS } from './data/cards.js';
 import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
@@ -10,6 +10,7 @@ import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
 
+const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const levelBefore = () => { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } };
 
 const app = {
@@ -40,7 +41,12 @@ const app = {
     this.pause();
     resetLog();
     const enemy = side === 'F' ? 'V' : 'F', k = LEVELS[this.level][enemy];
+    // A seeded shuffle and computer, so a logged game can be played again move for move when debugging.
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    E.setRandom(seeded(seed));
     this.state = newGame(side, { skill: { F: k, V: k } });
+    this.state.seed = seed;
+    log(this.state, 'Setup', `New game: you play the ${side === 'F' ? 'French' : 'Viet Minh'} against the ${LEVELS[this.level].name} computer. Opening at ${this.state.opening}. Seed ${seed}.`, { debug: true, seed, level: this.level, side });
     this.selected = this.replay = this.moving = this.picked = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
@@ -54,7 +60,13 @@ const app = {
     this.notice = '';
     const before = { state: structuredClone(this.state), n: entries.length, stage: getStage() };
     const error = fn(this.state);
-    if (error) { this.notice = `✖ ${error}`; this.refresh(); return error; }
+    if (error) {
+      this.notice = `✖ ${error}`;
+      log(this.state, 'Refused', `Refused: ${error} (${fn.toString().replace(/\s+/g, ' ').slice(0, 120)})`, { debug: true });
+      save(this.state);
+      this.refresh();
+      return error;
+    }
     const me = this.state.me;
     if (this.state.decks[me].length < before.state.decks[me].length) { this.history = []; this.notice = 'Cards were drawn, so that cannot be undone.'; }
     else this.history.push(before);
@@ -147,6 +159,7 @@ const app = {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
       this.replay += 1;
+      while (entries[this.replay]?.data.debug && this.replay < entries.length - 1) this.replay += 1;
       this.refresh();
       if (this.timer) this.timer = setTimeout(tick, 1200 / this.speed);
     };
@@ -154,7 +167,13 @@ const app = {
     this.refresh();
   },
   playTurn(first, last) { this.selected = this.moving = null; this.play(first, last); },
-  step(by) { this.pause(); this.replay = Math.max(0, Math.min(entries.length - 1, (this.replay ?? 0) + by)); this.refresh(); },
+  step(by) {
+    this.pause();
+    let n = (this.replay ?? 0) + by;
+    while (entries[n]?.data.debug) n += by; // notes for debugging are not part of the playback
+    this.replay = Math.max(0, Math.min(entries.length - 1, n));
+    this.refresh();
+  },
   skip() { this.showEntry(null); },
   showEntry(n) { this.pause(); this.moving = null; this.replay = n; this.refresh(); },
 
@@ -185,5 +204,8 @@ document.getElementById('copy-log').onclick = async e => {
 };
 document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 document.addEventListener('layout', () => app.refresh());
+// Any script error goes into the game log too, with where it happened.
+addEventListener('error', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.message} at ${e.filename?.split('/').pop()}:${e.lineno}`, { debug: true, stack: e.error?.stack }); save(app.state); } });
+addEventListener('unhandledrejection', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.reason?.message || e.reason}`, { debug: true, stack: e.reason?.stack }); save(app.state); } });
 window.app = app;
 app.newGame('F');

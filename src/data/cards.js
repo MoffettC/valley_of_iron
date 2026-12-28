@@ -21,9 +21,9 @@ const LIST = [
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
   F('wire', 'tactics', 'Barbed wire', 1, 'Works +1 at one position and at every other position you hold in the same strongpoint.', { target: 'pos', art: 'wire', count: 1 }),
   F('feign', 'tactics', 'Feigned withdrawal', 1, 'At one front this turn: if your Defence wins, the attackers take 2 more damage.', { target: 'front', art: 'feign', count: 1 }),
-  F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main effort this turn.', { boost: 'stand', art: 'flare', count: 1 }),
-  F('dugouts', 'tactics', 'Deep dugouts', 1, 'Order boost, played face up: Under cover gets +3 at the main effort this turn.', { boost: 'cover', art: 'salvage', count: 1 }),
-  F('plan', 'tactics', 'Counter-attack plan', 1, 'Order boost, played face up: Counter-attack gets +3 at the main effort this turn.', { boost: 'counter', art: 'sally', count: 1 }),
+  F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main assault this turn.', { boost: 'stand', art: 'flare', count: 1 }),
+  F('dugouts', 'tactics', 'Deep dugouts', 1, 'Order boost, played face up: Under cover gets +3 at the main assault this turn.', { boost: 'cover', art: 'salvage', count: 1 }),
+  F('plan', 'tactics', 'Counter-attack plan', 1, 'Order boost, played face up: Counter-attack gets +3 at the main assault this turn.', { boost: 'counter', art: 'sally', count: 1 }),
   // French logistics
   F('airlift', 'logistics', 'Airlift', 0, '+3 Ammo (+2 once all of Huguette, the airstrip, is lost).', { art: 'airdrop', count: 1 }),
   F('medevac', 'logistics', 'Medical evacuation', 1, 'Heal 3 HP among your units at one position.', { target: 'pos', art: 'triage', count: 1 }),
@@ -46,8 +46,8 @@ const LIST = [
   V('commissar', 'tactics', 'Political commissars', 1, 'Attack +1 at one front this turn.', { target: 'front', art: 'commissar', count: 1 }),
   V('zigzag', 'tactics', 'Zig-zag trenches', 2, 'Saps +2: Works −2 at the position a front is attacking. Needs your units there.', { target: 'front', art: 'zigzag', count: 1 }),
   V('dummy', 'tactics', 'Dummy positions', 1, 'The French see an Assault card on one front that has none.', { target: 'front', art: 'dummy', count: 1 }),
-  V('wavedoc', 'tactics', 'Human wave doctrine', 1, 'Order boost, played face up: Human wave gets +3 at the main effort this turn.', { boost: 'wave', art: 'wave', count: 1 }),
-  V('nightinf', 'tactics', 'Night infiltration', 1, 'Order boost, played face up: Infiltrate gets +3 at the main effort this turn.', { boost: 'infil', art: 'dac', count: 1 }),
+  V('wavedoc', 'tactics', 'Human wave doctrine', 1, 'Order boost, played face up: Human wave gets +3 at the main assault this turn.', { boost: 'wave', art: 'wave', count: 1 }),
+  V('nightinf', 'tactics', 'Night infiltration', 1, 'Order boost, played face up: Infiltrate gets +3 at the main assault this turn.', { boost: 'infil', art: 'dac', count: 1 }),
   // Viet Minh logistics
   V('porters', 'logistics', 'Cycle porters', 0, '+4 supply this turn.', { art: 'porters', count: 1 }),
   V('column', 'logistics', 'Reinforcement column', 1, 'Draw 2 cards.', { art: 'column', count: 1 }),

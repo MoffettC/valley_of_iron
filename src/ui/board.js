@@ -48,7 +48,7 @@ function commitMarks(s, p, live) {
   const f = p.front, t = E.target(s, f);
   if (t !== p) return '';
   const c = s.commit, me = s.me, out = [];
-  if (c.effort === f) out.push(`<div class="effort-mark">⚑ Main effort${c.order[me] ? `: your order is ${ORDERS[me][c.order[me]].name}` : ': choose your order'}</div>`);
+  if (c.effort === f) out.push(`<div class="effort-mark">⚑ Main assault${c.order[me] ? `: your order is ${ORDERS[me][c.order[me]].name}` : ': choose your order'}</div>`);
   if (me === 'V') {
     if (c.assault[f] !== undefined) out.push(`<div class="commit-mark V">⚔ Your Assault card: <b>${c.assault[f]}</b>${c.assault[f] === 0 ? ' (a feint)' : ''}</div>`);
     if (s.mods.dummy.includes(f)) out.push('<div class="commit-mark V dim">🎭 Dummy positions: the French see an Assault card here</div>');
@@ -71,7 +71,8 @@ function reachable(app, p) {
   if (m.side === 'F') {
     if (E.canMarch(s, m.id, m.index, p.id)) return null;
     const cost = E.marchCost(s, m.id, p.id);
-    return p.owner === 'V' ? `⚑ Retake it here: ${cost} Ammo` : cost ? `⇄ March here: ${cost} Ammo` : '↩ Fall back here: free';
+    const price = cost ? `${cost} Ammo` : 'free';
+    return p.owner === 'V' ? `⚑ Retake it here: ${price}` : E.fallBack(s, m.id, p.id) ? `↩ Fall back here: ${price}` : `⇄ March here: ${price}`;
   }
   const from = E.point(s, m.id).front;
   if (p.front === from || E.target(s, p.front) !== p || E.canMarchV(s, from, m.index, p.front)) return null;
@@ -126,7 +127,7 @@ function pointNote(s, p) {
   if (p.owner === 'V') return 'Held by the Viet Minh.';
   const t = E.target(s, f);
   if (t !== p) return `Behind ${E.name(t.id)}: it can only be attacked once that falls.`;
-  return `Defence before cards: units ${E.strength(p.F)} + Works ${p.works} = ${E.strength(p.F) + p.works}. Viet Minh Strength at this front: ${E.strength(units)} (${units.length} units).`;
+  return `Defence before cards: units ${E.strength(p.F)} + Works ${p.works} = ${E.strength(p.F) + p.works}. Viet Minh Attack at this front: ${E.strength(units)} (${units.length} units).`;
 }
 function worksText(s, p) {
   return `<h4>Works ${p.works}/${RULES.worksMax} at ${info(p.id).name}</h4><ul>`

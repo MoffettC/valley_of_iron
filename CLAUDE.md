@@ -11,14 +11,19 @@ Run `start.bat` (Python) for http://localhost:8000.
 - This folder is the only source of truth. Read the latest files from disk before changing them (they may have
   been edited outside Claude), edit on disk, then update the artifact with the same files. Never one without the other.
   Artifact: https://claude.ai/code/artifact/5baff5a7-a262-4be5-bc36-5145b50e63c9 (index.html, styles.css, src/**).
-- Commit to git after each change. The owner pushes: `git push origin main` (Claude cannot).
+- Commit to git after each change, as Christopher Moffett <MoffettC@users.noreply.github.com> (set in the repo's git config).
+  The owner pushes: `git push origin main` (Claude cannot).
+- Game logs: src/logs (via start.bat). Each starts with the seed, side and level; reveals list every card; refused moves and
+  script errors are logged as debug notes. Read the newest .txt first when the owner reports a bug.
 - Log every request verbatim, with time and duration, in `PROMPT_LOG.md`. Keep this file and `PROJECT_NOTES.md` current.
 - Keep the original layout and look. Do not bring back Morale. No gambles. Orders are free.
 - The rules are the Claude Doc "Valley of Iron combat rebuild" (https://claude.ai/artifact/AUpi8XhJMA1wN9e5qXd243); the code follows it,
   with the decisions listed in PROJECT_NOTES "The rebuild is the game". Victory: a tug-of-war track over 12 turns, plus an instant
   Viet Minh win if both Claudine positions fall.
 - Reminders owed to the owner: the heavier version (fully hidden units) once face-down cards have been played; the Viet Minh edge
-  options if testing shows that side weaker; "your army is your deck"; new art for new cards.
+  options if testing shows that side weaker; "your army is your deck"; new art for new cards; the main-assault access reward and
+  secret objective cards (left out 2026-12-28).
+- Names on screen: Attack (unit value, code: str), main assault (code: effort).
 
 ## Done
 - The combat rebuild (2026-12-27): 8 fronts opening line by line, face-down Assault and Reserve cards, a main effort with free
@@ -30,8 +35,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## To do, most useful first
 1. Human playtest of the rebuild on both sides.
-2. The main effort fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.
-3. Not built from the draft: the main-effort access reward, secret objective cards. New art for new cards (they reuse paintings).
+2. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.
+3. Owner to choose how Claudine opens (RULES.claudineOpens, tests in PROJECT_NOTES). New art for new cards (they reuse paintings).
 
 ## Where things are
 | Change | File |

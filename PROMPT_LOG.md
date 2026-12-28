@@ -919,3 +919,21 @@ for main effort cards, are the payoffs unequal enough? is there a big enough dif
 * French marches cost 1 Ammo; falling back to a position nearer Claudine is free; marching into a lost position whose front has no Viet Minh units left retakes it (Works 0). Isabelle cannot be retaken.
 * Room: 3 French units a position, 6 Viet Minh units a front. Hands: French 7, Viet Minh 8. Thai partisans are Strength 1, HP 2.
 * Not built yet: the main-effort access reward (fronts now open line by line, with no waiting turn to shorten) and secret objective cards."
+
+## 2026-12-28 02:42 · about 20 min (Claudine options tested, free French marches, renames, Regular retuned)
+
+"can we test: Claudine opens once two inner strongpoints are broken and works 3?
+
+for new viet minh units lets do your recommended
+
+viet units w/o card, lets do your recommend
+
+french have free marches
+
+leave out main effort access reward and secret obj for now, remind me later
+
+lets  rename 'strength' to 'attack' and 'main effort' to something more clear?"
+
+## 2026-12-28 02:46 · about 15 min, with the 02:42 work (logs made fuller; git author fixed for new commits)
+
+"ensure the logs are updated so we can debug any issues, also the git commits are not being recorded from me how do i fix git history"

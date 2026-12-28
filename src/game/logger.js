@@ -32,9 +32,9 @@ export function log(state, phase, text, data = {}) {
   if (sink) return sink.push(text);
   seal(state);
   entries.push({
-    n: entries.length, turn: state.turn, stage, phase, text, data,
+    n: entries.length, turn: state.turn, stage: phase, phase, text, data,
     board: structuredClone(state.points),
-    resources: { ammo: state.ammo, supply: state.supply },
+    resources: { ammo: state.ammo, supply: state.supply, track: state.track, siege: state.siege },
     hands: structuredClone(state.hands),
   });
 }

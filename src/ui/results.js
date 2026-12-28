@@ -1,4 +1,4 @@
-// What a turn came to, shown once it has been fought: the main effort, every fight's two sums, and the track.
+// What a turn came to, shown once it has been fought: the main assault, every fight's two sums, and the track.
 import { FRONTS, ORDERS, UNITS, winner } from '../data/rules.js';
 import { name, SIDE, trackText } from '../game/engine.js';
 import { outcome } from './orders.js';
@@ -7,10 +7,10 @@ const sum = parts => parts.filter(([, n]) => n).map(([label, n]) => `${label} ${
 
 function effort(last, me) {
   const o = last.order;
-  if (!o) return '<section><h4>⚑ Main effort</h4><p>No main effort this turn: the Viet Minh placed no Assault card.</p></section>';
+  if (!o) return '<section><h4>⚑ Main assault</h4><p>No main assault this turn: the Viet Minh placed no Assault card.</p></section>';
   const win = winner(o.v, o.f);
   const verdict = !win ? ['', 'An even exchange'] : win === me ? ['good', 'You read it right'] : ['bad', `The ${SIDE[win]} read you`];
-  return `<section class="${verdict[0]}"><h4>⚑ Main effort · ${FRONTS[o.front].name}</h4>
+  return `<section class="${verdict[0]}"><h4>⚑ Main assault · ${FRONTS[o.front].name}</h4>
     <p class="versus"><span>Viet Minh<b>${ORDERS.V[o.v].name}</b></span><i>against</i><span>French<b>${ORDERS.F[o.f].name}</b></span></p>
     <p class="verdict">${verdict[1]}</p><p>${outcome(o.v, o.f, o.boost)}.</p></section>`;
 }
