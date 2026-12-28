@@ -194,6 +194,18 @@ function renderLog(app) {
   logged = entries.length;
 }
 
+// Playback speed buttons: half, normal, double.
+function speedRow(app) {
+  const row = el('span', 'speeds');
+  row.append(el('small', '', 'Speed'), ...[[0.5, '½×'], [1, '1×'], [2, '2×']].map(([x, label]) => {
+    const b = button(label, () => app.setSpeed(x));
+    b.className = app.speed === x ? 'on' : '';
+    b.setAttribute('aria-pressed', String(app.speed === x));
+    return b;
+  }));
+  return row;
+}
+
 const STEPS = ['Supply', 'Draw', 'Plan', 'Commit', 'Reveal', 'Combat', 'End'];
 const KIND = [[/destroyed/, 'dead'], [/falls|retake/, 'fall'], [/Attack \d+ against/, 'fight'], [/dig|sap/, 'dig'], [/Reveal/, 'hid']];
 function renderBanner(app) {
@@ -214,6 +226,7 @@ function renderBanner(app) {
     button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null))),
     button('Next ▶', () => app.step(1)),
     Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
+    speedRow(app),
     ...(app.afterPlay ? [Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'skip', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on with "Turn playback" in the header.' })] : []));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);

@@ -30,8 +30,8 @@ Run `start.bat` (Python) for http://localhost:8000.
   secret orders and order-boost cards, one combat sum with defensive fire, Works per position, Siege level, tug-of-war track,
   varied opening, about 20 cards a side in four kinds with a generic Or line. Either side can be played. Undo, turn replay,
   results window after each turn, battle report. Each turn plays out on the map before the results (src/ui/spotlight.js):
-  every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header). Isabelle's guns (free
-  2 damage a turn while Isabelle 1 holds), with Viet Minh supply 15 + turn to balance them.
+  every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header; speeds ½×, 1×, 2×).
+- Isabelle's guns are built but switched off (RULES.isabelleGuns 0) until the owner decides: see PROJECT_NOTES 2026-12-28 03:51.
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 

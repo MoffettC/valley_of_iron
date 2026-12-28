@@ -375,7 +375,7 @@ export function recruit(s, f, type) {
 
 // Isabelle's guns: the southern strongpoint's artillery fires in support of the main camp. While the French hold Isabelle 1
 // with a unit in it, once a turn in the Plan step, free: damage to the attackers at one open front (not Isabelle's own).
-export const gunsReady = s => point(s, 'isabelle').owner === 'F' && point(s, 'isabelle').F.length > 0 && !s.mods.guns;
+export const gunsReady = s => !!RULES.isabelleGuns && point(s, 'isabelle').owner === 'F' && point(s, 'isabelle').F.length > 0 && !s.mods.guns;
 export function canGuns(s, f) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!RULES.isabelleGuns) return 'Not in these rules.';

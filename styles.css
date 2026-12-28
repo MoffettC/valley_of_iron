@@ -970,3 +970,8 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .c .deckline{display:block;font-size:11px;opacity:.75;margin-top:2px;line-height:1.25}
 .c{position:relative}
 .c .ic.decks{top:4px;right:4px;left:auto;font-size:11px;background:#14170fd9}
+
+#banner .speeds{display:inline-flex;align-items:center;gap:3px;margin-left:6px}
+#banner .speeds small{opacity:.75;margin-right:2px}
+#banner .speeds button{min-width:34px;padding:4px 6px}
+#banner .speeds button.on{outline:2px solid #fff;filter:brightness(1.15)}

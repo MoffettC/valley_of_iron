@@ -660,3 +660,8 @@ keeps the board as it was when it was logged.
   of battles (77% before).
 - Turn playback can be switched off: "Always skip" in the playback banner, and "🎬 Turn playback: on/off" in the header to switch it
   back. Kept in the browser (localStorage 'autoplay').
+- 2026-12-28 03:51: Isabelle's guns switched off until the owner decides (RULES.isabelleGuns 0; the code stays). Supply back to
+  12 + the turn, Regular back to French 0.57, Viet Minh 0.56: 60% player French 52.9%, Viet Minh 52.6% (3,000 battles).
+  To switch the guns on: isabelleGuns 2, supplyBase 15, Regular French 0.50, Viet Minh 0.58.
+- Playback is slower: a step every 1.8 s at normal speed (was 1.2 s). Speed buttons ½×, 1×, 2× in the playback bar, remembered in
+  the browser (localStorage 'speed').

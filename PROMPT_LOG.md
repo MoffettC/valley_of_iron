@@ -1002,3 +1002,9 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 "add an auto skip button to animation playback, so user doesnt have to watch(also make sure they can toggle it again somewhere)
 
 go option 1 and test"
+
+## 2026-12-28 03:51 · about 10 min (Isabelle's guns switched off; slower playback with speed buttons)
+
+"dont apply isabelle changes yet
+
+can you play battle animations a bit slower and add in a speed controls"

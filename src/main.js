@@ -11,6 +11,8 @@ import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
 
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// One playback step at normal speed (milliseconds).
+const STEP_MS = 1800;
 const playBefore = () => { try { return localStorage.getItem('autoplay') !== '0'; } catch { return true; } };
 const levelBefore = () => { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } };
 
@@ -24,7 +26,7 @@ const app = {
   picked: null, // the position whose actions are listed beside the map
   replay: null, // log entry being viewed, or null for the live game
   timer: null,
-  speed: 1,
+  speed: (() => { try { return Number(localStorage.getItem('speed')) || 1; } catch { return 1; } })(), // playback speed: 0.5, 1 or 2
   history: [], // what Undo goes back to, one per action this turn
   choosing: false,
   reportOpen: false,
@@ -36,6 +38,12 @@ const app = {
     try { localStorage.setItem('autoplay', on ? '1' : '0'); } catch { /* not kept */ }
     if (!on && this.replay !== null && this.afterPlay) return this.skip();
     this.refresh();
+  },
+  setSpeed(x) {
+    this.speed = x;
+    try { localStorage.setItem('speed', String(x)); } catch { /* not kept */ }
+    if (this.timer) this.play(this.replay, this.end ?? null);
+    else this.refresh();
   },
   setLevel(name) {
     this.level = name;
@@ -173,9 +181,9 @@ const app = {
       this.replay += 1;
       while (entries[this.replay]?.data.debug && this.replay < entries.length - 1) this.replay += 1;
       this.refresh();
-      if (this.timer) this.timer = setTimeout(tick, 1200 / this.speed);
+      if (this.timer) this.timer = setTimeout(tick, STEP_MS / this.speed);
     };
-    this.timer = setTimeout(tick, 1200 / this.speed);
+    this.timer = setTimeout(tick, STEP_MS / this.speed);
     this.refresh();
   },
   playTurn(first, last) { this.selected = this.moving = null; this.play(first, last); },
