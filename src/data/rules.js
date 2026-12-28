@@ -59,11 +59,13 @@ export const RULES = {
   marchF: 0, marchV: 1, // French marches are free (owner, 2026-12-28)
   // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
   // back, and whether defensive fire hits a 0 Assault card.
-  retakeCost: 0, retakeInside: 0, retakeWorth: 1, fireOnFeint: true, // retakeInside: Ammo for a retake from inside the same strongpoint
+  // Owner 2026-12-28 08:21: retakes cost 1 Ammo from another strongpoint, free from inside the same one; no defensive fire on a 0 feint.
+  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // Computer play, test settings: the Viet Minh leave a guard in each position they take; the French march back into lost empty positions.
-  aiLeaveOne: false, aiRetake: false,
+  // Owner 2026-12-28 08:21: smart guards (a guard only where the French are next door) and French retakes are on.
+  aiLeaveOne: 'smart', aiRetake: true,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
@@ -109,13 +111,14 @@ export const winner = (v, f) => (RESULT[v][f].a ? 'V' : RESULT[v][f].d ? 'F' : n
 export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
-export const TRACK = { start: -10, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+export const TRACK = { start: -9, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).
   // contest: track towards the French each End step for every front the Viet Minh took but left unguarded,
   // with French units next door (so the Viet Minh have a reason to keep a guard).
-  whole: 0, holdTurn: 0, set: 0, contest: 0 };
+  // contest 1: owner 2026-12-28 08:21.
+  whole: 0, holdTurn: 0, set: 0, contest: 1 };
 // Sets of strongpoints worth extra when the Viet Minh hold all of them (TRACK.set).
 export const SETS = [
   { id: 'outer', name: 'the northern outposts', groups: ['gabrielle', 'annemarie', 'beatrice'] },

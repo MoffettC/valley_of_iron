@@ -766,3 +766,9 @@ New TRACK settings, all 0 today: `whole` (one-time track for holding all of Hugu
 Smart guards + contest 1 + track −9: profiles 50/60/70 French 47.1/52.1/57.9, Viet Minh 47.0/51.3/54.6; fixed plans at most 54.0. With whole +2 and track −11: French 45.5/51.4/57.3, Viet Minh 47.6/52.4/55.5; Isabelle main assault 55.2 (watch).
 
 What actually happens per battle (smart guards, contest 1): contest points 0.11, retakes 0.00, whole strongpoints won 1.1 and never handed back. The contest rule works as a threat: the computer keeps guards, so it rarely scores. The holding bonus cannot pull the French into retaking, because one guard makes a front impossible to retake. For retakes to matter, the French need a way to attack a guarded position.
+
+## Contest, smart guards, track −9 are the rules (2026-12-28 08:21)
+
+Now on: `TRACK.contest 1`, `TRACK.start −9`, `retakeCost 1`, `retakeInside 0`, `fireOnFeint false`, computer `aiLeaveOne 'smart'` and `aiRetake true`. Guards are not a rule for players: a Viet Minh player chooses, and the panel at a taken position says what a guard does. Rules text, the track tooltip and the action panels were updated.
+
+3000 battles: 60% player French 52.0, Viet Minh 51.0; profiles 50/60/70 French 46.9/52.0/58.3, Viet Minh 46.6/51.0/54.8; both at 60% Viet Minh 49.2; no fixed plan over 54.0 (Isabelle main assault). Opening outpost: median fall turn 7, never 11%.

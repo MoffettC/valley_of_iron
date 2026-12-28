@@ -1060,3 +1060,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:48 · (same work; French points for contesting unguarded ground tested, setting added, off)
 
 "what if french get some points for always contesting a point, that way viet has some incentive for holding units there"
+
+## 2026-12-28 08:21 · about 15 min (contest +1, smart guards, track −9 made the rules, with no fire on feints and 1 Ammo retakes; text updated)
+
+"lets implement Contest +1, smart guards, track −9, update text"

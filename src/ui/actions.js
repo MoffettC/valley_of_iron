@@ -26,7 +26,7 @@ function todo(app) {
     rows.push(`<div class="todo"><b>🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}</b><small>Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.</small>${fronts(placed)}</div>`);
   } else {
     const placed = Object.keys(c.assault);
-    rows.push(`<div class="todo"><b>⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}</b><small>Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint, but the front still fights. Every front with one fights.</small>${fronts(placed)}</div>`);
+    rows.push(`<div class="todo"><b>⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}</b><small>Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint: the front still fights, but draws no defensive fire. Every front with one fights.</small>${fronts(placed)}</div>`);
     rows.push(`<div class="todo"><b>⚑ Main assault</b><small>${c.effort ? `${FRONTS[c.effort].name}. ${c.order.V ? `Your order: ${ORDERS.V[c.order.V].name}.` : 'Choose your order (Bombard if you do not).'}` : placed.length ? 'Pick one of your Assault cards to be the main assault: the French see where, not how strong.' : 'Needs an Assault card first.'}${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}</small></div>`);
     const fresh = E.activeFronts(s).filter(f => E.canArrive(s, f));
     rows.push(`<div class="todo"><b>➕ Reinforcements</b><small>Regional infantry ${RULES.recruit.regional} supply, Main-force ${RULES.recruit.main}, at the outer line, Isabelle, or a front where you hold a position. Supply left over at the end of the turn is lost.</small>${fronts(fresh)}</div>`);
@@ -69,10 +69,10 @@ function here(app) {
     if (E.active(s, f)) {
       const now = s.commit.assault[f];
       const values = [0, 1, 2, 3].map(v => `<button type="button" data-assault="${v}" class="${now === v ? 'on' : ''}"${E.canAssault(s, f, v) && now !== v ? ` disabled title="${E.canAssault(s, f, v)}"` : ''}>${v}<small>${v ? `${v} supply` : 'free'}</small></button>`).join('');
-      out.push(`<div class="todo"><b>⚔ Assault card for ${FRONTS[f].name}</b><small>Added to your Attack. The French see that a card is here, not its value. A 0 is a free feint: the front still fights.</small><div class="aim values">${values}</div>${now !== undefined ? `${s.commit.effort === f ? '<small>⚑ This is the main assault.</small>' : '<button type="button" class="chip" data-effort>⚑ Make it the main assault</button>'}<button type="button" class="chip" data-assault="none">✕ Take it back</button>` : ''}</div>`);
+      out.push(`<div class="todo"><b>⚔ Assault card for ${FRONTS[f].name}</b><small>Added to your Attack. The French see that a card is here, not its value. A 0 is a free feint: the front still fights, but draws no defensive fire.</small><div class="aim values">${values}</div>${now !== undefined ? `${s.commit.effort === f ? '<small>⚑ This is the main assault.</small>' : '<button type="button" class="chip" data-effort>⚑ Make it the main assault</button>'}<button type="button" class="chip" data-assault="none">✕ Take it back</button>` : ''}</div>`);
     }
   }
-  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front.' : 'Nothing to order here now.'}</p>`);
+  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it, and each turn it stands unguarded the track moves 1 towards the French.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. While it stands unguarded, you gain 1 on the track each turn.' : 'Nothing to order here now.'}</p>`);
   return `<section class="spot" data-at="${id}"><div class="head"><h3>${name}</h3><button type="button" data-close aria-label="Close">×</button></div>${out.join('')}</section>`;
 }
 
