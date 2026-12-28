@@ -839,3 +839,41 @@ for main effort is there other options for rewards/negatives"
 add stores and access to positions
 
 lets do my setup, no outer line bonus, but find other alternatives in its place"
+
+## 2026-12-27 16:57 · about 3 min (answered in chat)
+
+"for the main effort, is it possible to add a 4th choice?"
+
+## 2026-12-27 17:02 · about 3 min (answered in chat)
+
+"what if we have each order beat one other order, so nothing even. u can rename/readjust whatever you need and provide suggestions"
+
+## 2026-12-27 21:11 · about 10 min (research, answered in chat)
+
+"i think combat may be too complex than i want and maybe the theme of the game causing too many restrictions. research on simplifying combat while still keeping asymmetrical balance, unclear and unequal payoff strategies, ensuring the game is a mixed solution game. review all aspects of combat, offense, defense, support etc, please review with me"
+
+## 2026-12-27 21:23 · about 7 min (research, answered in chat)
+
+The user's message quoted the "A simpler core to consider" section of the previous reply, then:
+
+"like this design for now, although provide other alternatives and why ... scope: full rebuild / second hidden choice: lets do so, but provide more details first / history: fall back to claudine, isabelle cut off, everything else is open to change / cards: open to anything, prefer to make sure player has variety thematically as long as its not confusing or adding too much complexity for gain / search for any other useful alternatives and why as well or other improvements"
+
+## 2026-12-27 21:31 · about 3 min (answered in chat)
+
+"lets do the heavier version of your recommendation / decisions: 1. whats different between face down and full hidden units 2. why 5 fronts instead of every strongpoint a front? 3. french should see which fronts have assault, what are options for viet diff edge? do they need one? 4. keep it for later / all other further improvements look good to implement for now"
+
+## 2026-12-27 21:36 · about 6 min (rules draft doc created)
+
+"lets actually do the face down cards and save the heavier version for later, remind me if i forget / 2. lets do 8 fronts, but can we still have outer, inner, and claudine points? that way not all points are available at same time? does that work? what are alternatives, can we increase card count to compensate? what else? / 3.save these for later if testing shows viet side is weaker, remind me then / yes create an editable draft doc"
+
+## 2026-12-27 21:42 · about 8 min (first rough simulator of the rebuild)
+
+"what is the recommended way for the main effort? / lets keep economy simple / the strength/hp values may need to be adjusted, please test / research what the best victory judging by giving multiple unclear options (no perfect solution) / lets cut other gambles, unless you think otherwise / do we need to keep opening fight?"
+
+## 2026-12-27 21:50 · about 25 min (simulator tuning, doc updated)
+
+"lets do this then: Main effort: announce the front, hide the strength / unit values: address the warnings and keep testing and improving / victory: your recommendation / change to varied opening"
+
+## 2026-12-27 21:53 · (stray keystrokes, no request)
+
+"o9-0p\'"

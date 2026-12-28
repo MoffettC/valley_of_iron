@@ -1,0 +1,10 @@
+import { many } from './sim.mjs';
+import { matrix, solve, mixOpt } from './eq.mjs';
+const free = { wave: 0, bombard: 0, infil: 0, stand: 0, cover: 0, counter: 0 };
+const ord = { wave: { stand: [0, 4], cover: [4, 0], counter: ['even'] }, bombard: { stand: [3, 0, 'works'], cover: [0, 0], counter: [0, 2] }, infil: { stand: [0, 0], cover: [0, 3, 'nocard'], counter: [3, 0, 'noworks'] } };
+const U = { leg: { s: 3, hp: 4, cost: 0 }, para: { s: 3, hp: 3, cost: 0 }, col: { s: 2, hp: 3, cost: 0 }, tank: { s: 4, hp: 4, cost: 0 }, reg: { s: 1, hp: 1, cost: 1 }, main: { s: 2, hp: 3, cost: 2 }, sap: { s: 2, hp: 2, cost: 2 }, heavy: { s: 3, hp: 3, cost: 3 } };
+const opt = { useTrack: true, fire: 1, ocost: free, ord, supBase: 12, supCap: 22, track: { pos: { outer: 1, inner: 2, cut: 2, hq: 3 }, fkill: 1, vkill: 3, quiet: 2, start: -10, vlimit: 12, flimit: 99 } };
+const M = matrix(U, opt, 300); const e = solve(M);
+console.log('matrix', JSON.stringify(M)); console.log('eq', JSON.stringify(e));
+console.log('eq play', JSON.stringify(many(U, { ...opt, ...mixOpt(e) }, 1500)));
+for (const [n, o] of [['skill F70', { fSkill: 0.7 }], ['skill V70', { vSkill: 0.7 }], ['skill F50', { fSkill: 0.5 }], ['skill V50', { vSkill: 0.5 }]]) console.log(n, JSON.stringify(many(U, { ...opt, ...mixOpt(e), ...o }, 1000)));
