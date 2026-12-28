@@ -626,3 +626,12 @@ does not fight (no defensive fire taken): 31 / 71, far too strong without retuni
 - Each card in the hand has a corner badge "played/copies" (for example 1/2), and a line under the Or line: copies in the deck,
   played so far this battle, still left to draw (the draw-and-keep cards show the line too). The engine keeps a tally of plays
   (state.tally, counting Or-line plays) and E.deckCount() gives the numbers.
+
+## Anne-Marie fight checked; playback board fix (2026-12-28 03:28)
+Owner's game of 11:21, turn 2, Anne-Marie (main assault): Attack 10 = 4 Regional infantry 4 + Assault card 3 + Bombard beats
+Stand to 3. Defence 6 = Colonial infantry 2 + Paratroops 3 + Works 1, no Reserve card. Attack won by 4: the Colonial (1 HP left
+after an Artillery barrage that turn) and the Paratroops (3 HP) died, 4 in all; defensive fire 2 killed 2 Regional infantry; Works
+fell to 0 (Bombard against Stand to); the empty position fell. All correct.
+Found on the way: each log entry's board was copied again when the next entry started, a leftover from the old rules, so the
+playback showed every action one step early (the barrage's damage appeared on the Mountain guns step). Fixed in logger.js: an entry
+keeps the board as it was when it was logged.

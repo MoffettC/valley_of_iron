@@ -21,16 +21,12 @@ export function resetLog() {
   saved = 0;
 }
 
-// An entry's board shows the state after its action: it is sealed when the next one starts.
-function seal(state) {
-  const last = entries[entries.length - 1];
-  if (last) last.board = structuredClone(state.points);
-}
 
 export function log(state, phase, text, data = {}) {
   if (muted) return;
   if (sink) return sink.push(text);
-  seal(state);
+  // The board shows the state after this action: the engine logs each action once it is done. (Copying it again when the
+  // next entry starts, as the old rules needed, showed the next action one step early in the playback.)
   entries.push({
     n: entries.length, turn: state.turn, stage: phase, phase, text, data,
     board: structuredClone(state.points),
@@ -62,8 +58,7 @@ async function send() {
 }
 
 // server.py writes the files into src/logs.
-export async function save(state) {
-  seal(state);
+export async function save() {
   const status = document.getElementById('save-status');
   try {
     const reply = await send();

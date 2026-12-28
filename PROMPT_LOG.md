@@ -980,3 +980,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:25 · about 10 min (cost icons and deck counts on cards)
 
 "can you also update the cost icon in the card ui, and somewhere on the card ui how many cards of a certain type are in the deck and how many have been played so far to let player know this info?"
+
+## 2026-12-28 03:28 · about 8 min (fight checked from the game log: correct; playback one step early fixed)
+
+"can you look at last  battle at anne marie in game log, was damage calculated correctly in fight"
