@@ -786,3 +786,9 @@ Why it rarely fires: about 1 guarded taken front a turn (1.1 units, 1.9 hit poin
 | aiCounter 'bold' | 0.09 | 1.54 | 53.6 | 51.0 |
 
 Bold, profiles 50/60/70: French 47.9/53.6/58.7, Viet Minh 45.6/51.0/53.5; both at 60% Viet Minh 49.0. Shifts are within about 1.5 points; differences under about 1.3 are noise at 3000 battles. Most of what bold gains is contest points: a guard shot off leaves the front open until the Viet Minh send another unit.
+
+## Without contest points (2026-12-28 09:12, test only)
+
+3000 battles, 60% player: today 52.0 / 51.0; no contest 51.8 / 51.3; no contest + cautious counter-attacks 52.3 / 52.4; no contest + bold 49.8 / 54.9; no contest and the computer never guards 34.3 / 67.2. With contest 1 and no guards: 53.0 / 48.6 (04:48).
+
+The numbers barely move because the computer keeps smart guards either way. Contest points matter for a human Viet Minh player: without them, never guarding is far stronger (67%); with them it is not (48.6%). Bold counter-attacks hurt the French without contest points: cards and Ammo spent and lone units marched out, for 0.09 retakes a battle.

@@ -1072,3 +1072,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 09:05 · about 15 min (computer French taught to shell a guard off and retake; tested, setting off)
 
 "without changing any more except teaching the ai to do counterattacks how does this affect balance"
+
+## 2026-12-28 09:12 · about 5 min (contest points removed in a test; nothing changed)
+
+"what if we remove the contest points and retest"
