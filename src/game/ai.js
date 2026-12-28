@@ -66,8 +66,10 @@ export function planV(s, k) {
   for (const f of FRONT_IDS) {
     if (E.target(s, f)) continue;
     const to = FRONT_LINKS[f].filter(x => E.active(s, x));
-    // With RULES.aiLeaveOne (test setting) one unit stays behind to guard what was taken.
-    for (let i = E.vUnits(s, f).length - 1; i >= (RULES.aiLeaveOne ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
+    // With RULES.aiLeaveOne (test setting: true, or 'smart') one unit stays behind to guard what was taken.
+    // 'smart': keep a guard only where the French hold a position next door and could contest or retake it.
+    const guard = RULES.aiLeaveOne === 'smart' ? FRONTS[f].pos.some(id => neighbours(id).some(n => E.point(s, n).owner === 'F' && E.point(s, n).F.length)) : !!RULES.aiLeaveOne;
+    for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
   }
   const open = E.activeFronts(s);
   if (!open.length) return;

@@ -1052,3 +1052,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:40 · about 15 min (all three + track −9 retested; free retakes inside a strongpoint added as a setting, tested)
 
 "lets test all 3 and track starts at -9, and also ammo is 0 cost counter attack but only if its within strongpoint sub points (within elaine or within hugette for example, but claudine to hugette still costs 1 ammo)"
+
+## 2026-12-28 04:47 · about 25 min (points for holding whole strongpoints and sets tested; settings added, off)
+
+"lets keep testing this idea: Same, but free inside a strongpoint / what if we apply victory points for holding a set of inner strongpoints (like all of hugette or all of elaine) this gives incentive to retake positions? can we assign more points to controlling strongpoints (and sets of strongpoints?) that way its not just about killing units?"
+
+## 2026-12-28 04:48 · (same work; French points for contesting unguarded ground tested, setting added, off)
+
+"what if french get some points for always contesting a point, that way viet has some incentive for holding units there"

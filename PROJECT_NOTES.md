@@ -742,3 +742,27 @@ New setting `retakeInside` (Ammo for a retake from a position of the same strong
 Guards + no fire on feints + track −9, 3000 battles, 60% player: retakes 1 Ammo everywhere 54.9 / 50.9; free inside a strongpoint 54.9 / 50.9 (no change). Without guards (retake 1 Ammo, free inside): 49.8 / 53.7.
 
 Why it hardly matters: a lost position can be retaken only when the Viet Minh have no units at that front, and while part of a strongpoint is still French the Viet Minh attackers are standing at it. Inside retakes came to 0.005 a battle; nearly every retake comes from the next strongpoint over (Gabrielle from Huguette 6, Anne-Marie from Huguette 6).
+
+## Holding ground and contesting it (2026-12-28 04:47–04:48, test only)
+
+New TRACK settings, all 0 today: `whole` (one-time track for holding all of Huguette, Dominique or Éliane, handed back if the French retake any of it), `holdTurn` (track each End step per whole inner strongpoint held), `set` (one-time for a whole set in SETS: the northern outposts Gabrielle + Anne-Marie + Béatrice, the eastern hills Dominique + Éliane), `contest` (track to the French each End step for every front the Viet Minh took but left without a unit, with French units next door). `RULES.aiLeaveOne` can now be 'smart': the computer keeps a guard only where the French are next door. Each bonus is logged and carries `ground` or `contest` in its event data.
+
+3000 battles, 60% player, with fire off on feints and retakes 1 Ammo (free inside):
+
+| Rules | French | Viet Minh |
+|---|---|---|
+| Guards required, track −9 (last test) | 54.9 | 50.9 |
+| + whole +2 | 48.6 | 56.2 |
+| + whole +1 each turn | 45.5 | 58.6 |
+| + sets +2 | 50.0 | 54.2 |
+| + whole +2 and sets +2 | 45.2 | 59.7 |
+| + whole +2, sets +2, no point per French unit killed | 78.4 | 25.9 |
+| No guard rule, no contest points | 34.3 | 67.2 |
+| No guard rule, contest 1, computer never guards | 53.0 | 48.6 |
+| Smart guards, contest 1, track −9 | 52.0 | 51.0 |
+| Smart guards, contest 1, whole +2, track −11 | 51.4 | 51.9 |
+| Smart guards, contest 1, whole +2, sets +2, track −13 | 52.4 | 50.7 |
+
+Smart guards + contest 1 + track −9: profiles 50/60/70 French 47.1/52.1/57.9, Viet Minh 47.0/51.3/54.6; fixed plans at most 54.0. With whole +2 and track −11: French 45.5/51.4/57.3, Viet Minh 47.6/52.4/55.5; Isabelle main assault 55.2 (watch).
+
+What actually happens per battle (smart guards, contest 1): contest points 0.11, retakes 0.00, whole strongpoints won 1.1 and never handed back. The contest rule works as a threat: the computer keeps guards, so it rarely scores. The holding bonus cannot pull the French into retaking, because one guard makes a front impossible to retake. For retakes to matter, the French need a way to attack a guarded position.

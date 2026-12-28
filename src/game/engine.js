@@ -2,7 +2,7 @@
 // Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
 // Every action returns '' when done, or the reason it cannot be done (and changes nothing).
 import { POINTS, DIST, neighbours, groupOf } from '../data/strongpoints.js';
-import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf } from '../data/rules.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
 
@@ -334,6 +334,7 @@ export function march(s, from, index, to) {
     delete b.lostHow;
     const back = Math.round(worth(to) * RULES.retakeWorth), inside = groupOf(from) === groupOf(to);
     s.track -= back;
+    settle(s);
     log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
   } else log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
   return '';
@@ -628,6 +629,35 @@ function fall(s, p, how = 'force') {
   else s.track += how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id);
   const why = { force: 'taken by assault', abandoned: `abandoned: the French ${s.mods.left[p.id]} this turn, and the Viet Minh walked in`, empty: 'found empty: no defenders were left, and the Viet Minh walked in' }[how];
   log(s, 'Combat', `${name(p.id)} falls to the Viet Minh, ${why}${p.id === 'claudine' ? '' : `: the track moves ${how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V', how });
+  settle(s);
+}
+
+// Fronts the Viet Minh have taken all of but left without a unit, where the French hold a position next door:
+// one position named for each front.
+export function contested(s) {
+  return FRONT_IDS.filter(f => !target(s, f) && !vUnits(s, f).length && !CUT.includes(FRONTS[f].pos[0]))
+    .map(f => FRONTS[f].pos.find(id => neighbours(id).some(n => point(s, n).owner === 'F' && point(s, n).F.length)))
+    .filter(Boolean);
+}
+// Ground held: the whole inner strongpoints and sets of strongpoints the Viet Minh hold every position of.
+const allV = (s, g) => s.points.filter(p => groupOf(p.id) === g).every(p => p.owner === 'V');
+export function ground(s) {
+  return { whole: WHOLE.filter(g => allV(s, g)), sets: SETS.filter(x => x.groups.every(g => allV(s, g))).map(x => x.id) };
+}
+const NAMES = { huguette: 'Huguette', dominique: 'Dominique', eliane: 'Éliane' };
+// Called after every change of hands: the bonus for whole strongpoints and sets is won when the last position falls
+// and handed back when the French retake any of them.
+function settle(s) {
+  if (!TRACK.whole && !TRACK.set) return;
+  const was = s.ground || { whole: [], sets: [] }, now = ground(s);
+  for (const g of now.whole.filter(g => !was.whole.includes(g))) { s.track += TRACK.whole; log(s, s.step === 'plan' ? 'Plan' : 'Combat', `The Viet Minh hold all of ${NAMES[g]}: the track moves ${TRACK.whole} more towards them.`, { fx: 'capture', side: 'V', ground: g }); }
+  for (const g of was.whole.filter(g => !now.whole.includes(g))) { s.track -= TRACK.whole; log(s, 'Plan', `${NAMES[g]} is no longer all Viet Minh: the track moves ${TRACK.whole} back.`, { fx: 'capture', side: 'F', ground: g }); }
+  for (const x of SETS) {
+    const a = was.sets.includes(x.id), b = now.sets.includes(x.id);
+    if (TRACK.set && b && !a) { s.track += TRACK.set; log(s, 'Combat', `The Viet Minh hold all of ${x.name}: the track moves ${TRACK.set} more towards them.`, { fx: 'capture', side: 'V', ground: x.id }); }
+    if (TRACK.set && a && !b) { s.track -= TRACK.set; log(s, 'Plan', `The Viet Minh no longer hold all of ${x.name}: the track moves ${TRACK.set} back.`, { fx: 'capture', side: 'F', ground: x.id }); }
+  }
+  s.ground = now;
 }
 
 function end(s) {
@@ -637,6 +667,8 @@ function end(s) {
     const n = RULES.heal + (p.front === 'claudine' ? RULES.hospital : 0);
     for (const u of p.F) u.hp = Math.min(UNITS[u.type].hp, u.hp + n);
   }
+  if (TRACK.holdTurn) { const w = ground(s).whole; if (w.length) { s.track += w.length * TRACK.holdTurn; log(s, 'End', `The Viet Minh hold all of ${w.map(g => NAMES[g]).join(', ')}: the track moves ${w.length * TRACK.holdTurn} towards them.`, { ground: w }); } }
+  if (TRACK.contest) { const c = contested(s); if (c.length) { s.track -= c.length * TRACK.contest; log(s, 'End', `The French contest ${c.map(id => name(id)).join(', ')} (no Viet Minh guard): the track moves ${c.length * TRACK.contest} towards the French.`, { contest: c }); } }
   if (!s.lostNow.length) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };

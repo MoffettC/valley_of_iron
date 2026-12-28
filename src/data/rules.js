@@ -109,7 +109,19 @@ export const winner = (v, f) => (RESULT[v][f].a ? 'V' : RESULT[v][f].d ? 'F' : n
 export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
-export const TRACK = { start: -10, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2 };
+export const TRACK = { start: -10, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+  // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
+  // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
+  // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).
+  // contest: track towards the French each End step for every front the Viet Minh took but left unguarded,
+  // with French units next door (so the Viet Minh have a reason to keep a guard).
+  whole: 0, holdTurn: 0, set: 0, contest: 0 };
+// Sets of strongpoints worth extra when the Viet Minh hold all of them (TRACK.set).
+export const SETS = [
+  { id: 'outer', name: 'the northern outposts', groups: ['gabrielle', 'annemarie', 'beatrice'] },
+  { id: 'east', name: 'the eastern hills', groups: ['dominique', 'eliane'] },
+];
+export const WHOLE = ['huguette', 'dominique', 'eliane'];
 // How far the marker moves when a position falls (and back when it is retaken).
 export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontOf(id)].line === 'outer' ? TRACK.outer : TRACK.inner);
 
