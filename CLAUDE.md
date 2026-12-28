@@ -32,7 +32,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   results window after each turn, battle report. Each turn plays out on the map before the results (src/ui/spotlight.js):
   every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header; speeds ½×, 1×, 2×).
 - Isabelle's guns are built but switched off (RULES.isabelleGuns 0) until the owner decides: see PROJECT_NOTES 2026-12-28 03:51.
-- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Test settings retakeCost, retakeWorth, fireOnFeint, abandonWorth, aiLeaveOne, aiRetake sit at today's values: see PROJECT_NOTES 2026-12-28 04:20, 04:21 and 04:32.
+- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Test settings retakeCost, retakeWorth, fireOnFeint, retakeInside, abandonWorth, aiLeaveOne, aiRetake sit at today's values: see PROJECT_NOTES 2026-12-28 04:20, 04:21, 04:32 and 04:40.
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 

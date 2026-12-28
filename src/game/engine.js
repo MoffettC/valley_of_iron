@@ -1,7 +1,7 @@
 // The game: state, the seven turn steps, every action a player can take, and the fights.
 // Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
 // Every action returns '' when done, or the reason it cannot be done (and changes nothing).
-import { POINTS, DIST, neighbours } from '../data/strongpoints.js';
+import { POINTS, DIST, neighbours, groupOf } from '../data/strongpoints.js';
 import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
@@ -299,7 +299,8 @@ export function playOr(s, side, i) {
 // Claudine is always free.
 export const fallBack = (s, from, to) => point(s, to).owner === 'F' && DIST[to] < DIST[from];
 export function marchCost(s, from, to) {
-  if (point(s, to).owner === 'V') return RULES.retakeCost;
+  // A retake from inside the same strongpoint (Éliane 1 to Éliane 2) can be set to cost less than one from another (Claudine to Huguette).
+  if (point(s, to).owner === 'V') return groupOf(from) === groupOf(to) ? (RULES.retakeInside ?? RULES.retakeCost) : RULES.retakeCost;
   return fallBack(s, from, to) ? 0 : RULES.marchF;
 }
 export function canMarch(s, from, index, to) {
@@ -331,8 +332,9 @@ export function march(s, from, index, to) {
     b.owner = 'F';
     b.works = 0;
     delete b.lostHow;
-    s.track -= Math.round(worth(to) * RULES.retakeWorth);
-    log(s, 'Plan', `The French retake ${name(to)}: the track moves ${worth(to)} back.`, { point: to, fx: 'capture', side: 'F' });
+    const back = Math.round(worth(to) * RULES.retakeWorth), inside = groupOf(from) === groupOf(to);
+    s.track -= back;
+    log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
   } else log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
   return '';
 }

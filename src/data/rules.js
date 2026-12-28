@@ -59,7 +59,7 @@ export const RULES = {
   marchF: 0, marchV: 1, // French marches are free (owner, 2026-12-28)
   // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
   // back, and whether defensive fire hits a 0 Assault card.
-  retakeCost: 0, retakeWorth: 1, fireOnFeint: true,
+  retakeCost: 0, retakeInside: 0, retakeWorth: 1, fireOnFeint: true, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // Computer play, test settings: the Viet Minh leave a guard in each position they take; the French march back into lost empty positions.

@@ -734,3 +734,11 @@ New test settings in rules.js, both off: `aiLeaveOne` (computer Viet Minh leave 
 | Same, track start −9 | 54.8 | 50.9 |
 
 With guards the French can hardly retake at all (0.01 a battle), since a front with a Viet Minh unit cannot be retaken; the Ammo cost then makes no difference. All three plus track −9: profiles 50/60/70 French 47.8/54.8/60.2, Viet Minh 43.8/50.9/54.5; no fixed plan over 52.7%. Guards are a computer behaviour only so far: a rule for human players would need the engine to stop the last unit at a taken front from marching on.
+
+## Free retakes inside a strongpoint (2026-12-28 04:40, test only)
+
+New setting `retakeInside` (Ammo for a retake from a position of the same strongpoint, e.g. Éliane 1 to Éliane 2; `retakeCost` stays the price from another strongpoint, e.g. Claudine to Huguette). The retake log line now names where the French came from, says "inside the strongpoint" and the Ammo, and gives the true track change (it showed the full value even when retakeWorth was lower). Event data carries `from` and `retake: 'inside'|'outside'`.
+
+Guards + no fire on feints + track −9, 3000 battles, 60% player: retakes 1 Ammo everywhere 54.9 / 50.9; free inside a strongpoint 54.9 / 50.9 (no change). Without guards (retake 1 Ammo, free inside): 49.8 / 53.7.
+
+Why it hardly matters: a lost position can be retaken only when the Viet Minh have no units at that front, and while part of a strongpoint is still French the Viet Minh attackers are standing at it. Inside retakes came to 0.005 a battle; nearly every retake comes from the next strongpoint over (Gabrielle from Huguette 6, Anne-Marie from Huguette 6).

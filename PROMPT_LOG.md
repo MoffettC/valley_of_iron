@@ -1048,3 +1048,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:32 · about 15 min (guards + 1 Ammo retakes + no fire on feints tested together; test settings added, off)
 
 "lets test by requiring guards, requiring 1 ammo retake for french, and turning off defensive fire for 0 feints"
+
+## 2026-12-28 04:40 · about 15 min (all three + track −9 retested; free retakes inside a strongpoint added as a setting, tested)
+
+"lets test all 3 and track starts at -9, and also ammo is 0 cost counter attack but only if its within strongpoint sub points (within elaine or within hugette for example, but claudine to hugette still costs 1 ammo)"
