@@ -71,7 +71,8 @@ export function planV(s, k) {
   const open = E.activeFronts(s);
   if (!open.length) return;
   // Where to push: the weakest defence, the fronts already engaged, and the deeper positions worth more.
-  const score = f => atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) - (f === 'isabelle' ? 1 : 0);
+  // Isabelle is worth taking while its guns fire on the main camp.
+  const score = f => atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
   const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
   s.aiFocus = focus[0];
@@ -209,6 +210,8 @@ export function planF(s, k) {
       if (i >= 0 && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
     }
   }
+  // Isabelle's guns on the biggest threat they can reach.
+  if (E.gunsReady(s)) { const f = worst.find(x => !E.canGuns(s, x)); if (f && wise(k)) E.guns(s, f); else if (f) E.guns(s, pickOne(worst.filter(x => !E.canGuns(s, x)))); }
   // Air and guns on the biggest threats.
   for (const id of [...hand()]) {
     const c = CARDS[id];

@@ -119,8 +119,11 @@ function renderHud(app) {
   }
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
+  const playback = button(app.autoPlay ? '🎬 Turn playback: on' : '🎬 Turn playback: off', () => app.setAutoPlay(!app.autoPlay));
+  playback.title = app.autoPlay ? 'Each turn plays out on the map before its results. Click to go straight to the results.' : 'Turns go straight to their results. Click to watch each turn play out first.';
+  playback.setAttribute('aria-pressed', String(app.autoPlay));
   const effort = ordersButton(app);
-  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app)),
+  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app), playback),
     group(newGame, button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
   document.getElementById('hud').replaceChildren(
     block('who', 'Turn', num(`${Math.min(s.turn, TURNS)}`, `/${TURNS}`), el('small', '', me === 'F' ? 'French' : 'Viet Minh')),
@@ -210,7 +213,8 @@ function renderBanner(app) {
     button('◀ Back', () => app.step(-1)),
     button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null))),
     button('Next ▶', () => app.step(1)),
-    Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }));
+    Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
+    ...(app.afterPlay ? [Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'skip', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on with "Turn playback" in the header.' })] : []));
   banner.style.borderColor = colour;
   banner.replaceChildren(icon, body);
 }

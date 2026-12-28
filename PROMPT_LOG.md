@@ -996,3 +996,9 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:41 · about 5 min (answered in chat, with a test)
 
 "whats the advantage for the player to hold onto isabelle/"
+
+## 2026-12-28 03:43 · about 25 min (Isabelle's guns built and balanced; turn playback can be switched off)
+
+"add an auto skip button to animation playback, so user doesnt have to watch(also make sure they can toggle it again somewhere)
+
+go option 1 and test"

@@ -11,11 +11,13 @@ import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
 
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const playBefore = () => { try { return localStorage.getItem('autoplay') !== '0'; } catch { return true; } };
 const levelBefore = () => { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } };
 
 const app = {
   state: null,
   level: levelBefore(),
+  autoPlay: playBefore(), // play each turn out on the map before the results (the header button switches it)
   selected: null, // the card picked from the hand
   choice: null, // how a two-way card is used (Artillery barrage: damage or Works)
   moving: null, // { id, side, index }: a unit waiting to be told where to march
@@ -29,6 +31,12 @@ const app = {
   replayOpen: false,
   notice: '',
 
+  setAutoPlay(on) {
+    this.autoPlay = on;
+    try { localStorage.setItem('autoplay', on ? '1' : '0'); } catch { /* not kept */ }
+    if (!on && this.replay !== null && this.afterPlay) return this.skip();
+    this.refresh();
+  },
   setLevel(name) {
     this.level = name;
     try { localStorage.setItem('level', name); } catch { /* not kept */ }
@@ -54,7 +62,7 @@ const app = {
     this.choosing = this.reportOpen = false;
     save(this.state);
     this.refresh();
-    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; this.play(n); }
+    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.play(n); } }
   },
 
   // Runs one action. On success it can be taken back, unless it drew cards (they have been seen).
@@ -148,7 +156,7 @@ const app = {
     // The turn plays out on the map (cards, the reveal, every fight), then the results come up.
     this.afterPlay = () => showResults(this);
     const first = entries.findIndex((e, i) => i >= from && !e.data.debug);
-    if (first >= 0) this.play(first); else { this.replay = null; this.afterPlay(); this.afterPlay = null; this.refresh(); }
+    if (first >= 0 && this.autoPlay) this.play(first); else { this.replay = null; this.afterPlay(); this.afterPlay = null; this.refresh(); }
   },
 
   // Playback of the log.

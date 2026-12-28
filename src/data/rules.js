@@ -46,7 +46,7 @@ export const RULES = {
   // French Ammo
   ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
-  supplyBase: 12, supplyCap: 22,
+  supplyBase: 15, supplyCap: 22,
   // Commitment
   cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1,
   // Works per position
@@ -59,6 +59,9 @@ export const RULES = {
   marchF: 0, marchV: 1, // French marches are free (owner, 2026-12-28)
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
+  // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
+  isabelleGuns: 2,
+  aiIsabelle: -1, // how keen the computer Viet Minh are on Isabelle while its guns fire (balance setting)
   // Healing
   heal: 1, hospital: 1,
   // Drawing
@@ -105,6 +108,6 @@ export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontO
 
 // Computer opponents: how often each choice is the sensible one.
 export const LEVELS = {
-  regular: { name: 'Regular', F: 0.57, V: 0.56 },
+  regular: { name: 'Regular', F: 0.5, V: 0.58 },
   veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
 };

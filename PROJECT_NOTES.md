@@ -646,3 +646,17 @@ keeps the board as it was when it was logged.
 - 2026-12-28 03:41, Isabelle's worth (3,000 battles, computer French at 60% vs Regular): Isabelle is fully lost by the end in 77%
   of battles, one position held in 8%, both in 15%. Holding it brings no gain of its own: only denial (2 track spaces a position,
   units tied down there, about 2.8 Viet Minh units a turn). Ideas for a reason to hold it are in the chat reply.
+
+## Isabelle's guns; playback switch (2026-12-28 03:43)
+- Isabelle's guns (RULES.isabelleGuns 2): while the French hold Isabelle 1 with a unit in it, once a turn in the Plan step, free,
+  2 damage to the attackers at one front of the main camp (not Isabelle's own). In the action panel when a front position is picked,
+  and listed in "this turn". The computer French fire them at their worst threat; the computer Viet Minh no longer shun Isabelle
+  while its guns fire (RULES.aiIsabelle).
+- Tests (2,000 battles, 60% player vs Regular, French / Viet Minh win): guns 2, no other change: 85.5 / 14.9. Guns 1: 73 / 28.5.
+  Guns 1 + supply 14: 50.1 / 56. Guns 2 + supply 15: 53.8 / 49.2 (chosen). Guns 2 + supply 16: 42.7 / 59.6.
+- Viet Minh supply is now 15 + the turn (at most 22). Regular retuned: French 0.50, Viet Minh 0.58. 3,000 battles: 60% player
+  French 53.0%, Viet Minh 52.6%; profiles 50/60/70: French 47.9 / 53.0 / 58.6, Viet Minh 50.2 / 52.6 / 57.1. No fixed order wins
+  (best 45.7%); fixed main assault on Gabrielle 56.5%, Anne-Marie 56.1% (still to watch). Isabelle fully lost by the end in 84%
+  of battles (77% before).
+- Turn playback can be switched off: "Always skip" in the playback banner, and "🎬 Turn playback: on/off" in the header to switch it
+  back. Kept in the browser (localStorage 'autoplay').

@@ -373,6 +373,29 @@ export function recruit(s, f, type) {
   return '';
 }
 
+// Isabelle's guns: the southern strongpoint's artillery fires in support of the main camp. While the French hold Isabelle 1
+// with a unit in it, once a turn in the Plan step, free: damage to the attackers at one open front (not Isabelle's own).
+export const gunsReady = s => point(s, 'isabelle').owner === 'F' && point(s, 'isabelle').F.length > 0 && !s.mods.guns;
+export function canGuns(s, f) {
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!RULES.isabelleGuns) return 'Not in these rules.';
+  if (point(s, 'isabelle').owner !== 'F' || !point(s, 'isabelle').F.length) return "Isabelle's guns need Isabelle 1 held, with a unit in it.";
+  if (s.mods.guns) return "Isabelle's guns have already fired this turn.";
+  if (f === 'isabelle') return "Isabelle's guns fire in support of the main camp, not at Isabelle's own attackers.";
+  if (!vUnits(s, f).length || !target(s, f)) return 'No Viet Minh units to fire at there.';
+  return '';
+}
+export function guns(s, f) {
+  const error = canGuns(s, f);
+  if (error) return error;
+  s.mods.guns = true;
+  hits.length = 0;
+  hurt(s, vUnits(s, f), RULES.isabelleGuns, 'V', camp(s, f).id);
+  const h = hitText();
+  log(s, 'Plan', `Isabelle's guns fire on ${FRONTS[f].name}: ${RULES.isabelleGuns} damage to the attackers, front unit first.${h ? ` Hit: ${h}.` : ''}`, { point: camp(s, f).id, fx: 'shell', side: 'F', guns: true });
+  return '';
+}
+
 export function canDig(s, id) {
   const p = point(s, id);
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';

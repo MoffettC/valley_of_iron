@@ -18,6 +18,10 @@ function todo(app) {
     const seen = E.marked(s);
     rows.push(`<div class="todo"><b>Assault cards seen</b><small>${seen.length ? 'Face down: you see where, not how strong.' : 'None this turn: the Viet Minh are holding back.'}</small>${fronts(seen)}</div>`);
     if (c.effort) rows.push(`<div class="todo"><b>⚑ Main assault: ${FRONTS[c.effort].name}</b><small>${c.order.F ? `Your order: ${ORDERS.F[c.order.F].name}.` : 'Choose your order in the Main assault window (Under cover if you do not).'}${s.mods.boost.V ? ` Viet Minh boost in play: ${ORDERS.V[s.mods.boost.V].name} +${RULES.boost}.` : ''}</small></div>`);
+    if (E.gunsReady(s)) {
+      const reach = E.activeFronts(s).filter(f => !E.canGuns(s, f));
+      if (reach.length) rows.push(`<div class="todo"><b>💥 Isabelle's guns ready</b><small>Free, once a turn while you hold Isabelle 1 with a unit in it: ${RULES.isabelleGuns} damage to the attackers at one front of the main camp. Pick a position to fire.</small>${fronts(reach)}</div>`);
+    }
     const placed = Object.keys(c.reserve);
     rows.push(`<div class="todo"><b>🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}</b><small>Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.</small>${fronts(placed)}</div>`);
   } else {
@@ -50,6 +54,7 @@ function here(app) {
   const p = E.point(s, id), f = p.front, t = E.target(s, f), name = POINTS.find(x => x.id === id).name;
   const out = [];
   if (me === 'F') {
+    if (t === p && f !== 'isabelle' && E.vUnits(s, f).length && E.gunsReady(s)) out.push(act('data-guns', `💥 Isabelle's guns: ${RULES.isabelleGuns} damage to the attackers here`, 'Free, once a turn, front unit first.', E.canGuns(s, f)));
     if (p.owner === 'F') out.push(act('data-dig', `⛏ Dig in: Works +1 (${RULES.digCost} Ammo)`, `Works ${p.works}/${RULES.worksMax}. Once a turn here.`, E.canDig(s, id)));
     if (t === p && E.active(s, f) && f !== 'isabelle') {
       const now = s.commit.reserve[f];
@@ -94,6 +99,7 @@ function build() {
     if (!at) return;
     const f = E.point(app.state, at).front;
     if (e.target.closest('[data-dig]')) return app.run(s => E.dig(s, at));
+    if (e.target.closest('[data-guns]')) return app.run(s => E.guns(s, f));
     if (e.target.closest('[data-sap]')) return app.run(s => E.sap(s, f));
     const rec = e.target.closest('[data-recruit]');
     if (rec) return app.run(s => E.recruit(s, f, rec.dataset.recruit));
