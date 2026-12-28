@@ -792,3 +792,18 @@ Bold, profiles 50/60/70: French 47.9/53.6/58.7, Viet Minh 45.6/51.0/53.5; both a
 3000 battles, 60% player: today 52.0 / 51.0; no contest 51.8 / 51.3; no contest + cautious counter-attacks 52.3 / 52.4; no contest + bold 49.8 / 54.9; no contest and the computer never guards 34.3 / 67.2. With contest 1 and no guards: 53.0 / 48.6 (04:48).
 
 The numbers barely move because the computer keeps smart guards either way. Contest points matter for a human Viet Minh player: without them, never guarding is far stronger (67%); with them it is not (48.6%). Bold counter-attacks hurt the French without contest points: cards and Ammo spent and lone units marched out, for 0.09 retakes a battle.
+
+## Contest only by a unit that spends its turn (2026-12-28 09:15, test only)
+
+New settings: `RULES.contestBy` ('near' today, or 'unit') and `contestCost` (Ammo). With 'unit', a French unit next to an unguarded taken position spends its turn contesting it (it cannot march that turn); the front scores TRACK.contest at the End step if still unguarded. Engine: `canContest`/`contest`, logged as "… at X contest Y". The computer French contest with any unit that has not moved, after retakes. No button for players yet.
+
+3000 battles, 60% player (French / Viet Minh):
+
+| Contest rule | Smart guards | Computer never guards |
+|---|---|---|
+| Near, +1 (today) | 52.0 / 51.0 | 53.0 / 48.6 |
+| A unit spends its turn, +1 | 51.9 / 51.1 | 47.7 / 54.0 |
+| A unit spends its turn and 1 Ammo, +1 | 51.7 / 51.4 | 35.2 / 66.4 |
+| A unit spends its turn, +2 | 52.1 / 51.1 | 55.1 / 46.2 |
+
+Per battle with no guards: near 8.0 contest points; unit 5.4 contest orders and 5.4 points. With smart guards contests almost never happen (0.06). The "never guard" column is the test of a Viet Minh player who strips guards: the unit rule at +1 lets that player reach 54%; at +2 it stays below the guard plan. With 1 Ammo the French cannot afford it and stripping guards wins 66%.

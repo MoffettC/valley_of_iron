@@ -1076,3 +1076,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 09:12 · about 5 min (contest points removed in a test; nothing changed)
 
 "what if we remove the contest points and retest"
+
+## 2026-12-28 09:15 · about 15 min (contest points only for a French unit that spends its turn contesting; tested, setting off)
+
+"what if only score contest points if the french actually contest point (not just be near one)"

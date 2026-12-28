@@ -236,6 +236,16 @@ export function planF(s, k) {
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
   }
+  // Contest unguarded taken fronts with a unit that has not moved (RULES.contestBy 'unit'); retakes above come first.
+  if (RULES.contestBy === 'unit') for (const p of s.points) {
+    if (p.owner !== 'V') continue;
+    for (const n of neighbours(p.id)) {
+      const q = E.point(s, n);
+      if (q.owner !== 'F' || open.some(x => E.target(s, x) === q && danger(s, x) > 0)) continue;
+      const i = q.F.findIndex(u => u.moved !== s.turn);
+      if (i >= 0 && RULES.contestCost <= Math.max(0, keep()) && !E.contest(s, n, i, p.id)) break;
+    }
+  }
   // Isabelle's guns on the biggest threat they can reach.
   if (E.gunsReady(s)) { const f = worst.find(x => !E.canGuns(s, x)); if (f && wise(k)) E.guns(s, f); else if (f) E.guns(s, pickOne(worst.filter(x => !E.canGuns(s, x)))); }
   // Air and guns on the biggest threats.

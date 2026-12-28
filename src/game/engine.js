@@ -76,7 +76,7 @@ const GARRISON = {
   claudine5: ['legion'], claudine: ['para', 'chaffee'], isabelle5: ['colonial', 'colonial'], isabelle: ['legion'],
 };
 const blankCommit = () => ({ assault: {}, effort: null, order: { V: null, F: null }, reserve: {}, done: { V: false, F: false } });
-const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, left: {}, dumps: false, played: { F: [], V: [] } });
+const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, left: {}, contest: {}, dumps: false, played: { F: [], V: [] } });
 
 export function newState(me, opts = {}) {
   const s = {
@@ -634,10 +634,36 @@ function fall(s, p, how = 'force') {
 
 // Fronts the Viet Minh have taken all of but left without a unit, where the French hold a position next door:
 // one position named for each front.
+// RULES.contestBy: 'near' (French units next door are enough) or 'unit' (a French unit next door spends its turn
+// contesting it: canContest/contest below, RULES.contestCost Ammo).
 export function contested(s) {
   return FRONT_IDS.filter(f => !target(s, f) && !vUnits(s, f).length && !CUT.includes(FRONTS[f].pos[0]))
+    .filter(f => RULES.contestBy !== 'unit' || s.mods.contest[f])
     .map(f => FRONTS[f].pos.find(id => neighbours(id).some(n => point(s, n).owner === 'F' && point(s, n).F.length)))
     .filter(Boolean);
+}
+// A French unit at `from` contests the taken position `to` next door: it stays put this turn.
+export function canContest(s, from, index, to) {
+  if (RULES.contestBy !== 'unit') return 'Contesting needs no order.';
+  if (s.step !== 'plan' || s.over) return 'Units contest only in the Plan step.';
+  const a = point(s, from), b = point(s, to), u = a?.F[index];
+  if (!u) return 'No unit there.';
+  if (u.moved === s.turn) return 'That unit has already moved this turn.';
+  if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Contest a lost position next to one you hold.';
+  if (target(s, b.front) || vUnits(s, b.front).length) return 'The Viet Minh still hold that front with units.';
+  if (s.mods.contest[b.front]) return 'That front is already contested this turn.';
+  if (RULES.contestCost > s.ammo) return `Needs ${RULES.contestCost} Ammo.`;
+  return '';
+}
+export function contest(s, from, index, to) {
+  const error = canContest(s, from, index, to);
+  if (error) return error;
+  const u = point(s, from).F[index];
+  u.moved = s.turn;
+  s.ammo -= RULES.contestCost;
+  s.mods.contest[point(s, to).front] = from;
+  log(s, 'Plan', `${UNITS[u.type].name} at ${name(from)} contest ${name(to)}${RULES.contestCost ? ` (${RULES.contestCost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
+  return '';
 }
 // Ground held: the whole inner strongpoints and sets of strongpoints the Viet Minh hold every position of.
 const allV = (s, g) => s.points.filter(p => groupOf(p.id) === g).every(p => p.owner === 'V');

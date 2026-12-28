@@ -68,6 +68,8 @@ export const RULES = {
   aiLeaveOne: 'smart', aiRetake: true,
   // Computer French clear a lone guard with a support card so they can retake (test setting).
   aiCounter: false,
+  // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
+  contestBy: 'near', contestCost: 0,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
