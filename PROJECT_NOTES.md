@@ -587,3 +587,9 @@ the named main effort. Opening outpost (computer French at 60%): falls at a medi
 - 2026-12-28 02:52: history rewritten with git filter-branch; all 98 commits are now Christopher Moffett
   <MoffettC@users.noreply.github.com>. Every commit id changed (the ids in these notes before this line are the old ones; the old
   history is kept in the branch backup-before-author-fix). Claude cannot push from here: the owner runs `git push --force origin main`.
+
+## Claudine Works 3 (2026-12-28 02:55)
+Owner's choice: Claudine keeps its opening rule (Huguette 1, Dominique 3 or Éliane 4) and starts at Works 3. Regular retuned to
+French 0.60, Viet Minh 0.52 (3,000 battles). 60% player: French 51.2%, Viet Minh 51.5%. Profiles 50/60/70%: French 47.1 / 51.2 /
+57.9, Viet Minh 46.8 / 51.5 / 58.4. Claudine ends 21-24% of battles. Fixed plans: no fixed order wins (best 43.9%); a Viet Minh main
+assault fixed on Gabrielle wins 56.8%, Béatrice 54.7% (still to watch).

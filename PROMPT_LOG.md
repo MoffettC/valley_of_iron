@@ -944,3 +944,11 @@ lets  rename 'strength' to 'attack' and 'main effort' to something more clear?"
 same	3	50.9 / 52.1	21–22%
 
 and can you re-run these commits urself?" (followed by the filter-branch commands from the reply before)
+
+## 2026-12-28 02:55 · about 5 min (Claudine Works 3, Regular retuned)
+
+"lets apply the change so its 1-5 at claudine"
+
+## 2026-12-28 02:56 · about 1 min (git identity saved for future projects)
+
+"can we also add in my git profile info for any new claude projects in the future"

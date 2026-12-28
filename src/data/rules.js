@@ -50,7 +50,7 @@ export const RULES = {
   // Commitment
   cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1,
   // Works per position
-  worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
+  worksMax: 4, worksStart: 2, worksClaudine: 3, digCost: 1, sapCost: 2,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
   claudineOpens: 'gate',
   // Room
@@ -105,6 +105,6 @@ export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontO
 
 // Computer opponents: how often each choice is the sensible one.
 export const LEVELS = {
-  regular: { name: 'Regular', F: 0.55, V: 0.52 },
+  regular: { name: 'Regular', F: 0.6, V: 0.52 },
   veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
 };
