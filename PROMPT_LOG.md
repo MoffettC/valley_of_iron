@@ -1008,3 +1008,7 @@ go option 1 and test"
 "dont apply isabelle changes yet
 
 can you play battle animations a bit slower and add in a speed controls"
+
+## 2026-12-28 03:55 · about 3 min (no hover cards during playback)
+
+"when playing animations can you disable hover cards"

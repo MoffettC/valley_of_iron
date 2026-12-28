@@ -665,3 +665,4 @@ keeps the board as it was when it was logged.
   To switch the guns on: isabelleGuns 2, supplyBase 15, Regular French 0.50, Viet Minh 0.58.
 - Playback is slower: a step every 1.8 s at normal speed (was 1.2 s). Speed buttons ½×, 1×, 2× in the playback bar, remembered in
   the browser (localStorage 'speed').
+- 2026-12-28 03:55: hover cards (tooltips) are off while a turn plays out or is replayed; they come back on the live board.

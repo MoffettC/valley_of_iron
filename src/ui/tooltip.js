@@ -78,6 +78,8 @@ function showPoint(tip, lane, text) {
 }
 
 export function showTip(text, event) {
+  // No hover cards while a turn is playing out: they would cover the playback.
+  if (document.body.classList.contains('replaying')) return hideTip();
   const tip = document.getElementById('tip');
   const lane = event.target?.closest?.('.viewport .lane');
   if (lane && !matchMedia('(max-width:760px)').matches) {
