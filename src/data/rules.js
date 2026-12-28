@@ -66,6 +66,8 @@ export const RULES = {
   // Computer play, test settings: the Viet Minh leave a guard in each position they take; the French march back into lost empty positions.
   // Owner 2026-12-28 08:21: smart guards (a guard only where the French are next door) and French retakes are on.
   aiLeaveOne: 'smart', aiRetake: true,
+  // Computer French clear a lone guard with a support card so they can retake (test setting).
+  aiCounter: false,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front

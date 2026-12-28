@@ -1064,3 +1064,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 08:21 · about 15 min (contest +1, smart guards, track −9 made the rules, with no fire on feints and 1 Ammo retakes; text updated)
 
 "lets implement Contest +1, smart guards, track −9, update text"
+
+## 2026-12-28 08:28 · about 10 min (research on French counter-attacks: history and design options; nothing changed)
+
+"can you research ways on enabling french counter attacks under certain circumstances"
+
+## 2026-12-28 09:05 · about 15 min (computer French taught to shell a guard off and retake; tested, setting off)
+
+"without changing any more except teaching the ai to do counterattacks how does this affect balance"

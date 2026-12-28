@@ -213,11 +213,25 @@ export function planF(s, k) {
       if (i >= 0 && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
     }
   }
+  // RULES.aiCounter (true, or 'bold': a lone unit next door may go, and less Ammo is kept back): clear a lone guard off a taken front with napalm, a B-26 raid or 105mm fire, when that kills it outright
+  // and a quiet French neighbour can then march in (the retake below). Once a turn.
+  if (RULES.aiCounter && wise(k)) for (const f of FRONT_IDS) {
+    if (f === 'isabelle' || E.target(s, f)) continue;
+    const guard = E.vUnits(s, f);
+    if (!guard.length) continue;
+    const from = FRONTS[f].pos.filter(id => E.point(s, id).owner === 'V').flatMap(id => neighbours(id).map(n => [n, id]))
+      .find(([n]) => { const q = E.point(s, n); return q.owner === 'F' && q.F.length >= (RULES.aiCounter === 'bold' ? 1 : 2) && q.F.some(u => u.moved !== s.turn) && !open.some(x => E.target(s, x) === q && danger(s, x) > -2); });
+    if (!from) continue;
+    const cut = E.airCut(s), hp = guard.reduce((n, u) => n + u.hp, 0), most = Math.max(...guard.map(u => u.hp));
+    const kills = { guns105: hp <= 2, b26: hp <= 3 - cut, napalm: most <= 2 - cut };
+    const id = ['guns105', 'napalm', 'b26'].find(x => hand().includes(x) && kills[x] && CARDS[x].cost + E.marchCost(s, from[0], from[1]) <= (RULES.aiCounter === 'bold' ? s.ammo - 1 : keep()));
+    if (id && play(id, E.camp(s, f).id)) break;
+  }
   // Test setting RULES.aiRetake: march back into lost positions left empty, from a quiet neighbour with units to spare.
   if (RULES.aiRetake && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
     for (const n of neighbours(lost.id)) {
       const q = E.point(s, n);
-      if (q.owner !== 'F' || q.F.length < 2 || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
+      if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }

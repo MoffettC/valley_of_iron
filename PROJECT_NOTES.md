@@ -772,3 +772,17 @@ What actually happens per battle (smart guards, contest 1): contest points 0.11,
 Now on: `TRACK.contest 1`, `TRACK.start −9`, `retakeCost 1`, `retakeInside 0`, `fireOnFeint false`, computer `aiLeaveOne 'smart'` and `aiRetake true`. Guards are not a rule for players: a Viet Minh player chooses, and the panel at a taken position says what a guard does. Rules text, the track tooltip and the action panels were updated.
 
 3000 battles: 60% player French 52.0, Viet Minh 51.0; profiles 50/60/70 French 46.9/52.0/58.3, Viet Minh 46.6/51.0/54.8; both at 60% Viet Minh 49.2; no fixed plan over 54.0 (Isabelle main assault). Opening outpost: median fall turn 7, never 11%.
+
+## Computer French counter-attacks with today's cards (2026-12-28 09:05, test only)
+
+No rule change: napalm, B-26 and 105mm fire can already hit a guard at a taken front. New setting `RULES.aiCounter` (off): the computer French play one of those on a guard when it kills the guard outright and a French neighbour can then march in. `'bold'` also lets a lone unit next door go and keeps back less Ammo (and applies to ordinary retakes).
+
+Why it rarely fires: about 1 guarded taken front a turn (1.1 units, 1.9 hit points); only 39% of them have a French neighbour with 2 or more units, and the French hold a usable card for 26%.
+
+| Computer French | Retakes a battle | Contest points a battle | 60% French player | 60% Viet Minh player |
+|---|---|---|---|---|
+| Today | 0.00 | 0.11 | 52.0 | 51.0 |
+| aiCounter true | 0.01 | 0.17 | 52.4 | 52.2 |
+| aiCounter 'bold' | 0.09 | 1.54 | 53.6 | 51.0 |
+
+Bold, profiles 50/60/70: French 47.9/53.6/58.7, Viet Minh 45.6/51.0/53.5; both at 60% Viet Minh 49.0. Shifts are within about 1.5 points; differences under about 1.3 are noise at 3000 battles. Most of what bold gains is contest points: a guard shot off leaves the front open until the Viet Minh send another unit.
