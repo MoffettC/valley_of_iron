@@ -899,3 +899,11 @@ for main effort cards, are the payoffs unequal enough? is there a big enough dif
 ## 2026-12-27 22:21 · about 4 min (doc updated)
 
 "for step order, can we simplify french non combat moves? some happen before and after combat?"
+
+## 2026-12-27 22:24 · about 1 min (answered in chat)
+
+"okay this looks good for the next test are these changes applied in game so i can test?"
+
+## 2026-12-27 22:25 · about 40 min (the rebuild built into the game, old rules removed, balance tool rewritten)
+
+"no replace everything outright"

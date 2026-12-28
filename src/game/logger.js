@@ -6,6 +6,8 @@ let sink = null; // set during previews, so they never touch the real log
 let stage = 'setup'; // which part of the turn is being played
 let saved = 0; // how many entries the server already has
 let appends = true; // false if an older server.py is still running
+let muted = false; // set by the balance tool: no log at all
+export const mute = on => { muted = on; };
 export const setStage = s => { if (!sink) stage = s; };
 export const getStage = () => stage;
 export const getGameId = () => gameId;
@@ -26,6 +28,7 @@ function seal(state) {
 }
 
 export function log(state, phase, text, data = {}) {
+  if (muted) return;
   if (sink) return sink.push(text);
   seal(state);
   entries.push({
@@ -46,6 +49,7 @@ export function dryRun(fn) {
 
 // Only the new lines are sent; the whole log goes when the server cannot add to what it has.
 async function send() {
+  if (muted) return { ok: true };
   const post = (path, body) => fetch(path, { method: 'POST', body: JSON.stringify(body) });
   const count = entries.length;
   // The last one sent is sent again, as its board is filled in when the next action starts.

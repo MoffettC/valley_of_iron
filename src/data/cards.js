@@ -1,154 +1,60 @@
-// id|name|kind|cost|attack|hp|copies|text
-// kind: U unit, A action, C face-down decoy unit, T face-down trap action
-const TABLE = {
-  F: `legion|Foreign Legion|U|2|3|7|2|Takes 1 less damage per hit while this strongpoint has a trench left.
-para|Colonial Paratroopers|U|3|4|5|2|First contact: 1 damage to the front Viet Minh unit and saps back 1.
-tirail|Algerian Tirailleurs|U|1|2|5|3|Free to play at Isabelle.
-chaffee|M24 Chaffee|U|4|5|8|1|First saps here: pushes them back 1. Armour: marches out of a fight cheaply.
-mortar|120mm Mortars|U|2|2|4|2|Fire order, once a turn, 1 Ammo (free from Dominique): 1 damage to every Viet Minh unit here or next door.
-engineer|Combat Engineers|U|2|1|5|2|Each new turn: +1 Defences here.
-bigeard|Bigeard’s Battalion|U|4|4|6|1|French fire here +1. First saps here: pushes them back 1.
-dummy|Dummy Tanks|C|1|0|3|1|Face-down. Wastes one enemy shelling or assault here; an assault wasted on it also gives +1 Ammo.
-hollow|Hollow Bunker|C|1|0|3|1|Face-down. The next assault here hits nothing.
-wire|Wire and Mines|A|1|0|0|3|+3 Defences (maximum 4) and repair 1 trench at one strongpoint.
-triage|Triage|A|1|0|0|2|Restore 4 HP to every French unit here (3 once the airstrip is lost), draw 1.
-airdrop|Airlift Supply Drop|A|0|0|0|3|+3 Ammo (+1 while Huguette holds, 1 less in monsoon) and heal units here by 2 (no healing once the airstrip is lost).
-counterbty|155mm Counter-Battery|A|1|0|0|2|2 damage to the strongest Viet Minh unit here (3 while Isabelle holds; half once their guns reach 5). Any strongpoint.
-napalm|Napalm Strike|A|2|0|0|2|2 damage to every Viet Minh unit here (1 at flak 2+) and saps back 1. Grounded by the monsoon. Any strongpoint.
-sally|Sally Sortie|A|1|0|0|1|French units here strike now and push saps back 2.
-flare|Star Shells|A|1|0|0|1|Reveals hidden units here, stops saps this turn, draw 1.
-searchlight|Searchlight Sweep|A|1|0|0|1|Reveals every hidden Viet Minh unit, draw 1.
-trap|Trip-Flares|T|1|0|0|1|Face-down. Next Viet Minh unit played here: 3 damage to all of them.
-phantom|Phantom Sortie|C|1|0|1|2|Face-down. At the next assault here, the strongest Viet Minh unit hesitates and does not attack.
-galard|Geneviève de Galard|A|1|0|0|1|Every French unit here returns to full HP, draw 1.
-feign|Feigned Retreat|T|2|0|0|1|Face-down. Next assault: French take nothing, attackers take 3.
-volunteers|Volunteer Jumpers|U|0|1|3|2|Costs no Ammo. Untried men who parachuted in to share the siege.
-patrol|Night Patrol|A|0|0|0|1|Saps here are pushed back 1.
-salvage|Salvage Party|A|1|0|0|1|+2 Defences here, draw 1.
-strafe|Fighter-Bomber Strafe|A|1|0|0|3|1 damage to every Viet Minh unit here (none at flak 2+) and saps back 1, draw 1. Grounded by the monsoon. Any strongpoint.
-bty105|105mm Battery|U|2|1|6|2|Fire order, once a turn, 1 Ammo (free from Dominique): 2 damage to one Viet Minh unit here or next door. Cannot capture.
-moroc|Moroccan Tirailleurs|U|2|3|5|2|Counter-attacks with +1 attack.
-bpvn|Vietnamese Paratroopers|U|3|3|5|2|First contact: reveals hidden units here and saps back 1.
-b26|B-26 Marauder Raid|A|2|0|0|2|3 damage (1 less at flak 2+, 2 less at 4+), front Viet Minh unit first, saps back 1, and flak −1. Grounded by the monsoon. Any strongpoint.
-packet|C-119 Air Drop|A|1|0|0|2|+2 Ammo, draw 1.
-quad50|Quad .50s|U|0|1|5|2|When 2 or more infantry assault here: 3 damage to the front attackers first.
-spotter|Spotter Planes|A|1|0|0|2|The next enemy shelling here misses. Reveals hidden units here.
-flaksup|Flak Suppression|A|1|0|0|2|Fighter-bombers hunt the flak guns: Viet Minh flak −2. Grounded by the monsoon. Any strongpoint.
-bayonet|Bayonet Charge|A|1|0|0|2|Needs Legion or Tirailleurs here. Your infantry here strike every Viet Minh unit here now, and take only half the reply.
-reserve|Paratroop Reserve|A|1|0|0|2|Needs Paratroopers or Bigeard's next door. Up to 2 of them counter-attack here at once with +2.
-tanksortie|Tank Sortie|A|1|0|0|1|Needs an M24 Chaffee here. 2 damage to every Viet Minh unit here and saps back 1. The tank takes 1.
-standfast|Legion Stands Fast|A|0|0|0|2|Needs Foreign Legion here. This turn French units here take 1 less damage from each hit.
-demolish|Demolition Charges|A|1|0|0|1|Needs Combat Engineers here. Saps back 2 and +1 Defences.`,
-  V: `regional|Regional Infantry|U|1|4|5|12|Cheap, massed infantry.
-bodoi|Bo Doi Infantry|U|2|5|6|8|+1 attack once saps reach 2.
-sapper|Sapper Tunnelers|U|1|2|3|3|Saps here advance 2 steps a turn.
-hmg|12.7mm Machine Gun|U|2|2|4|2|Halves French counter-fire here.
-howitzer|105mm Howitzer|U|3|2|3|2|Shells for 2 before each assault (+1 once your guns reach 2), Defences first. Guns cannot capture. Contested strongpoints only.
-rr|Recoilless Rifle|U|2|3|3|1|Its attack also wrecks 1 extra Defence.
-pioneer|Shock Pioneers|U|3|2|3|1|First time it faces Defences: destroys them all.
-d308|Division 308 Veterans|U|4|4|5|1|French cannot push saps back here.
-dac|Night Commandos|U|2|2|2|1|If it breaks a French trench, the French discard a card.
-quak|Bamboo Artillery|C|1|0|2|1|Face-down. Wastes a Counter-Battery or Napalm strike.
-straw|Straw Garrison|C|1|0|2|1|Face-down. Wastes a Counter-Battery, Napalm or Sortie.
-paper|Paper Battalion|C|1|0|3|1|Face-down decoy at the front. Soaks French fire.
-aa|37mm Flak|U|2|1|4|1|While it stands: Viet Minh flak +2.
-observers|Forward Observers|U|2|1|2|1|First contact: clears French traps here and does 1 damage to every French unit.
-tunnel|False Sapper Tunnel|C|1|1|2|1|Face-down. A French sortie here collapses: 2 damage to every French unit.
-column|Dummy Assault Column|C|1|0|2|2|Face-down. Wastes the next French air strike here (Napalm, Strafe or B-26).
-shock|Shock Company|U|4|6|4|2|Picked assault troops from Regiment 174.
-commissar|Political Commissars|A|1|0|0|2|This turn your units here fight at full attack despite their wounds.
-zigzag|Zigzag Trenches|A|1|0|0|2|Saps advance 1 at every open strongpoint where you have infantry.
-bangalore|Bangalore Teams|A|1|0|0|2|Saps 2+: wreck 2 trenches here.
-barrage|Artillery Barrage|A|0|0|0|3|2 damage, +1 once your guns reach 2: Defences first, then the front unit. Cannot capture. Contested strongpoints only.
-katyusha|Katyusha Rockets|A|3|0|0|2|2 damage to every French unit and 2 Defences here. Contested strongpoints only.
-nightdig|Night Sapper Dig|A|1|0|0|2|Saps advance 2. Needs a Viet Minh unit here.
-wave|Human Wave|A|2|0|0|1|Units here assault immediately, then again at assault time.
-porters|Cycle Porters|A|0|0|0|2|+2 supply, draw 1, and your guns +1.
-mine|Underground Mine|A|4|0|0|1|Saps 3+: 5 damage to French units, trenches lose 1.
-leaflet|Leaflet Drop|A|1|0|0|1|French discard 2 cards and lose 2 Ammo.
-gun75|75mm Mountain Gun|U|2|1|3|2|Before each assault: 2 damage to the front French unit, past Defences (+1 once your guns reach 2). Cannot capture. Contested strongpoints only.
-vmortar|120mm Mortar Salvo|A|1|0|0|2|1 damage to every French unit here and 1 Defence. Contested strongpoints only.
-sniper|Sniper Team|U|2|1|2|2|Before each assault: 1 damage to the weakest French unit here. Cannot capture.
-smoke|Smoke Screen|A|1|0|0|3|Assault here this turn: French fire 3 less, +2 damage. Next turn the French can slip out of here without loss.
-assembly|Assembly Trenches|A|1|0|0|2|Saps 1+: five Viet Minh units fit here without bunching, and the saps move up 1. Lasts until retaken.
-flakpit|Flak Emplacement|A|1|0|0|3|Flak +1 for the rest of the battle. Any strongpoint.
-flaktrap|Flak Trap|A|1|0|0|1|Flak +1, and the next French air card played here is shot down and does nothing.
-shootdrop|Shoot Down the Drop|A|1|0|0|1|The next French air drop gives them half its Ammo; the rest lands in your lines as supply. Any strongpoint.
-fakesap|Dummy Saps|A|0|0|0|2|The French see 2 more sap steps here than are dug. Their sap raids clear the dummies first.
-probe|Probing Attack|A|0|0|0|2|Needs your infantry here. Reveals face-down French cards here; 1 damage to the front French unit, and your front unit takes 1.`,
-};
+// The two decks (rules draft, 2026-12-27): about 20 cards a side in four kinds.
+// target: what the card is played on ('pos' a position, 'front' any position of a front, none: played straight away).
+// art: the painting in src/art. count: copies in the deck. Every card can instead be played for its "Or" line.
+const F = (id, kind, name, cost, text, extra = {}) => ({ id, side: 'F', kind, name, cost, text, ...extra });
+const V = (id, kind, name, cost, text, extra = {}) => ({ id, side: 'V', kind, name, cost, text, ...extra });
 
-export const CARDS = {};
-for (const [side, rows] of Object.entries(TABLE)) {
-  for (const row of rows.split('\n')) {
-    const [id, name, kind, cost, atk, hp, copies, text] = row.split('|');
-    CARDS[id] = {
-      side, name, text, cost: +cost, atk: +atk, hp: +hp, copies: +copies,
-      type: kind === 'U' || kind === 'C' ? 'unit' : 'action',
-      hidden: kind === 'C', trap: kind === 'T', sap: id === 'sapper' ? 2 : 1,
-    };
-  }
-}
+const LIST = [
+  // French units: placed on a position you hold, not Isabelle (paratroops may drop there).
+  F('legion', 'unit', 'Foreign Legion', 3, 'A Legion battalion arrives at a position you hold.', { unit: 'legion', target: 'pos', art: 'legion', count: 2 }),
+  F('paradrop', 'unit', 'Paratroop drop', 3, 'A paratroop battalion drops on a position you hold, Isabelle included.', { unit: 'para', target: 'pos', art: 'para', count: 2 }),
+  F('colonial', 'unit', 'Colonial infantry', 2, 'Colonial riflemen arrive at a position you hold.', { unit: 'colonial', target: 'pos', art: 'tirail', count: 2 }),
+  F('chaffee', 'unit', 'Chaffee tanks', 3, 'The tank squadron joins a position you hold. There is only one.', { unit: 'chaffee', target: 'pos', art: 'chaffee', count: 1 }),
+  F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'volunteers', count: 1 }),
+  // French support. Air cards do 1 less at Siege level 3 or more, and 1 less again after 37mm flak.
+  F('napalm', 'support', 'Napalm', 2, '2 damage to every attacker at one front.', { target: 'front', air: true, art: 'napalm', count: 1 }),
+  F('b26', 'support', 'B-26 raid', 2, '3 damage to the front attacker at one front.', { target: 'front', air: true, art: 'b26', count: 1 }),
+  F('guns105', 'support', '105mm fire', 1, '2 damage to the front attacker at one front.', { target: 'front', art: 'bty105', count: 1 }),
+  F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next.', { art: 'counterbty', count: 1 }),
+  F('bearcat', 'support', 'Bearcat strafing', 1, 'Fills a sap: Works +1 at one position, and 1 damage to the front attacker there.', { target: 'pos', air: true, art: 'strafe', count: 1 }),
+  // French tactics
+  F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
+  F('wire', 'tactics', 'Barbed wire', 1, 'Works +1 at one position and at every other position you hold in the same strongpoint.', { target: 'pos', art: 'wire', count: 1 }),
+  F('feign', 'tactics', 'Feigned withdrawal', 1, 'At one front this turn: if your Defence wins, the attackers take 2 more damage.', { target: 'front', art: 'feign', count: 1 }),
+  F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main effort this turn.', { boost: 'stand', art: 'flare', count: 1 }),
+  F('dugouts', 'tactics', 'Deep dugouts', 1, 'Order boost, played face up: Under cover gets +3 at the main effort this turn.', { boost: 'cover', art: 'salvage', count: 1 }),
+  F('plan', 'tactics', 'Counter-attack plan', 1, 'Order boost, played face up: Counter-attack gets +3 at the main effort this turn.', { boost: 'counter', art: 'sally', count: 1 }),
+  // French logistics
+  F('airlift', 'logistics', 'Airlift', 0, '+3 Ammo (+2 once all of Huguette, the airstrip, is lost).', { art: 'airdrop', count: 1 }),
+  F('medevac', 'logistics', 'Medical evacuation', 1, 'Heal 3 HP among your units at one position.', { target: 'pos', art: 'triage', count: 1 }),
+  F('nightdrop', 'logistics', 'Night supply drop', 0, '+2 Ammo (1 at Siege level 4 or more).', { art: 'packet', count: 1 }),
+  F('flight', 'logistics', 'Reinforcement flight', 1, 'Draw 2 cards.', { art: 'reserve', count: 1 }),
 
-// Aircraft and artillery reach any strongpoint, whoever holds it and however far behind the line.
-export const RANGED = ['counterbty', 'napalm', 'strafe', 'b26', 'flaksup', 'flakpit', 'shootdrop', 'barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
-// Viet Minh artillery is laid on for a fight in progress: it needs their infantry and French defenders together.
-export const SHELLING = ['barrage', 'katyusha', 'vmortar', 'howitzer', 'gun75'];
-export const contested = p => p.F.length > 0 && p.V.some(u => !GUNS.includes(u.id));
-export const CONTESTED_ONLY = 'Viet Minh guns fire only on a contested strongpoint: your infantry and French defenders together.';
-// Support weapons: they stand back, add nothing to an assault and cannot hold ground.
-export const GUNS = ['howitzer', 'quak', 'bty105', 'gun75', 'sniper'];
-// A detachment swaps a few generic cards for specialist ones; the deck stays the same size.
-export const DETACHMENTS = {
-  F: [
-    { id: 'gunners', name: 'Gunners', note: '105mm Battery, Quad .50s, Spotter Planes',
-      add: { bty105: 2, quad50: 2, spotter: 2 }, drop: { volunteers: 3, patrol: 2, salvage: 1 },
-      resupply: { add: { bty105: 1, quad50: 1, spotter: 1 }, drop: { volunteers: 2, patrol: 1 } } },
-    { id: 'colonial', name: 'Colonial infantry', note: 'Moroccan Tirailleurs, Vietnamese Paratroopers, more Algerians',
-      add: { moroc: 2, bpvn: 2, tirail: 2 }, drop: { dummy: 1, hollow: 1, searchlight: 1, trap: 1, feign: 1, sally: 1 },
-      resupply: { add: { moroc: 1, bpvn: 1 }, drop: { volunteers: 2 } } },
-    { id: 'air', name: 'Air support', note: 'B-26 Raids, C-119 Air Drops, more Fighter-Bombers',
-      add: { b26: 2, packet: 2, strafe: 2 }, drop: { patrol: 2, salvage: 1, triage: 1, flare: 1, sally: 1 },
-      resupply: { add: { b26: 1, packet: 1 }, drop: { volunteers: 2 } } },
-  ],
-  V: [
-    { id: 'heavy', name: 'Heavy weapons', note: '75mm Mountain Gun, 120mm Mortar Salvo, Sniper Team',
-      add: { gun75: 2, vmortar: 2, sniper: 2 }, drop: { regional: 2, barrage: 1, column: 1, quak: 1, straw: 1 } },
-    { id: 'assault', name: 'Assault regiments', note: 'Shock Companies, Political Commissars, more Bo Doi',
-      add: { shock: 2, commissar: 2, bodoi: 1 }, drop: { regional: 2, column: 1, leaflet: 1, straw: 1 } },
-    { id: 'siege', name: 'Siege engineers', note: 'Zigzag Trenches, Bangalore Teams, more Sapper Tunnelers',
-      add: { zigzag: 2, bangalore: 2, sapper: 2 }, drop: { regional: 3, wave: 1, column: 1, porters: 1 } },
-  ],
-};
-// Takes an id, or the place in the list counting from 1.
-export const detachment = (side, pick) => DETACHMENTS[side].find((d, i) => d.id === pick || i + 1 === pick || (pick === true && !i));
-// Cards that only a detachment brings.
-const extras = new Set(['bty105', 'quad50', 'spotter', 'moroc', 'bpvn', 'gun75', 'vmortar', 'sniper', 'shock', 'commissar', 'zigzag', 'bangalore']);
-const swap = (list, change) => {
-  const out = { ...list };
-  Object.entries(change?.add || {}).forEach(([id, n]) => { out[id] = (out[id] || 0) + n; });
-  Object.entries(change?.drop || {}).forEach(([id, n]) => { out[id] = Math.max(0, (out[id] || 0) - n); });
-  return out;
-};
-// Aircraft: weakened as Viet Minh flak builds up.
-export const AIR = ['airdrop', 'packet', 'napalm', 'strafe', 'b26', 'flaksup', 'spotter'];
-// Cards that work only with a certain unit: here, or (Paratroop Reserve) next door.
-export const NEEDS = {
-  bayonet: ['legion', 'tirail', 'moroc'], tanksortie: ['chaffee'], standfast: ['legion'], demolish: ['engineer'], reserve: ['para', 'bpvn', 'bigeard'],
-};
-// French strategies. Each card suits one; a second card of the same strategy in one turn earns that strategy's bonus.
-export const STRATEGIES = {
-  forward: { name: 'Forward defence', icon: '⛨', bonus: '+1 Defences where it is played', cards: 'wire salvage patrol flare trap quad50 airdrop packet engineer tirail volunteers spotter' },
-  keep: { name: 'Inner keep', icon: '✚', bonus: 'French units where it is played heal 2', cards: 'triage galard legion mortar bty105 counterbty chaffee standfast demolish' },
-  depth: { name: 'Defence in depth', icon: '↩', bonus: 'your next march this turn is free', cards: 'sally para bpvn searchlight moroc reserve' },
-  point: { name: 'Point defence', icon: '◎', bonus: 'French fire +1 where it is played, this turn', cards: 'bigeard napalm strafe b26 flaksup tanksortie bayonet' },
-};
-export const strategyOf = id => Object.keys(STRATEGIES).find(k => STRATEGIES[k].cards.split(' ').includes(id)) || '';
-// The end of a deck is drawn first: these arrive early for the French.
-export const EARLY = ['legion', 'para', 'tirail', 'chaffee'];
-export const DECKS = Object.fromEntries(['F', 'V'].map(side => [side,
-  Object.fromEntries(Object.entries(CARDS).filter(([id, c]) => c.side === side && !extras.has(id)).map(([id, c]) => [id, c.copies]))]));
-// Flown in once the first stocks of cards are used up.
-export const RESUPPLY = { tirail: 2, para: 1, legion: 1, wire: 2, triage: 2, airdrop: 1, counterbty: 1, flare: 1, volunteers: 2, patrol: 2, salvage: 1, strafe: 1 };
-export const deckFor = (side, pick) => swap(DECKS[side], detachment(side, pick));
-export const resupplyFor = pick => swap(RESUPPLY, detachment('F', pick)?.resupply);
+  // Viet Minh units: placed at any active front.
+  V('regional', 'unit', 'Regional infantry', 1, 'A company of regional troops joins one front.', { unit: 'regional', target: 'front', art: 'regional', count: 3 }),
+  V('main', 'unit', 'Main-force battalion', 2, 'A main-force battalion joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 3 }),
+  V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 1 sap step there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
+  V('heavy', 'unit', 'Heavy weapons company', 3, 'Machine guns and recoilless rifles join one front.', { unit: 'heavy', target: 'front', art: 'hmg', count: 2 }),
+  V('levy', 'unit', 'Mass levy', 2, 'Two Regional infantry join one front.', { unit: 'regional', units: 2, target: 'front', art: 'd308', count: 2 }),
+  // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.
+  V('barrage', 'support', 'Artillery barrage', 2, '2 damage to the front defender, or Works −1, at one position.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
+  V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),
+  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint.', { target: 'pos', artillery: true, art: 'gun75', count: 1 }),
+  V('flak', 'support', '37mm flak', 1, 'French air cards do 1 less this turn.', { art: 'aa', count: 1 }),
+  V('hidden', 'support', 'Hidden batteries', 1, 'The next French Counter-battery fails.', { art: 'howitzer', count: 1 }),
+  // Viet Minh tactics
+  V('commissar', 'tactics', 'Political commissars', 1, 'Attack +1 at one front this turn.', { target: 'front', art: 'commissar', count: 1 }),
+  V('zigzag', 'tactics', 'Zig-zag trenches', 2, 'Saps +2: Works −2 at the position a front is attacking. Needs your units there.', { target: 'front', art: 'zigzag', count: 1 }),
+  V('dummy', 'tactics', 'Dummy positions', 1, 'The French see an Assault card on one front that has none.', { target: 'front', art: 'dummy', count: 1 }),
+  V('wavedoc', 'tactics', 'Human wave doctrine', 1, 'Order boost, played face up: Human wave gets +3 at the main effort this turn.', { boost: 'wave', art: 'wave', count: 1 }),
+  V('nightinf', 'tactics', 'Night infiltration', 1, 'Order boost, played face up: Infiltrate gets +3 at the main effort this turn.', { boost: 'infil', art: 'dac', count: 1 }),
+  // Viet Minh logistics
+  V('porters', 'logistics', 'Cycle porters', 0, '+4 supply this turn.', { art: 'porters', count: 1 }),
+  V('column', 'logistics', 'Reinforcement column', 1, 'Draw 2 cards.', { art: 'column', count: 1 }),
+  V('shootdown', 'logistics', 'Shoot down the drop', 1, 'The next French air drop brings 1 less Ammo, and you get +2 supply.', { art: 'shootdrop', count: 1 }),
+  V('dumps', 'logistics', 'Supply dumps', 0, 'Keep up to 4 unspent supply into next turn.', { art: 'assembly', count: 1 }),
+];
+
+export const CARDS = Object.fromEntries(LIST.map(c => [c.id, c]));
+export const KINDS = { unit: 'Unit', support: 'Support', tactics: 'Tactics', logistics: 'Logistics' };
+export const deckOf = side => LIST.filter(c => c.side === side).flatMap(c => Array(c.count).fill(c.id));

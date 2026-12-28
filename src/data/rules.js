@@ -1,0 +1,108 @@
+// The rules of the rebuild (rules draft "Valley of Iron combat rebuild", 2026-12-27). Every number lives here.
+import { POINTS } from './strongpoints.js';
+
+export const TURNS = 12;
+
+// Units: Strength is what a unit adds to its side's sum in a fight, HP how much damage it takes to destroy.
+export const UNITS = {
+  legion: { side: 'F', name: 'Foreign Legion', str: 3, hp: 4, art: 'legion' },
+  para: { side: 'F', name: 'Paratroops', str: 3, hp: 3, art: 'para' },
+  colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 3, art: 'tirail' },
+  chaffee: { side: 'F', name: 'Chaffee tanks', str: 4, hp: 4, art: 'chaffee' },
+  thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'volunteers' },
+  regional: { side: 'V', name: 'Regional infantry', str: 1, hp: 1, art: 'regional' },
+  main: { side: 'V', name: 'Main-force battalion', str: 2, hp: 3, art: 'bodoi' },
+  sapper: { side: 'V', name: 'Sapper company', str: 2, hp: 2, art: 'sapper', note: 'Digs 1 sap step at its front at the start of every turn (Works −1).' },
+  heavy: { side: 'V', name: 'Heavy weapons company', str: 3, hp: 3, art: 'hmg' },
+};
+
+// The 8 strongpoints are the fronts. Their positions fall one at a time, in this order.
+export const FRONTS = {
+  gabrielle: { name: 'Gabrielle', line: 'outer', pos: ['gabrielle'] },
+  annemarie: { name: 'Anne-Marie', line: 'outer', pos: ['annemarie'] },
+  beatrice: { name: 'Béatrice', line: 'outer', pos: ['beatrice'] },
+  huguette: { name: 'Huguette', line: 'inner', pos: ['huguette', 'huguette1'] },
+  dominique: { name: 'Dominique', line: 'inner', pos: ['dominique', 'dominique1', 'dominique3'] },
+  eliane: { name: 'Éliane', line: 'inner', pos: ['eliane1', 'eliane', 'eliane4'] },
+  claudine: { name: 'Claudine', line: 'hq', pos: ['claudine5', 'claudine'] },
+  isabelle: { name: 'Isabelle', line: 'cut', pos: ['isabelle5', 'isabelle'] },
+};
+export const FRONT_IDS = Object.keys(FRONTS);
+export const OUTPOSTS = ['gabrielle', 'annemarie', 'beatrice'];
+export const INNER = ['huguette', 'dominique', 'eliane'];
+export const frontOf = id => FRONT_IDS.find(f => FRONTS[f].pos.includes(id));
+// Fronts joined by a line on the map. An inner front opens once the Viet Minh hold a position on a neighbouring one,
+// and Viet Minh units march only between neighbouring fronts.
+export const FRONT_LINKS = (() => {
+  const out = Object.fromEntries(FRONT_IDS.map(f => [f, new Set()]));
+  for (const p of POINTS) for (const a of p.after) {
+    const x = frontOf(p.id), y = frontOf(a);
+    if (x !== y) { out[x].add(y); out[y].add(x); }
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
+})();
+
+export const RULES = {
+  // French Ammo
+  ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
+  // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
+  supplyBase: 12, supplyCap: 22,
+  // Commitment
+  cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1,
+  // Works per position
+  worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
+  // Room
+  roomF: 3, roomV: 6,
+  // Moves
+  marchF: 1, marchV: 1,
+  // Viet Minh reinforcements bought without a card
+  recruit: { regional: 1, main: 3 },
+  // Healing
+  heal: 1, hospital: 1,
+  // Drawing
+  offer: 3, keep: 2, drawV: 4, handF: 7, handV: 8, startF: 4, startV: 4,
+  // Every card can be played for its "Or" line instead
+  orAmmo: 1, orSupply: 2,
+  // Defensive fire: damage to the attackers for each French unit defending
+  fire: 1,
+  // Order-boost cards
+  boost: 3,
+};
+
+// The Siege level (0 to 5) rises on these turns.
+export const SIEGE_TURNS = [3, 5, 7, 9, 11];
+export const SIEGE = { artillery: 2, air: 3, drop: 5 };
+
+// Main-effort orders. RESULT[viet][french]: a = Attack bonus, d = Defence bonus, works = Works lost, even = both front units take 1.
+export const ORDERS = {
+  V: {
+    wave: { name: 'Human wave', short: 'the gamble', text: 'Biggest stakes: ±5. Beats Under cover, loses to Stand to, even against Counter-attack (both front units take 1).' },
+    bombard: { name: 'Bombard', short: 'the safe pick', text: 'Smallest stakes: ±3. Beats Stand to (and Works −1), loses to Counter-attack, even against Under cover.' },
+    infil: { name: 'Infiltrate', short: 'the middle', text: 'Middle stakes: ±4. Beats Counter-attack, loses to Under cover, even against Stand to.' },
+  },
+  F: {
+    stand: { name: 'Stand to', text: 'Beats Human wave (+5), loses to Bombard (−3 and Works −1), even against Infiltrate.' },
+    cover: { name: 'Under cover', text: 'Beats Infiltrate (+4), loses to Human wave (−5), even against Bombard.' },
+    counter: { name: 'Counter-attack', text: 'Beats Bombard (+3), loses to Infiltrate (−4), even against Human wave (both front units take 1).' },
+  },
+};
+export const RESULT = {
+  wave: { stand: { d: 5 }, cover: { a: 5 }, counter: { even: true } },
+  bombard: { stand: { a: 3, works: 1 }, cover: {}, counter: { d: 3 } },
+  infil: { stand: {}, cover: { d: 4 }, counter: { a: 4 } },
+};
+// Who comes out ahead in a pairing: 'V', 'F' or null.
+export const winner = (v, f) => (RESULT[v][f].a ? 'V' : RESULT[v][f].d ? 'F' : null);
+// How much the pairing moves the fight towards the Viet Minh (Attack minus Defence).
+export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
+
+// The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
+export const TRACK = { start: -10, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2 };
+// How far the marker moves when a position falls (and back when it is retaken).
+export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontOf(id)].line === 'outer' ? TRACK.outer : TRACK.inner);
+
+// Computer opponents: how often each choice is the sensible one.
+export const LEVELS = {
+  regular: { name: 'Regular', F: 0.58, V: 0.52 },
+  veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
+};

@@ -521,3 +521,38 @@ Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0,
 - (22:16) Order-boost cards (tools/rebuild-sim/boost.mjs: solves the order game for each boost card in play, weighted by how often it is held). With unequal stakes alone the Viet Minh settle on Bombard half the time or more, and stakes cannot reach thirds without making all three equal. Adopted: stakes Human wave 5, Infiltrate 4 (no side effects), Bombard 3 (+Works -1); boost cards +3, played face up, held about half the turns; Viet Minh boosts for Human wave and Infiltrate only (Human wave doctrine, Night infiltration), French for all three (Napalm on call, Deep dugouts, Counter-attack plan). Average mix: Viet 26/38/35, French 32/39/29. Swings 15/12/8.5. Both 60%: Viet 46.6%, losses 3.1:1.
 
 - (22:21) Turn steps simplified: every move (marches, digging, free fall-backs toward Claudine) happens in the Plan step; End is bookkeeping only. The secret mobile reserve became a Mobile reserve card placed with the Reserve cards (a unit from Claudine fights at that front and returns).
+
+## The rebuild is the game (2026-12-27 22:25-23:05)
+The owner chose to replace the old rules outright. The old engine (src/game: state, turn, combat, yomi, retreat, gamble, guns,
+effects, score, the old AI and learning files) and the old card data are gone; they stay in git history (last commit before:
+cda484a). The map, layout, zoom, links, ground and art are kept, and the screen keeps its look.
+- Rules: src/data/rules.js (all numbers), src/data/cards.js (19 French and 19 Viet Minh card types, 23 and 30 cards with copies).
+- Engine: src/game/engine.js (state, the turn steps, every action, the fight). Turn order: src/game/flow.js. The Viet Minh plan and
+  commit first, then the French (who see the markers), then reveal and combat.
+- Computer: src/game/ai.js. Orders are half the equilibrium of this turn's 3x3 order game (boosts included) and half regret matching
+  on the other side's past orders. Placement is a heuristic with a skill level: how often a choice is the sensible one.
+- Screen: src/ui/board.js (positions), actions.js (panel on the right: card, picked position, what is left this turn),
+  orders.js (main-effort window), results.js (the reveal after each turn), offer.js, report.js, panel.js (header, hand, log, playback).
+- Balance: tools/balance.mjs (real game code, about 200 battles a second). The old harness, war record and learning profile are gone.
+
+Decisions made while building (not in the draft, flagged to the owner):
+- Claudine opens once the Viet Minh hold a position joined to it by a line (Huguette 1, Dominique 3 or Éliane 4), not as soon as any
+  inner position falls: with the draft's rule Claudine fell in about 1 battle in 3.
+- Claudine positions start at Works 4 (the best-built ground). With Works 2, Claudine decided 30% of battles; with 4, about 17%.
+- New Viet Minh units arrive at the outer line, Isabelle, or a front where they already hold a position; elsewhere they march in.
+- Viet Minh can buy units without a card: Regional infantry 1 supply, Main-force 3 (the draft's "supply spent on new units").
+- Thai partisans 1/2. Room: 3 French units a position, 6 Viet Minh units a front. Hands: French 7, Viet Minh 8.
+- A Reserve card where no assault comes is spent. The Mobile reserve sends the strongest unit at Claudine.
+- Not built yet: the draft's "main effort won by 3 or more opens the position behind early / keeps it shut longer" (fronts open
+  line by line now, with no waiting turn to shorten), secret objective cards.
+
+Balance (tools/balance.mjs, 3,000 battles a line, Regular computer French 0.58, Viet Minh 0.52):
+| Player against Regular | Wins |
+|---|---|
+| French at 50 / 60 / 70% | 47.8 / 54.0 / 58.7% |
+| Viet Minh at 50 / 60 / 70% | 44.7 / 50.5 / 57.0% |
+| Both at 60% | Viet Minh 51.2% |
+Endings: about 17% Claudine, 10% the track, 73% after turn 12. Losses about 38 Viet Minh to 15 French; 9 positions lost a battle.
+Fixed-plan test (`--fixed`): no fixed order wins (best: Viet Minh always Bombard 46%, French always Stand to 43%). A Viet Minh
+main effort fixed on one outpost wins 56-58%, about as well as a 70% player: watch it, it may mean the computer French over-react to
+the named main effort. Opening outpost (computer French at 60%): falls at a median of turn 7, by turn 3 in 24%, never in 13%.

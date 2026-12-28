@@ -1,18 +1,22 @@
-// Orders: the header button, the window where the main effort and order are chosen, and the table of what beats what.
-import { POINTS, RULES } from '../data/strongpoints.js';
-import { isOpen } from '../game/state.js';
-import { ORDERS, effect, gains, legal, seen, winner } from '../game/yomi.js';
+// The main-effort window: where the main effort falls, and each side's secret order there.
+import { FRONTS, ORDERS, RESULT, RULES, winner } from '../data/rules.js';
+import * as E from '../game/engine.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
-const name = id => POINTS.find(p => p.id === id).name;
-const men = p => p.V.filter(u => u.atk > 0 && !['howitzer', 'gun75'].includes(u.id)).length;
-const price = (side, key) => {
-  const n = ORDERS[side][key].cost;
-  return n ? `${n} ${side === 'F' ? 'Ammo' : 'supply'}` : 'free';
-};
 
-// Every pairing, with its stakes as the board stands, and everything seen so far.
+// What a pairing does, in words, with the boosts in play.
+export function outcome(v, f, boost) {
+  const r = RESULT[v][f], parts = [];
+  if (r.a) parts.push(`Viet Minh Attack +${r.a}${r.works ? ' and Works −1' : ''}`);
+  if (r.d) parts.push(`French Defence +${r.d}`);
+  if (r.even) parts.push('even: both front units take 1');
+  if (!parts.length) parts.push('even: nothing happens');
+  if (boost.V === v) parts.push(`Viet Minh boost +${RULES.boost}`);
+  if (boost.F === f) parts.push(`French boost +${RULES.boost}`);
+  return parts.join(', ');
+}
+
 function table(app) {
   const s = app.state;
   let box = document.getElementById('ordersbox');
@@ -22,50 +26,26 @@ function table(app) {
     box.onclick = e => { if (e.target === box) box.close(); };
     document.body.append(box);
   }
-  const p = s.points.find(x => x.id === s.effort?.point);
-  const n = p ? Math.max(2, men(p)) : 3, m = p ? Math.max(1, p.F.length) : 2;
-  const rows = Object.entries(ORDERS.V).map(([v, o]) => `<tr><th>${o.name}<small>${price('V', v)}</small></th>${Object.keys(ORDERS.F).map(f => {
+  const rows = Object.entries(ORDERS.V).map(([v, o]) => `<tr><th>${o.name}<small>${o.short}</small></th>${Object.keys(ORDERS.F).map(f => {
     const win = winner(v, f);
-    return `<td class="${win ? `win-${win}` : ''}"><b>${win === 'F' ? 'French' : win === 'V' ? 'Viet Minh' : 'Even'}</b>${effect(v, f, n, m)}</td>`;
+    return `<td class="${win ? `win-${win}` : ''}"><b>${win === 'F' ? 'French' : win === 'V' ? 'Viet Minh' : 'Even'}</b>${outcome(v, f, { V: null, F: null })}</td>`;
   }).join('')}</tr>`).join('');
-  const past = [...(s.orders || [])].reverse().map(o => `<li>Turn ${o.turn}, ${name(o.point)}: ${ORDERS.V[o.v].name} against ${ORDERS.F[o.f].name} · ${o.win ? `${o.win === 'F' ? 'French' : 'Viet Minh'} read it right` : 'even'}</li>`).join('');
+  const past = [...s.orders].reverse().map(o => `<li>Turn ${o.turn}, ${FRONTS[o.front].name}: ${ORDERS.V[o.v].name} against ${ORDERS.F[o.f].name} · ${winner(o.v, o.f) ? `${winner(o.v, o.f) === 'F' ? 'French' : 'Viet Minh'} read it right` : 'even'}</li>`).join('');
   box.innerHTML = `<div class="log-head"><h2>What beats what</h2><button type="button">Close</button></div>
-    <p>Once a turn the Viet Minh name a main effort. Both sides order in secret, and the orders are shown as the assault goes in. ${p
-    ? `Figures are for ${name(p.id)}: ${n} attacking, ${m} defending. They grow as more men arrive.` : 'Figures assume 3 attacking and 2 defending.'}</p>
-    <p>Reading it right also pays, on top of the table: your order is paid back with ${RULES.readAmmo} Ammo (French) or ${RULES.readSupply} supply (Viet Minh) more, and if the position falls in the next two turns the positions behind it open at once (a Viet Minh read) or stay shut a turn longer (a French read).</p>
-    <div class="tablewrap"><table class="orders-table"><tr><th>Viet Minh ↓ · French →</th>${Object.entries(ORDERS.F).map(([f, o]) => `<th>${o.name}<small>${price('F', f)}</small></th>`).join('')}</tr>${rows}</table></div>
+    <p>Once a turn the Viet Minh name a main effort among their Assault cards. Both sides choose an order there in secret, and both are shown at the reveal. Orders are free. Each order beats one, loses to one and is even against one, and the stakes differ: Human wave against Stand to swings the most.</p>
+    <p>Order-boost cards, played face up in the Plan step, add +${RULES.boost} to one order that turn, so the other side can see what you are tempted to do.</p>
+    <div class="tablewrap"><table class="orders-table"><tr><th>Viet Minh ↓ · French →</th>${Object.values(ORDERS.F).map(o => `<th>${o.name}</th>`).join('')}</tr>${rows}</table></div>
     <h3>This battle</h3>${past ? `<ul>${past}</ul>` : '<p>No orders shown yet.</p>'}`;
   box.querySelector('button').onclick = () => box.close();
   box.showModal();
 }
 
-// Whether the choosing window was opened or put away by hand. It goes back to deciding for itself each turn.
-let hand = { turn: 0, me: '', open: null };
-const byHand = s => (hand.turn === s.turn && hand.me === s.me ? hand.open : null);
-const setHand = (app, open) => { hand = { turn: app.state.turn, me: app.state.me, open }; app.refresh(); };
-
-const targets = s => s.points.filter(p => p.owner === 'F' && isOpen(s, p.id));
-// Is there a choice still to make? Viet Minh: where, then how. French: how, once they know where.
-const pending = s => (s.me === 'V' ? (s.effort ? !s.effort.v : targets(s).length > 0) : !!s.effort && !s.effort.f && !s.effort.done);
-const canChoose = s => (s.me === 'V' ? targets(s).length > 0 : !!s.effort);
-
-// The one thing about orders in the header: the button that opens the window.
+// Whether the window was put away by hand this turn.
+let hidden = { turn: 0, me: '' };
 export function ordersButton(app) {
   const s = app.state;
-  if (!s.yomi || s.over || app.replay !== null || !canChoose(s)) return null;
-  const b = button(pending(s) ? '⚑ Choose main effort' : '⚑ Change main effort', () => setHand(app, true));
-  b.title = 'Open the main effort window';
-  return b;
-}
-
-// What the other side has ordered so far, and how last turn went.
-function history(s, me) {
-  const foe = me === 'F' ? 'V' : 'F', last = s.orders?.at(-1);
-  const box = el('div', 'past');
-  box.append(el('p', 'note', `${foe === 'V' ? 'Viet Minh' : 'French'} so far: ${Object.entries(seen(s, foe)).map(([k, n]) => `${ORDERS[foe][k].name} ${n}`).join(' · ')}`));
-  if (last && last.turn === s.turn - 1) box.append(el('p', 'note',
-    `Last turn: ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}, ${!last.win ? 'even' : last.win === me ? 'you read it' : 'they read it'}`));
-  return box;
+  if (s.over || app.replay !== null || !s.commit.effort) return null;
+  return button(s.commit.order[s.me] ? `⚑ Order: ${ORDERS[s.me][s.commit.order[s.me]].name}` : '⚑ Choose your order', () => { hidden = { turn: 0, me: '' }; app.refresh(); });
 }
 
 export function ordersWindow(app) {
@@ -73,59 +53,51 @@ export function ordersWindow(app) {
   if (!wrap) return;
   let box = wrap.querySelector('.effort-window');
   if (!box) {
-    box = Object.assign(el('aside', 'effort-window'), {});
+    box = el('aside', 'effort-window');
     box.setAttribute('aria-label', 'Main effort');
     wrap.append(box);
   }
-  const s = app.state;
-  const open = !!s.yomi && !s.over && app.replay === null && canChoose(s) && (byHand(s) ?? pending(s));
+  const s = app.state, me = s.me, foe = E.foe(me), c = s.commit;
+  const open = !s.over && app.replay === null && !!c.effort && !(hidden.turn === s.turn && hidden.me === me);
   box.hidden = !open;
   if (!open) return;
-  const me = s.me, foe = me === 'F' ? 'V' : 'F', p = s.points.find(x => x.id === s.effort?.point);
   const head = el('div', 'head');
-  const shut = button('–', () => setHand(app, false));
-  shut.title = 'Minimise (reopen with the main effort button in the header)';
-  shut.setAttribute('aria-label', 'Minimise');
-  head.append(el('h3', '', '⚑ Main effort'), shut);
+  const shut = button('–', () => { hidden = { turn: s.turn, me }; app.refresh(); });
+  shut.title = 'Minimise (reopen with the order button in the header)';
+  head.append(el('h3', '', `⚑ Main effort: ${FRONTS[c.effort].name}`), shut);
   const body = el('div', 'body');
   if (me === 'V') {
-    body.append(el('p', '', 'Where does the assault fall this turn?'));
-    for (const point of targets(s)) {
-      const b = button(`${name(point.id)} · ${men(point)} of yours, ${point.F.length} French`, () => { if (s.effort?.point !== point.id) app.effort(point.id); });
-      b.className = `pick ${p?.id === point.id ? 'on' : ''}`;
-      b.setAttribute('aria-pressed', String(p?.id === point.id));
-      body.append(b);
+    const placed = Object.keys(c.assault);
+    if (placed.length > 1) {
+      body.append(el('p', '', 'Which Assault card is the main effort? The French will see where, not how strong.'));
+      for (const f of placed) {
+        const b = button(`${FRONTS[f].name} · card ${c.assault[f]}${c.assault[f] === 0 ? ' (feint)' : ''}`, () => app.run(st => E.setEffort(st, f)));
+        b.className = `pick ${c.effort === f ? 'on' : ''}`;
+        body.append(b);
+      }
     }
-  } else body.append(el('p', '', `The Viet Minh are massing against ${name(p.id)}.`));
-  if (p) {
-    body.append(el('p', '', 'Your order, secret until the assault goes in:'));
-    const allowed = legal(s, me, p), mine = s.effort[me.toLowerCase()];
-    for (const key of Object.keys(ORDERS[me])) {
-      const b = button(`${ORDERS[me][key].name} · ${price(me, key)}`, () => { hand.open = null; app.order(key); });
-      b.className = `pick ${mine === key ? 'on' : ''}`;
-      b.setAttribute('aria-pressed', String(mine === key));
-      b.disabled = !allowed.includes(key);
-      // Each line says who comes out ahead, so the enemy's gain is as plain as your own.
-      const stakes = Object.keys(ORDERS[foe]).map(other => {
-        const [v, f] = me === 'F' ? [other, key] : [key, other];
-        const won = winner(v, f), tag = !won ? '= Even' : won === me ? '✔ You come out ahead' : '✖ They come out ahead';
-        const g = gains(v, f, Math.max(2, men(p)), Math.max(1, p.F.length)), cost = ORDERS[foe][other].cost;
-        // The read itself pays: stores back, and how soon the positions behind open if this one falls (yomi.js).
-        const reward = side => side === 'F' ? `order paid back, +${RULES.readAmmo} Ammo, and the positions behind stay shut a turn longer if it falls soon`
-          : `order paid back, +${RULES.readSupply} supply, and the positions behind open at once if it falls soon`;
-        const add = (side, text) => won === side ? (text ? `${text}; ${reward(side)}` : reward(side)) : text;
-        g[me] = add(me, g[me]); g[foe] = add(foe, g[foe]);
-        const theirs = `${g[foe] || 'nothing'}${cost && won !== foe ? ` (they pay ${cost} ${foe === 'F' ? 'Ammo' : 'supply'})` : ''}`;
-        return { text: `Against ${ORDERS[foe][other].name} · ${tag}. You: ${g[me] || 'nothing'}. Enemy: ${theirs}.`, cls: !won ? 'even' : won === me ? 'gain' : 'loss' };
-      });
-      b.title = stakes.map(x => x.text).join('\n');
-      b.append(...stakes.map(x => el('small', x.cls, x.text)));
-      body.append(b);
+  } else body.append(el('p', '', `The Viet Minh have named ${FRONTS[c.effort].name} as their main effort. How hard it is pushed stays hidden until the reveal.`));
+  const boost = s.mods.boost;
+  if (boost[foe]) body.append(el('p', 'note', `They played an order boost face up: ${ORDERS[foe][boost[foe]].name} +${RULES.boost} this turn.`));
+  if (boost[me]) body.append(el('p', 'note', `Your boost: ${ORDERS[me][boost[me]].name} +${RULES.boost} this turn.`));
+  body.append(el('p', '', 'Your order, secret until the reveal:'));
+  for (const key of Object.keys(ORDERS[me])) {
+    const b = button(ORDERS[me][key].name, () => app.run(st => E.setOrder(st, me, key)));
+    b.className = `pick ${c.order[me] === key ? 'on' : ''}`;
+    b.setAttribute('aria-pressed', String(c.order[me] === key));
+    for (const other of Object.keys(ORDERS[foe])) {
+      const [v, f] = me === 'V' ? [key, other] : [other, key];
+      const net = (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0) + (boost.V === v ? RULES.boost : 0) - (boost.F === f ? RULES.boost : 0);
+      const good = me === 'V' ? net > 0 : net < 0;
+      b.append(el('small', net === 0 ? 'even' : good ? 'gain' : 'loss', `Against ${ORDERS[foe][other].name}: ${outcome(v, f, boost)}`));
     }
-    body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'close up' : 'rush'}.`));
+    body.append(b);
   }
+  body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'stay Under cover' : 'Bombard'}.`));
+  const last = s.orders.at(-1);
+  if (last) body.append(el('p', 'note', `Last main effort (turn ${last.turn}): ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}.`));
   const why = button('What beats what', () => table(app));
   why.className = 'why';
-  body.append(history(s, me), why);
+  body.append(why);
   box.replaceChildren(head, body);
 }

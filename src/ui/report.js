@@ -1,52 +1,26 @@
-// The end-of-game report: what fell and when, who was lost, and why the game went as it did.
-import { dateOf } from '../game/history.js';
-import { review, timeline } from '../game/review.js';
-import { grade } from '../game/state.js';
+// The battle report, once the battle is over: who won, how, and what it cost.
+import { FRONTS, TURNS } from '../data/rules.js';
+import { name, trackText } from '../game/engine.js';
 import { entries } from '../game/logger.js';
-import { RULES } from '../data/strongpoints.js';
-
-const WHO = { F: 'French', V: 'Viet Minh' };
-const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
-const table = (head, rows) => {
-  const node = el('table');
-  const line = (cells, tag) => { const tr = el('tr'); tr.append(...cells.map(c => el(tag, String(c)))); return tr; };
-  node.append(line(head, 'th'), ...rows.map(r => line(r, 'td')));
-  const wrap = el('div', '', 'scroll');
-  wrap.append(node);
-  return wrap;
-};
 
 export function renderReport(app) {
-  const box = document.getElementById('report');
-  const s = app.state;
-  const open = app.reportOpen && !!s.over && app.replay === null;
-  document.body.classList.toggle('reporting', open);
-  if (box.hidden === !open && !open) return;
-  box.hidden = !open;
-  if (!open) return;
-
-  const sheet = el('div', '', 'sheet');
-  const bar = el('div', '', 'bar');
-  const button = (label, action) => Object.assign(el('button', label), { type: 'button', onclick: action });
-  const copy = button('Copy report', async () => {
-    try { await navigator.clipboard.writeText(sheet.innerText); copy.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(sheet); copy.textContent = 'Press Ctrl+C to copy'; }
-  });
-  bar.append(copy, button('New game: French', () => app.newGame('F')), button('New game: Viet Minh', () => app.newGame('V')), button('Close', () => app.report(false)));
-
-  const days = Math.min(s.turn, RULES.turns);
-  sheet.append(el('h2', `${grade(s)} ${s.over} victory`), el('p', `${s.over === WHO[s.me] ? 'You won' : 'You lost'} as the ${WHO[s.me]}. 13 March to ${dateOf(days)} 1954, ${days} turns.`));
-
-  const losses = s.losses || [];
-  const total = side => losses.filter(l => l.side === side).length;
-  sheet.append(el('h3', 'Dates and losses'), table(['Date', 'Strongpoints', `French lost (${total('F')})`, `Viet Minh lost (${total('V')})`],
-    timeline(s).map(r => [`${dateOf(r.turn)} (turn ${r.turn})`, r.points || '—', r.F || '—', r.V || '—'])));
-
-  const why = review(s, entries);
-  const bullets = items => { const ul = el('ul'); ul.append(...items.map(x => el('li', x))); return ul; };
-  sheet.append(el('h3', why.title), el('p', why.lead), bullets(why.causes.length ? why.causes : ['No single weakness stands out; it was close across the board.']));
-  if (why.more.length) sheet.append(el('h4', why.moreTitle), bullets(why.more));
-  if (why.note) sheet.append(el('p', why.note, 'note'));
-  box.replaceChildren(bar, sheet);
-  box.scrollTop = 0;
+  const box = document.getElementById('report'), s = app.state;
+  box.hidden = !app.reportOpen || !s.over;
+  document.body.classList.toggle('reporting', !box.hidden);
+  if (box.hidden) return;
+  const o = s.over, mine = o.winner === s.me;
+  const falls = entries.filter(e => e.data.fx === 'capture');
+  const why = o.how === 'claudine' ? 'Both Claudine positions fell: the command post is taken.'
+    : o.how === 'track' ? 'The track reached 12 spaces on the Viet Minh side.'
+      : `After turn ${TURNS} the marker stood at ${trackText(s.track)}.`;
+  box.innerHTML = `<div class="sheet"><h2>${o.winner === 'F' ? 'The French hold Dien Bien Phu' : 'Dien Bien Phu falls'}</h2>
+    <p class="note">${mine ? 'Victory' : 'Defeat'} on turn ${o.turn}. ${why}</p>
+    <table><tr><th></th><th>French</th><th>Viet Minh</th></tr>
+    <tr><td>Units destroyed</td><td>${s.kills.F}</td><td>${s.kills.V}</td></tr>
+    <tr><td>Positions held at the end</td><td>${s.points.filter(p => p.owner === 'F').length}</td><td>${s.points.filter(p => p.owner === 'V').length}</td></tr>
+    <tr><td>Main efforts read right</td><td>${s.orders.filter(x => ({ wave: { stand: 1 }, bombard: { counter: 1 }, infil: { cover: 1 } })[x.v][x.f]).length}</td><td>${s.orders.filter(x => ({ wave: { cover: 1 }, bombard: { stand: 1 }, infil: { counter: 1 } })[x.v][x.f]).length}</td></tr></table>
+    <h3>Ground changing hands</h3>${falls.length ? `<ul>${falls.map(e => `<li>Turn ${e.turn}: ${e.text}</li>`).join('')}</ul>` : '<p>None: every position held.</p>'}
+    <h3>Fronts</h3><ul>${Object.entries(FRONTS).map(([f, x]) => `<li>${x.name}: ${x.pos.map(id => `${name(id)} ${s.points.find(p => p.id === id).owner === 'F' ? 'held' : 'lost'}`).join(', ')}</li>`).join('')}</ul>
+    <div class="bar"><button type="button" data-close>Close</button></div></div>`;
+  box.querySelector('[data-close]').onclick = () => app.report(false);
 }

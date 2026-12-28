@@ -1,159 +1,253 @@
-// Runs whichever side the player is not. Each card and strongpoint pair is scored, best first.
+// The computer opponent, for either side. It sees only what a player on its side would see.
+// skill (0 to 1) is how often each choice is the sensible one rather than a random one.
+// Orders are mixed: half the equilibrium of this turn's order game (with the boosts in play), half regret matching
+// against how the other side has actually chosen so far.
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
-import { RULES, isHQ } from '../data/strongpoints.js';
-import { pointInfo, take, keepOffer } from './state.js';
-import { blocked, costOf, resolveCard } from './effects.js';
-import { log } from './logger.js';
-import { canBurn, burnCard, canWorks, burnWorks } from './burn.js';
-import { use, secondScore } from './second.js';
-import { SECONDS } from '../data/seconds.js';
-import { aiMarch, aiDig, aiSap, aiCounter, aiForce, aiFeign } from './retreat.js';
-import { aiFire } from './guns.js';
-import { aiAnnounce } from './offensive.js';
-import { aiDrop, aiGamble } from './aiGamble.js';
-import { vietPlan, vietScore } from './aiViet.js';
-import { frenchPlan, frenchScore } from './aiFrench.js';
-import { adapt } from './adapt.js';
-import { takes } from './level.js';
-import { aiOrder } from './yomi.js';
+import { DIST, neighbours } from '../data/strongpoints.js';
+import * as E from './engine.js';
 
-const SIDES = {
-  F: { label: 'French', pool: 'ammo', plan: frenchPlan, score: frenchScore },
-  V: { label: 'Viet Minh', pool: 'supply', plan: vietPlan, score: vietScore },
-};
+const R = () => E.rnd();
+const pickOne = list => list[Math.floor(R() * list.length)];
+const sample = mix => { let x = R(); for (const [k, w] of Object.entries(mix)) { if ((x -= w) < 0) return k; } return Object.keys(mix)[0]; };
+const wise = k => R() < k;
+const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
 
-// The least useful card in hand is burnt if it has no use now, or if its price would buy a better one.
-function aiBurn(state, side, ai, plan) {
-  if (!canBurn(state, side) || !takes(state, side, 'burn')) return false;
-  const have = state[ai.pool];
-  state[ai.pool] = 99;
-  const rated = state.hands[side].map((id, index) => {
-    let score = 0, cost = CARDS[id].cost;
-    state.points.forEach(p => {
-      if (blocked(state, id, p)) return;
-      const s = ai.score(state, id, p, plan)[0];
-      if (s > score) { score = s; cost = costOf(id, p); }
-    });
-    return { index, score, cost };
-  }).sort((a, b) => a.score - b.score);
-  state[ai.pool] = have;
-  const worst = rated[0];
-  const buys = rated.slice(1).some(c => c.score > 4 && c.cost > have && c.cost <= have + (side === 'F' ? RULES.burnF : RULES.burnV));
-  if (!worst || !(worst.score <= 2 || (buys && worst.score < 5))) return false;
-  return !burnCard(state, side, worst.index);
-}
-
-// What each card in hand is worth played as printed.
-function printed(state, side, ai, plan) {
-  const have = state[ai.pool];
-  state[ai.pool] = 99;
-  const out = state.hands[side].map(id => Math.max(0, ...state.points.map(p => (blocked(state, id, p) ? 0 : ai.score(state, id, p, plan)[0]))));
-  state[ai.pool] = have;
-  return out;
-}
-
-// A spare card goes into earthworks where the fighting is.
-function aiWorks(state, side, ai, plan) {
-  if (!state.hands[side].length || !state.points.some(p => canWorks(state, side, p) && p.V.length)) return;
-  const rated = printed(state, side, ai, plan);
-  const worst = rated.indexOf(Math.min(...rated));
-  if (rated[worst] > 4) return;
-  const rank = p => (isHQ(p.id) ? 10 : 0) + p.V.length;
-  const spot = state.points.filter(p => canWorks(state, side, p) && p.V.length).sort((a, b) => rank(b) - rank(a))[0];
-  burnWorks(state, side, worst, spot);
-}
-
-// Draw and choose: the computer keeps the cards it rates highest now.
-function aiKeep(state, ai, plan) {
-  const have = state.ammo;
-  state.ammo = 99;
-  const rated = state.offer.map((card, i) => [Math.max(0, ...state.points.map(p => (blocked(state, card.id, p) ? 0 : ai.score(state, card.id, p, plan)[0]))) + Math.random(), i]);
-  state.ammo = have;
-  keepOffer(state, rated.sort((a, b) => b[0] - a[0]).map(r => r[1]));
-}
-
-export function playAI(state, side) {
-  const ai = SIDES[side];
-  // Below full strength, the computer lets some chances go by. Each habit is decided once a turn.
-  const [marches, seconds, gambles, digs] = ['march', 'second', 'gamble', 'dig'].map(h => takes(state, side, h));
-  const plan = ai.plan(state);
-  state.aiPlan = plan.name;
-  if (side === 'F' && state.offer?.length) aiKeep(state, ai, plan);
-  log(state, `${ai.label} plan`, `AI plan: ${plan.name}, because ${plan.why}.`, plan);
-  const report = state.aiReport = { side: ai.label, plan: plan.name, why: plan.why, plays: [], held: 0 };
-  // With orders in play the French keep 1 Ammo back to stand to with. (The computer only gives both sides orders in test runs.)
-  const reserve = state.yomi && side === 'F' ? 1 : 0;
-  if (side === 'F' && state.me === 'F') aiOrder(state, 'F');
-  // The Viet Minh march first, so the outer line is clear for new arrivals.
-  if (side === 'V' && marches) aiMarch(state, side, plan);
-  // The French strike back first, while the Ammo is there.
-  if (side === 'F') {
-    if (gambles) aiDrop(state);
-    if (marches) aiCounter(state);
-    aiFire(state);
+// ---------- orders ----------
+const V_KEYS = Object.keys(ORDERS.V), F_KEYS = Object.keys(ORDERS.F);
+// Payoff to the Viet Minh of a pairing, boosts included.
+const payoff = (v, f, boost) => swing(v, f) + (boost.V === v ? RULES.boost : 0) - (boost.F === f ? RULES.boost : 0);
+// Fictitious play on the 3x3 game: the equilibrium mix for both sides.
+const eqCache = {};
+export function equilibrium(boost) {
+  const key = `${boost.V}|${boost.F}`;
+  if (eqCache[key]) return eqCache[key];
+  const cv = Object.fromEntries(V_KEYS.map(k => [k, 0])), cf = Object.fromEntries(F_KEYS.map(k => [k, 0]));
+  let v = 'bombard', f = 'cover';
+  const vVal = a => F_KEYS.reduce((n, x) => n + cf[x] * payoff(a, x, boost), 0);
+  const fVal = b => V_KEYS.reduce((n, x) => n + cv[x] * payoff(x, b, boost), 0);
+  for (let i = 0; i < 3000; i++) {
+    cv[v]++; cf[f]++;
+    v = V_KEYS.reduce((a, b) => (vVal(b) > vVal(a) ? b : a));
+    f = F_KEYS.reduce((a, b) => (fVal(b) < fVal(a) ? b : a));
   }
-  for (let played = 0; played < 8; played++) {
-    let best = null;
-    const sensible = []; // everything worth doing, for when it misses the best
-    // Playing a card's second ability gives up what it prints, so that is counted against it.
-    const keep = printed(state, side, ai, plan);
-    state.hands[side].forEach((id, index) => state.points.forEach(point => {
-      const other = seconds ? secondScore(state, id, point) : 0;
-      if (other) {
-        // Printed cards are scored higher at the strongpoints the plan is after, so second abilities are too.
-        const aim = plan.targets?.includes(point.id) ? 2 : 0;
-        const value = other + aim - 0.3 * keep[index] + Math.random();
-        if (value > 2) sensible.push({ total: value, id, index, point, second: true });
-        if (value > 2 && (!best || value > best.total)) best = sensible.at(-1);
-      }
-      if (blocked(state, id, point) || (reserve && state.me !== 'F' && costOf(id, point) > state.ammo - reserve)) return;
-      const [raw, why] = ai.score(state, id, point, plan);
-      const score = adapt(state, side, id, point, raw);
-      const massing = side === 'V' && state.effort?.point === point.id && CARDS[id].type === 'unit' ? 3 : 0;
-      const total = score + massing + Math.random();
-      if (total > 2) sensible.push({ total, id, index, point, why });
-      if (total > 2 && (!best || total > best.total)) best = sensible.at(-1);
-    }));
-    if (best && sensible.length > 1 && !takes(state, side)) {
-      const rest = sensible.filter(c => c.id !== best.id || c.point !== best.point || c.second !== best.second);
-      if (rest.length) best = rest[Math.floor(Math.random() * rest.length)];
-    }
-    if (!best) {
-      if (aiBurn(state, side, ai, plan)) continue;
-      break;
-    }
-    const { id, index, point } = best;
-    if (best.second) {
-      use(state, side, index, point);
-      report.plays.push(`${CARDS[id].name} to ${SECONDS[id].name.toLowerCase().replace(/!$/, '')} at ${pointInfo(point.id).name}`);
-      continue;
-    }
-    const card = CARDS[id];
-    const tag = take(state, side, index);
-    const title = tag.title;
-    state[ai.pool] -= costOf(id, point);
-    state.played.push({ turn: state.turn, side, id });
-    const secret = card.hidden || card.trap;
-    log(state, `${ai.label} cards`,
-      `${ai.label} play ${secret ? 'a face-down card' : card.name}${!secret && title ? ` (${title})` : ''} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}.`,
-      { card: id, plan: plan.name, score: Number(best.total.toFixed(1)), why: best.why, point: point.id, fx: 'card' });
-    report.plays.push(`${secret ? 'a face-down card' : card.name} at ${pointInfo(point.id).name}${secret ? '' : ` (${best.why})`}`);
-    resolveCard(state, id, point, tag);
+  return (eqCache[key] = { V: norm(cv), F: norm(cf) });
+}
+// After each main effort, both sides learn how each of their orders would have done against what was actually chosen.
+export function learn(s) {
+  const o = s.orders.at(-1);
+  if (!o || o.turn !== s.turn) return;
+  const uV = k => payoff(k, o.f, o.boost), uF = k => -payoff(o.v, k, o.boost);
+  for (const k of V_KEYS) s.regret.V[k] += uV(k) - uV(o.v);
+  for (const k of F_KEYS) s.regret.F[k] += uF(k) - uF(o.f);
+}
+export function orderMix(s, side, k) {
+  const eq = equilibrium(s.mods.boost)[side];
+  const pos = Object.fromEntries(Object.entries(s.regret[side]).map(([a, r]) => [a, Math.max(0, r)]));
+  const rm = sum(pos) > 0 ? norm(pos) : eq;
+  const keys = side === 'V' ? V_KEYS : F_KEYS;
+  return Object.fromEntries(keys.map(a => [a, k * (0.5 * eq[a] + 0.5 * rm[a]) + (1 - k) / 3]));
+}
+export const chooseOrder = (s, side, k) => s.fixed?.[side] || sample(orderMix(s, side, k));
+
+// ---------- reading a front ----------
+const def0 = (s, f) => { const t = E.target(s, f); return t ? E.strength(t.F) + t.works + (s.mods.def[f] || 0) : 99; };
+const atk0 = (s, f) => E.strength(E.vUnits(s, f)) + (s.mods.atk[f] || 0);
+const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
+
+// ---------- Viet Minh ----------
+export function planV(s, k) {
+  const hand = () => s.hands.V;
+  const play = (id, at, choice) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'V', i, at, choice); };
+  for (const id of ['porters', 'shootdown']) if (hand().includes(id)) play(id);
+  if (hand().includes('column') && hand().length <= 4) play('column');
+  // Units at fronts with nothing left to take move on.
+  for (const f of FRONT_IDS) {
+    if (E.target(s, f)) continue;
+    const to = FRONT_LINKS[f].filter(x => E.active(s, x));
+    for (let i = E.vUnits(s, f).length - 1; i >= 0 && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
   }
-  // Whatever supply the cards leave over goes into digging.
-  if (side === 'V' && digs) aiSap(state);
-  if (side === 'V') aiAnnounce(state);
-  if (side === 'F') {
-    if (marches) aiMarch(state, side, plan);
-    if (digs) aiDig(state);
-    if (gambles) aiFeign(state);
-    aiFire(state);
+  const open = E.activeFronts(s);
+  if (!open.length) return;
+  // Where to push: the weakest defence, the fronts already engaged, and the deeper positions worth more.
+  const score = f => atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) - (f === 'isabelle' ? 1 : 0);
+  const ranked = [...open].sort((a, b) => score(b) - score(a));
+  const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
+  s.aiFocus = focus[0];
+  // A focus that new units cannot reach is fed by marches from next door.
+  for (const f of focus) {
+    if (E.canArrive(s, f)) continue;
+    const from = FRONT_LINKS[f].filter(x => E.vUnits(s, x).length > 1).sort((a, b) => E.vUnits(s, b).length - E.vUnits(s, a).length);
+    for (const x of from) for (let i = E.vUnits(s, x).length - 1; i >= 1 && room(s, f) > 0 && s.supply > 4; i--) if (E.vUnits(s, x)[i].moved !== s.turn) E.marchV(s, x, i, f);
   }
-  // A march that matters first, otherwise a gamble at the front.
-  if (marches && gambles) aiForce(state, side, plan);
-  if (gambles) aiGamble(state, side);
-  aiWorks(state, side, ai, plan);
-  // Units freed to march by a second ability take their chance.
-  if (side === 'V' && marches) aiMarch(state, side, plan);
-  report.held = state.hands[side].length;
+  const arrive = focus.filter(f => E.canArrive(s, f)).concat(open.filter(f => E.canArrive(s, f)).sort((a, b) => score(b) - score(a)));
+  const keep = Math.min(s.supply, 3 + Math.floor(s.supply * 0.2)); // for the Assault cards
+  const spend = () => s.supply - keep;
+  for (const id of ['wavedoc', 'nightinf']) if (hand().includes(id) && spend() >= 1 && R() < 0.75) { play(id); break; }
+  // Unit cards, then reinforcements from the hills.
+  for (const id of [...hand()]) {
+    const c = CARDS[id];
+    if (!c.unit || c.cost > spend()) continue;
+    const f = arrive.find(x => room(s, x) >= (c.units || 1));
+    if (f) play(id, E.target(s, f).id);
+  }
+  // Artillery on the focus.
+  for (const id of [...hand()]) {
+    const c = CARDS[id];
+    if (!c.artillery || c.cost > spend()) continue;
+    const t = E.target(s, focus[0]);
+    if (!t) continue;
+    if (id === 'barrage') play(id, t.id, t.works >= 2 || !t.F.length ? 'works' : 'damage');
+    else if (id === 'katyusha' && t.F.length >= 2) play(id, t.id);
+    else if (id === 'mountain' && t.works > 0) play(id, t.id);
+  }
+  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x).works >= 2); if (f) play('zigzag', E.target(s, f).id); }
+  if (hand().includes('commissar') && spend() >= 1) play('commissar', E.target(s, focus[0]).id);
+  if (hand().includes('flak') && spend() >= 1 && R() < 0.5) play('flak');
+  if (hand().includes('hidden') && spend() >= 1 && R() < 0.4) play('hidden');
+  // Saps where the Works are.
+  for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f).works > 0) E.sap(s, f);
+  let guard = 0;
+  while (spend() >= RULES.recruit.main && guard++ < 20) {
+    const f = arrive.find(x => room(s, x) > 0);
+    if (!f) break;
+    E.recruit(s, f, R() < 0.7 ? 'main' : 'regional');
+  }
+  while (spend() >= RULES.recruit.regional && guard++ < 30) {
+    const f = arrive.find(x => room(s, x) > 0);
+    if (!f) break;
+    E.recruit(s, f, 'regional');
+  }
+  if (hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
+  // Cards with no use now are turned into supply, keeping a hand for later.
+  while (hand().length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics'); E.playOr(s, 'V', i >= 0 ? i : 0); }
+}
+
+export function commitV(s, k) {
+  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
+  const margin = f => atk0(s, f) - def0(s, f) - 1;
+  const ranked = [...fronts].sort((a, b) => margin(b) - margin(a));
+  for (const f of ranked.slice(0, RULES.assaultMax)) {
+    const m = margin(f);
+    let v;
+    if (!wise(k)) v = Math.floor(R() * 4);
+    else if (m >= -1) v = m >= 2 ? 2 : 3;
+    else if (m >= -4) v = R() < 0.5 ? 0 : 2;
+    else v = R() < 0.35 ? 0 : null;
+    if (v === null) continue;
+    if (s.supply < 1) break;
+    while (v > 0 && Math.max(1, v) > s.supply) v--;
+    E.setAssault(s, f, v);
+  }
+  const placed = Object.keys(s.commit.assault);
+  if (placed.length) {
+    const best = placed.reduce((a, b) => (margin(a) + s.commit.assault[a] >= margin(b) + s.commit.assault[b] ? a : b));
+    const forced = s.fixed?.effort && placed.includes(s.fixed.effort) ? s.fixed.effort : null;
+    const planned = placed.includes(s.aiFocus) ? s.aiFocus : best;
+    E.setEffort(s, forced || (wise(k) ? planned : pickOne(placed)));
+    E.setOrder(s, 'V', chooseOrder(s, 'V', k));
+  }
+  E.commit(s, 'V');
+}
+
+// ---------- French ----------
+// How much a front threatens, as the French see it: units, any Assault card they can see, and the main effort.
+const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 : 0) + (s.commit.effort === f ? 2 : 0) - def0(s, f);
+
+export function keepF(s, k) {
+  const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (c.boost ? 1.5 : 0) + R(); };
+  const order = s.offer.map((id, i) => [i, wise(k) ? value(id) : R()]).sort((a, b) => b[1] - a[1]);
+  E.keepOffer(s, order.slice(0, 2).map(x => x[0]));
+}
+
+export function planF(s, k) {
+  const hand = () => s.hands.F;
+  const play = (id, at) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'F', i, at); };
+  if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
+  if (hand().includes('flight') && hand().length <= 3 && s.ammo >= 3) play('flight');
+  const open = E.activeFronts(s).filter(f => E.target(s, f));
+  const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
+  const worst = wise(k) ? ranked : [...ranked].sort(() => R() - 0.5);
+  const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5); // Ammo spare after keeping some for Reserve cards
+  for (const id of ['oncall', 'dugouts', 'plan']) if (hand().includes(id) && s.commit.effort && keep() >= 1 && R() < 0.75) { play(id); break; }
+  // Hopeless garrisons fall back for free rather than die.
+  if (wise(k)) for (const f of open) {
+    const t = E.target(s, f);
+    const hp = t.F.reduce((n, u) => n + u.hp, 0);
+    if (danger(s, f) >= 5 && hp <= 2 && t.id !== 'claudine') {
+      const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
+      if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
+    }
+  }
+  // Claudine is the last line: once it is open, both its positions keep two units if they can.
+  if (E.active(s, 'claudine')) for (const id of ['claudine5', 'claudine']) {
+    const p = E.point(s, id);
+    if (p.owner !== 'F') continue;
+    for (const n of neighbours(id)) {
+      const q = E.point(s, n);
+      if (p.F.length >= 2 || q.owner !== 'F' || q.F.length < 2 || !wise(k)) continue;
+      const i = q.F.findIndex(u => u.moved !== s.turn);
+      if (i >= 0 && E.marchCost(s, n, id) <= Math.max(0, keep())) E.march(s, n, i, id);
+    }
+    if (p.F.length < 2) for (const id2 of [...hand()]) if (CARDS[id2].unit && CARDS[id2].cost <= s.ammo - 1 && p.F.length < 2) play(id2, id);
+  }
+  // Reinforce the most threatened position with new units, then from next door.
+  for (const id of [...hand()]) {
+    const c = CARDS[id];
+    if (!c.unit || c.cost > keep()) continue;
+    const f = worst.find(x => E.target(s, x).F.length < RULES.roomF && (x !== 'isabelle' || id === 'paradrop'));
+    if (f) play(id, E.target(s, f).id);
+  }
+  for (const f of worst.slice(0, 2)) {
+    if (danger(s, f) < 0) continue;
+    const t = E.target(s, f);
+    for (const n of neighbours(t.id)) {
+      const q = E.point(s, n);
+      if (q.owner !== 'F' || q.F.length < 2 || t.F.length >= RULES.roomF) continue;
+      if (open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
+      const i = q.F.findIndex(u => u.moved !== s.turn);
+      if (i >= 0 && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
+    }
+  }
+  // Air and guns on the biggest threats.
+  for (const id of [...hand()]) {
+    const c = CARDS[id];
+    if (c.kind !== 'support' || c.cost > keep()) continue;
+    const f = worst[0];
+    if (!f) break;
+    if (id === 'napalm' && E.vUnits(s, f).length >= 3) play(id, E.target(s, f).id);
+    else if (['b26', 'guns105'].includes(id) && E.vUnits(s, f).length) play(id, E.target(s, f).id);
+    else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
+    else if (id === 'counterbty' && s.siege >= 2) play(id);
+  }
+  if (hand().includes('hold') && worst[0] && keep() >= 1) play('hold', E.target(s, worst[0]).id);
+  if (hand().includes('feign') && s.commit.effort && keep() >= 1) play('feign', E.target(s, s.commit.effort).id);
+  if (hand().includes('wire') && worst[0] && keep() >= 1) play('wire', E.target(s, worst[0]).id);
+  if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - 1)); if (p) play('medevac', p.id); }
+  // Dig where the threat is.
+  for (const f of worst) { if (keep() < 1) break; if (danger(s, f) > -3) E.dig(s, E.target(s, f).id); }
+  while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); E.playOr(s, 'F', i >= 0 ? i : 0); }
+}
+
+export function commitF(s, k) {
+  const seen = E.marked(s).filter(f => f !== 'isabelle' && E.active(s, f) && E.target(s, f));
+  const ranked = [...seen].sort((a, b) => danger(s, b) - danger(s, a));
+  const order = wise(k) ? ranked : [...seen].sort(() => R() - 0.5);
+  for (const f of order.slice(0, E.reserveMax(s))) {
+    const d = danger(s, f);
+    let v = !wise(k) ? Math.floor(R() * 4) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
+    const m = E.mobileUnit(s);
+    if (wise(k) && d >= 2 && f !== 'claudine' && m && m.u.hp > 1 && !Object.values(s.commit.reserve).includes('mobile')) v = 'mobile';
+    if (s.ammo < 1) break;
+    if (v !== 'mobile') while (v > 0 && Math.max(1, v) > s.ammo) v--;
+    E.setReserve(s, f, v);
+  }
+  if (s.commit.effort) E.setOrder(s, 'F', chooseOrder(s, 'F', k));
+  E.commit(s, 'F');
+}
+
+// The computer's whole turn for one side.
+export function aiTurn(s, side, k) {
+  if (side === 'V') { planV(s, k); commitV(s, k); } else { if (s.offer) keepF(s, k); planF(s, k); commitF(s, k); }
 }

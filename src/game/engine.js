@@ -1,0 +1,570 @@
+// The game: state, the seven turn steps, every action a player can take, and the fights.
+// Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
+// Every action returns '' when done, or the reason it cannot be done (and changes nothing).
+import { POINTS, DIST, neighbours } from '../data/strongpoints.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf } from '../data/rules.js';
+import { CARDS, deckOf } from '../data/cards.js';
+import { log } from './logger.js';
+
+let R = Math.random;
+export const setRandom = f => { R = f; };
+export const rnd = () => R();
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export const SIDE = { F: 'French', V: 'Viet Minh' };
+export const foe = side => (side === 'F' ? 'V' : 'F');
+export const money = side => (side === 'F' ? 'Ammo' : 'supply');
+export const funds = (s, side) => (side === 'F' ? s.ammo : s.supply);
+const pay = (s, side, n) => { if (side === 'F') s.ammo -= n; else s.supply -= n; };
+// The track as players read it: spaces towards one side.
+export const trackText = t => (t < 0 ? `${-t} French` : t > 0 ? `${t} Viet Minh` : 'level');
+export const point = (s, id) => s.points.find(p => p.id === id);
+export const name = id => POINTS.find(p => p.id === id).name;
+const CUT = FRONTS.isabelle.pos;
+
+// ---------- reading the board ----------
+// The position a front is attacking: its first position the French still hold.
+export const target = (s, f) => FRONTS[f].pos.map(id => point(s, id)).find(p => p.owner === 'F') || null;
+// Where a front's Viet Minh units stand: at the position they attack, or the last one taken.
+export const camp = (s, f) => target(s, f) || point(s, FRONTS[f].pos.at(-1));
+export const vUnits = (s, f) => camp(s, f).V;
+export const vHolds = (s, f) => FRONTS[f].pos.some(id => point(s, id).owner === 'V');
+export const fHolds = (s, f) => FRONTS[f].pos.some(id => point(s, id).owner === 'F');
+// Fronts open line by line: the outer line and Isabelle at once, an inner front once a neighbouring front is broken,
+// Claudine once any inner front is.
+export function active(s, f) {
+  if (!target(s, f)) return false;
+  const line = FRONTS[f].line;
+  if (line === 'outer' || line === 'cut') return true;
+  if (line === 'inner') return FRONT_LINKS[f].some(n => n !== 'claudine' && vHolds(s, n));
+  // Claudine: once the Viet Minh hold a position joined to it by a line (Huguette 1, Dominique 3 or Éliane 4).
+  return CLAUDINE_GATES.some(id => point(s, id).owner === 'V');
+}
+export const CLAUDINE_GATES = POINTS.filter(p => p.group !== 'claudine' && neighbours(p.id).some(n => FRONTS.claudine.pos.includes(n))).map(p => p.id);
+export const activeFronts = s => FRONT_IDS.filter(f => active(s, f));
+// New Viet Minh units come down from the hills to the outer line and Isabelle, or join a front where they already
+// hold a position. Anywhere else they must march in from a neighbouring front.
+export const canArrive = (s, f) => active(s, f) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f));
+export const strength = units => units.reduce((n, u) => n + UNITS[u.type].str, 0);
+export const siegeNow = s => Math.max(0, s.siege - (s.cbUntil >= s.turn ? 1 : 0));
+export const airCut = s => (siegeNow(s) >= SIEGE.air ? 1 : 0) + (s.mods.flak ? 1 : 0);
+export const artilleryBonus = s => (siegeNow(s) >= SIEGE.artillery ? 1 : 0);
+export const reserveMax = s => (INNER.some(f => active(s, f)) ? RULES.reserveMaxInner : RULES.reserveMax);
+// What the next air drop should bring.
+export const dropNext = s => Math.max(0, RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
+export const supplyFor = turn => Math.min(RULES.supplyCap, RULES.supplyBase + turn);
+// Units at Claudine that a Mobile reserve card could send.
+export const mobileUnit = s => {
+  const all = FRONTS.claudine.pos.map(id => point(s, id)).filter(p => p.owner === 'F').flatMap(p => p.F.map(u => ({ p, u })));
+  return all.sort((a, b) => UNITS[b.u.type].str - UNITS[a.u.type].str || b.u.hp - a.u.hp)[0] || null;
+};
+// The fronts the French can see an Assault card on (real or dummy).
+export const marked = s => [...new Set([...Object.keys(s.commit.assault), ...s.mods.dummy])];
+
+// ---------- setting up ----------
+const newUnit = (s, type) => ({ type, hp: UNITS[type].hp, uid: ++s.uid, moved: 0 });
+const GARRISON = {
+  gabrielle: ['colonial', 'colonial'], annemarie: ['colonial'], beatrice: ['legion', 'colonial'], huguette: ['colonial'], huguette1: ['legion'],
+  dominique: ['colonial'], dominique1: ['colonial'], dominique3: ['legion'], eliane1: ['colonial'], eliane: ['para'], eliane4: ['colonial'],
+  claudine5: ['legion'], claudine: ['para', 'chaffee'], isabelle5: ['colonial', 'colonial'], isabelle: ['legion'],
+};
+const blankCommit = () => ({ assault: {}, effort: null, order: { V: null, F: null }, reserve: {}, done: { V: false, F: false } });
+const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, dumps: false, played: { F: [], V: [] } });
+
+export function newState(me, opts = {}) {
+  const s = {
+    me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
+    points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
+    hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F')), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
+    commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
+    skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
+  };
+  for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map(t => newUnit(s, t));
+  // The command post is the best-built ground in the camp.
+  for (const id of FRONTS.claudine.pos) point(s, id).works = RULES.worksClaudine;
+  // The opening: one outpost, picked at random, has three Viet Minh units at its wire and its Works start at 1.
+  const open = opts.opening || OUTPOSTS[Math.floor(R() * 3)];
+  s.opening = open;
+  for (const f of [open, open, open, ...OUTPOSTS.filter(x => x !== open), 'isabelle']) vUnits(s, f).push(newUnit(s, 'regional'));
+  target(s, open).works = 1;
+  s.hands.F = draw(s, 'F', RULES.startF);
+  s.hands.V = draw(s, 'V', RULES.startV);
+  log(s, 'Setup', `The siege opens at ${FRONTS[open].name}: three Viet Minh units at its wire, and its Works down to 1.`, { point: target(s, open).id, fx: 'warn' });
+  return s;
+}
+
+function draw(s, side, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side]); s.discard[side] = []; }
+    if (!s.decks[side].length) break;
+    out.push(s.decks[side].shift());
+  }
+  return out;
+}
+
+// ---------- step 1 and 2: supply and draw ----------
+export function startTurn(s) {
+  s.turn += 1;
+  s.step = 'plan';
+  s.commit = blankCommit();
+  s.mods = blankMods();
+  s.lostNow = [];
+  s.fought = {};
+  s.fights = [];
+  s.moves = [];
+  if (SIEGE_TURNS.includes(s.turn)) { s.siege += 1; log(s, 'Supply', `Siege level ${s.siege}: ${['', '', 'Viet Minh artillery does 1 more', 'French air cards do 1 less', 'the siege tightens', 'the air drop brings 1 less Ammo'][s.siege]}.`); }
+  const drop = dropNext(s);
+  s.dropCut = 0;
+  s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
+  s.supply = supplyFor(s.turn) + s.kept;
+  s.kept = 0;
+  log(s, 'Supply', `Turn ${s.turn}: the air drop brings ${drop} Ammo (${s.ammo} in all). Viet Minh supply ${s.supply}.`, { fx: 'drop' });
+  // Sapper companies dig one sap step at their front.
+  for (const f of FRONT_IDS) {
+    const p = target(s, f);
+    if (p && active(s, f) && p.V.some(u => u.type === 'sapper') && p.works > 0) {
+      p.works -= 1;
+      log(s, 'Supply', `Viet Minh sappers dig closer to ${name(p.id)}: Works ${p.works}.`, { point: p.id, fx: 'dig' });
+    }
+  }
+  // Draw: the Viet Minh draw 4; the French see 3 and keep 2.
+  s.hands.V.push(...draw(s, 'V', Math.max(0, Math.min(RULES.drawV, RULES.handV - s.hands.V.length))));
+  s.offer = draw(s, 'F', RULES.offer);
+}
+
+// The French keep up to 2 of the cards offered; the rest go to the bottom of the deck.
+export function keepOffer(s, picks) {
+  if (!s.offer) return 'Nothing to choose.';
+  const room = Math.max(0, RULES.handF - s.hands.F.length);
+  const keep = picks.slice(0, Math.min(RULES.keep, room));
+  s.hands.F.push(...keep.map(i => s.offer[i]));
+  s.decks.F.push(...s.offer.filter((_, i) => !keep.includes(i)));
+  log(s, 'Draw', `The French keep ${keep.length ? keep.map(i => CARDS[s.offer[i]].name).join(' and ') : 'nothing'}.`, { side: 'F' });
+  s.offer = null;
+  return '';
+}
+
+// ---------- step 3: plan ----------
+function hurt(s, list, n, side, where, why) {
+  let left = n;
+  while (left > 0 && list.length) {
+    const u = list[0], take = Math.min(left, u.hp);
+    u.hp -= take;
+    left -= take;
+    if (u.hp <= 0) {
+      list.shift();
+      s.kills[side] += 1;
+      if (side === 'F') { s.track += TRACK.frenchUnit; log(s, 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
+      else {
+        s.vKills += 1;
+        if (s.vKills % TRACK.vietUnits === 0) s.track -= 1;
+      }
+    }
+  }
+  return n - left;
+}
+// n damage to every unit of one side at a position. Returns how many were destroyed.
+function hurtEach(s, p, side, n) {
+  const before = p[side].length;
+  for (const u of [...p[side]]) { const one = [u]; hurt(s, one, n, side, p.id); }
+  p[side] = p[side].filter(u => u.hp > 0);
+  return before - p[side].length;
+}
+const heal = (units, n) => { let left = n; for (const u of [...units].sort((a, b) => a.hp - b.hp)) { const add = Math.min(left, UNITS[u.type].hp - u.hp); u.hp += add; left -= add; } return n - left; };
+
+// Whether a card can be played there. target is a position id (or null for cards played straight away).
+export function canPlay(s, side, id, at) {
+  const c = CARDS[id];
+  if (!c || c.side !== side) return 'Not your card.';
+  if (s.step !== 'plan' || s.over) return 'Cards are played in the Plan step.';
+  if (c.cost > funds(s, side)) return `Needs ${c.cost} ${money(side)}.`;
+  if (c.boost && s.mods.boost[side]) return 'Only one order boost a turn.';
+  if (!c.target) return '';
+  const p = at && point(s, at);
+  if (!p) return 'Pick a position on the map.';
+  const f = p.front;
+  if (side === 'F') {
+    if (c.unit) {
+      if (p.owner !== 'F') return 'French units go only on positions you hold.';
+      if (CUT.includes(p.id) && c.id !== 'paradrop') return 'Isabelle is cut off: only a Paratroop drop can reach it.';
+      if (p.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
+      return '';
+    }
+    if (['napalm', 'b26', 'guns105'].includes(c.id)) return vUnits(s, f).length ? '' : 'No Viet Minh units at that front.';
+    if (['hold', 'feign'].includes(c.id)) return active(s, f) ? '' : 'That front is not under threat yet.';
+    if (p.owner !== 'F') return 'Pick a position you hold.';
+    if (c.id === 'medevac' && !p.F.some(u => u.hp < UNITS[u.type].hp)) return 'Nobody is wounded there.';
+    return '';
+  }
+  if (!active(s, f)) return 'That front is not open yet.';
+  if (c.unit) {
+    if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
+    return vUnits(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
+  }
+  if (c.artillery) return target(s, f) ? '' : 'Nothing left to shell there.';
+  if (['commissar', 'zigzag'].includes(c.id)) return vUnits(s, f).length ? '' : 'You have no units at that front.';
+  return '';
+}
+
+// What a card does when played (choice: for cards with two uses, such as the Artillery barrage).
+export function playCard(s, side, i, at = null, choice = null) {
+  const id = s.hands[side][i];
+  const error = canPlay(s, side, id, at);
+  if (error) return error;
+  const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
+  pay(s, side, c.cost);
+  s.hands[side].splice(i, 1);
+  s.discard[side].push(id);
+  s.mods.played[side].push(id);
+  const say = (text, data = {}) => log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}`, { card: id, side, point: data.point ?? at, ...data });
+  const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
+  if (c.unit) {
+    const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
+    for (let k = 0; k < n; k++) home.push(newUnit(s, c.unit));
+    say(`${n > 1 ? `${n} ${UNITS[c.unit].name}` : UNITS[c.unit].name} ${side === 'F' ? `at ${name(p.id)}` : `join the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
+  } else if (c.boost) {
+    s.mods.boost[side] = c.boost;
+    say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main effort this turn.`, { point: null });
+  } else switch (id) {
+    case 'napalm': { const n = air(2), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
+    case 'b26': { const n = air(3); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the front attacker at ${FRONTS[f].name}.`, { point: camp(s, f).id, fx: 'shell' }); break; }
+    case 'guns105': hurt(s, vUnits(s, f), 2, 'V', camp(s, f).id); say(`2 damage to the front attacker at ${FRONTS[f].name}.`, { point: camp(s, f).id, fx: 'shell' }); break;
+    case 'counterbty':
+      if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); } else { s.cbUntil = s.turn + 1; say('The Siege level counts 1 lower this turn and next.'); }
+      break;
+    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the front attacker' : ''}.`, { fx: 'fire' }); break; }
+    case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
+    case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
+    case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
+    case 'airlift': { const n = fHolds(s, 'huguette') ? 3 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
+    case 'medevac': say(`${heal(p.F, 3)} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break;
+    case 'nightdrop': { const n = siegeNow(s) >= 4 ? 1 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
+    case 'flight': case 'column': { const room = Math.max(0, (side === 'F' ? RULES.handF : RULES.handV) - s.hands[side].length); const got = draw(s, side, Math.min(2, room)); s.hands[side].push(...got); say(`${got.length} cards drawn.`, { point: null }); break; }
+    case 'barrage': {
+      const works = choice === 'works' || (!choice && t.works > 0 && !t.F.length);
+      if (works) { t.works = Math.max(0, t.works - 1); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
+      else { const n = 2 + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the front defender at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
+      break;
+    }
+    case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the front one' : ''}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
+    case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;
+    case 'commissar': s.mods.atk[f] = (s.mods.atk[f] || 0) + 1; say(`Attack +1 at ${FRONTS[f].name} this turn.`, { point: t.id }); break;
+    case 'zigzag': t.works = Math.max(0, t.works - 2); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'dig' }); break;
+    case 'dummy': if (!s.mods.dummy.includes(f)) s.mods.dummy.push(f); say(`The French will see an Assault card at ${FRONTS[f].name}.`, { point: t.id }); break;
+    case 'porters': s.supply += 4; say('+4 supply.', { point: null }); break;
+    case 'shootdown': s.dropCut += 1; s.supply += 2; say('The next French air drop brings 1 less, and +2 supply.', { point: null }); break;
+    case 'dumps': s.mods.dumps = true; say('Up to 4 unspent supply is kept for next turn.', { point: null }); break;
+    default: break;
+  }
+  return '';
+}
+
+// Any card can be played for its "Or" line instead: +1 Ammo or +2 supply.
+export function playOr(s, side, i) {
+  if (s.step !== 'plan' || s.over) return 'Cards are played in the Plan step.';
+  const id = s.hands[side][i];
+  if (!id) return 'No such card.';
+  s.hands[side].splice(i, 1);
+  s.discard[side].push(id);
+  if (side === 'F') s.ammo = Math.min(RULES.ammoCap, s.ammo + RULES.orAmmo); else s.supply += RULES.orSupply;
+  log(s, 'Plan', `${SIDE[side]}: ${CARDS[id].name} played for its Or line: +${side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(side)}.`, { side, card: id });
+  return '';
+}
+
+// French marches: along a line, once a turn per unit. Falling back to a position you hold nearer Claudine is free.
+export function marchCost(s, from, to) {
+  const a = point(s, from), b = point(s, to);
+  return b.owner === 'F' && DIST[to] < DIST[from] ? 0 : RULES.marchF;
+}
+export function canMarch(s, from, index, to) {
+  if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
+  const a = point(s, from), b = point(s, to), u = a?.F[index];
+  if (!u) return 'No unit there.';
+  if (u.moved === s.turn) return 'That unit has already moved this turn.';
+  if (!neighbours(from).includes(to)) return 'Units march only along a line to a neighbouring position.';
+  if (CUT.includes(from) !== CUT.includes(to)) return 'Isabelle is cut off: nobody marches in or out.';
+  if (b.owner === 'V') {
+    if (CUT.includes(to)) return 'Isabelle, once lost, cannot be retaken.';
+    if (vUnits(s, b.front).length) return 'The Viet Minh still have units at that front: it cannot be retaken.';
+  }
+  if (b.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
+  if (marchCost(s, from, to) > s.ammo) return `Needs ${RULES.marchF} Ammo.`;
+  return '';
+}
+export function march(s, from, index, to) {
+  const error = canMarch(s, from, index, to);
+  if (error) return error;
+  const a = point(s, from), b = point(s, to), cost = marchCost(s, from, to);
+  const [u] = a.F.splice(index, 1);
+  u.moved = s.turn;
+  s.ammo -= cost;
+  b.F.push(u);
+  if (b.owner === 'V') {
+    b.owner = 'F';
+    b.works = 0;
+    s.track -= worth(to);
+    log(s, 'Plan', `The French retake ${name(to)}: the track moves ${worth(to)} back.`, { point: to, fx: 'capture', side: 'F' });
+  } else log(s, 'Plan', `${UNITS[u.type].name} ${cost ? 'march' : 'fall back'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ' (free)'}.`, { point: to, fx: 'march', side: 'F' });
+  return '';
+}
+
+// Viet Minh marches: from one front to a neighbouring open front, 1 supply, once a turn per unit.
+export function canMarchV(s, f, index, to) {
+  if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
+  const u = vUnits(s, f)[index];
+  if (!u) return 'No unit there.';
+  if (u.moved === s.turn) return 'That unit has already moved this turn.';
+  if (!FRONT_LINKS[f].includes(to)) return 'Units march only to a neighbouring front.';
+  if (!active(s, to)) return 'That front is not open yet.';
+  if (vUnits(s, to).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
+  if (s.supply < RULES.marchV) return `Needs ${RULES.marchV} supply.`;
+  return '';
+}
+export function marchV(s, f, index, to) {
+  const error = canMarchV(s, f, index, to);
+  if (error) return error;
+  const [u] = vUnits(s, f).splice(index, 1);
+  u.moved = s.turn;
+  s.supply -= RULES.marchV;
+  vUnits(s, to).push(u);
+  log(s, 'Plan', `${UNITS[u.type].name} march from ${FRONTS[f].name} to ${FRONTS[to].name}.`, { point: camp(s, to).id, fx: 'march', side: 'V' });
+  return '';
+}
+
+// Viet Minh reinforcements from the hills, without a card.
+export function canRecruit(s, f, type) {
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!active(s, f)) return 'That front is not open yet.';
+  if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
+  if (vUnits(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
+  if (s.supply < RULES.recruit[type]) return `Needs ${RULES.recruit[type]} supply.`;
+  return '';
+}
+export function recruit(s, f, type) {
+  const error = canRecruit(s, f, type);
+  if (error) return error;
+  s.supply -= RULES.recruit[type];
+  vUnits(s, f).push(newUnit(s, type));
+  log(s, 'Plan', `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${RULES.recruit[type]} supply).`, { point: camp(s, f).id, fx: 'march', side: 'V' });
+  return '';
+}
+
+export function canDig(s, id) {
+  const p = point(s, id);
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (p.owner !== 'F') return 'Not your position.';
+  if (s.mods.dug[id]) return 'Already dug in here this turn.';
+  if (p.works >= RULES.worksMax) return `Works are at most ${RULES.worksMax}.`;
+  if (s.ammo < RULES.digCost) return `Needs ${RULES.digCost} Ammo.`;
+  return '';
+}
+export function dig(s, id) {
+  const error = canDig(s, id);
+  if (error) return error;
+  const p = point(s, id);
+  s.ammo -= RULES.digCost;
+  p.works += 1;
+  s.mods.dug[id] = true;
+  log(s, 'Plan', `The French dig in at ${name(id)}: Works ${p.works}.`, { point: id, fx: 'dig', side: 'F' });
+  return '';
+}
+
+export function canSap(s, f) {
+  const t = target(s, f);
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!t || !active(s, f)) return 'That front is not open.';
+  if (!vUnits(s, f).length) return 'You need units there to dig.';
+  if (s.mods.sapped[f]) return 'Already sapped here this turn.';
+  if (t.works <= 0) return 'No Works left to dig under.';
+  if (s.supply < RULES.sapCost) return `Needs ${RULES.sapCost} supply.`;
+  return '';
+}
+export function sap(s, f) {
+  const error = canSap(s, f);
+  if (error) return error;
+  const t = target(s, f);
+  s.supply -= RULES.sapCost;
+  t.works -= 1;
+  s.mods.sapped[f] = true;
+  log(s, 'Plan', `The Viet Minh push a sap towards ${name(t.id)}: Works ${t.works}.`, { point: t.id, fx: 'dig', side: 'V' });
+  return '';
+}
+
+// ---------- step 4: commit (secret) ----------
+const cardCost = v => (v === 'mobile' ? RULES.mobileCost : Math.max(1, v));
+export function canAssault(s, f, v) {
+  if (s.commit.done.V) return 'The Viet Minh have already committed.';
+  if (!active(s, f)) return 'That front is not open.';
+  if (!vUnits(s, f).length) return 'You have no units at that front.';
+  if (!(v >= 0 && v <= RULES.cardMax)) return 'Assault cards are 0 to 3.';
+  const old = s.commit.assault[f];
+  if (old === undefined && Object.keys(s.commit.assault).length >= RULES.assaultMax) return `At most ${RULES.assaultMax} Assault cards.`;
+  if (cardCost(v) > s.supply + (old === undefined ? 0 : cardCost(old))) return `Needs ${cardCost(v)} supply.`;
+  return '';
+}
+export function setAssault(s, f, v) {
+  const old = s.commit.assault[f];
+  if (v === null) {
+    if (old === undefined) return '';
+    s.supply += cardCost(old);
+    delete s.commit.assault[f];
+    if (s.commit.effort === f) s.commit.effort = null;
+    return '';
+  }
+  const error = canAssault(s, f, v);
+  if (error) return error;
+  if (old !== undefined) s.supply += cardCost(old);
+  s.supply -= cardCost(v);
+  s.commit.assault[f] = v;
+  return '';
+}
+export function setEffort(s, f) {
+  if (s.commit.done.V) return 'Already committed.';
+  if (s.commit.assault[f] === undefined) return 'The main effort needs an Assault card on that front.';
+  s.commit.effort = f;
+  return '';
+}
+export function setOrder(s, side, key) {
+  if (s.commit.done[side]) return 'Already committed.';
+  if (!ORDERS[side][key]) return 'No such order.';
+  s.commit.order[side] = key;
+  return '';
+}
+export function canReserve(s, f, v) {
+  if (s.commit.done.F) return 'The French have already committed.';
+  if (!active(s, f)) return 'That front is not under threat.';
+  if (f === 'isabelle') return 'Isabelle is cut off: no Reserve can reach it.';
+  const old = s.commit.reserve[f];
+  if (old === undefined && Object.keys(s.commit.reserve).length >= reserveMax(s)) return `At most ${reserveMax(s)} Reserve cards.`;
+  if (v === 'mobile') {
+    if (f === 'claudine') return 'The Mobile reserve is already at Claudine.';
+    if (!mobileUnit(s)) return 'No unit at Claudine to send.';
+    if (Object.entries(s.commit.reserve).some(([k, x]) => x === 'mobile' && k !== f)) return 'Only one Mobile reserve.';
+  } else if (!(v >= 0 && v <= RULES.cardMax)) return 'Reserve cards are 0 to 3.';
+  if (cardCost(v) > s.ammo + (old === undefined ? 0 : cardCost(old))) return `Needs ${cardCost(v)} Ammo.`;
+  return '';
+}
+export function setReserve(s, f, v) {
+  const old = s.commit.reserve[f];
+  if (v === null) {
+    if (old !== undefined) { s.ammo += cardCost(old); delete s.commit.reserve[f]; }
+    return '';
+  }
+  const error = canReserve(s, f, v);
+  if (error) return error;
+  if (old !== undefined) s.ammo += cardCost(old);
+  s.ammo -= cardCost(v);
+  s.commit.reserve[f] = v;
+  return '';
+}
+// What still has to be chosen before this side can commit.
+export function missing(s, side) {
+  if (side === 'V') return Object.keys(s.commit.assault).length && !s.commit.effort ? 'Pick the main effort.' : '';
+  return '';
+}
+export function commit(s, side) {
+  const error = missing(s, side);
+  if (error) return error;
+  if (side === 'V' && s.commit.effort && !s.commit.order.V) s.commit.order.V = 'bombard';
+  if (side === 'F' && s.commit.effort && !s.commit.order.F) s.commit.order.F = 'cover';
+  s.commit.done[side] = true;
+  if (side === 'V') {
+    const n = Object.keys(s.commit.assault).length;
+    log(s, 'Commit', n ? `The Viet Minh commit: Assault cards on ${marked(s).map(f => FRONTS[f].name).join(', ')}. Main effort: ${FRONTS[s.commit.effort].name}.` : 'The Viet Minh hold back this turn: no Assault cards.', { side: 'V', point: s.commit.effort ? target(s, s.commit.effort).id : null });
+  } else log(s, 'Commit', `The French commit ${Object.keys(s.commit.reserve).length} Reserve card${Object.keys(s.commit.reserve).length === 1 ? '' : 's'}.`, { side: 'F' });
+  return '';
+}
+
+// ---------- steps 5 to 7: reveal, combat, end ----------
+export function resolve(s) {
+  s.step = 'combat';
+  const c = s.commit, main = c.effort;
+  if (main) log(s, 'Reveal', `Reveal. Main effort at ${FRONTS[main].name}: ${ORDERS.V[c.order.V].name} against ${ORDERS.F[c.order.F].name}${s.mods.boost.V ? ` (Viet Minh boost: ${ORDERS.V[s.mods.boost.V].name})` : ''}${s.mods.boost.F ? ` (French boost: ${ORDERS.F[s.mods.boost.F].name})` : ''}.`, { point: target(s, main).id, fx: 'warn' });
+  if (main) s.orders.push({ turn: s.turn, front: main, v: c.order.V, f: c.order.F, boost: { ...s.mods.boost } });
+  for (const f of FRONT_IDS) {
+    const t = target(s, f);
+    if (!t || !t.V.length) continue;
+    if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
+    if (!t.F.length && t.V.length) fall(s, t);
+  }
+  // A reserve committed where no assault came is spent all the same.
+  end(s);
+}
+
+function fight(s, f) {
+  const c = s.commit, t = target(s, f), isMain = c.effort === f;
+  const card = c.assault[f], res = c.reserve[f];
+  const r = { front: f, pos: t.id, main: isMain, card, reserve: res, works: t.works, a: [], d: [] };
+  // The Mobile reserve: a unit from Claudine fights here and goes back afterwards.
+  let mobile = null;
+  if (res === 'mobile') {
+    const m = mobileUnit(s);
+    if (m) { m.p.F.splice(m.p.F.indexOf(m.u), 1); t.F.push(m.u); mobile = m; r.mobile = UNITS[m.u.type].name; }
+  }
+  let order = null;
+  if (isMain) {
+    order = { ...RESULT[c.order.V][c.order.F] };
+    r.orders = { V: c.order.V, F: c.order.F };
+    if (order.even) { hurt(s, t.V, 1, 'V', t.id); hurt(s, t.F, 1, 'F', t.id); r.even = true; }
+  }
+  const defenders = t.F.length;
+  const A = strength(t.V), D = strength(t.F);
+  r.a.push(['Units', A], ['Assault card', card]);
+  r.d.push(['Units', D], ['Works', t.works]);
+  if (typeof res === 'number') r.d.push(['Reserve card', res]);
+  if (s.mods.atk[f]) r.a.push(['Political commissars', s.mods.atk[f]]);
+  if (s.mods.def[f]) r.d.push(['Hold at all costs', s.mods.def[f]]);
+  if (isMain) {
+    if (order.a) r.a.push([`${ORDERS.V[c.order.V].name} beats ${ORDERS.F[c.order.F].name}`, order.a]);
+    if (order.d) r.d.push([`${ORDERS.F[c.order.F].name} beats ${ORDERS.V[c.order.V].name}`, order.d]);
+    if (s.mods.boost.V === c.order.V) r.a.push(['Order boost', RULES.boost]);
+    if (s.mods.boost.F === c.order.F) r.d.push(['Order boost', RULES.boost]);
+  }
+  const atk = r.a.reduce((n, x) => n + x[1], 0), def = r.d.reduce((n, x) => n + x[1], 0);
+  r.atk = atk; r.def = def;
+  let toF = 0, toV = 0;
+  if (atk > def) toF = atk - def;
+  else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 : 0);
+  const fire = defenders * RULES.fire;
+  r.toF = hurt(s, t.F, toF, 'F', t.id);
+  r.fire = fire;
+  r.toV = hurt(s, t.V, toV + fire, 'V', t.id);
+  if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
+  s.fought[t.id] = true;
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main effort)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `The defenders take ${toF}` : toV ? `The attackers take ${toV}` : 'Neither side gains'}, and defensive fire does ${fire} to the attackers.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
+  if (mobile && mobile.u.hp > 0) {
+    t.F.splice(t.F.indexOf(mobile.u), 1);
+    const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');
+    (home || t).F.push(mobile.u);
+  }
+  r.fell = !t.F.length && t.V.length > 0;
+  s.fights.push(r);
+}
+
+function fall(s, p) {
+  p.owner = 'V';
+  s.lostNow.push(p.id);
+  const f = p.front, next = target(s, f);
+  if (next) { next.V.push(...p.V); p.V = []; }
+  if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
+  else s.track += worth(p.id);
+  log(s, 'Combat', `${name(p.id)} falls to the Viet Minh${p.id === 'claudine' ? '' : `: the track moves ${worth(p.id)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V' });
+}
+
+function end(s) {
+  s.step = 'end';
+  for (const p of s.points) {
+    if (p.owner !== 'F' || s.fought[p.id]) continue;
+    const n = RULES.heal + (p.front === 'claudine' ? RULES.hospital : 0);
+    for (const u of p.F) u.hp = Math.min(UNITS[u.type].hp, u.hp + n);
+  }
+  if (!s.lostNow.length) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
+  if (s.mods.dumps) s.kept = Math.min(4, s.supply);
+  if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
+  if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };
+  if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > 0 ? 'V' : 'F', how: 'end', turn: s.turn };
+  if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
+}

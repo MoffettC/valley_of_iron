@@ -939,3 +939,27 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .effort-window .pick small.loss{color:#ff9a7a}
 .effort-window .pick small.even{opacity:.65}
 .terrain .inner-siege{stroke-width:2.6px;opacity:.62}
+
+/* Rebuild (2026-12-27): commitments, the victory track, the action panel's value pickers. */
+.act-panel{max-height:calc(100% - 300px)}
+.act-panel .list h3{margin:6px 0 2px;font:400 15px 'Saira Stencil One',serif;letter-spacing:.04em;color:var(--hi)}
+.act-panel .spot .head{padding:4px 0}
+.act-panel .spot .head h3{margin:0;font:400 16px 'Saira Stencil One',serif;color:var(--hi)}
+.act-panel .aim.values{grid-template-columns:repeat(4,1fr);gap:0 4px}
+.act-panel .aim.values button{padding:4px 2px;font-size:15px}
+.act-panel .aim.values button[data-reserve="mobile"]{grid-column:1/-1}
+.act-panel .aim button small{display:block;font-size:10px;font-weight:400;opacity:.8}
+.act-panel .aim button.on{background:var(--f)}
+.act-panel .aim button[data-assault].on{background:var(--v)}
+.act-panel .dig small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.act-panel .note{font-size:12px}
+.effort-window{overflow-y:auto}
+.commit-mark{margin:2px 0;padding:3px 6px;border-radius:4px;font-size:12px;font-weight:700;color:#fff;background:#6e2a1bd9;border:1px solid #fff6}
+.commit-mark.F{background:#27425fd9}
+.commit-mark.dim{opacity:.7;font-weight:400}
+.trackbar{position:relative;height:12px;margin:4px 0 3px;border-radius:6px;overflow:visible;display:flex;border:1px solid #cbbf9466;min-width:160px}
+.trackbar .side{display:block;height:100%}
+.trackbar .side.f{background:linear-gradient(90deg,#27425f,#4f7fb8);border-radius:6px 0 0 6px}
+.trackbar .side.v{flex:1;background:linear-gradient(90deg,#a3452f,#6e2a1b);border-radius:0 6px 6px 0}
+.trackbar .mark{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;background:#f4e6b8;border:1px solid #000;border-radius:2px;box-shadow:0 1px 3px #000}
+.compact .lane .commit-mark{font-size:10px;padding:1px 3px}

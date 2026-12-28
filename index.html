@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Valley of Iron</title>
-<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954. Command the French garrison across eight strongpoints split into 15 positions, with trench lines, stacked units, fire orders and face-down decoys.">
+<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954, for either side. Eight strongpoint fronts, face-down Assault and Reserve cards, a secret main-effort order each turn, and a tug-of-war victory track.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/fonts/fonts.css">
@@ -26,71 +26,54 @@
 <div class="log-head"><h2>Rules</h2><button type="button" data-close>Close</button></div>
 <h3>The battle</h3>
 <ol>
-<li>Victory: the Viet Minh win at once when every Claudine position is theirs. Otherwise the battle lasts 14 turns and points decide, a tie going to the French. The Viet Minh score 2 for each outer position and 3 for each inner one they hold at the end, and 1 for each French unit destroyed. The French score 1 each turn for every drop zone they hold (Gabrielle, Anne-Marie, Béatrice) and 1 for every 2 Viet Minh units destroyed. Decoys do not count. The Victory block in the header keeps the score.</li>
-<li>Positions: the big strongpoints are split into positions taken one at a time (Huguette 6 and 1; Dominique 2, 1 and 3; Éliane 1, 2 and 4; Claudine 5 and 1, the command post; Isabelle 5 and 1). 15 positions in all. Lines on the map join neighbours, and each strongpoint's positions sit inside one outline. A French position holds 3 units, a Viet Minh one 4 (5 with Assembly Trenches).</li>
-<li>After taking a position the Viet Minh wait one full turn before they can attack the strongpoints behind it. The next position of the same strongpoint opens at once: once inside, they roll it up.</li>
-<li>Claudine, the command post, has nowhere to fall back to: it is lost the moment its last defender falls. Isabelle is cut off from the rest of the camp: no one marches in or out, and once lost it can never be retaken.</li>
-<li>The battle opens on 13 March: Béatrice starts with the III/13 DBLE in its trenches, two Viet Minh units already at the wire, one sap dug and 1 Defence wrecked by the barrage.</li>
-<li>Each turn: you give orders and play cards, then press End turn. French guns on orders have already fired; the counter-attacks go in; then the Viet Minh play their cards and assault, and their saps move up. A new turn brings the weather, the air drop, new Viet Minh supply, rising guns, your draw and the healing.</li>
-<li>Pace: French units take a quarter less damage, and every sap track is one step longer.</li>
-<li>Strongpoint perks while the French hold any of their positions: Gabrielle, the northern drop zone (every air drop brings 1 more Ammo); Anne-Marie, the western drop zone (you see 1 more card when you draw and choose); Béatrice, high ground (Viet Minh shelling there does 1 less damage); Huguette, the airstrip (Airlift gives 1 more Ammo); Dominique, guns over open sights (gun fire orders cost no Ammo); Éliane, the heights (French at Claudine positions fire back with 1 more); Claudine, the hospital (resting units heal 2 more); Isabelle, gun batteries (Counter-Battery does 1 more damage).</li>
-<li>If all of Huguette falls the airstrip closes: no healing from dugouts or Airlift, and Triage heals less.</li>
+<li>Dien Bien Phu, 1954: 12 turns. The 8 strongpoints are the fronts, split into 15 positions that fall one at a time, in order (Huguette 6 then 1; Dominique 2, 1, 3; Éliane 1, 2, 4; Claudine 5 then 1; Isabelle 5 then 1).</li>
+<li>Victory is a tug-of-war track. The marker starts 10 spaces on the French side. It moves towards the Viet Minh 1 for an outer position taken, 2 for an inner or Isabelle position, 3 for Claudine 5, and 1 for each French unit destroyed. It moves towards the French 1 for every 3 Viet Minh units destroyed, 2 for each turn with no position lost, and back by a position's value when the French retake it. The Viet Minh win at once if it reaches 12 on their side or both Claudine positions fall. After turn 12 the side the marker is on wins (level goes to the French).</li>
+<li>Fronts open line by line: the outer line (Gabrielle, Anne-Marie, Béatrice) and Isabelle from turn 1; Huguette, Dominique and Éliane once the Viet Minh hold a position on a neighbouring front; Claudine once they hold Huguette 1, Dominique 3 or Éliane 4. A front attacks only its first position the French still hold.</li>
+<li>The opening: one outpost, at random, has three Viet Minh units at its wire and its Works down to 1; one unit waits at each other outpost and at Isabelle.</li>
+<li>Isabelle is cut off: nobody marches in or out, no Reserve card reaches it (a Paratroop drop can), and once lost it cannot be retaken.</li>
 </ol>
-<h3>What you can do on your turn</h3>
+<h3>A turn</h3>
 <ol>
-<li>Cards: pick a card, then use it as printed (it costs Ammo or supply), as its “Or” second ability (1 Ammo or supply, once a turn), or burn it. A card that needs a certain unit or place says so when you pick it.</li>
-<li>Free actions (no Ammo or supply): falling back along a line to a position nearer Claudine that you hold (no HP lost, even out of a fight); the next march after a Defence in depth bonus (it still costs 1 HP to leave a fight); units marching out after a fighting withdrawal (the second ability, which itself costs 1); a Forced march (a gamble); gun fire orders from a gun at a Dominique position while the French hold any of Dominique; burning a card for supply (Viet Minh) or for trenches (either side); the General offensive (Viet Minh); and the Close up and Sortie orders (French) or Rush order (Viet Minh). The “Not used this turn” list beside the map shows what is still open, free actions first.</li>
-<li>Paid actions, each once a turn unless stated: March a unit, 1 Ammo or supply (a unit cannot march on the turn it arrives). Dig in, 1 Ammo, +1 Defences at a position you hold with units in it. Extend saps, 2 supply, one step where the Viet Minh have infantry. Counter-attack or relief attack, 1 Ammo at each position. Feigned withdrawal, 1 Ammo. Gun fire, 1 Ammo a gun. Second ability, 1 Ammo or supply, once a turn.</li>
-<li>Marching: along a line on the map to a neighbouring position. With enemy units on the point it is leaving, a unit loses 1 HP getting clear (a march never takes its last HP), but it can still fight. French units can only be placed on or marched into positions you hold; a lost one is retaken by marching in or counter-attacking.</li>
-<li>Counter-attack: on a strongpoint lost in the last two turns, spend 1 Ammo to send in up to 3 infantry, from neighbouring positions first and then from anywhere else you hold (not Isabelle). Each has +1 attack. A garrison with the enemy in front of it always leaves one unit behind. If no more than one Viet Minh unit is left standing, you retake it and your men stay.</li>
-<li>Relief attack: once a turn at each position under attack, 1 Ammo sends infantry from the French positions next door against the attackers; the survivors join the garrison.</li>
-<li>Feigned withdrawal (1 Ammo): the garrison of a position under attack, with 2 infantry, is seen pulling out but stays. An assault there this turn takes 2 damage on every attacker first. Real withdrawals look the same to the enemy.</li>
-<li>French guns fire only on orders: each 120mm Mortar or 105mm Battery may fire once a turn for 1 Ammo (free from Dominique) at its own position or one next door. Press Fire on the gun, then a lit position, or one enemy unit for the 105mm. A gun cannot fire on the turn it arrives or when stunned.</li>
-<li>Burn a card: once a turn the Viet Minh may give up one card for +2 supply instead of playing it. The French cannot burn cards for Ammo: their Ammo comes from the air drop on a fixed timetable. Either side may burn a card for trenches instead (below).</li>
-<li>Burn for trenches: the once-a-turn burn can instead go into the ground at one strongpoint: +1 Defence or 1 trench repaired (French), or 1 sap step (Viet Minh).</li>
-<li>Second ability: every card can be used for its “Or” line instead of its printed text. Unit action cards (Bayonet Charge, Legion Stands Fast, Tank Sortie, Demolition Charges, Paratroop Reserve) need a certain unit; their “Or” line is for when you do not have it.</li>
-<li>Strategies: every French card shows one (Forward defence, Inner keep, Defence in depth, Point defence). Play a second card of the same strategy in one turn and it gives a bonus: +1 Defences where played; units there heal 2; your next march is free; or French fire +1 there this turn.</li>
-<li>Orders (yomi, on by default; switch it in the New game menu before starting): once a turn the Viet Minh name a main effort, and each side gives a secret order there, shown as the assault goes in. Viet Minh: Rush (free), Bombard (2 supply), Infiltrate (1 supply). French: Stand to (1 Ammo), Close up (free, the default), Sortie (free, needs infantry). Stand to beats Rush, Rush beats Close up, Close up beats Infiltrate, Infiltrate beats Sortie, Sortie beats Bombard, Bombard beats Stand to; the other three pairings are even. Close up also draws the French a card when an assault arrives that is not a Rush. The stakes grow with the men involved: see What beats what in the header. An order is paid for even if no assault arrives. The side that reads it right gets its order paid back plus 1 Ammo (French) or 2 supply (Viet Minh); and if that position falls within two turns, the positions behind it open at once after a Viet Minh read, or stay shut one turn longer after a French read.</li>
-<li>Gambles: at most one a turn. Press the button to see the odds and price before you commit. Both sides: Forced march (free, even for a unit that already moved; 1 in 3 it loses 2 HP) and Massed barrage (2 Ammo or supply, 2 damage to every enemy there: French 65% hit, 25% miss, 10% 1 damage to your own men; Viet Minh 50%, 30%, 20%). French: Night air drop (1 Ammo, not in monsoon: 60% +2 Ammo, 30% lost, 10% the Viet Minh get 2 supply) and Hold to the wire (65% French fire there is doubled this turn, 35% they wait too long and do not fire). Viet Minh: Night assault (2 supply: 60% French fire halved and assault +2, 40% French fire +3) and Rush the saps (2 supply: +2 saps, or a 35% collapse, 50% in monsoon: saps −1 and 2 damage to your front unit).</li>
+<li>Supply: the French air drop lands (2 Ammo, +1 while any Huguette position holds, the airstrip; Ammo carries over up to 12). Viet Minh supply refills to 12 + the turn number (at most 22); unspent supply is lost. Sapper companies dig one sap step.</li>
+<li>Draw: the French see 3 cards and keep 2 (hand of 7 at most); the Viet Minh draw 4 (hand of 8).</li>
+<li>Plan: play cards, march units, dig. This is the only time units move. The Viet Minh plan and commit first; the French then see where.</li>
+<li>Commit, in secret: the Viet Minh place face-down Assault cards and name one as the main effort; the French place face-down Reserve cards. Both choose an order for the main effort.</li>
+<li>Reveal: all cards turn over at once.</li>
+<li>Combat: every front with an Assault card fights.</li>
+<li>End: positions change hands, units heal, the track moves. No choices.</li>
 </ol>
-<h3>Fighting</h3>
+<h3>The fight</h3>
 <ol>
-<li>Howitzers, mountain guns and snipers fire before the assault. Quad .50s cut into 2 or more attackers.</li>
-<li>French fire lands first. Attackers it kills never strike, and wounded attackers hit less hard (attack falls with lost health, never below 1; the same goes for French counter-attacks, but defenders always fight at full strength); the survivors' attack is added together and aimed at either the defenders or the trenches. Defences block it first and are used up.</li>
-<li>Attacking trenches: every 3 damage wrecks one (at least 1, at most 2 per assault). Defenders are not hit, and the attackers hug the parapet: French fire back with 1 less. With no trenches left, the assault gets +1.</li>
-<li>Attacking defenders: front one first. The sap track adds +1 at 2 saps and +2 more when full.</li>
-<li>Standing trenches also help the French: at 2 they stop 1 damage to the defenders, at 3 the French fire back with 1 more, at 4 they heal 1 each turn (not in monsoon or with the airstrip lost).</li>
-<li>Approach trenches carry attackers across open ground: French fire does 3 less at 2 saps and 5 less when the track is full. 3 attackers are bunched and take 1 more; Bigeard’s Battalion adds 1. With a Rush order on the main effort, attackers do not count as bunched.</li>
-<li>Covering fire: a French position under assault fires 1 more for each neighbouring French position with a gun or two fighting units (2 at most).</li>
-<li>A point left with no defenders, with Viet Minh infantry on it, changes hands a full turn later unless someone returns.</li>
-<li>French aircraft and artillery reach any strongpoint, captured ground included. Viet Minh artillery (Barrage, Rockets, Mortar Salvo, Howitzer, Mountain Gun and their massed barrage) can be played only on a contested strongpoint: Viet Minh infantry and French defenders together. A gun already in place keeps firing.</li>
-<li>Viet Minh Smoke Screen: for the coming assault on that strongpoint, French fire is 3 less and the assault does 2 more damage. In the next French turn their men can leave it without losing HP. Assembly Trenches (needs a sap): five Viet Minh units fit there without counting as bunched, and the saps move up 1. It lasts until the French retake the strongpoint.</li>
-<li>Arrival abilities wait for first contact: Paratroopers, Vietnamese Paratroopers and Forward Observers until an enemy is there, the Chaffee and Bigeard until saps are dug there, Shock Pioneers until there are Defences to destroy. Each works once.</li>
-<li>Either side can bring a detachment (New game menu): it swaps 6 generic cards for 6 specialist ones.</li>
+<li>Attack = the attacking units' Strength + the Assault card + the main-effort order result. Defence = the defending units' Strength + the position's Works + the Reserve card + the order result. The loser takes the difference as damage, front unit first. Equal: no damage.</li>
+<li>Defensive fire: whatever the result, the attackers take 1 damage for each French unit defending.</li>
+<li>A position falls when it has no defenders and the Viet Minh have units at its front, with or without a fight.</li>
+<li>Works (0 to 4) is one number per position: trenches, wire and dugouts. The French dig in for +1 (1 Ammo, once a turn per position); each sap step takes 1 off (2 supply, once a turn per front), and so do some cards. Claudine starts at 4.</li>
+<li>Units (Strength / HP): Foreign Legion 3/4, Paratroops 3/3, Colonial infantry 2/3, Chaffee tanks 4/4, Thai partisans 1/2; Regional infantry 1/1, Main-force battalion 2/3, Sapper company 2/2, Heavy weapons company 3/3. A French position holds 3 units, a Viet Minh front 6.</li>
 </ol>
-<h3>Supplies, cards and healing</h3>
+<h3>Assault and Reserve cards</h3>
 <ol>
-<li>French supplies come by air: 2 Ammo every turn, 1 more while Gabrielle is held; 1 less in monsoon and 1 less at flak 4 or more. Reading a main effort right adds 1. A night drop means you never start a turn with less than 1. Stocks cap at 12. The header forecasts next turn’s drop.</li>
-<li>Draw and choose: each French turn you see 3 cards and keep 2 (you see 4 while Anne-Marie is held). The rest go to the bottom of the deck. The hand refills to 5 if it runs low. When a strongpoint falls, you draw 1 extra card at the start of the next turn.</li>
-<li>Short lines: once the French hold 4 strongpoints or fewer, their hand refills to 6.</li>
-<li>Rest: French units at a position with no enemy on it heal 1 each turn. The Claudine hospital heals 2 more. At the three drop zones supplies land on the garrison, so it heals 1 even under attack, unless saps are dug against it (harassing fire).</li>
-<li>Combat Engineers repair 1 Defence each turn where they stand.</li>
-<li>Trench net: a full sap track starts the saps at the next position of the same strongpoint at 1.</li>
+<li>Viet Minh Assault cards: 0 to 3, costing that much supply (at least 1), one per open front where they have units, up to 5. A 0 is a feint. The French see which fronts have one, not the value.</li>
+<li>French Reserve cards: 0 to 3, costing that much Ammo (at least 1), up to 2 (3 once an inner front is open), on any open front except Isabelle. Spent even if no assault comes.</li>
+<li>Mobile reserve: one Reserve card may instead send the strongest French unit at Claudine to fight at that front (1 Ammo). It goes back afterwards.</li>
 </ol>
-<h3>The Viet Minh</h3>
+<h3>The main effort</h3>
 <ol>
-<li>Supply is 9 plus the turn number (at most 19) each turn and does not carry over; they draw 6 cards. They start on the outer line (Gabrielle, Anne-Marie, Béatrice or Isabelle 5) or on ground they already hold, and march inward.</li>
-<li>They do not redeploy: their units march only forward, toward Claudine, and never out of a position with French defenders. They have no healing: Political Commissars instead let units fight at full attack despite wounds for a turn.</li>
-<li>Viet Minh guns (0 to 5) rise by 1 on turn 4 and every third turn after, and Cycle Porters add 1. At 2 every shell does 1 more; at 3 their guns may shell French positions next to ground they hold, not only contested ones; at 4 a free Artillery Barrage reaches their hand each turn; at 5 the guns are dug into the hills and Counter-Battery does half. The header shows the level.</li>
-<li>Viet Minh flak (0 to 6) rises only when they pay for it: Flak Emplacement +1, Flak Trap +1, and a 37mm Flak unit adds 2 while it stands. At 2 or more air strikes do 1 less; at 4 or more, 2 less and every air drop brings 1 less Ammo. Flak Suppression lowers it by 2, a B-26 raid by 1.</li>
-<li>Viet Minh may spend 2 supply once a turn to push a sap forward one step where they have infantry.</li>
-<li>General offensive: once a battle, from turn 3, the Viet Minh may announce it for free. Every assault the next turn gets +1, and the French see it coming.</li>
-<li>Viet Minh bluffs: Dummy Assault Column (face-down, wastes the next air strike), Dummy Saps (the French see 2 more sap steps; their raids clear the dummies first), Flak Trap and Shoot Down the Drop (half the next air drop becomes Viet Minh supply). Probing Attack reveals face-down French cards at a position.</li>
+<li>The Viet Minh name one Assault card as the main effort: the French see where, not how strong. Both sides then choose an order in secret. Orders are free.</li>
+<li>Human wave beats Under cover (Attack +5), loses to Stand to (Defence +5), even against Counter-attack (both front units take 1). Bombard beats Stand to (Attack +3, Works −1), loses to Counter-attack (Defence +3), even against Under cover. Infiltrate beats Counter-attack (Attack +4), loses to Under cover (Defence +4), even against Stand to.</li>
+<li>Order-boost cards, played face up in the Plan step, add +3 to one order that turn: Napalm on call, Deep dugouts and Counter-attack plan (French); Human wave doctrine and Night infiltration (Viet Minh).</li>
 </ol>
-<h3>Weather</h3>
+<h3>Moving and reinforcing</h3>
 <ol>
-<li>Each turn is Clear (half the time), Monsoon or Fog (a quarter each). Monsoon floods the works: the air drop and Airlift bring 1 less, aircraft are limited, dugouts do not heal and saps only move by Night Sapper Dig or the Extend saps order. Fog is a night assault: French defensive fire 1 less.</li>
-<li>Computer (New game menu): Regular lets some chances go by, as a person would. Veteran takes every one it sees.</li>
+<li>French marches: along a line to a neighbouring position you hold, 1 Ammo, once a turn per unit. Falling back to a position nearer Claudine is free. Marching into a Viet Minh position whose front has no Viet Minh units left retakes it (Works 0).</li>
+<li>Viet Minh marches: to a neighbouring open front, 1 supply, once a turn per unit.</li>
+<li>New Viet Minh units (cards, or Regional infantry for 1 supply and Main-force battalions for 3) arrive at the outer line, Isabelle, or a front where the Viet Minh already hold a position. Anywhere else they must march in.</li>
+<li>French units heal 1 at a position that was not attacked, 1 more at Claudine (the hospital). Viet Minh units do not heal.</li>
+</ol>
+<h3>Cards and the Siege level</h3>
+<ol>
+<li>About 20 cards a side in four kinds: Units, Support, Tactics and Logistics. Any card can instead be played for its Or line: +1 Ammo (French) or +2 supply (Viet Minh).</li>
+<li>The Siege level (0 to 5) rises on turns 3, 5, 7, 9 and 11. At 2, Viet Minh artillery does 1 more damage. At 3, French air cards do 1 less. At 5, the air drop brings 1 less. Counter-battery makes it count 1 lower for two turns.</li>
+<li>Computer (New game menu): Regular lets some chances go by, as a person would. Veteran takes nearly every one it sees. Both mix their orders, leaning on what has worked against you so far.</li>
 </ol>
 </dialog>
 <div id="banner" role="status" hidden></div>
