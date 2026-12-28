@@ -952,3 +952,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 02:56 · about 1 min (git identity saved for future projects)
 
 "can we also add in my git profile info for any new claude projects in the future"
+
+## 2026-12-28 03:07 · about 2 min (answered in chat)
+
+"are the game logs live? or do they only update after completed game"
