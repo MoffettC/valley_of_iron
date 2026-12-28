@@ -97,6 +97,7 @@ export function play(U, opt = {}, seed = 1) {
     for (const f of marked) {
       const p = target_of(f); if (!p) continue; st.fights++;
       let A = strength(V[f]) + cards[f], D = strength(p.units) + p.works + (reserve[f] ?? 0);
+      if (f === main) { if (opt.force?.vb && opt.force.turn === turn && vo === opt.force.vb) A += opt.boost ?? 2; if (opt.force?.fb && opt.force.turn === turn && fo === opt.force.fb) D += opt.boost ?? 2; }
       if (f === main) { const o = ORD[vo][fo]; if (o[0] === 'even') { hurt(V[f], 1, 'V'); hurt(p.units, 1, 'F'); } else { A += o[0]; D += o[1]; if (o[2] === 'works') p.works = Math.max(0, p.works - 1); if (o[2] === 'nocard') A -= cards[f]; if (o[2] === 'noworks') D -= p.works; } }
       const fire = opt.fire ? p.units.length * opt.fire : 0;
       if (A > D) hurt(p.units, A - D, 'F'); else if (D > A) hurt(V[f], D - A, 'V');

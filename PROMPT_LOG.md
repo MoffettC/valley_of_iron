@@ -883,3 +883,15 @@ The user's message quoted the "A simpler core to consider" section of the previo
 "for first position it can fall early that is okay, but it should be possible to delay longer
 
 for main effort cards, are the payoffs unequal enough? is there a big enough difference between the 3"
+
+## 2026-12-27 22:11 · about 5 min (simulator test, answered in chat)
+
+"what about the difference between the middle and safe pick values, are they too close?"
+
+## 2026-12-27 22:14 · about 2 min (answered in chat)
+
+"hmm how do we update cards so viet choice split is closer to french (1/3 each?)"
+
+## 2026-12-27 22:16 · about 15 min (order-boost cards tested, doc updated)
+
+"yes please proceed"
