@@ -584,3 +584,6 @@ the named main effort. Opening outpost (computer French at 60%): falls at a medi
 - Git: 96 commits were authored "Valley of Iron <dev@localhost>" (the repo's own git config), so GitHub did not count them as the
   owner's. The repo now commits as Christopher Moffett <MoffettC@users.noreply.github.com>, the identity of the owner's own commit.
   Rewriting the older commits needs a force push: owner to decide.
+- 2026-12-28 02:52: history rewritten with git filter-branch; all 98 commits are now Christopher Moffett
+  <MoffettC@users.noreply.github.com>. Every commit id changed (the ids in these notes before this line are the old ones; the old
+  history is kept in the branch backup-before-author-fix). Claude cannot push from here: the owner runs `git push --force origin main`.

@@ -937,3 +937,10 @@ lets  rename 'strength' to 'attack' and 'main effort' to something more clear?"
 ## 2026-12-28 02:46 · about 15 min, with the 02:42 work (logs made fuller; git author fixed for new commits)
 
 "ensure the logs are updated so we can debug any issues, also the git commits are not being recorded from me how do i fix git history"
+
+## 2026-12-28 02:52 · about 5 min (git history rewritten to the owner's name; push left to the owner)
+
+"what is this version:
+same	3	50.9 / 52.1	21–22%
+
+and can you re-run these commits urself?" (followed by the filter-branch commands from the reply before)
