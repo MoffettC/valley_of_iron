@@ -7,7 +7,7 @@ import { doctrine } from '../data/doctrines.js';
 import { canTake, strike } from '../game/combat.js';
 import { gate, isOpen } from '../game/state.js';
 import { blocked } from '../game/effects.js';
-import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter, besieged, canDecoy, canFeign } from '../game/retreat.js';
+import { moveOptions, forceOptions, moveCost, canDig, canSap, canCounter, besieged, canFeign } from '../game/retreat.js';
 import { canFire, fireCost, gunTargets } from '../game/guns.js';
 import { canBarrage, canHold, canNight, canRush, hasGambled, ODDS } from '../game/gamble.js';
 import { links } from './links.js';
@@ -180,8 +180,6 @@ function lane(app, p, points) {
           : `<button class="dig strike" data-counter title="Up to 3 infantry go in, neighbours first. Your men charge. It succeeds if no more than one Viet Minh unit is left standing.">⚔ Counter-attack (${RULES.counterCost} Ammo)</button>`) : ''}
       ${me === 'F' && app.replay === null && app.selected === null && canFeign(app.state, p)
         ? `<button class="dig" data-feignwd title="Once a turn. The garrison is seen pulling out but stays. If the Viet Minh assault here this turn, every attacker takes ${RULES.feignDamage} first.">↩ Feigned withdrawal (${RULES.feignCost} Ammo)</button>` : ''}
-      ${me === 'F' && app.replay === null && app.selected === null && canDecoy(app.state, p)
-        ? `<button class="dig" data-decoy title="Once a turn. Troops are seen moving into this empty position: a face-down Hollow Bunker that wastes the next assault here.">🎭 Decoy garrison (${RULES.decoyCost} Ammo)</button>` : ''}
       ${me === 'V' && app.replay === null && app.selected === null && canSap(app.state, p)
         ? `<button class="dig" data-extend title="Once a turn, at one strongpoint">⛏ Extend saps: +1 (${RULES.sapOrderCost} supply)</button>` : ''}
       ${forced ? `<button class="dig gamble" data-force title="${ODDS.march()}">🎲 Forced march here (free)</button>` : ''}

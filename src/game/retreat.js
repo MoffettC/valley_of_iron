@@ -201,21 +201,7 @@ export function aiCounter(state) {
   }
 }
 
-// A decoy garrison: an empty French position is seen to fill up. It is a Hollow Bunker, face-down.
-export const canDecoy = (state, p) => !state.over && state.decoyed !== state.turn && p.owner === 'F' && !p.F.length
-  && (p.V.length > 0 || isOpen(state, p.id)) && state.ammo >= RULES.decoyCost;
-export function decoyGarrison(state, p) {
-  if (!canDecoy(state, p)) return 'A decoy garrison needs an empty position you hold, once a turn.';
-  const unit = makeUnit('hollow', { title: 'Decoy garrison' });
-  unit.entered = state.turn;
-  serve(state, p, unit);
-  p.F.push(unit);
-  state.ammo -= RULES.decoyCost;
-  state.decoyed = state.turn;
-  log(state, 'French orders', `French troops are seen moving into ${pointInfo(p.id).name}.`, { point: p.id, fx: 'march', act: 'decoy' });
-  return '';
-}
-
+// Decoy garrisons were taken out on 2026-12-27: used about once in five games and worth nothing measurable.
 // A feigned withdrawal: the garrison is seen pulling out, but stays and waits. The next assault walks into crossfire.
 export const canFeign = (state, p) => !state.over && state.feigned !== state.turn && p.owner === 'F'
   && ready(state, p.F).filter(isInfantry).length >= 2 && p.V.some(canTake) && state.ammo >= RULES.feignCost;
@@ -234,13 +220,6 @@ export function aiFeign(state) {
     .sort((a, b) => b.V.length - a.V.length)[0];
   if (best && state.ammo >= RULES.feignCost + 1 && Math.random() < 0.6) feignWithdrawal(state, best);
 }
-// An empty French position the enemy can reach soon gets a decoy, now and then.
-export function aiDecoy(state) {
-  const spot = state.points.filter(p => canDecoy(state, p) && !CUT_OFF.includes(p.id) && (p.V.length || isOpen(state, p.id)))
-    .sort((a, b) => b.V.length - a.V.length || DIST[a.id] - DIST[b.id])[0];
-  if (spot && state.ammo >= RULES.decoyCost + 2 && Math.random() < 0.5) decoyGarrison(state, spot);
-}
-
 // An order that is always to hand: spend Ammo to fill sandbags, once a turn.
 export const canDig = (state, p) => !state.over && state.dug !== state.turn && p.owner === 'F' && p.F.length > 0
   && p.def < RULES.maxDef && state.ammo >= RULES.digCost;

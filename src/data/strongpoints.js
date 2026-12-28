@@ -42,7 +42,7 @@ export const DIST = (() => {
 })();
 // The three drop zones of the northern outer line: every turn one is held banks the French a victory point.
 export const DROP_ZONES = ['gabrielle', 'annemarie', 'beatrice'];
-export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], coverFloor: 0, shellContested: 1, frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, dropOuter: 0, convoyEvery: 2, wireDef: 3, wireTrench: 1, salvageDef: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, secondCost: 1, secondMax: 1, lossDraw: 1, burn: 1, burnF: 1, burnV: 2, burnCardsF: 1, burnRefill: 0, burnLow: 0, dropFloor: 0, shortAt: 4, shortBurn: 1, shortHand: 1, counterReserve: true, freshTurns: 2, engagedStun: false,
+export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClose: 2, othersWithClaudine: 2, anyToWin: 7, ammoCap: 12, minAmmo: 1, moveCost: 1, moveEngaged: 1, moveLossF: 1, moveLossV: 1, sapCover: [3, 5], coverFloor: 0, shellContested: 1, frenchHand: 5, digCost: 1, sapOrderCost: 2, dropBase: 2, dropOuter: 0, convoyEvery: 0, dropAirstrip: 0, wireDef: 3, wireTrench: 1, salvageDef: 2, counterCost: 1, counterBonus: 1, counterPrep: 0, secondCost: 1, secondMax: 1, lossDraw: 1, burn: 1, burnF: 1, burnV: 2, burnCardsF: 1, burnRefill: 0, burnLow: 0, dropFloor: 0, shortAt: 4, shortBurn: 1, shortHand: 1, counterReserve: true, freshTurns: 2, engagedStun: false,
   // Pace: damage taken is scaled (French and Viet Minh units), and every sap track is this much longer.
   hurtF: 0.75, hurtV: 1, sapExtra: 1,
   // Victory points, counted when the last turn ends with Claudine still held (see score.js).
@@ -51,8 +51,10 @@ export const RULES = { turns: 14, opening: 1, consolidate: 1, maxDef: 4, sapClos
   restHeal: 1, hospital: 2, zoneHeal: 1,
   // Draw and choose at the start of each French turn.
   offer: 3, keep: 2,
-  // Orders that cost Ammo: gun fire, a decoy garrison, a feigned withdrawal.
-  fireCost: 1, decoyCost: 1, feignCost: 1, feignDamage: 2,
+  // Orders that cost Ammo: gun fire, a feigned withdrawal.
+  fireCost: 1, feignCost: 1, feignDamage: 2,
+  // A main-effort read pays the winner's order back plus this much (yomi.js reveal).
+  readAmmo: 1, readSupply: 2,
   // Viet Minh flak: raised by their cards and 37mm Flak units, up to flakMax; air strikes and drops weaken as it climbs.
   flakFrom: 99, flakMax: 6, flakStep: 1,
   // Viet Minh guns: the artillery track rises every gunsEvery turns from gunsFrom, to 5 (Cycle Porters add 1).
@@ -73,7 +75,7 @@ export const GAMBLE = {
   march: { stragglers: 1 / 3, damage: 2 },
   barrage: { cost: 2, F: { good: 0.65, miss: 0.25 }, V: { good: 0.5, miss: 0.3 }, damage: 2 },
   hold: { good: 0.65 },
-  drop: { cost: 1, good: 0.6, lost: 0.3, ammo: 3, enemy: 2, below: -1 },
+  drop: { cost: 1, good: 0.6, lost: 0.3, ammo: 2, enemy: 2 },
   night: { cost: 2, surprise: 0.6, bonus: 2, flares: 3 },
   rush: { cost: 2, steps: 2, collapse: 0.35, collapseWet: 0.5, damage: 2 },
 };

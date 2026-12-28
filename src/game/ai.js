@@ -7,7 +7,7 @@ import { log } from './logger.js';
 import { canBurn, burnCard, canWorks, burnWorks } from './burn.js';
 import { use, secondScore } from './second.js';
 import { SECONDS } from '../data/seconds.js';
-import { aiMarch, aiDig, aiSap, aiCounter, aiForce, aiFeign, aiDecoy } from './retreat.js';
+import { aiMarch, aiDig, aiSap, aiCounter, aiForce, aiFeign } from './retreat.js';
 import { aiFire } from './guns.js';
 import { aiAnnounce } from './offensive.js';
 import { aiDrop, aiGamble } from './aiGamble.js';
@@ -146,7 +146,7 @@ export function playAI(state, side) {
   if (side === 'F') {
     if (marches) aiMarch(state, side, plan);
     if (digs) aiDig(state);
-    if (gambles) { aiFeign(state); aiDecoy(state); }
+    if (gambles) aiFeign(state);
     aiFire(state);
   }
   // A march that matters first, otherwise a gamble at the front.

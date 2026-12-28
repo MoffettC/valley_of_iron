@@ -2,7 +2,7 @@
 // Each order beats one of the other side's, loses to one and is even with the third. The stakes are not equal
 // and grow with the men on the ground, so the right choice depends on the board and on what the enemy tends to do.
 import { GUNS } from '../data/cards.js';
-import { isHQ } from '../data/strongpoints.js';
+import { isHQ, RULES } from '../data/strongpoints.js';
 import { pointInfo, isOpen, draw } from './state.js';
 import { log } from './logger.js';
 import { takes } from './level.js';
@@ -88,7 +88,9 @@ function value(v, f, p) {
   }[v][f];
   // A garrison that closes up and is not rushed also gets a card.
   const card = f === 'cover' && v !== 'rush' ? 1.5 : 0;
-  return gain - card - 0.7 * ORDERS.V[v].cost + 0.7 * ORDERS.F[f].cost;
+  // A read also pays stores and changes when the next positions open.
+  const won = winner(v, f), read = won === 'V' ? 2.5 + 0.7 * ORDERS.V[v].cost : won === 'F' ? -(2.5 + 0.7 * ORDERS.F[f].cost) : 0;
+  return gain - card - 0.7 * ORDERS.V[v].cost + 0.7 * ORDERS.F[f].cost + read;
 }
 
 // The best mix against a thinking opponent, found by letting both sides answer each other many times.
@@ -165,6 +167,18 @@ export function reveal(state, p, n = 0) {
   (state.orders ||= []).push({ turn: state.turn, point: p.id, v, f, win });
   log(state, 'Orders', `Orders revealed at ${pointInfo(p.id).name}: Viet Minh ${ORDERS.V[v].name}, French ${ORDERS.F[f].name}. ${win ? `${WHO[win]} read it right` : 'An even exchange'}.`,
     { point: p.id, fx: 'warn', orders: { v, f, win }, effect: effect(v, f, n, p.F.length) });
+  if (win) {
+    // Stores: the side that read it right gets its order paid back and a little more.
+    const back = ORDERS[win][win === 'F' ? f : v].cost, extra = win === 'F' ? RULES.readAmmo : RULES.readSupply;
+    state[pool(win)] += back + extra;
+    if (win === 'F') state.ammo = Math.min(RULES.ammoCap, state.ammo);
+    log(state, 'Orders', `${WHO[win]} stores: the order is paid back and ${extra} ${win === 'F' ? 'Ammo' : 'supply'} more comes in.`, { point: p.id, fx: 'drop' });
+    // Access: a Viet Minh read lets them push on from here without the usual pause; a French read keeps the
+    // positions behind it shut a turn longer. Either lasts if the position falls within two turns.
+    if (win === 'V') p.readV = state.turn; else p.readF = state.turn;
+    log(state, 'Orders', win === 'V' ? `If ${pointInfo(p.id).name} falls in the next two turns, the positions behind it open at once.`
+      : `If ${pointInfo(p.id).name} falls in the next two turns, the positions behind it stay shut a turn longer.`, { point: p.id });
+  }
   // Keeping their heads down pays later: a garrison that is not rushed uses the pause.
   if (f === 'cover' && v !== 'rush') {
     const held = state.hands.F.length;

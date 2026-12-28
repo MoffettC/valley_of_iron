@@ -57,7 +57,6 @@ function unused(app, map) {
     row('⚔ Counter-attack or relief attack', `${RULES.counterCost} ${money}, once a turn at each`, chips(at('data-counter'))),
     row('🎯 Gun fire orders', `${RULES.fireCost} ${money} each, once a turn; free from Dominique while it is held`, chips(lanes.filter(l => l.p && map.querySelector(`:scope > [data-point="${l.p.id}"] [data-fire]`)).map(l => l.p))),
     row('↩ Feigned withdrawal', `${RULES.feignCost} ${money}, once a turn`, chips(at('data-feignwd'))),
-    row('🎭 Decoy garrison', `${RULES.decoyCost} ${money}, once a turn`, chips(at('data-decoy'))),
     row('🎲 Gamble', 'one of these a turn', bets.join('')),
   ].filter(Boolean);
 }
@@ -129,7 +128,6 @@ function build() {
     if (e.target.closest('[data-dig]')) return app.dig(id);
     if (e.target.closest('[data-counter]')) return app.counter(id);
     if (e.target.closest('[data-feignwd]')) return app.feign(id);
-    if (e.target.closest('[data-decoy]')) return app.decoy(id);
     if (e.target.closest('[data-extend]')) return app.sapOrder(id);
     if (e.target.closest('[data-force]')) return app.forceMarch(id);
     const bet = e.target.closest('[data-gamble]');

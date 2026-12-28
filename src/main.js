@@ -7,7 +7,7 @@ import { order, nameEffort } from './game/yomi.js';
 import { LEVELS } from './game/level.js';
 import { burnCard, burnWorks } from './game/burn.js';
 import { playSecond } from './game/second.js';
-import { march, digIn, extendSaps, counterAttack, decoyGarrison, feignWithdrawal } from './game/retreat.js';
+import { march, digIn, extendSaps, counterAttack, feignWithdrawal } from './game/retreat.js';
 import { fireGun, gunTargets } from './game/guns.js';
 import { showOffer } from './ui/offer.js';
 import { announce } from './game/offensive.js';
@@ -239,11 +239,6 @@ const app = {
     const { id, index } = this.firing;
     const error = this.act(() => { setStage('yours'); return fireGun(this.state, this.point(id), index, toId, target); });
     this.firing = this.fireReach = null;
-    this.refresh();
-    if (error) document.getElementById('message').textContent = error;
-  },
-  decoy(id) {
-    const error = this.act(() => { setStage('yours'); return decoyGarrison(this.state, this.point(id)); });
     this.refresh();
     if (error) document.getElementById('message').textContent = error;
   },

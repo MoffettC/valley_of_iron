@@ -92,7 +92,14 @@ export function gate(points, id, turn) {
   if (!after.length) return { open: true };
   const taken = points.filter(p => after.includes(p.id) && p.owner === 'V');
   if (!taken.length) return { open: false };
-  const from = Math.min(...taken.map(p => (p.since === undefined ? 0 : p.since + 1 + (groupOf(p.id) === groupOf(id) ? 0 : RULES.consolidate))));
+  // A main-effort read there (yomi.js) shortens or lengthens the wait if the position fell within two turns of it.
+  const wait = p => {
+    const usual = groupOf(p.id) === groupOf(id) ? 0 : RULES.consolidate;
+    if (p.readV !== undefined && p.since - p.readV >= 0 && p.since - p.readV <= 2) return 0;
+    if (p.readF !== undefined && p.since - p.readF >= 0 && p.since - p.readF <= 2) return usual + 1;
+    return usual;
+  };
+  const from = Math.min(...taken.map(p => (p.since === undefined ? 0 : p.since + 1 + wait(p))));
   return turn >= from ? { open: true } : { open: false, from };
 }
 export const isOpen = (state, id) => gate(state.points, id, state.turn).open;
@@ -108,6 +115,8 @@ export function airdropSize(state, _turn, weather = 'Clear') {
   if (outer && RULES.dropOuter) parts.push(['outer line held', outer]);
   // A steady extra lift: the big transport run lands every few turns, on a timetable the player can plan around.
   if (RULES.convoyEvery && _turn % RULES.convoyEvery === 0) parts.push(['transport run', 1]);
+  // The airstrip: while any Huguette position holds, the transports can land as well as drop.
+  if (RULES.dropAirstrip && state.points.some(p => groupOf(p.id) === 'huguette' && p.owner === 'F')) parts.push(['airstrip held', RULES.dropAirstrip]);
   if (holds(state, 'gabrielle')) parts.push(['northern drop zone', 1]);
   if ((state.flak || 0) >= 4) parts.push(['flak', -1]);
   if (weather === 'Monsoon') parts.push(['monsoon', -1]);

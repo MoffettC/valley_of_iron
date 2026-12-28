@@ -497,3 +497,14 @@ Viet Minh skill-60 55.0%, skill-70 55.5, skill-50 50.5; rush 53.8, buildup 54.0,
   with the outer-line bonus kept: French 60% 66.5, French 50% 60.8; Viet Minh 60% 40.9, 50% 37.7.
   without it: French 60% 40.9, 50% 34.7; Viet Minh 60% 66.0, 50% 62.7.
   The live rules plus that softened gamble (transport run kept): French 60% 56.5, 50% 49.6; Viet Minh 60% 50.2, 50% 49.3.
+
+## No decoy garrisons; main-effort stores and access; the user's air-drop setup (2026-12-27 16:22)
+- Decoy garrisons removed (retreat.js, ai.js, board.js, actions.js, main.js, rules text; RULES.decoyCost gone).
+- Main effort (yomi.js reveal): the side that reads it right gets its order cost back plus readAmmo 1 (French) or readSupply 2 (Viet Minh), and marks the position (p.readV / p.readF). If it falls within two turns, gate() in state.js opens the positions behind at once after a Viet Minh read, or one turn later than usual after a French read. The computer's order choice (value()) counts the read's worth. The order picker and What beats what explain both.
+- Air drop as the user asked: 2 a turn (+1 with Gabrielle), no outer-line bonus, night-drop gamble back at 60% +2 Ammo / 30% lost / 10% the Viet Minh get 2, no French burn for Ammo. The transport run is off (convoyEvery 0). A new option, dropAirstrip (+1 while any Huguette position holds), is in the code but off.
+- What replaces the outer-line bonus: the main-effort stores. With them, the base setup already balances; adding anything else overshoots (400 or 300 games, 60% player against Regular):
+  base setup with stores: French 52.0, Viet Minh 55.2.
+  plus the transport run every other turn: French 65.4, Viet Minh 42.1.
+  plus +1 while the airstrip holds: French 75.8, Viet Minh 31.8.
+- Regular French computer 0.42 to 0.46 (level.js) to bring the Viet Minh player inside 55.
+- Final (400 games): French skill-60 52.0, 70 56.1, 50 44.9; Viet Minh skill-60 54.5, 70 55.7, 50 49.9. Strategies (300): outer 54.0, inner 49.3, depth 53.0, points 52.8; rush 55.7, buildup 52.5, artillery 51.7, wide 53.3, deep 49.5, grind 56.6. --check passes.

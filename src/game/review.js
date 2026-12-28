@@ -38,7 +38,7 @@ function weaknesses(state, entries, side, you) {
   if (side === 'F') {
     const dry = ledger.filter(l => l.ammo <= 1), held = state.hands.F.length;
     if (state.me === 'F' && dry.length >= 3 && held >= 5) add(`${who} ran out of Ammo: ${plural(dry.length, 'turn')} of ${turns} ended with 1 or none, and ${plural(held, 'card')} were still in hand at the finish.`,
-      'Plan around the air drop: 2 Ammo a turn, 3 on even turns, 1 more while Gabrielle holds. Spend it where it counts; there is no other Ammo.');
+      'Plan around the air drop: 2 Ammo a turn, 1 more while Gabrielle holds. Reading the main effort right pays your order back with 1 Ammo more; the night drop is a gamble.');
     const empty = caps.filter(c => fate(state, entries, c).how === 'unheld').map(c => name(c.point));
     if (empty.length) add(`${list(empty)} fell with no garrison.`, 'Put at least a cheap unit in every strongpoint the Viet Minh can reach.');
     const early = caps.filter(c => c.turn <= 4).map(c => name(c.point));

@@ -1,5 +1,5 @@
 // Orders: the header button, the window where the main effort and order are chosen, and the table of what beats what.
-import { POINTS } from '../data/strongpoints.js';
+import { POINTS, RULES } from '../data/strongpoints.js';
 import { isOpen } from '../game/state.js';
 import { ORDERS, effect, gains, legal, seen, winner } from '../game/yomi.js';
 
@@ -32,6 +32,7 @@ function table(app) {
   box.innerHTML = `<div class="log-head"><h2>What beats what</h2><button type="button">Close</button></div>
     <p>Once a turn the Viet Minh name a main effort. Both sides order in secret, and the orders are shown as the assault goes in. ${p
     ? `Figures are for ${name(p.id)}: ${n} attacking, ${m} defending. They grow as more men arrive.` : 'Figures assume 3 attacking and 2 defending.'}</p>
+    <p>Reading it right also pays, on top of the table: your order is paid back with ${RULES.readAmmo} Ammo (French) or ${RULES.readSupply} supply (Viet Minh) more, and if the position falls in the next two turns the positions behind it open at once (a Viet Minh read) or stay shut a turn longer (a French read).</p>
     <div class="tablewrap"><table class="orders-table"><tr><th>Viet Minh ↓ · French →</th>${Object.entries(ORDERS.F).map(([f, o]) => `<th>${o.name}<small>${price('F', f)}</small></th>`).join('')}</tr>${rows}</table></div>
     <h3>This battle</h3>${past ? `<ul>${past}</ul>` : '<p>No orders shown yet.</p>'}`;
   box.querySelector('button').onclick = () => box.close();
@@ -109,7 +110,12 @@ export function ordersWindow(app) {
         const [v, f] = me === 'F' ? [other, key] : [key, other];
         const won = winner(v, f), tag = !won ? '= Even' : won === me ? '✔ You come out ahead' : '✖ They come out ahead';
         const g = gains(v, f, Math.max(2, men(p)), Math.max(1, p.F.length)), cost = ORDERS[foe][other].cost;
-        const theirs = `${g[foe] || 'nothing'}${cost ? ` (they pay ${cost} ${foe === 'F' ? 'Ammo' : 'supply'})` : ''}`;
+        // The read itself pays: stores back, and how soon the positions behind open if this one falls (yomi.js).
+        const reward = side => side === 'F' ? `order paid back, +${RULES.readAmmo} Ammo, and the positions behind stay shut a turn longer if it falls soon`
+          : `order paid back, +${RULES.readSupply} supply, and the positions behind open at once if it falls soon`;
+        const add = (side, text) => won === side ? (text ? `${text}; ${reward(side)}` : reward(side)) : text;
+        g[me] = add(me, g[me]); g[foe] = add(foe, g[foe]);
+        const theirs = `${g[foe] || 'nothing'}${cost && won !== foe ? ` (they pay ${cost} ${foe === 'F' ? 'Ammo' : 'supply'})` : ''}`;
         return { text: `Against ${ORDERS[foe][other].name} · ${tag}. You: ${g[me] || 'nothing'}. Enemy: ${theirs}.`, cls: !won ? 'even' : won === me ? 'gain' : 'loss' };
       });
       b.title = stakes.map(x => x.text).join('\n');

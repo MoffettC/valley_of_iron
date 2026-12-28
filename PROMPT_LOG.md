@@ -831,3 +831,11 @@ for theme rules those look good, maybe tune down rush/artillery tools since viet
 "are decoy garrisons worth it? also what if we did Air drop 1 → 2, night-drop gamble softened (60% chance of +2), no french burn
 
 for main effort is there other options for rewards/negatives"
+
+## 2026-12-27 16:22 · about 60 min (worker restarted once mid-run)
+
+"lets remove decoy garrisons
+
+add stores and access to positions
+
+lets do my setup, no outer line bonus, but find other alternatives in its place"
