@@ -23,8 +23,18 @@ function fight(r, me) {
     <p>Attack: ${sum(r.a)}${r.card === 0 ? ' (the Assault card was a feint)' : ''}.</p>
     <p>Defence: ${sum(r.d)}${r.mobile ? ` (the Mobile reserve brought ${r.mobile})` : ''}.</p>
     ${r.even ? '<p>The orders were even: both front units took 1 first.</p>' : ''}
-    <p>${r.toF ? `The French took ${r.toF} damage.` : r.toV - r.fire > 0 ? `The attackers took ${r.toV - r.fire} damage.` : 'Neither side gained.'} Defensive fire did ${r.fire} more to the attackers.</p>
+    <p>${outcomeText(r)}</p>
     ${r.fell ? `<p><b>${name(r.pos)} fell.</b></p>` : ''}</section>`;
+}
+
+// Who won the sums, by how much, and what it cost each side (damage stops once a side has no units left to take it).
+function outcomeText(r) {
+  const gone = (n, side) => (n ? ` ${n} ${side} unit${n === 1 ? '' : 's'} destroyed.` : '');
+  const fire = `Defensive fire: ${r.fire} more damage to the attackers.`;
+  const wiped = r.toV < r.lossV + r.fire ? ' The attackers ran out of units before all of it landed.' : '';
+  if (r.atk > r.def) return `<b>Attack wins by ${r.lossF}:</b> the defenders take ${r.lossF} damage.${gone(r.deadF, 'French')} ${fire}${gone(r.deadV, 'Viet Minh')}`;
+  if (r.def > r.atk) return `<b>Defence wins by ${r.def - r.atk}:</b> the attackers take ${r.lossV} damage${r.lossV > r.def - r.atk ? ' (with the Feigned withdrawal)' : ''}, plus ${r.fire} from defensive fire.${wiped}${gone(r.deadV, 'Viet Minh')}`;
+  return `<b>Equal sums:</b> no damage either way from the fight itself. ${fire}${wiped}${gone(r.deadV, 'Viet Minh')}`;
 }
 
 let box;

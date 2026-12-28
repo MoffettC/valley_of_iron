@@ -536,12 +536,15 @@ function fight(s, f) {
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 : 0);
   const fire = defenders * RULES.fire;
+  const unitsF = t.F.length, unitsV = t.V.length;
+  // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
+  r.lossF = toF; r.lossV = toV; r.fire = fire;
   r.toF = hurt(s, t.F, toF, 'F', t.id);
-  r.fire = fire;
   r.toV = hurt(s, t.V, toV + fire, 'V', t.id);
+  r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `The defenders take ${toF}` : toV ? `The attackers take ${toV}` : 'Neither side gains'}, and defensive fire does ${fire} to the attackers.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);
     const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');

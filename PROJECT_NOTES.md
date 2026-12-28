@@ -593,3 +593,10 @@ Owner's choice: Claudine keeps its opening rule (Huguette 1, Dominique 3 or Éli
 French 0.60, Viet Minh 0.52 (3,000 battles). 60% player: French 51.2%, Viet Minh 51.5%. Profiles 50/60/70%: French 47.1 / 51.2 /
 57.9, Viet Minh 46.8 / 51.5 / 58.4. Claudine ends 21-24% of battles. Fixed plans: no fixed order wins (best 43.9%); a Viet Minh main
 assault fixed on Gabrielle wins 56.8%, Béatrice 54.7% (still to watch).
+
+## Fix: "Neither side gained" when the defence won (2026-12-28 03:07)
+The results window took the damage actually dealt to the attackers and subtracted defensive fire. Damage stops once no attackers
+are left, so when the Defence won by more than the attackers' remaining HP (turn 1 of the owner's game: Anne-Marie, Defence 5 against
+Attack 2, one Regional infantry) the result came to 0 and read "Neither side gained". The fight itself was right. The window and the
+log now say who won the sums and by how much, the damage due, defensive fire, units destroyed, and when the attackers ran out of
+units before all of it landed.

@@ -956,3 +956,7 @@ and can you re-run these commits urself?" (followed by the filter-branch command
 ## 2026-12-28 03:07 · about 2 min (answered in chat)
 
 "are the game logs live? or do they only update after completed game"
+
+## 2026-12-28 03:07 · about 8 min (results window bug fixed)
+
+"why does it say neither side gained when defenders won in battle in last game?"
