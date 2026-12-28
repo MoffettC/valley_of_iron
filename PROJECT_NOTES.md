@@ -666,3 +666,11 @@ keeps the board as it was when it was logged.
 - Playback is slower: a step every 1.8 s at normal speed (was 1.2 s). Speed buttons ½×, 1×, 2× in the playback bar, remembered in
   the browser (localStorage 'speed').
 - 2026-12-28 03:55: hover cards (tooltips) are off while a turn plays out or is replayed; they come back on the live board.
+
+## On hold (list given to the owner 2026-12-28 03:59)
+Waiting on the owner: Isabelle's guns (built, off); French decoys (bait marker, prepared plans, dummy units); main-assault access
+reward; secret objective cards; fully hidden units (the heavier version); "army is your deck"; Viet Minh edge options if that side
+proves weaker (fog over Assault markers, paid late switch, a losing attack still cuts Works). Tested and not chosen: a 0 feint that
+does not fight; French Reserve placed first; a Viet Minh scouting card; Claudine opening after two inner strongpoints; limits or
+rising prices on Viet Minh units bought without a card; discarding down to the hand limit. To watch: a Viet Minh main assault fixed
+on Gabrielle or Anne-Marie wins about 56%. Chores: the owner's force push; deleting backup-before-author-fix; art for new cards.

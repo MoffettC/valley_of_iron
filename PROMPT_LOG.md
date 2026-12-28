@@ -1012,3 +1012,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 03:55 · about 3 min (no hover cards during playback)
 
 "when playing animations can you disable hover cards"
+
+## 2026-12-28 03:59 · about 3 min (answered in chat: list of everything on hold)
+
+"can you list all the pending changes or updates that we have thought about implementing but holding off for now"
