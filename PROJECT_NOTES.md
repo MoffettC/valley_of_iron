@@ -674,3 +674,7 @@ proves weaker (fog over Assault markers, paid late switch, a losing attack still
 does not fight; French Reserve placed first; a Viet Minh scouting card; Claudine opening after two inner strongpoints; limits or
 rising prices on Viet Minh units bought without a card; discarding down to the hand limit. To watch: a Viet Minh main assault fixed
 on Gabrielle or Anne-Marie wins about 56%. Chores: the owner's force push; deleting backup-before-author-fix; art for new cards.
+- 2026-12-28 04:01, owner's game of 11:38, turn 6, Béatrice: one Main-force battalion (1 HP) against one Foreign Legion. Attack 8
+  won by 5 and killed the Legion, but defensive fire killed the last attacker, so nobody was left to take the position: it stays
+  French and empty (a position falls only with Viet Minh units there). The turn still counted as "no position lost" (−2 track).
+  Options offered: keep it; the winning Attack takes the position even if wiped out; or defensive fire lands only on survivors.
