@@ -600,3 +600,9 @@ are left, so when the Defence won by more than the attackers' remaining HP (turn
 Attack 2, one Regional infantry) the result came to 0 and read "Neither side gained". The fight itself was right. The window and the
 log now say who won the sums and by how much, the damage due, defensive fire, units destroyed, and when the attackers ran out of
 units before all of it landed.
+
+## The 0 card is dominated (2026-12-28 03:09, no rule change yet)
+A 0 costs the same as a 1 (cost is at least 1) and the other side never learns the value before the reveal, so 1 is always
+better, on both sides (French Reserve cards are never seen by the Viet Minh at all). Tested, 3,000 battles, 60% player vs Regular,
+French / Viet Minh win (now 51.2 / 51.5): cards 1-3 only (a 0 counts as 1): 50.4 / 53.7. A Viet Minh 0 that shows the marker but
+does not fight (no defensive fire taken): 31 / 71, far too strong without retuning. Owner to choose.
