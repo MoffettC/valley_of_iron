@@ -62,6 +62,8 @@ export const RULES = {
   retakeCost: 0, retakeWorth: 1, fireOnFeint: true,
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
+  // Computer play, test settings: the Viet Minh leave a guard in each position they take; the French march back into lost empty positions.
+  aiLeaveOne: false, aiRetake: false,
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front

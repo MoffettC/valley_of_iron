@@ -66,7 +66,8 @@ export function planV(s, k) {
   for (const f of FRONT_IDS) {
     if (E.target(s, f)) continue;
     const to = FRONT_LINKS[f].filter(x => E.active(s, x));
-    for (let i = E.vUnits(s, f).length - 1; i >= 0 && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
+    // With RULES.aiLeaveOne (test setting) one unit stays behind to guard what was taken.
+    for (let i = E.vUnits(s, f).length - 1; i >= (RULES.aiLeaveOne ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
   }
   const open = E.activeFronts(s);
   if (!open.length) return;
@@ -208,6 +209,15 @@ export function planF(s, k) {
       if (open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
+    }
+  }
+  // Test setting RULES.aiRetake: march back into lost positions left empty, from a quiet neighbour with units to spare.
+  if (RULES.aiRetake && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
+    for (const n of neighbours(lost.id)) {
+      const q = E.point(s, n);
+      if (q.owner !== 'F' || q.F.length < 2 || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
+      const i = q.F.findIndex(u => u.moved !== s.turn);
+      if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
   }
   // Isabelle's guns on the biggest threat they can reach.

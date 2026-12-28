@@ -1040,3 +1040,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 04:21 · about 10 min (positions record how they fell: by assault, abandoned, or found empty)
 
 "can you update logic/logs/events to take into effect whether a position was taken by force, was taken because it was empty or because a unit previously fell back"
+
+## 2026-12-28 04:27 · about 5 min (why guards cost the Viet Minh so much; answered, nothing changed)
+
+"why does leaving units behind cost too much for viet?"
+
+## 2026-12-28 04:32 · about 15 min (guards + 1 Ammo retakes + no fire on feints tested together; test settings added, off)
+
+"lets test by requiring guards, requiring 1 ammo retake for french, and turning off defensive fire for 0 feints"

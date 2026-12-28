@@ -716,3 +716,21 @@ Defensive fire hits every Viet Minh assault today, 0 feints included. With no fi
 ## How a position fell (2026-12-28 04:21)
 
 Every fall now records how: `force` (taken in a fight), `abandoned` (the French fell back or marched out this turn and it stood empty), or `empty` (no defenders were left from shelling or an earlier fight). The log line says which, the event data carries `how`, the turn results list falls without a fight with the reason, and the point keeps `lostHow` until retaken. In 300 battles: 7.8 by assault, 0.5 empty, 0.3 abandoned per battle. A new setting `abandonWorth` (share of track value for an abandoned position, today 1) was tested: 0 gives 54.1 / 51.3, 0.5 gives 53.3 / 52.6.
+
+## Guards, 1 Ammo retakes and no fire on feints together (2026-12-28 04:32, test only)
+
+Why guards hurt (04:27): a guard is a unit that stops pushing. Idle Viet Minh units at turn 10 go from 3.5 to 5.5, assaults on Claudine halve (0.43 to 0.22 a battle) and Claudine wins fall from 24% to 12%, while ordinary fights barely change.
+
+New test settings in rules.js, both off: `aiLeaveOne` (computer Viet Minh leave a guard at each position they take) and `aiRetake` (computer French march back into empty lost positions). 3000 battles, 60% player:
+
+| Rules | French player | Viet Minh player |
+|---|---|---|
+| Today | 52.5 | 53.0 |
+| Computer French retake, free | 48.1 | 56.8 |
+| Retake 1 Ammo | 49.9 | 53.8 |
+| Guards | 68.9 | 36.4 |
+| Guards + retake 1 Ammo | 68.9 | 36.5 |
+| Guards + retake 1 Ammo + no fire on feints | 57.7 | 48.2 |
+| Same, track start −9 | 54.8 | 50.9 |
+
+With guards the French can hardly retake at all (0.01 a battle), since a front with a Viet Minh unit cannot be retaken; the Ammo cost then makes no difference. All three plus track −9: profiles 50/60/70 French 47.8/54.8/60.2, Viet Minh 43.8/50.9/54.5; no fixed plan over 52.7%. Guards are a computer behaviour only so far: a rule for human players would need the engine to stop the last unit at a taken front from marching on.
