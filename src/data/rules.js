@@ -123,7 +123,11 @@ export const TRACK = { start: -9, win: 12, outer: 1, inner: 2, cut: 2, claudine5
   // contest: track towards the French each End step for every front the Viet Minh took but left unguarded,
   // with French units next door (so the Viet Minh have a reason to keep a guard).
   // contest: owner 2026-12-28 08:21 (1), raised to 2 at 09:29 when it became an action (RULES.contestBy).
-  whole: 0, holdTurn: 0, set: 0, contest: 2 };
+  whole: 0, holdTurn: 0, set: 0, contest: 2,
+  // Holding positions over time (test settings). fallOnce: share of a position's value the track moves when it falls (and back
+  // when retaken). perTurn: each End step the track moves towards the Viet Minh by this times the value of every position
+  // they hold (fractions carry over).
+  fallOnce: 1, perTurn: 0 };
 // Sets of strongpoints worth extra when the Viet Minh hold all of them (TRACK.set).
 export const SETS = [
   { id: 'outer', name: 'the northern outposts', groups: ['gabrielle', 'annemarie', 'beatrice'] },

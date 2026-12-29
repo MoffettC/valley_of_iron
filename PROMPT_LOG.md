@@ -1084,3 +1084,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 09:29 · about 20 min (contesting is now an action: a unit next door spends its turn, +2; button added; text updated)
 
 "lets do A unit spends its turn, +2 and smart guards, a small change but still leaves it an option in a few cases"
+
+## 2026-12-28 17:03 · about 20 min (position points scored per turn held, without contest points; tested, settings off)
+
+"lets change it up try something different, lets keep the 'smart guards' remove the contest points. what if we count position points by number of positions held per turn, that way it gives incentive to defend and take back points if opportunity arrives"

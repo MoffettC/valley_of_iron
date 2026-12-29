@@ -813,3 +813,22 @@ Per battle with no guards: near 8.0 contest points; unit 5.4 contest orders and 
 Now on: `RULES.contestBy 'unit'`, `contestCost 0`, `TRACK.contest 2`, computer smart guards. A French unit next to an unguarded taken position can contest it from the position's panel ("⚑ Contest it from …"): it stays put that turn, and the track moves 2 towards the French at the End step if the front is still unguarded. The panel then says the front is contested. Rules text, track tooltip and both sides' panel notes updated.
 
 3000 battles: 60% player French 52.1, Viet Minh 51.1; profiles 50/60/70 French 46.8/52.1/58.3, Viet Minh 46.5/51.1/54.9; both at 60% Viet Minh 49.2; no fixed plan over 54.0. A Viet Minh side that never guards: 55.1 / 46.2, so guarding stays the better plan.
+
+## Position points per turn held (2026-12-28 17:03, test only)
+
+New TRACK settings: `fallOnce` (share of a position's value moved when it falls and back when retaken; 1 today) and `perTurn` (each End step the track moves towards the Viet Minh by this times the value of every position they hold, fractions carried in `s.bank`; 0 today). Logged as "The Viet Minh hold N positions worth X".
+
+Value held at each End step averages 0.2 on turn 1, 2.7 on turn 5, 6.7 on turn 8, 13.2 on turn 11; about 64 over a battle (one-time points come to about 13–18).
+
+3000 battles, 60% player, smart guards, no contest points (French / Viet Minh):
+
+| Scoring | Smart guards | Computer never guards |
+|---|---|---|
+| Today's one-time points, no contest | 51.8 / 51.5 | 34.3 / 67.2 |
+| Per turn only, 0.25 a value point, track −10 | 51.6 / 51.3 | 35.6 / 66.4 |
+| Half at once + 0.1 a turn, track −9 | 52.1 / 50.9 | not run |
+| Per turn only 0.25, track −10, with the contest action +2 | 51.9 / 51.0 | 55.7 / 46.5 |
+
+Other runs: 0.22 a turn at −9 gives 54.9 / 48.2; one-time points kept in full plus 0.1 a turn gives 37.4 / 66.3.
+
+Per-turn scoring balances, but it does not stop the stripped-guard plan: with no guards the Viet Minh win by Claudine (29–31% of battles against 18%), and retakes stay rare (0.17 a battle with no guards, 0.28 with bold computer counter-attacks) because the French seldom have a spare unit next door. Only the contest action taxes stripped guards.

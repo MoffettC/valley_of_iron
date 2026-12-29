@@ -332,7 +332,7 @@ export function march(s, from, index, to) {
     b.owner = 'F';
     b.works = 0;
     delete b.lostHow;
-    const back = Math.round(worth(to) * RULES.retakeWorth), inside = groupOf(from) === groupOf(to);
+    const back = Math.round(worth(to) * RULES.retakeWorth * TRACK.fallOnce), inside = groupOf(from) === groupOf(to);
     s.track -= back;
     settle(s);
     log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
@@ -617,6 +617,7 @@ function fight(s, f) {
 
 // How a position changed hands: 'force' (taken in a fight), 'abandoned' (the French left it this turn and the Viet Minh walked in),
 // or 'empty' (no defenders were left from earlier: shelling, or a fight on another turn).
+const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'abandoned' ? RULES.abandonWorth : 1));
 function fall(s, p, how = 'force') {
   p.owner = 'V';
   p.lostHow = how;
@@ -626,9 +627,9 @@ function fall(s, p, how = 'force') {
   if (next) { next.V.push(...p.V); p.V = []; }
   if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
   // A position the French gave up of their own accord can be set to count for less (RULES.abandonWorth, a share).
-  else s.track += how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id);
+  else s.track += gainOf(p.id, how);
   const why = { force: 'taken by assault', abandoned: `abandoned: the French ${s.mods.left[p.id]} this turn, and the Viet Minh walked in`, empty: 'found empty: no defenders were left, and the Viet Minh walked in' }[how];
-  log(s, 'Combat', `${name(p.id)} falls to the Viet Minh, ${why}${p.id === 'claudine' ? '' : `: the track moves ${how === 'abandoned' ? Math.round(worth(p.id) * RULES.abandonWorth) : worth(p.id)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V', how });
+  log(s, 'Combat', `${name(p.id)} falls to the Viet Minh, ${why}${p.id === 'claudine' || !gainOf(p.id, how) ? '' : `: the track moves ${gainOf(p.id, how)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V', how });
   settle(s);
 }
 
@@ -694,6 +695,13 @@ function end(s) {
     for (const u of p.F) u.hp = Math.min(UNITS[u.type].hp, u.hp + n);
   }
   if (TRACK.holdTurn) { const w = ground(s).whole; if (w.length) { s.track += w.length * TRACK.holdTurn; log(s, 'End', `The Viet Minh hold all of ${w.map(g => NAMES[g]).join(', ')}: the track moves ${w.length * TRACK.holdTurn} towards them.`, { ground: w }); } }
+  if (TRACK.perTurn) {
+    const held = s.points.filter(p => p.owner === 'V' && p.id !== 'claudine'), value = held.reduce((n, p) => n + worth(p.id), 0);
+    s.bank = (s.bank || 0) + value * TRACK.perTurn;
+    const move = Math.floor(s.bank);
+    s.bank -= move;
+    if (held.length) { s.track += move; log(s, 'End', `The Viet Minh hold ${held.length} position${held.length > 1 ? 's' : ''} worth ${value}: the track moves ${move} towards them.`, { hold: value }); }
+  }
   if (TRACK.contest) { const c = contested(s); if (c.length) { s.track -= c.length * TRACK.contest; log(s, 'End', `The French contest ${c.map(id => name(id)).join(', ')} (no Viet Minh guard): the track moves ${c.length * TRACK.contest} towards the French.`, { contest: c }); } }
   if (!s.lostNow.length) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
