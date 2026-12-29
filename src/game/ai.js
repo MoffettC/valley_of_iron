@@ -233,8 +233,44 @@ export function planF(s, k) {
     const id = ['guns105', 'napalm', 'b26'].find(x => hand().includes(x) && kills[x] && CARDS[x].cost + E.marchCost(s, from[0], from[1]) <= (RULES.aiCounter === 'bold' ? s.ammo - 1 : keep()));
     if (id && play(id, E.camp(s, f).id)) break;
   }
+  // RULES.aiRetake 'hard': look harder. Every empty lost position is ranked by what winning it back is worth (track
+  // value, +3 for each front it closes again, +2 for each step it adds to the road to Claudine). A neighbour that is not
+  // under attack this turn (no Viet Minh units at a front aimed at it) may send its spare unit, or its only unit when the
+  // position is worth 2 or more, or bring a unit forward from a quiet position behind it first and send that one on.
+  if (RULES.aiRetake === 'hard' && wise(k)) {
+    const busy = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
+    const value = id => worth(id) + 3 * E.seals(s, id).length + 2 * E.delays(s, id);
+    const free = q => q.F.findIndex(u => u.moved !== s.turn);
+    const lost = s.points.filter(p => p.owner === 'V' && p.id !== 'claudine' && !E.target(s, p.front) && !E.vUnits(s, p.front).length && !FRONTS.isabelle.pos.includes(p.id))
+      // RULES.aiRetakeOuter false: skip the outer line, where new Viet Minh units can arrive straight back.
+      .filter(p => RULES.aiRetakeOuter !== false || FRONTS[p.front].line !== 'outer')
+      .map(p => ({ id: p.id, v: value(p.id) })).sort((a, b) => b.v - a.v);
+    for (const { id, v } of lost) {
+      if (E.point(s, id).owner !== 'V') continue;
+      const spend = v >= 2 ? s.ammo - 1 : keep();
+      let done = false;
+      for (const n of neighbours(id)) {
+        const q = E.point(s, n);
+        if (q.owner !== 'F' || busy(q) || E.marchCost(s, n, id) > spend) continue;
+        const i = free(q);
+        if (i < 0) continue;
+        if (q.F.length >= 2 || v >= 2) { done = !E.march(s, n, i, id); if (done) break; }
+        // Bring a unit forward from behind, then send the one already here.
+        for (const r of neighbours(n)) {
+          const b = E.point(s, r);
+          if (b.owner !== 'F' || r === id || busy(b) || b.F.length < 2) continue;
+          const j = free(b);
+          if (j < 0 || E.march(s, r, j, n)) continue;
+          const i2 = free(q);
+          done = i2 >= 0 && !E.march(s, n, i2, id);
+          break;
+        }
+        if (done) break;
+      }
+    }
+  }
   // Test setting RULES.aiRetake: march back into lost positions left empty, from a quiet neighbour with units to spare.
-  if (RULES.aiRetake && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
+  if (RULES.aiRetake && RULES.aiRetake !== 'hard' && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
     for (const n of neighbours(lost.id)) {
       const q = E.point(s, n);
       if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' || (RULES.aiSeal && (E.seals(s, lost.id).length || (RULES.aiRoad && E.delays(s, lost.id)))) ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;

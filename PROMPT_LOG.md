@@ -1124,3 +1124,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 18:32 · about 15 min (contest points scrapped; text updated; confirmed inner arrivals still follow the outer unlocks)
 
 "lets scrap contest points, they dont make sense / inner points viet arrival still follows unlocks by outer points correct? not every inner point becomes available"
+
+## 2026-12-28 18:38 · about 20 min (computer French look harder for retakes; tested, setting off)
+
+"lets make the computer French look harder for retakes, see what it can find"

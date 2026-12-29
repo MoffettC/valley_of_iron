@@ -893,3 +893,12 @@ Inner arrivals (arriveOpen 'inner', still a test setting) only reach inner front
 
 3000 battles, 60% player (French / Viet Minh): today 51.8 / 51.3; profiles 50/60/70 French 46.6/51.8/58.0, Viet Minh 46.8/51.3/55.0; both at 60% Viet Minh 49.4; no fixed plan over 54.2. Computer never guards: 34.3 / 67.2. Everything together without contest (inner arrivals +2, Claudine Works 4, counter package, aiRoad): track −10 50.4 / 52.6, −11 53.2 / 50.2; never guard at −10 38.2 / 65.6; access guards 48.9 / 55.0.
 Open issue: with no contest points, a Viet Minh side that strips its guards beside French positions wins about two thirds of the time against the computer French.
+
+## Computer French looking harder for retakes (2026-12-28 18:38, test only)
+
+`aiRetake: 'hard'`: every empty lost position ranked by value (track value, +3 per front it closes, +2 per step it adds to the road to Claudine); a neighbour not under attack this turn sends its spare unit, or its only unit if the value is 2+, or first brings a unit forward from a quiet position behind it; up to all but 1 Ammo for value 2+. `aiRetakeOuter: false` skips the outer line.
+
+400 battles, computer Viet Minh never guarding: today 0.17 retakes a battle, 0.15 lost again; hard 0.98, 0.82 lost again; hard inner only 0.18, 0.13 lost again. With smart guards hard finds 0.01.
+3000 battles, 60% player (French / Viet Minh): never guard today 34.3 / 67.2; hard 26.5 / 75.5; hard + Works kept 26.4 / 74.8; hard inner only 35.8 / 66.2; hard with smart guards 51.6 / 51.5.
+
+Finding: almost every retake on offer is on the outer line, where new Viet Minh units arrive straight back; 84% are lost again, each costing the unit (+1) and the position's value again. The stripped-guard win comes from the push on Claudine (29–30% of battles), not from ground the French could take back.
