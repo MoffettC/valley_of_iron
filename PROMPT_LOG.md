@@ -1309,3 +1309,7 @@ begin testing these:
 ## 2026-12-29 15:08 · about 30 min, test only (no quiet-turn points, scoring reshaped: deep positions, French holding out, kills)
 
 "what if apply 0 pts, but tweak other stats for example how many pts a french/viet kill is, how much holding a pt is worth for viet/french (could be different per each). the incentive for the viet player is to push in to claudine, while the french is to hold out as long as possible"
+
+## 2026-12-29 15:23 · about 15 min, test only (deep push + kills, no quiet-turn points)
+
+"can we also test the combination of deep push + kills?"

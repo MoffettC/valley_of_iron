@@ -1159,3 +1159,7 @@ New test lever `TRACK.frenchHold` (engine end(), default 0): each End step the F
 - deep + hold + kills (every 2 Viet Minh units destroyed −1): balances near +4 (1500 at +4: 53.5 / 49.8).
 Current rules for comparison (1500): 50.0 / 52.0, Claudine 17%, track 10–11%, to the end 72–74%.
 Read: deep + hold at start 0 keeps balance, puts the marker in the middle, and makes reaching 12 on the track a bit more common (pushing in pays); Claudine endings dip slightly.
+
+## Test: deep push + kills, no quiet-turn points (2026-12-29 15:23, not applied)
+
+`TRACK.quiet` 0, inner 3, claudine5 5, vietUnits 2. Scan (600): −14 26.3/72.5, −18 36.3/64.5, −22 49.2/53.7, −26 58.3/42.8. 1500: start −22 French 50.2, Viet Minh 52.6 (Claudine 17%, track 11%, to the end 72%); −23 53.3 / 50.0. Fixed (1200, −23): main assault Isabelle 52.1, Béatrice 49.8, Gabrielle 49.5, Anne-Marie 49.5 (the flattest yet); orders 29.2/36.9/38.1; French 44.2/34.8/40.3. Endings much like today's rules; the start stays far over (−22) and the header bar (from −14) would need widening.
