@@ -28,7 +28,11 @@ export const GROUP_NAMES = { gabrielle: 'Gabrielle', annemarie: 'Anne-Marie', be
 export const isHQ = id => groupOf(id) === 'claudine';
 export const isOuter = id => POINTS.find(p => p.id === id)?.line === 'outer';
 // Positions joined by a line on the map: where units march, and where help can come from.
-export const neighbours = id => POINTS.filter(x => x.id !== id && (POINTS.find(p => p.id === id).after.includes(x.id) || x.after.includes(id))).map(x => x.id);
+// LINKS.extra: extra lines for tests (RULES.crossLinks: every Dominique position joined to every Éliane position).
+export const LINKS = { extra: [] };
+export const CROSS = ['dominique', 'dominique1', 'dominique3'].flatMap(d => ['eliane1', 'eliane', 'eliane4'].map(e => [d, e]));
+export const neighbours = id => POINTS.filter(x => x.id !== id && (POINTS.find(p => p.id === id).after.includes(x.id) || x.after.includes(id)
+  || LINKS.extra.some(([a, b]) => (a === id && b === x.id) || (b === id && a === x.id)))).map(x => x.id);
 // Whether `to` lies behind `from`, nearer the command post: a march that way is a retreat.
 export const behind = (from, to) => POINTS.find(p => p.id === to).after.includes(from);
 // Steps from each position to the command post along the lines (cut-off positions have no way there).

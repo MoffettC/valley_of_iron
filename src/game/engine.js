@@ -1,7 +1,7 @@
 // The game: state, the seven turn steps, every action a player can take, and the fights.
 // Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
 // Every action returns '' when done, or the reason it cannot be done (and changes nothing).
-import { POINTS, DIST, neighbours, groupOf } from '../data/strongpoints.js';
+import { POINTS, DIST, neighbours, groupOf, LINKS, CROSS } from '../data/strongpoints.js';
 import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
@@ -47,7 +47,7 @@ export const activeFronts = s => FRONT_IDS.filter(f => active(s, f));
 // New Viet Minh units come down from the hills to the outer line and Isabelle, or join a front where they already
 // hold a position. Anywhere else they must march in from a neighbouring front.
 // RULES.arriveOpen (test setting): 'inner' lets new units arrive at any open inner front, 'all' at Claudine too.
-export const canArrive = (s, f) => active(s, f) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f)
+export const canArrive = (s, f) => active(s, f) && !(RULES.retakeLock && s.lock?.[f] >= s.turn) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f)
   || (RULES.arriveOpen === 'inner' && FRONTS[f].line === 'inner') || RULES.arriveOpen === 'all');
 export const strength = units => units.reduce((n, u) => n + UNITS[u.type].str, 0);
 export const siegeNow = s => Math.max(0, s.siege - (s.cbUntil >= s.turn ? 1 : 0));
@@ -83,6 +83,7 @@ const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: n
 export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
+    ...(LINKS.extra = RULES.crossLinks ? CROSS : [], {}),
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
     tally: { F: {}, V: {} }, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
@@ -332,7 +333,7 @@ export function canMarch(s, from, index, to) {
   if (CUT.includes(from) !== CUT.includes(to)) return 'Isabelle is cut off: nobody marches in or out.';
   if (b.owner === 'V') {
     if (CUT.includes(to)) return 'Isabelle, once lost, cannot be retaken.';
-    if (vUnits(s, b.front).length) return 'The Viet Minh still have units at that front: it cannot be retaken.';
+    if (vUnits(s, b.front).length && !behindAttack(s, to)) return 'The Viet Minh still have units at that front: it cannot be retaken.';
   }
   if (b.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
   if (marchCost(s, from, to) > s.ammo) return `Needs ${marchCost(s, from, to)} Ammo.`;
@@ -354,8 +355,18 @@ export function march(s, from, index, to) {
   return '';
 }
 
+// RULES.retakeBehind: a lost position behind the Viet Minh attackers on its front (earlier in the front's order than the
+// position they attack) can be retaken. The attackers are cut off: they turn back to fight for it and take
+// RULES.cutoff damage each.
+export function behindAttack(s, id) {
+  if (!RULES.retakeBehind) return false;
+  const f = point(s, id).front, t = target(s, f), pos = FRONTS[f].pos;
+  return !!t && t.V.length > 0 && pos.indexOf(id) < pos.indexOf(t.id);
+}
 // A lost position back in French hands, with its Works (RULES.retakeWorks) and the track moved back.
 function retaken(s, p, units) {
+  const was = target(s, p.front), cut = was && was.V.length && behindAttack(s, p.id) ? was : null;
+  if (RULES.retakeLock) (s.lock ||= {})[p.front] = s.turn + 1;
   p.owner = 'F';
   p.works = RULES.retakeWorks === 'keep' ? (p.worksLost ?? 0) : Math.min(RULES.retakeWorks || 0, RULES.worksMax);
   delete p.lostHow;
@@ -363,6 +374,12 @@ function retaken(s, p, units) {
   const back = Math.round(worth(p.id) * RULES.retakeWorth * TRACK.fallOnce);
   s.track -= back;
   settle(s);
+  if (cut) {
+    const men = cut.V.splice(0), n = men.length;
+    p.V.push(...men);
+    const dead = RULES.cutoff ? hurtEach(s, p, 'V', RULES.cutoff) : 0;
+    log(s, 'Plan', `The ${n} Viet Minh unit${n > 1 ? 's' : ''} attacking ${name(cut.id)} ${n > 1 ? 'are' : 'is'} cut off: ${n > 1 ? 'they turn' : 'it turns'} back to fight for ${name(p.id)}${RULES.cutoff ? `, ${RULES.cutoff} damage each (${dead} destroyed)` : ''}.`, { point: p.id, fx: 'capture', side: 'F', cutoff: n });
+  }
   return back;
 }
 // How many more positions the Viet Minh must take before Claudine opens: along the quickest gate (Huguette 1,

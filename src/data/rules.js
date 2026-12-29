@@ -77,7 +77,11 @@ export const RULES = {
   aiSeal: false,
   // aiRoad: both computer sides also count how much longer a retake makes the road to Claudine. arriveOpen: false,
   // 'inner' (new Viet Minh units may arrive at any open inner front) or 'all' (Claudine too).
-  aiRoad: false, arriveOpen: false, aiRetakeOuter: true, arriveDeep: 0, // arriveDeep: extra supply for a unit arriving that way
+  aiRoad: false, arriveOpen: false, aiRetakeOuter: true,
+  // Test settings: retakeLock (no new arrivals at a front the turn after a retake there), crossLinks (every Dominique
+  // position joined to every Éliane position), retakeBehind (retake a lost position behind the attackers and cut them
+  // off) with cutoff damage to each cut-off unit.
+  retakeLock: false, crossLinks: false, retakeBehind: false, cutoff: 1, arriveDeep: 0, // arriveDeep: extra supply for a unit arriving that way
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Contest points scrapped by the owner 2026-12-28 18:32 (TRACK.contest 0); the 'unit' version is kept in the code for tests.
   contestBy: 'near', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest

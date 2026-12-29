@@ -239,11 +239,11 @@ export function planF(s, k) {
   // position is worth 2 or more, or bring a unit forward from a quiet position behind it first and send that one on.
   if (RULES.aiRetake === 'hard' && wise(k)) {
     const busy = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
-    const value = id => worth(id) + 3 * E.seals(s, id).length + 2 * E.delays(s, id);
+    const value = id => worth(id) + 3 * E.seals(s, id).length + 2 * E.delays(s, id) + (E.behindAttack(s, id) ? E.vUnits(s, E.point(s, id).front).length : 0);
     const free = q => q.F.findIndex(u => u.moved !== s.turn);
-    const lost = s.points.filter(p => p.owner === 'V' && p.id !== 'claudine' && !E.target(s, p.front) && !E.vUnits(s, p.front).length && !FRONTS.isabelle.pos.includes(p.id))
+    const lost = s.points.filter(p => p.owner === 'V' && p.id !== 'claudine' && ((!E.target(s, p.front) && !E.vUnits(s, p.front).length) || E.behindAttack(s, p.id)) && !FRONTS.isabelle.pos.includes(p.id))
       // RULES.aiRetakeOuter false: skip the outer line, where new Viet Minh units can arrive straight back.
-      .filter(p => RULES.aiRetakeOuter !== false || FRONTS[p.front].line !== 'outer')
+      .filter(p => RULES.aiRetakeOuter !== false || FRONTS[p.front].line !== 'outer' || E.behindAttack(s, p.id))
       .map(p => ({ id: p.id, v: value(p.id) })).sort((a, b) => b.v - a.v);
     for (const { id, v } of lost) {
       if (E.point(s, id).owner !== 'V') continue;

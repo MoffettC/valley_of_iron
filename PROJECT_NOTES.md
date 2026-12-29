@@ -902,3 +902,11 @@ Open issue: with no contest points, a Viet Minh side that strips its guards besi
 3000 battles, 60% player (French / Viet Minh): never guard today 34.3 / 67.2; hard 26.5 / 75.5; hard + Works kept 26.4 / 74.8; hard inner only 35.8 / 66.2; hard with smart guards 51.6 / 51.5.
 
 Finding: almost every retake on offer is on the outer line, where new Viet Minh units arrive straight back; 84% are lost again, each costing the unit (+1) and the position's value again. The stripped-guard win comes from the push on Claudine (29–30% of battles), not from ground the French could take back.
+
+## Retake lock, Dominique–Éliane links, cut-offs (2026-12-28 18:45, test only)
+
+New settings, all off: `retakeLock` (after a retake no new Viet Minh units can arrive at that front until the end of their next turn; they must march in); `crossLinks` (every Dominique position joined to every Éliane position; strongpoints.js `LINKS.extra`/`CROSS`, set at newState; the map does not draw them yet); `retakeBehind` + `cutoff` (a lost position behind the attackers on their front can be retaken; the attackers are cut off, turn back to fight for it and take `cutoff` damage each; engine `behindAttack`). The computer French 'hard' retakes include cut-off chances, valued +1 per cut-off unit.
+
+400 battles with hard retakes: lock + never guard 0.99 retakes a battle, 0.78 lost again (0.82 without the lock); cross links + cut-offs with smart guards 0.83 retakes, 0.67 lost again, 0.79 cut-offs (for example 6 units attacking Dominique 1 cut off by a retake of Dominique 2, 5 destroyed).
+3000 battles, 60% player (French / Viet Minh), hard retakes: lock + never guard 28.7 / 72.4; lock + smart guards 51.4 / 51.5; cross links only 51.7 / 51.5; cross links + cut-off 1 damage 60.4 / 42.5 (track −8 57.5 / 45.3, −7 55.0 / 47.8, −8 never guard 32.4 / 70.2, −8 with lock 58.7 / 43.8); cross links + cut-off no damage 51.8 / 50.8; cut-off no damage without cross links 51.0 / 51.9.
+The Viet Minh cannot leave a rear guard on a front they are still attacking (their units stand only at the position they attack), so they have no answer to a cut-off yet.
