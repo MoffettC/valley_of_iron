@@ -64,8 +64,9 @@ export const RULES = {
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // ----- Taking ground back (owner, 2026-12-28 20:29) -----
-  // Every Dominique position is joined to every Éliane position (strongpoints.js CROSS).
-  crossLinks: true,
+  // Extra lines: 'ring' joins Dominique 2 to Dominique 3 and Éliane 1 to Éliane 4 (strongpoints.js RING); 'all' would
+  // join every Dominique position to every Éliane one (tested, not used); false: none.
+  crossLinks: 'ring',
   // The French may retake a lost position behind an attack still going on; the attackers are cut off, turn back to fight
   // for it and take `cutoff` damage each. A Viet Minh rear guard on that position stops it, and can itself be
   // counter-attacked (counterRear). Rear guards rejoin their front once it is wholly taken.
@@ -139,7 +140,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
 export const VERSION = 'rules 2026-12-28 20:29: cut-offs, rear guards, inner arrivals, Bigeard, adaptive computer';
-export const TRACK = { start: -7, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+export const TRACK = { start: -6, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

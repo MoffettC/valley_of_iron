@@ -28,8 +28,11 @@ export const GROUP_NAMES = { gabrielle: 'Gabrielle', annemarie: 'Anne-Marie', be
 export const isHQ = id => groupOf(id) === 'claudine';
 export const isOuter = id => POINTS.find(p => p.id === id)?.line === 'outer';
 // Positions joined by a line on the map: where units march, and where help can come from.
-// LINKS.extra: extra lines for tests (RULES.crossLinks: every Dominique position joined to every Éliane position).
+// LINKS.extra: extra lines set at the start of a battle from RULES.crossLinks. 'ring' closes each hill strongpoint into a
+// triangle (Dominique 2 to Dominique 3, Éliane 1 to Éliane 4), so a position can be reached from behind; 'all' joins every
+// Dominique position to every Éliane position (tested 2026-12-28, not used).
 export const LINKS = { extra: [] };
+export const RING = [['dominique', 'dominique3'], ['eliane1', 'eliane4']];
 export const CROSS = ['dominique', 'dominique1', 'dominique3'].flatMap(d => ['eliane1', 'eliane', 'eliane4'].map(e => [d, e]));
 export const neighbours = id => POINTS.filter(x => x.id !== id && (POINTS.find(p => p.id === id).after.includes(x.id) || x.after.includes(id)
   || LINKS.extra.some(([a, b]) => (a === id && b === x.id) || (b === id && a === x.id)))).map(x => x.id);

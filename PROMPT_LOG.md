@@ -1172,3 +1172,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 20:29 · about 60 min (the final set applied: cut-offs, rear guards, cross links, inner arrivals, Bigeard, retaken Works, Claudine Works 4, computer logic and temperaments, track −7; debug logs expanded; text updated)
 
 "all the changes look good, make sure to update debug logs for all relevant info and meta data for fixing bugs and helping balance and any other information that may be relevant for improvement"
+
+## 2026-12-28 20:48 · about 15 min (extra lines corrected to Dominique 2–3 and Éliane 1–4; retested; track −6)
+
+"i dont mean every dominique positioned joined to every eliane, mainly i wanted instead 2 more connections, dom 2 and 3 connected, eliane 1 and 4 connected. retest, does that change anything"

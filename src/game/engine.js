@@ -1,7 +1,7 @@
 // The game: state, the seven turn steps, every action a player can take, and the fights.
 // Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
 // Every action returns '' when done, or the reason it cannot be done (and changes nothing).
-import { POINTS, DIST, neighbours, groupOf, LINKS, CROSS } from '../data/strongpoints.js';
+import { POINTS, DIST, neighbours, groupOf, LINKS, CROSS, RING } from '../data/strongpoints.js';
 import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
@@ -83,7 +83,7 @@ const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: n
 export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
-    ...(LINKS.extra = RULES.crossLinks ? CROSS : [], {}),
+    ...(LINKS.extra = RULES.crossLinks === 'all' ? CROSS : RULES.crossLinks ? RING : [], {}),
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
     tally: { F: {}, V: {} }, stats: {}, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
