@@ -1293,3 +1293,7 @@ begin testing these:
 ## 2026-12-29 14:54 · about 15 min (turn panel on the left, movable)
 
 "can you put the turn panel on left side then? also allow user to move box around window"
+
+## 2026-12-29 14:58 · about 10 min (hover card on the Ammo / Supply counter)
+
+"can there be a hover card over the ammo counter to explain that status effects and info"

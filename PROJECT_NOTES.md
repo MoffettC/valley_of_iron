@@ -1134,3 +1134,7 @@ New src/ui/hovercards.js (imported by main.js): any element with a `title` shows
 ## Turn panel on the left, movable (2026-12-29 14:54)
 
 `.act-panel` now starts at the top left (left 12 px). A grip strip (⠿ ⠿ ⠿) on top and the "Turn n · plan, then commit" heading drag it anywhere over the map (pointer capture; clamped inside the map area; not on screens ≤ 760 px, where the panel is in the page flow). Its place is kept in `localStorage` 'panel-spot' (survives refreshes and reloads); two presses on the strip within 400 ms put it back (the browser's dblclick is lost to the drag's preventDefault). Tested: drag 600×150 px, refresh keeps it, chips inside still click, double press resets.
+
+## Ammo and Supply hover cards (2026-12-29 14:58)
+
+panel.js supplyBlock: the French Ammo box's hover card gives Ammo now and the cap (whatever would pass 12 is lost), the next drop and how it is made up (air drop, airstrip or its loss, Siege 5, shot down), what Ammo pays for (Reserve cards, Mobile reserve, digging in, retakes and counter-attacks, cards) and the Or line. Each status chip has its own card (air drop; airstrip held at Huguette 6 or lost and how to get it back; Siege 5 flak; Shoot down). The Viet Minh Supply box's card: refill rule (11 + turn, at most 22, next turn's figure, Supply dumps), unspent lost, what it pays for (Assault cards, new units with +2 at an inner front, marches, saps, cards) and the Or line. All built from RULES, so they follow later changes.

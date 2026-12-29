@@ -19,16 +19,25 @@ const num = (value, small) => { const n = el('div', 'big-num', value); if (small
 function supplyBlock(s) {
   if (s.me === 'V') {
     const next = E.supplyFor(s.turn + 1);
-    return block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${next}${s.mods.dumps ? ' (+ up to 4 kept by Supply dumps)' : ''} next turn. Unspent supply is lost.`));
+    const box = block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${next}${s.mods.dumps ? ' (+ up to 4 kept by Supply dumps)' : ''} next turn. Unspent supply is lost.`));
+    // Hover card: what supply is and what it pays for (owner, 2026-12-29 14:58).
+    box.title = `Supply: ${s.supply} now. Each turn it refills to ${RULES.supplyBase} + the turn number (at most ${RULES.supplyCap}): ${next} next turn${s.mods.dumps ? ', plus up to 4 kept by Supply dumps' : ''}. What is not spent is lost.\n\nSpent on: Assault cards (0 to 3, their value; a 0 feint is free), new units (Regional infantry ${RULES.recruit.regional}, Main-force ${RULES.recruit.main}, +${RULES.arriveDeep} at an inner front), marching to a neighbouring front (${RULES.marchV}), saps (${RULES.sapCost}, Works −1) and cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orSupply} supply.`;
+    return box;
   }
   const why = el('div', 'chips');
-  why.append(chip(`+${RULES.drop} air drop`, 'good'));
-  if (E.fHolds(s, 'huguette')) why.append(chip(`+${RULES.airstrip} airstrip (Huguette)`, 'good')); else why.append(chip('airstrip lost', 'bad'));
-  if (s.siege >= SIEGE.drop) why.append(chip('−1 Siege level 5', 'bad'));
-  if (s.dropCut) why.append(chip(`−${s.dropCut} shot down`, 'bad'));
+  const tag = (text, tone, tip) => { const c = chip(text, tone); c.title = tip; return c; };
+  why.append(tag(`+${RULES.drop} air drop`, 'good', `Every turn the air drop brings ${RULES.drop} Ammo.`));
+  if (E.fHolds(s, 'huguette')) why.append(tag(`+${RULES.airstrip} airstrip (Huguette)`, 'good', `While the French hold Huguette 6 at the end of the airstrip, the drop brings ${RULES.airstrip} more. Lose it and this goes.`));
+  else why.append(tag('airstrip lost', 'bad', `Huguette 6 has fallen: the airstrip no longer adds ${RULES.airstrip} to the drop. Retake it to get it back.`));
+  if (s.siege >= SIEGE.drop) why.append(tag('−1 Siege level 5', 'bad', `At Siege level ${SIEGE.drop} the flak is so thick that every drop brings 1 less.`));
+  if (s.dropCut) why.append(tag(`−${s.dropCut} shot down`, 'bad', `The Viet Minh played Shoot down: the next drop brings ${s.dropCut} less.`));
   const next = el('div', 'next', 'Next air drop ');
   next.append(el('b', '', `${E.dropNext(s)}`));
-  return block('ammo', 'Ammo', num(`${s.ammo}`, `/${RULES.ammoCap}`), next, why);
+  const box = block('ammo', 'Ammo', num(`${s.ammo}`, `/${RULES.ammoCap}`), next, why);
+  // Hover card: where Ammo comes from, what limits it and what it pays for (owner, 2026-12-29 14:58).
+  const parts = [`${RULES.drop} air drop`, E.fHolds(s, 'huguette') ? `+${RULES.airstrip} airstrip` : 'no airstrip (Huguette 6 lost)', s.siege >= SIEGE.drop ? '−1 Siege level 5' : '', s.dropCut ? `−${s.dropCut} shot down` : ''].filter(Boolean);
+  box.title = `Ammo: ${s.ammo} of at most ${RULES.ammoCap}; whatever would take it past ${RULES.ammoCap} is lost.\n\nNext air drop: ${E.dropNext(s)} (${parts.join(', ')}).\n\nSpent on: Reserve cards (1 to 3, their value; the Mobile reserve ${RULES.mobileCost}), digging in (${RULES.digCost}, Works +1), retakes and counter-attacks (1, free inside the same strongpoint), Dummy garrisons and other cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orAmmo} Ammo.`;
+  return box;
 }
 
 // The tug-of-war track: the French end on the left, the Viet Minh win at the right end.
