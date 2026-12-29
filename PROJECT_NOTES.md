@@ -1167,3 +1167,7 @@ Read: deep + hold at start 0 keeps balance, puts the marker in the middle, and m
 ## Test: higher deep-push values, no hold-out, no quiet points (2026-12-29 15:31, not applied)
 
 Scans (600): inner 4 / Claudine 5 worth 6: −28 35.8/65.3, −34 50.2/49.5, −40 63.5/37.8. Inner 5 / 8: −36 40.3/59.7, −44 56.3/43.3, −52 69.0/32.2 (balance ≈ −40). Outer 0 / inner 4 / 6: −24 29.0/70.2, −30 45.3/55.2, −36 60.0/40.7 (≈ −32). 1500 at inner 4 / 6, −34: French 52.1, Viet Minh 49.7 (Claudine 17%, track 11–13%, to the end 70–72%); fixed main assault (1200) Isabelle 52.8, Béatrice 51.3, Gabrielle 51.0, Anne-Marie 49.9. Higher Viet Minh values push the balancing start further to the French side (each +1 on inner positions ≈ 6 spaces); only a French reward (hold-out, kills, quiet turns) pulls it back toward the middle.
+
+## Test: inner 4 / Claudine 6 with a bigger French kill reward (2026-12-29 15:38, not applied)
+
+`TRACK.quiet` 0, inner 4, claudine5 6. Scans (600): every 2 Viet Minh destroyed −1: −20 30.2/70.7, −26 43.7/57.7, −32 57.3/44.3 (≈ −29). Every one −1 (vietUnits 1): 0 22.7/78.0, −8 39.0/63.5, −16 56.3/46.0 (≈ −13). 1500 at vietUnits 1: −13 French 50.9, Viet Minh 52.1 (Claudine 14.5%, track 17–19%, to the end 67–68%); −12 49.1 / 54.1. Fixed (1200, −13): main assault Isabelle 52.2, Anne-Marie 51.3, Béatrice 50.9, Gabrielle 50.3; orders 30.6/38.7/42.0; French 42.3/32.7/38.9: none dominant. The engine counts kills in whole units (`vKills % vietUnits`), so between 1 and 2 there is no step without a code change.

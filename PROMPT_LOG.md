@@ -1317,3 +1317,7 @@ begin testing these:
 ## 2026-12-29 15:31 · about 15 min, test only (higher deep-push values instead of holding out)
 
 "lets also test another variation, instead of hold out, why dont we increase the deep push position values higher?"
+
+## 2026-12-29 15:38 · about 20 min, test only (which French kill value balances inner 4 / Claudine 6)
+
+"Higher deep push (inner 4, Claudine 6), but at what kill val incentive for french works at this level"
