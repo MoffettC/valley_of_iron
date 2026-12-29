@@ -493,7 +493,16 @@ function counterFight(s, f) {
   const won = !guard.length && units.some(u => u.hp > 0), hitNow = hitText();
   log(s, 'Combat', `Counter-attack on ${name(p.id)}: attackers ${before.F}; guard ${before.V}. Attack ${A} against Defence ${D}, and the guard's fire does ${fire}. Destroyed: ${unitsF - units.filter(u => u.hp > 0).length} French, ${unitsV - guard.length} Viet Minh.${hitNow ? ` Hit: ${hitNow}.` : ''}`, { point: p.id, fx: 'assault', side: 'F', counter: true });
   const alive = plan.units.filter(x => x.u.hp > 0);
-  if (won) {
+  if (won && plan.bonus && RULES.bigeardRaid) {
+    // Bigeard's raid (RULES.bigeardRaid): the position is won back, then everyone pulls out at once, so nobody is caught
+    // there when the Viet Minh come back for it. It stays French but empty.
+    const back = retaken(s, p, []);
+    for (const x of alive) {
+      const home = x.from && point(s, x.from).owner === 'F' ? point(s, x.from) : FRONTS.claudine.pos.map(id => point(s, id)).find(q => q.owner === 'F');
+      if (home) home.F.push(x.u);
+    }
+    log(s, 'Combat', `The French win back ${name(p.id)} and pull out at once, leaving it empty: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'raid' });
+  } else if (won) {
     const back = retaken(s, p, alive.map(x => x.u));
     log(s, 'Combat', `The French win back ${name(p.id)}: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'counter' });
   } else for (const x of alive) {

@@ -1156,3 +1156,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 20:02 · about 20 min (retaken Works kept, Claudine Works 4, computer French retake then fall back before an attack; tested, settings off)
 
 "lets test out retaken ground keeping its Works, claudine works 4, and adding ai logic to french about retaking a point and then retreating before a viet counter attack, is this a valid play?"
+
+## 2026-12-28 20:10 · about 10 min (Bigeard's counter-attack followed by an immediate pull-out; tested, setting off)
+
+"one last change, before we apply, can we test if bigeards card allows the counter attack and then an immediate retreat after taking a point?"

@@ -940,3 +940,7 @@ Retake-then-fall-back is legal: a retaken position records `retakenTurn`; on a l
 
 On the full set (adaptive, track −8), 3000 battles, 60% player (French / Viet Minh): 54.0 / 51.3; + retaken Works kept 55.5 / 49.4; + Claudine Works 4 55.3 / 49.0 (Claudine 14% of battles against 17%); + retreat 53.4 / 50.6; all three 57.0 / 47.5; all three at track −7 54.1 / 50.1.
 400 battles at −7: retakes 0.95–0.98 a battle, lost again 0.79–0.83; with retreat 0.12 are given up before the fight (0.03 without) and French units lost in retaken positions fall from 0.87 to 0.81. Most retaken positions are lost the same turn: a retake behind an attack turns the cut-off attackers, who still have their Assault card, onto it at once.
+
+## Bigeard's raid (2026-12-28 20:10, test only)
+
+`bigeardRaid` (off): when Bigeard's counter-attack wins, the position is French again (track back, Works kept) but everyone pulls out at once (paratroops to Claudine, joiners home), leaving it empty. On the final set at track −7, 3000 battles, 60% player: holding 54.1 / 50.1; raiding 53.6 / 50.1. 600 battles: the card goes in 0.12 times a battle and always wins (the computer plays it only when the paratroops can wipe out the guard and outlast its fire), no paratroops lost either way.
