@@ -418,7 +418,7 @@ function commitSmart(s, k) {
     let look = null;
     if (RULES.aiLook === 'V' || RULES.aiLook === 'both') {
       const cands = [...new Set([main, ...[...placed].sort((x, y) => edge[y] - edge[x])])].slice(0, 4);
-      if (!forced && cands.length >= 2 && R() < k) {
+      if (!forced && !s.noLook && cands.length >= 2 && R() < k) {
         const n = RULES.aiLookN ?? 3, kF = RULES.aiLookSkill ?? 0.57;
         const score = {};
         for (const f of cands) {
@@ -426,6 +426,7 @@ function commitSmart(s, k) {
           for (let i = 0; i < n; i++) {
             dryRun(() => {
               const c = structuredClone(s);
+              c.noLook = true;
               // It plays the battle as it sees it: a French dummy garrison is a real Colonial infantry in the copy.
               for (const x of c.fakes || []) { const p = E.point(c, x.pos); if (E.fakeOn(c, x.pos)) p.F.push({ type: 'colonial', hp: UNITS.colonial.hp, uid: ++c.uid, moved: 0 }); }
               c.fakes = [];
@@ -460,6 +461,38 @@ function commitSmart(s, k) {
   }
   E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}${doubt ? `, doubting French units by ${doubt.toFixed(1)}` : ''}; attack line ${attackAt.toFixed(1)}, feint line ${feintAt.toFixed(1)}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, shape, look: lookInfo(s), doubt, attackAt, feintAt, drainTried: drain, allIn, history: (s.aiMains || []).slice(-4), supplyLeft: s.supply, frenchAmmo: s.ammo, bluffChance: s.commit.effort ? +((0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1)).toFixed(2) : null });
   E.commit(s, 'V');
+}
+
+// French lookahead (owner, 2026-12-29 14:11; RULES.aiLook 'both'): a retake or a pull-back is tried on copies of the
+// battle, with and without it, played on through this turn's fights and the whole next turn (both computers, with no
+// lookahead of their own inside the copy). The score is how far the track ends up on the French side.
+function playOutF(c, kF) {
+  c.noLook = true;
+  dryRun(() => {
+    commitF(c, kF);
+    E.resolve(c);
+    if (c.over) return;
+    learn(c);
+    E.startTurn(c);
+    aiTurn(c, 'V', RULES.aiLookSkillV ?? 0.56);
+    if (c.over) return;
+    aiTurn(c, 'F', kF);
+    E.resolve(c);
+  });
+  return -c.track + (c.over ? (c.over.winner === 'F' ? 15 : -15) : 0);
+}
+// Returns null when it does not look; otherwise { yes, no, go } with the average scores.
+function lookF(s, k, act) {
+  if ((RULES.aiLook !== 'both' && RULES.aiLook !== 'F') || s.noLook || R() >= k) return null;
+  const n = RULES.aiLookN ?? 3, kF = RULES.aiLookSkill ?? 0.57;
+  let yes = 0, no = 0;
+  for (let i = 0; i < n; i++) {
+    const a = structuredClone(s); a.noLook = true; dryRun(() => act(a)); yes += playOutF(a, kF);
+    const b = structuredClone(s); b.noLook = true; no += playOutF(b, kF);
+  }
+  yes /= n; no /= n;
+  E.stat(s, 'looksF');
+  return { yes: +yes.toFixed(2), no: +no.toFixed(2) };
 }
 
 // ---------- French ----------
@@ -504,12 +537,25 @@ export function planF(s, k) {
   if (RULES.aiRetreat && wise(k)) for (const f of open) {
     const t = E.target(s, f);
     if (!t.retakenTurn || t.retakenTurn < s.turn - 2 || t.id === 'claudine' || !(E.marked(s).includes(f) || danger(s, f) > 0)) continue;
+    const pull = st => {
+      const p = E.point(st, t.id);
+      const back = neighbours(t.id).filter(id => E.point(st, id).owner === 'F' && E.point(st, id).F.length < RULES.roomF).sort((a, b) => DIST[a] - DIST[b]);
+      for (let i = p.F.length - 1; i >= 0; i--) { const to = back.find(id => !E.canMarch(st, t.id, i, id)); if (to) E.march(st, t.id, i, to); }
+    };
     // A stubborn commander holds won ground unless the attack is clearly stronger.
-    if (RULES.aiMoods && mood(s, 'F') > 0.3 && danger(s, f) < 2 + mood(s, 'F') * 2) continue;
-    const back = neighbours(t.id).filter(id => E.point(s, id).owner === 'F' && E.point(s, id).F.length < RULES.roomF).sort((a, b) => DIST[a] - DIST[b]);
+    let rule = !(RULES.aiMoods && mood(s, 'F') > 0.3 && danger(s, f) < 2 + mood(s, 'F') * 2);
+    const look = lookF(s, k, pull), margin = RULES.aiLookAt ?? 0.5;
+    let go = rule;
+    if (look) {
+      if (rule && look.no - look.yes >= margin) go = false;
+      if (!rule && look.yes - look.no >= margin) go = true;
+      E.note(s, `French computer, a closer look at pulling back from ${E.name(t.id)}: pulling back ${look.yes >= 0 ? '+' : ''}${look.yes}, holding ${look.no >= 0 ? '+' : ''}${look.no} (track spaces on the French side, two turns on). ${go === rule ? `Keeps to its first idea: ${go ? 'pull back' : 'hold'}.` : `Changes its mind: ${go ? 'pull back' : 'hold'}.`}`, { ai: 'F', look: 'retreat', at: t.id, ...look, rule, go });
+      if (go !== rule) E.stat(s, 'lookChangedF');
+    }
+    if (!go) continue;
     E.stat(s, 'retreats');
     E.note(s, `French computer: giving ${E.name(t.id)} up again before the attack (won back on turn ${t.retakenTurn}).`, { ai: 'F', retreat: t.id });
-    for (let i = t.F.length - 1; i >= 0; i--) { const to = back.find(id => !E.canMarch(s, t.id, i, id)); if (to) E.march(s, t.id, i, to); }
+    pull(s);
   }
   // Claudine is the last line: once it is open, both its positions keep two units if they can.
   if (E.active(s, 'claudine')) for (const id of ['claudine5', 'claudine']) {
@@ -597,25 +643,36 @@ export function planF(s, k) {
       if (RULES.aiMoods && wise(k) && v + mood(s, 'F') * 1.5 < 1.5) continue;
       if (RULES.aiMoods && !wise(k) && R() < 0.5) continue;
       const spend = v >= 2 ? s.ammo - 1 : keep();
-      let done = false;
-      for (const n of neighbours(id)) {
-        const q = E.point(s, n);
-        if (q.owner !== 'F' || busy(q) || E.marchCost(s, n, id) > spend) continue;
-        const i = free(q);
-        if (i < 0) continue;
-        if (q.F.length >= 2 || v >= 2) { done = !E.march(s, n, i, id); if (done) break; }
-        // Bring a unit forward from behind, then send the one already here.
-        for (const r of neighbours(n)) {
-          const b = E.point(s, r);
-          if (b.owner !== 'F' || r === id || busy(b) || b.F.length < 2) continue;
-          const j = free(b);
-          if (j < 0 || E.march(s, r, j, n)) continue;
-          const i2 = free(q);
-          done = i2 >= 0 && !E.march(s, n, i2, id);
-          break;
+      const retake = st => {
+        const busyS = q => FRONT_IDS.some(x => E.target(st, x) === q && E.vUnits(st, x).length);
+        let done = false;
+        for (const n of neighbours(id)) {
+          const q = E.point(st, n);
+          if (q.owner !== 'F' || busyS(q) || E.marchCost(st, n, id) > spend) continue;
+          const i = free(q);
+          if (i < 0) continue;
+          if (q.F.length >= 2 || v >= 2) { done = !E.march(st, n, i, id); if (done) break; }
+          // Bring a unit forward from behind, then send the one already here.
+          for (const r of neighbours(n)) {
+            const b = E.point(st, r);
+            if (b.owner !== 'F' || r === id || busyS(b) || b.F.length < 2) continue;
+            const j = free(b);
+            if (j < 0 || E.march(st, r, j, n)) continue;
+            const i2 = free(q);
+            done = i2 >= 0 && !E.march(st, n, i2, id);
+            break;
+          }
+          if (done) break;
         }
-        if (done) break;
+        return done;
+      };
+      const look = lookF(s, k, retake);
+      if (look) {
+        const skip = look.no - look.yes >= (RULES.aiLookAt ?? 0.5);
+        E.note(s, `French computer, a closer look at retaking ${E.name(id)}: retaking ${look.yes >= 0 ? '+' : ''}${look.yes}, leaving it ${look.no >= 0 ? '+' : ''}${look.no} (track spaces on the French side, two turns on). ${skip ? 'Changes its mind: leaves it.' : 'Goes ahead.'}`, { ai: 'F', look: 'retake', at: id, value: v, ...look, skip });
+        if (skip) { E.stat(s, 'lookChangedF'); continue; }
       }
+      retake(s);
     }
   }
   // Test setting RULES.aiRetake: march back into lost positions left empty, from a quiet neighbour with units to spare.

@@ -1258,3 +1258,12 @@ retest these changes"
 ## 2026-12-29 14:00 · about 25 min (Viet Minh lookahead on the main assault)
 
 "yes lets tryt"
+
+## 2026-12-29 14:11 · about 45 min (Assault cards shown checked; French lookahead on retakes and pull-backs; Gabrielle starts with Works 3; track −11)
+
+"looks good, can you also look at how assault cards are shown in ui? looks like only ever 1 or 2? is this correct? 
+
+begin testing these:
+
+* Add the same kind of lookahead to the French computer, for retakes and pull-backs.
+* Fix the Gabrielle opening first."

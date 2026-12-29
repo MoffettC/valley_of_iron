@@ -123,6 +123,8 @@ export function newState(me, opts = {}) {
   s.opening = open;
   for (const f of [open, open, open, ...OUTPOSTS.filter(x => x !== open), 'isabelle']) vUnits(s, f).push(newUnit(s, 'regional'));
   target(s, open).works = 1;
+  // Gabrielle was the best-built position (owner, 2026-12-29 14:11): RULES.gabrielleWorks more Works there at the start.
+  point(s, 'gabrielle').works += RULES.gabrielleWorks || 0;
   s.hands.F = draw(s, 'F', RULES.startF);
   s.hands.V = draw(s, 'V', RULES.startV);
   if (RULES.earlyLoan === 'card') s.hands.V.push('forcepace');
