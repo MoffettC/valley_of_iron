@@ -1281,3 +1281,7 @@ begin testing these:
 "can the siege level ui element also be condensed into header element"
 
 14:39: "can we also condense the main assault ui element on left and the turn ui element on the right into a cleaner interface"
+
+## 2026-12-29 14:48 · about 15 min (main assault window merged into the turn panel)
+
+"can you combine the main assault window and turn panel?"

@@ -49,27 +49,28 @@ export function ordersButton(app) {
 }
 
 export function ordersWindow(app) {
-  const wrap = document.querySelector('.mapwrap');
-  if (!wrap) return;
-  let box = wrap.querySelector('.effort-window');
-  if (!box) {
-    box = el('aside', 'effort-window');
-    box.setAttribute('aria-label', 'Main assault');
-    wrap.append(box);
-  }
+  // Inside the turn panel now (owner, 2026-12-29 14:48): it takes the place of the panel's main-assault line.
+  document.querySelectorAll('.mapwrap > .effort-window').forEach(n => n.remove());
+  const spot = document.querySelector('.act-panel .todo-main');
+  if (!spot) return;
+  const box = el('section', 'effort-window in-panel');
+  box.setAttribute('aria-label', 'Main assault');
+  spot.replaceWith(box);
   const s = app.state, me = s.me, foe = E.foe(me), c = s.commit;
-  const open = !s.over && app.replay === null && !!c.effort && !(hidden.turn === s.turn && hidden.me === me);
-  box.hidden = !open;
-  if (!open) return;
+  const folded = hidden.turn === s.turn && hidden.me === me;
   const head = el('div', 'head');
-  const shut = button('–', () => { hidden = { turn: s.turn, me }; app.refresh(); });
-  shut.title = 'Minimise (reopen with the order button in the header)';
-  head.append(el('h3', '', `⚑ Main assault: ${FRONTS[c.effort].name}`), shut);
+  const shut = button(folded ? '+' : '–', () => { hidden = folded ? { turn: 0, me: '' } : { turn: s.turn, me }; app.refresh(); });
+  shut.title = folded ? 'Show the orders' : 'Fold the orders away';
+  const mine = c.order[me] ? `order: ${ORDERS[me][c.order[me]].name}` : `no order yet (${me === 'F' ? 'Under cover' : 'Bombard'})`;
+  const title = el('div', 'title');
+  title.append(el('b', '', `⚑ Main assault: ${FRONTS[c.effort].name}`), el('span', 'line', mine));
+  head.append(title, shut);
+  if (folded) { box.replaceChildren(head); return; }
   const body = el('div', 'body');
   if (me === 'V') {
     const placed = Object.keys(c.assault);
     if (placed.length > 1) {
-      body.append(el('p', '', 'Which Assault card is the main assault? The French will see where, not how strong.'));
+      body.append(el('p', 'note', 'Which card is the main assault? The French see where, not how strong.'));
       for (const f of placed) {
         const b = button(`${FRONTS[f].name} · ${c.assault[f] === 0 ? '🎭 feint' : `⚔ real, card ${c.assault[f]}`}`, () => app.run(st => E.setEffort(st, f)));
         b.className = `pick ${c.effort === f ? 'on' : ''}`;

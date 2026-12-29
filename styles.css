@@ -1033,3 +1033,16 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .og-row.pick.on{outline:2px solid var(--hi);outline-offset:1px}
 .effort-window .body .og-row.pick{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:3px;width:100%;margin:0}
 .effort-window .body .og-row.pick>*{display:block;margin:0}
+
+/* The main assault inside the turn panel (2026-12-29 14:48). */
+.effort-window.in-panel{position:static;width:auto;max-height:none;background:none;border:0;border-top:1px solid #cbbf9433;border-radius:0;box-shadow:none;margin:0;padding:6px 0 4px}
+.effort-window.in-panel .head{padding:0 0 2px}
+.effort-window.in-panel .head .title{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.effort-window.in-panel .head .title b{font-size:14px;color:var(--hi)}
+.effort-window.in-panel .head .title .line{font-size:12px;opacity:.75}
+.effort-window.in-panel .body{padding:0;overflow:visible}
+.act-panel:has(.effort-window.in-panel .order-grid){width:320px}
+.effort-window.in-panel .head .title b,.effort-window.in-panel .head .title .line{font-family:"Barlow Condensed",sans-serif;text-transform:none;letter-spacing:normal}
+.effort-window.in-panel .head .title b{font-weight:700;font-size:15px}
+.act-panel{max-height:calc(100% - 200px)}
+.act-panel>.list{overflow-y:auto;min-height:0}
