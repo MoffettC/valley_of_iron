@@ -1171,3 +1171,12 @@ Scans (600): inner 4 / Claudine 5 worth 6: −28 35.8/65.3, −34 50.2/49.5, −
 ## Test: inner 4 / Claudine 6 with a bigger French kill reward (2026-12-29 15:38, not applied)
 
 `TRACK.quiet` 0, inner 4, claudine5 6. Scans (600): every 2 Viet Minh destroyed −1: −20 30.2/70.7, −26 43.7/57.7, −32 57.3/44.3 (≈ −29). Every one −1 (vietUnits 1): 0 22.7/78.0, −8 39.0/63.5, −16 56.3/46.0 (≈ −13). 1500 at vietUnits 1: −13 French 50.9, Viet Minh 52.1 (Claudine 14.5%, track 17–19%, to the end 67–68%); −12 49.1 / 54.1. Fixed (1200, −13): main assault Isabelle 52.2, Anne-Marie 51.3, Béatrice 50.9, Gabrielle 50.3; orders 30.6/38.7/42.0; French 42.3/32.7/38.9: none dominant. The engine counts kills in whole units (`vKills % vietUnits`), so between 1 and 2 there is no step without a code change.
+
+## Test: stronger French units on top of inner 4 / Claudine 6 / 1 a kill (2026-12-29 15:45, not applied)
+
+All with quiet 0, inner 4, claudine5 6, vietUnits 1 (that set balances at −13, Claudine endings ~15%). Scans (600), French / Viet Minh / Claudine endings:
+- every French unit HP +1: −8 63.5/40.2/6%, −3 49.3/50.0/5%, +2 36.0/65.7/3% (≈ −3).
+- every French unit Attack +1: −8 86.5/15.0, −3 80.5/23.3, +2 68.3/32.2, Claudine 1–3% (balance well above 0).
+- Colonial infantry HP 3 → 4: −10 56.8/43.0/11%, −5 45.2/54.5/7%, 0 31.8/66.0/4% (≈ −7).
+- Colonial infantry Attack 2 → 3: −6 64.2/36.8/5%, −1 53.7/49.5/3%, +4 43.3/60.0/2% (≈ 0). 1500: start 0 French 49.9, Viet Minh 53.7; −1 52.8 / 50.9; Claudine endings 3–4%, track 23–29%, French losses a battle 15.6 → 12.5.
+Read: any buff that brings the start to 0 makes the French so hard to break that Claudine endings almost vanish (15% → 3–5%) and the Viet Minh win mostly by creeping the track to 12, because from 0 they need only 12 spaces. The start is in effect how far the Viet Minh must push; a centred marker without losing the Claudine ending needs a wider track (e.g. Viet Minh win at a higher number) or a display that shows the start as the middle, not stronger French units.

@@ -1321,3 +1321,7 @@ begin testing these:
 ## 2026-12-29 15:38 · about 20 min, test only (which French kill value balances inner 4 / Claudine 6)
 
 "Higher deep push (inner 4, Claudine 6), but at what kill val incentive for french works at this level"
+
+## 2026-12-29 15:45 · about 25 min, test only (stronger French units to bring the start toward 0)
+
+"so far this looks good. lets explore small tweaks to close the -13 to 0, what if we increase french card stats a bit (in hp or attack)?"
