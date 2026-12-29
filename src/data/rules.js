@@ -159,6 +159,7 @@ export const TRACK = { start: -11, win: 12, outer: 1, inner: 2, cut: 2, claudine
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).
+  // frenchHold (test, 2026-12-29): track towards the French each End step for every inner strongpoint they still hold whole.
   // contest: track towards the French each End step for every front the Viet Minh took but left unguarded,
   // with French units next door (so the Viet Minh have a reason to keep a guard).
   // contest: owner 2026-12-28 08:21 (1), raised to 2 at 09:29 when it became an action (RULES.contestBy).

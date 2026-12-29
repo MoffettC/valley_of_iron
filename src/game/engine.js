@@ -1018,6 +1018,12 @@ function end(s) {
     if (held.length) { s.track += move; log(s, 'End', `The Viet Minh hold ${held.length} position${held.length > 1 ? 's' : ''} worth ${value}: the track moves ${move} towards them.`, { hold: value }); }
   }
   if (TRACK.contest) { const c = contested(s); if (c.length) { s.track -= c.length * TRACK.contest; log(s, 'End', `The French contest ${c.map(id => name(id)).join(', ')} (no Viet Minh guard): the track moves ${c.length * TRACK.contest} towards the French.`, { contest: c }); } }
+  // TRACK.frenchHold (test, 2026-12-29 15:08): each End step the French gain this for every inner strongpoint (Huguette,
+  // Dominique, Éliane) they still hold whole: holding out, in place of a quiet turn.
+  if (TRACK.frenchHold) {
+    const whole = ['huguette', 'dominique', 'eliane'].filter(g => s.points.filter(p => groupOf(p.id) === g).every(p => p.owner === 'F'));
+    if (whole.length) { s.track -= whole.length * TRACK.frenchHold; log(s, 'End', `The French still hold all of ${whole.map(g => NAMES[g]).join(', ')}: the track moves ${whole.length * TRACK.frenchHold} towards them.`, { frenchHold: whole }); }
+  }
   if (!s.lostNow.length && s.turn >= (RULES.quietFrom || 1)) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };

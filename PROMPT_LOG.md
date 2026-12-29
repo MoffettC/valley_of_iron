@@ -1305,3 +1305,7 @@ begin testing these:
 ## 2026-12-29 15:03 · about 15 min, test only (no points for a quiet turn)
 
 "what happens if we test it and we give 0 points to holding pts"
+
+## 2026-12-29 15:08 · about 30 min, test only (no quiet-turn points, scoring reshaped: deep positions, French holding out, kills)
+
+"what if apply 0 pts, but tweak other stats for example how many pts a french/viet kill is, how much holding a pt is worth for viet/french (could be different per each). the incentive for the viet player is to push in to claudine, while the french is to hold out as long as possible"

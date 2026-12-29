@@ -1149,3 +1149,13 @@ panel.js supplyBlock: the French Ammo box's hover card gives Ammo now and the ca
 | −21 | 49.7 | 50.7 | 5–6% |
 | −23 | 57.1 | 44.9 | 3–4% |
 The quiet-turn −2 is worth about 10 track spaces over a battle (about 5 quiet turns). Without it, −21 balances; Claudine endings ~18%, 76% of battles go to the end. The header track bar starts at −14 and would need widening. The computer's holds, drains and feint turns would no longer cost the Viet Minh anything, and its logic was tuned with the −2 in place.
+
+## Test: scoring reshaped with no quiet-turn points (2026-12-29 15:08, not applied)
+
+New test lever `TRACK.frenchHold` (engine end(), default 0): each End step the French gain it for every inner strongpoint (Huguette, Dominique, Éliane) they still hold whole, logged. All with `TRACK.quiet` 0; quick scans 600 battles, then 1500.
+- deep (inner 3, Claudine 5 worth 5): balances near −28 (−29: 53.3 / 46.8).
+- hold (frenchHold 1): balances near +4 (+2: 57.3 / 41.0).
+- deep + hold: balances at 0. 1500: start 0 French 51.2, Viet Minh 51.4 (Claudine 15%, track 16–18%, to the end 67–70%); start −1: 52.9 / 49.5. Fixed (1200): main assault Isabelle 54.8, Gabrielle 53.3, Anne-Marie 52.6, Béatrice 52.2; orders 31.3/38.8/40.4; French 41.7/32.5/38.9: no dominant plan.
+- deep + hold + kills (every 2 Viet Minh units destroyed −1): balances near +4 (1500 at +4: 53.5 / 49.8).
+Current rules for comparison (1500): 50.0 / 52.0, Claudine 17%, track 10–11%, to the end 72–74%.
+Read: deep + hold at start 0 keeps balance, puts the marker in the middle, and makes reaching 12 on the track a bit more common (pushing in pays); Claudine endings dip slightly.
