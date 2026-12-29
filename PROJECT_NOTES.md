@@ -872,3 +872,10 @@ A counter-attacks 50.7 / 53.8; B + keep Works 51.1 / 53.7; C + Works 2 51.4 / 53
 With today's contest action (+2) and F: smart guards 51.2 / 53.2; access guards 50.2 / 52.4; never guard 52.5 / 48.7.
 
 Per battle under F: counter-attacks 0.25 (all won), retakes of empty ground 0.01 (0.33 with no guards), Bigeard played about once (often for its Or line). Retaken Works and the card make winning ground back possible a few times a battle but do not change the balance or stop the stripped-guard plan; only contesting does that.
+
+## Road to Claudine, arrivals at open inner fronts (2026-12-28 18:16, test only)
+
+New engine helpers: `claudineSteps(s)` (French positions left before Claudine opens, along the quickest gate, +1 if that front is not open; 3 at the start, 2 once Gabrielle falls) and `delays(s, id)` (how much longer that road gets if the French win the position back). Setting `aiRoad` (off) adds it to what the computer French retake or counter-attack for (value + 2 per step, and Bigeard's card) and to the computer Viet Minh access guards. Settings `arriveOpen` (false, 'inner' or 'all') and `arriveDeep` (extra supply, or card cost, for a unit that arrives only through arriveOpen; the recruit button shows the real price via `recruitCost`).
+
+3000 battles unless noted, 60% player (French / Viet Minh), today's rules: today 52.1 / 51.1; arrivals at open inner fronts 21.0 / 82.5 (Claudine 33%); inner and Claudine 18.4 / 85.3. With the extra cost (2000 battles): +2 47.3 / 55.9, +3 58.0 / 45.6, +4 66.8 / 36.6 (the computer pays the extra instead of using cheap outer arrivals); +2 with supply 10: 78.8 / 26.2. +2 and track −10: 49.7 / 52.8 (Claudine 24%); +2 and Claudine Works 4: 50.6 / 53.7.
+Counter package (counter-attacks, retaken Works kept, Bigeard, aiSeal) 51.2 / 53.2; + aiRoad 51.3 / 52.9; + access guards 50.3 / 52.2. Everything together (arrivals +2, track −10, package, aiRoad): 48.1 / 55.4; access guards 47.8 / 56.6; never guard 49.1 / 52.9.

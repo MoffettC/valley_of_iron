@@ -46,7 +46,9 @@ export const CLAUDINE_GATES = POINTS.filter(p => p.group !== 'claudine' && neigh
 export const activeFronts = s => FRONT_IDS.filter(f => active(s, f));
 // New Viet Minh units come down from the hills to the outer line and Isabelle, or join a front where they already
 // hold a position. Anywhere else they must march in from a neighbouring front.
-export const canArrive = (s, f) => active(s, f) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f));
+// RULES.arriveOpen (test setting): 'inner' lets new units arrive at any open inner front, 'all' at Claudine too.
+export const canArrive = (s, f) => active(s, f) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f)
+  || (RULES.arriveOpen === 'inner' && FRONTS[f].line === 'inner') || RULES.arriveOpen === 'all');
 export const strength = units => units.reduce((n, u) => n + UNITS[u.type].str, 0);
 export const siegeNow = s => Math.max(0, s.siege - (s.cbUntil >= s.turn ? 1 : 0));
 export const airCut = s => (siegeNow(s) >= SIEGE.air ? 1 : 0) + (s.mods.flak ? 1 : 0);
@@ -224,6 +226,7 @@ export function canPlay(s, side, id, at) {
   if (!active(s, f)) return 'That front is not open yet.';
   if (c.unit) {
     if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
+    if (deep(s, f) && c.cost + RULES.arriveDeep > s.supply) return `Needs ${c.cost + RULES.arriveDeep} supply to reach that far.`;
     return vUnits(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
   if (c.artillery) return target(s, f) ? '' : 'Nothing left to shell there.';
@@ -237,7 +240,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   const error = canPlay(s, side, id, at);
   if (error) return error;
   const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
-  pay(s, side, c.cost);
+  pay(s, side, c.cost + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
   s.mods.played[side].push(id);
@@ -362,6 +365,26 @@ function retaken(s, p, units) {
   settle(s);
   return back;
 }
+// How many more positions the Viet Minh must take before Claudine opens: along the quickest gate (Huguette 1,
+// Dominique 3 or Éliane 4), the French positions on that front up to the gate, plus 1 if the front is not open yet.
+export function claudineSteps(s) {
+  if (active(s, 'claudine') || !fHolds(s, 'claudine')) return 0;
+  return Math.min(...CLAUDINE_GATES.map(g => {
+    const f = frontOf(g), pos = FRONTS[f].pos, upTo = pos.slice(0, pos.indexOf(g) + 1);
+    const left = upTo.filter(id => point(s, id).owner === 'F').length;
+    return left + (active(s, f) || !left ? 0 : 1);
+  }));
+}
+// How much longer the road to Claudine gets if the French win this lost position back.
+export function delays(s, id) {
+  const p = point(s, id);
+  if (p.owner !== 'V') return 0;
+  const before = claudineSteps(s);
+  p.owner = 'F';
+  const after = claudineSteps(s);
+  p.owner = 'V';
+  return Math.max(0, after - before);
+}
 // Which open fronts a retake of this lost position would close again (a neighbouring front, or Claudine).
 export function seals(s, id) {
   const p = point(s, id);
@@ -451,20 +474,24 @@ export function marchV(s, f, index, to) {
 }
 
 // Viet Minh reinforcements from the hills, without a card.
+// A unit that reaches a front only through RULES.arriveOpen costs RULES.arriveDeep more supply (or card cost).
+export const deep = (s, f) => !(['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f));
+export const recruitCost = (s, f, type) => RULES.recruit[type] + (deep(s, f) ? RULES.arriveDeep : 0);
 export function canRecruit(s, f, type) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!active(s, f)) return 'That front is not open yet.';
   if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
   if (vUnits(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
-  if (s.supply < RULES.recruit[type]) return `Needs ${RULES.recruit[type]} supply.`;
+  if (s.supply < recruitCost(s, f, type)) return `Needs ${recruitCost(s, f, type)} supply.`;
   return '';
 }
 export function recruit(s, f, type) {
   const error = canRecruit(s, f, type);
   if (error) return error;
-  s.supply -= RULES.recruit[type];
+  const cost = recruitCost(s, f, type);
+  s.supply -= cost;
   vUnits(s, f).push(newUnit(s, type));
-  log(s, 'Plan', `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${RULES.recruit[type]} supply).`, { point: camp(s, f).id, fx: 'march', side: 'V' });
+  log(s, 'Plan', `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${cost} supply).`, { point: camp(s, f).id, fx: 'march', side: 'V' });
   return '';
 }
 

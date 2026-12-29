@@ -75,6 +75,9 @@ export const RULES = {
   retakeWorks: 0, bigeard: false,
   // aiSeal: the computer French retake and counter-attack only for ground worth it (value 2+, or it closes a front).
   aiSeal: false,
+  // aiRoad: both computer sides also count how much longer a retake makes the road to Claudine. arriveOpen: false,
+  // 'inner' (new Viet Minh units may arrive at any open inner front) or 'all' (Claudine too).
+  aiRoad: false, arriveOpen: false, arriveDeep: 0, // arriveDeep: extra supply for a unit arriving that way
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Owner 2026-12-28 09:29: a unit next door spends its turn contesting, for 2 on the track.
   contestBy: 'unit', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest

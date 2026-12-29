@@ -1112,3 +1112,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 17:59 · about 35 min (retaken ground keeps its Works, Bigeard's counter-attack card, computer weighs which ground is worth taking back or guarding; tested, settings off)
 
 "lets test 1 and 4? also factor in ai that if a point is lost it may lose access to other points (for both french defense and viet offense sides), so outer points less likely to retake but inner points may have more value to retake and seal off"
+
+## 2026-12-28 18:16 · about 30 min (computer weighs the road to Claudine; new Viet Minh units allowed at open inner fronts; tested, settings off)
+
+"can we also add to the ai to factor in if certain points are lost it can take longer to get to claudine? what if we loosen the rules that viet units have to move from outer to inner points, what if instead once inner points are opened up they can go there directly?"

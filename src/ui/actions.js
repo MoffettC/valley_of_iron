@@ -65,7 +65,7 @@ function here(app) {
     }
   } else if (t) {
     out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
-    for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${RULES.recruit[type]} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
+    for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
       const now = s.commit.assault[f];
       const values = [0, 1, 2, 3].map(v => `<button type="button" data-assault="${v}" class="${now === v ? 'on' : ''}"${E.canAssault(s, f, v) && now !== v ? ` disabled title="${E.canAssault(s, f, v)}"` : ''}>${v}<small>${v ? `${v} supply` : 'free'}</small></button>`).join('');

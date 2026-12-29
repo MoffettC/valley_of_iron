@@ -71,7 +71,7 @@ export function planV(s, k) {
     // 'quiet': only where that French neighbour is not itself under assault (its garrison is busy defending, so it cannot retake).
     const besieged = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
     // 'access': only where a retake there would close a front or Claudine again, or the position is worth 2 or more.
-    const access = RULES.aiLeaveOne === 'access' && FRONTS[f].pos.some(id => E.point(s, id).owner === 'V' && neighbours(id).some(n => E.point(s, n).owner === 'F' && E.point(s, n).F.length) && (E.seals(s, id).length || worth(id) >= 2));
+    const access = RULES.aiLeaveOne === 'access' && FRONTS[f].pos.some(id => E.point(s, id).owner === 'V' && neighbours(id).some(n => E.point(s, n).owner === 'F' && E.point(s, n).F.length) && (E.seals(s, id).length || worth(id) >= 2 || (RULES.aiRoad && E.delays(s, id))));
     const guard = RULES.aiLeaveOne === 'access' ? access : RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
       ? FRONTS[f].pos.some(id => neighbours(id).some(n => { const q = E.point(s, n); return q.owner === 'F' && q.F.length && (RULES.aiLeaveOne === 'smart' || !besieged(q)); }))
       : !!RULES.aiLeaveOne;
@@ -237,7 +237,7 @@ export function planF(s, k) {
   if (RULES.aiRetake && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
     for (const n of neighbours(lost.id)) {
       const q = E.point(s, n);
-      if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' || (RULES.aiSeal && E.seals(s, lost.id).length) ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
+      if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' || (RULES.aiSeal && (E.seals(s, lost.id).length || (RULES.aiRoad && E.delays(s, lost.id)))) ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
@@ -248,7 +248,7 @@ export function planF(s, k) {
     const best = s.points.filter(p => !E.canPlay(s, 'F', 'bigeard', p.id)).map(p => {
       const guard = E.vUnits(s, p.front), D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0);
       const ok = 5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire;
-      return { p, ok, value: worth(p.id) + 3 * E.seals(s, p.id).length };
+      return { p, ok, value: worth(p.id) + 3 * E.seals(s, p.id).length + (RULES.aiRoad ? 2 * E.delays(s, p.id) : 0) };
     }).filter(x => x.ok && x.value >= 2).sort((a, b) => b.value - a.value)[0];
     if (best) play('bigeard', best.p.id);
   }
@@ -261,7 +261,7 @@ export function planF(s, k) {
     const D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0), fire = guard.length * RULES.fire;
     for (const to of FRONTS[f].pos.filter(id => E.point(s, id).owner === 'V')) {
       // RULES.aiSeal: only for ground worth it, a position worth 2 or more or one whose retake closes a front again.
-      if (RULES.aiSeal && worth(to) < 2 && !E.seals(s, to).length) continue;
+      if (RULES.aiSeal && worth(to) < 2 && !E.seals(s, to).length && !(RULES.aiRoad && E.delays(s, to))) continue;
       const pool = [];
       for (const n of neighbours(to)) {
         const q = E.point(s, n);
