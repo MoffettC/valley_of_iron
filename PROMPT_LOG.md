@@ -1148,3 +1148,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 19:22 · about 30 min (counter-attacks on rear guards; computer sizes rear guards and chooses to rush or grind; tested, settings off)
 
 "yes, also update the ai to weigh the logic of safer vs riskier path, since they are both about equal, there may need to be some risk decisions on ai on whether to rush or grind"
+
+## 2026-12-28 19:53 · about 25 min (inner arrivals, Bigeard's card and road to Claudine added to the cut-off set; computer reassesses rush or grind each turn; tested, settings off)
+
+"lets add inner arrivals, bigeards card, road to claudine logic; for grind vs rush can ai reassess as games goes on so it is more adaptive and test again"

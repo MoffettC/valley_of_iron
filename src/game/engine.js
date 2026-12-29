@@ -408,6 +408,7 @@ function retaken(s, p, units) {
   s.track -= back;
   settle(s);
   if (cut) {
+    s.cuts = (s.cuts || 0) + 1;
     const men = cut.V.splice(0), n = men.length;
     p.V.push(...men);
     const dead = RULES.cutoff ? hurtEach(s, p, 'V', RULES.cutoff) : 0;

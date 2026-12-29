@@ -87,8 +87,22 @@ export function planV(s, k) {
   // as a rush (no rear guards, shortest road) or a grind (rear guards, safer road), half and half; late and behind on the
   // track it rushes, well ahead it grinds.
   if (RULES.aiRear === 'mixed' && !s.aiTemper) s.aiTemper = R() < RULES.aiRushChance ? 'rush' : 'grind';
-  const temper = RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
-  const safer = RULES.aiRear === 'path' || (RULES.aiRear === 'mixed' && temper === 'grind');
+  // 'adaptive': weighed afresh every turn. Rush when Claudine is close, when time is short and the track is against them,
+  // or when the French have not cut anyone off yet and have few spare units behind the attacks; grind when the French
+  // threaten to cut in, have already done it, or the track is well in their favour.
+  const adapt = () => {
+    let threat = 0;
+    for (const f of open) for (const id of E.exposed(s, f)) {
+      const t = E.target(s, f);
+      threat += neighbours(id).filter(n => n !== t?.id).map(n => E.point(s, n)).filter(q => q.owner === 'F').reduce((n, q) => n + Math.max(0, q.F.length - 1), 0);
+    }
+    const rush = (E.claudineSteps(s) <= 1 ? 2 : 0) + (s.turn >= 9 && s.track < 0 ? 2 : 0) + (!s.cuts && s.turn >= 4 && threat <= 1 ? 1 : 0);
+    const grind = (threat >= 3 ? 2 : threat > 0 ? 1 : 0) + (s.cuts ? 1 : 0) + (s.track >= 4 ? 1 : 0);
+    return rush > grind ? 'rush' : 'grind';
+  };
+  const temper = RULES.aiRear === 'adaptive' ? adapt() : RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
+  s.aiTemperNow = temper;
+  const safer = RULES.aiRear === 'path' || ((RULES.aiRear === 'mixed' || RULES.aiRear === 'adaptive') && temper === 'grind');
   const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
   const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];

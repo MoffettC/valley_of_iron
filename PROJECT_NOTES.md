@@ -925,3 +925,11 @@ New settings: `counterRear` (French units next door can counter-attack a rear gu
 400 battles (hard retakes, cross links, cut-offs, rear counter-attacks, track −8): rear guards 4.7 placed a battle, 0.10 cut-offs, 0.02 rear counter-attacks (all won); with the safer road the same; rush or grind 1.1 rear guards, 0.63 cut-offs.
 3000 battles, 60% player (French / Viet Minh): track −8: grind 56.6 / 48.1, grind + safer road 56.7 / 48.3, rush or grind 59.1 / 45.8, always rush 58.7 / 45.2, grind unless late and behind 58.6 / 46.7. Track −7: grind 53.6 / 51.3; grind unless late and behind 55.5 / 49.6. Track −6: grind 50.6 / 54.5; rush or grind 52.4 / 51.7 (profiles 50/60/70 French 45.6/52.4/59.9, Viet Minh 45.4/51.7/55.8; both at 60% Viet Minh 50.2); always rush 53.6 / 50.7; grind unless late and behind 52.0 / 52.2.
 Grinding is the stronger plan for the computer by 3–4 points; rushing when late and behind did worse than grinding throughout.
+
+## Adaptive rush or grind (2026-12-28 19:53, test only)
+
+`aiRear: 'adaptive'`: weighed each turn (`s.aiTemperNow`). Rush points: Claudine one step away (+2), turn 9+ and the track against them (+2), the French have cut nobody off yet, turn 4+ and at most 1 spare French unit behind the attacks (+1). Grind points: French spare units behind the attacks (+1, or +2 for 3+), a cut-off already suffered (+1, `s.cuts`), the track at +4 or better (+1). Grind wins ties.
+
+Set tested: hard French retakes, cross links, cut-offs, rear-guard counter-attacks, inner arrivals +2 supply, Bigeard's card, aiSeal and aiRoad. 3000 battles, 60% player (French / Viet Minh):
+track −6: grind 44.8 / 58.9, rush or grind 50.1 / 54.8, adaptive 49.0 / 56.3; track −7: grind 46.9 / 56.6, rush or grind 52.6 / 52.0, adaptive 51.2 / 54.2; track −8: grind 50.0 / 53.5, rush or grind 55.3 / 49.4, adaptive 54.0 / 51.3 (profiles 50/60/70 French 45.7/54.0/59.9, Viet Minh 45.5/51.3/56.8; both at 60% Viet Minh 48.8; taken fronts never guarded 37.6 / 65.7).
+Adaptive at −8 grinds on turns 1–2, then rushes 87–99% of turns (it grinds where the French have spare units behind an attack); about 1.6 changes of plan a battle. With inner arrivals the grind is again the strongest plan.
