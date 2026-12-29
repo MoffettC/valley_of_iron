@@ -846,3 +846,9 @@ Smart guards stand at 99% of taken fronts next to a French position and at none 
 | Per turn 0.25, track −10, no contest | 51.6 / 51.3 | 46.6 / 56.6 | 35.6 / 66.4 |
 
 Quiet guards under today's rules: 0.79 guards beside the French a turn (smart 1.14), 1.34 contests scored a battle (smart 0.06), 0.07 retakes, Claudine 21% against 18%. With contest blocked from positions under assault, the three Viet Minh guard plans come out within 2.2 points of each other, so none is dominant.
+
+## Automatic contest, "open ground" (2026-12-28 17:45, test only)
+
+`RULES.contestBy: 'quiet'`: no action or button. At the End step the French gain TRACK.contest for each front the Viet Minh have fully taken and left without a unit, if a French position with units next to it was not attacked this turn.
+
+3000 battles, 60% player (French / Viet Minh): +1 smart 52.0 / 51.2, quiet 48.4 / 53.6, never 45.8 / 56.1; +2 smart 52.2 / 51.0, quiet 50.3 / 51.5, never 52.2 / 48.7. At +2 the three guard plans fall within 2.8 points.

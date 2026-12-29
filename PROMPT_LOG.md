@@ -1096,3 +1096,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 17:30 · about 15 min (guards only beside a French position not under assault; contest blocked from a position under assault; tested, settings off)
 
 "what about this, guards should only be next to uncontested points next to french points, if the point is contested with french, then no need to keep guards in bordering areas"
+
+## 2026-12-28 17:43 · about 3 min (contest action explained; nothing changed)
+
+"what is the contest action in this context, explain more conditions"
+
+## 2026-12-28 17:45 · about 10 min (simpler automatic contest tested; setting off)
+
+"can you make the contest more intuitive or simpler?"

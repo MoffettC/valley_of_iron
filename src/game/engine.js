@@ -640,7 +640,8 @@ function fall(s, p, how = 'force') {
 export function contested(s) {
   return FRONT_IDS.filter(f => !target(s, f) && !vUnits(s, f).length && !CUT.includes(FRONTS[f].pos[0]))
     .filter(f => RULES.contestBy !== 'unit' || s.mods.contest[f])
-    .map(f => FRONTS[f].pos.find(id => neighbours(id).some(n => point(s, n).owner === 'F' && point(s, n).F.length)))
+    // 'quiet': automatic, but only from a French position with units that was not attacked this turn.
+    .map(f => FRONTS[f].pos.find(id => neighbours(id).some(n => point(s, n).owner === 'F' && point(s, n).F.length && (RULES.contestBy !== 'quiet' || !s.fought[n]))))
     .filter(Boolean);
 }
 // A French unit at `from` contests the taken position `to` next door: it stays put this turn.
