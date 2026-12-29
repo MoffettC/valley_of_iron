@@ -879,3 +879,8 @@ New engine helpers: `claudineSteps(s)` (French positions left before Claudine op
 
 3000 battles unless noted, 60% player (French / Viet Minh), today's rules: today 52.1 / 51.1; arrivals at open inner fronts 21.0 / 82.5 (Claudine 33%); inner and Claudine 18.4 / 85.3. With the extra cost (2000 battles): +2 47.3 / 55.9, +3 58.0 / 45.6, +4 66.8 / 36.6 (the computer pays the extra instead of using cheap outer arrivals); +2 with supply 10: 78.8 / 26.2. +2 and track −10: 49.7 / 52.8 (Claudine 24%); +2 and Claudine Works 4: 50.6 / 53.7.
 Counter package (counter-attacks, retaken Works kept, Bigeard, aiSeal) 51.2 / 53.2; + aiRoad 51.3 / 52.9; + access guards 50.3 / 52.2. Everything together (arrivals +2, track −10, package, aiRoad): 48.1 / 55.4; access guards 47.8 / 56.6; never guard 49.1 / 52.9.
+
+## Everything together (2026-12-28 18:24, test only)
+
+arriveOpen 'inner', arriveDeep 2, worksClaudine 4, counter, retakeWorks 'keep', bigeard, aiSeal, aiRoad, on top of today's rules (contest action +2, smart guards). 3000 battles, 60% player (French / Viet Minh): track −9 47.4 / 54.7; access guards 48.0 / 55.5; never guard 51.6 / 50.2. Track −10: 50.5 / 52.4; never guard 53.5 / 48.3; profiles 50/60/70 French 46.1/50.5/55.2, Viet Minh 47.6/52.4/58.4; both at 60% Viet Minh 51.6; no fixed plan over 54.8 (Béatrice main assault).
+Per battle at −10: 4.0 deep arrivals at inner fronts, 0.21 counter-attacks (all won), 0.02 retakes, Bigeard played for its effect 0.15, contests 0.04. Claudine ends 19% of battles.
