@@ -1108,3 +1108,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 17:50 · about 30 min (French counter-attacks on guarded lost positions built and tested; ways to make retakes worth taking explored; settings off)
 
 "i feel like this isnt intuitive, the french player should actively have to attack a point back my moving at least 1 or more units and recontest a point if the french player chooses to do so (if its empty it is opportunity to the french and weak move by viet), explore other ways to create possibilities for this dynamic. this doesnt have to be forced in a game, but should be a possibility if situations arise"
+
+## 2026-12-28 17:59 · about 35 min (retaken ground keeps its Works, Bigeard's counter-attack card, computer weighs which ground is worth taking back or guarding; tested, settings off)
+
+"lets test 1 and 4? also factor in ai that if a point is lost it may lose access to other points (for both french defense and viet offense sides), so outer points less likely to retake but inner points may have more value to retake and seal off"

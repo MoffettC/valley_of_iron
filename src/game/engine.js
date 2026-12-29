@@ -82,7 +82,7 @@ export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
-    tally: { F: {}, V: {} }, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F')), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
+    tally: { F: {}, V: {} }, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
@@ -210,6 +210,13 @@ export function canPlay(s, side, id, at) {
     }
     if (['napalm', 'b26', 'guns105'].includes(c.id)) return vUnits(s, f).length ? '' : 'No Viet Minh units at that front.';
     if (['hold', 'feign'].includes(c.id)) return active(s, f) ? '' : 'That front is not under threat yet.';
+    if (c.id === 'bigeard') {
+      if (p.owner !== 'V' || CUT.includes(p.id) || p.id === 'claudine') return 'Pick a lost position.';
+      if (target(s, f)) return 'The Viet Minh are still attacking that front.';
+      if (!neighbours(p.id).some(n => point(s, n).owner === 'F')) return 'Pick a lost position next to one you hold.';
+      if (s.mods.counter[f] && s.mods.counter[f].to !== p.id) return 'A counter-attack on that front is already going in elsewhere.';
+      return '';
+    }
     if (p.owner !== 'F') return 'Pick a position you hold.';
     if (c.id === 'medevac' && !p.F.some(u => u.hp < UNITS[u.type].hp)) return 'Nobody is wounded there.';
     return '';
@@ -254,6 +261,16 @@ export function playCard(s, side, i, at = null, choice = null) {
       if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); } else { s.cbUntil = s.turn + 1; say('The Siege level counts 1 lower this turn and next.'); }
       break;
     case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the attackers, front unit first' : ''}.`, { fx: 'fire' }); break; }
+    case 'bigeard': {
+      const u = newUnit(s, 'para');
+      u.moved = s.turn;
+      if (!vUnits(s, f).length) { retaken(s, p, [u]); say(`The paratroops find ${name(p.id)} unguarded and win it back.`, { fx: 'capture' }); break; }
+      const plan = s.mods.counter[f] ||= { to: p.id, units: [] };
+      plan.bonus = 2;
+      plan.units.push({ u, from: null });
+      say(`A fresh paratroop battalion goes in to win back ${name(p.id)} this turn, Attack +2.`, { fx: 'march' });
+      break;
+    }
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
     case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
@@ -327,17 +344,33 @@ export function march(s, from, index, to) {
   // A position emptied by the French this turn: if it falls, it was given up, not taken.
   if (!a.F.length) s.mods.left[from] = fallBack(s, from, to) ? 'fell back' : 'marched away';
   s.ammo -= cost;
-  b.F.push(u);
   if (b.owner === 'V') {
-    b.owner = 'F';
-    b.works = 0;
-    delete b.lostHow;
-    const back = Math.round(worth(to) * RULES.retakeWorth * TRACK.fallOnce), inside = groupOf(from) === groupOf(to);
-    s.track -= back;
-    settle(s);
-    log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
-  } else log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' });
+    const back = retaken(s, b, [u]), inside = groupOf(from) === groupOf(to);
+    log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}${b.works ? `, Works ${b.works}` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
+  } else { b.F.push(u); log(s, 'Plan', `${UNITS[u.type].name} ${fallBack(s, from, to) ? 'fall back' : 'march'} from ${name(from)} to ${name(to)}${cost ? ` (${cost} Ammo)` : ''}.`, { point: to, fx: 'march', side: 'F' }); }
   return '';
+}
+
+// A lost position back in French hands, with its Works (RULES.retakeWorks) and the track moved back.
+function retaken(s, p, units) {
+  p.owner = 'F';
+  p.works = RULES.retakeWorks === 'keep' ? (p.worksLost ?? 0) : Math.min(RULES.retakeWorks || 0, RULES.worksMax);
+  delete p.lostHow;
+  p.F.push(...units);
+  const back = Math.round(worth(p.id) * RULES.retakeWorth * TRACK.fallOnce);
+  s.track -= back;
+  settle(s);
+  return back;
+}
+// Which open fronts a retake of this lost position would close again (a neighbouring front, or Claudine).
+export function seals(s, id) {
+  const p = point(s, id);
+  if (p.owner !== 'V') return [];
+  const before = activeFronts(s).filter(f => f !== p.front);
+  p.owner = 'F';
+  const after = new Set(activeFronts(s));
+  p.owner = 'V';
+  return before.filter(f => !after.has(f));
 }
 
 // Counter-attacks (RULES.counter): French units move up from a neighbouring position to win back a lost position whose
@@ -375,7 +408,7 @@ function counterFight(s, f) {
   const plan = s.mods.counter[f], p = point(s, plan.to), guard = vUnits(s, f);
   const units = plan.units.map(x => x.u), before = { F: roster(units), V: roster(guard) };
   hits.length = 0;
-  const A = strength(units) + RULES.counterBonus, D = strength(guard), fire = guard.length * RULES.fire;
+  const A = strength(units) + RULES.counterBonus + (plan.bonus || 0), D = strength(guard), fire = guard.length * RULES.fire;
   const unitsV = guard.length, unitsF = units.length;
   let toV = 0, toF = 0;
   if (A > D) toV = A - D; else if (D > A) toF = D - A;
@@ -385,14 +418,10 @@ function counterFight(s, f) {
   log(s, 'Combat', `Counter-attack on ${name(p.id)}: attackers ${before.F}; guard ${before.V}. Attack ${A} against Defence ${D}, and the guard's fire does ${fire}. Destroyed: ${unitsF - units.filter(u => u.hp > 0).length} French, ${unitsV - guard.length} Viet Minh.${hitNow ? ` Hit: ${hitNow}.` : ''}`, { point: p.id, fx: 'assault', side: 'F', counter: true });
   const alive = plan.units.filter(x => x.u.hp > 0);
   if (won) {
-    p.owner = 'F'; p.works = 0; delete p.lostHow;
-    p.F.push(...alive.map(x => x.u));
-    const back = Math.round(worth(p.id) * RULES.retakeWorth * TRACK.fallOnce);
-    s.track -= back;
-    settle(s);
+    const back = retaken(s, p, alive.map(x => x.u));
     log(s, 'Combat', `The French win back ${name(p.id)}: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'counter' });
   } else for (const x of alive) {
-    const home = point(s, x.from).owner === 'F' ? point(s, x.from) : null;
+    const home = x.from && point(s, x.from).owner === 'F' ? point(s, x.from) : FRONTS.claudine.pos.map(id => point(s, id)).find(q => q.owner === 'F');
     if (home) home.F.push(x.u);
   }
   delete s.mods.counter[f];
@@ -679,6 +708,7 @@ function fight(s, f) {
 const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'abandoned' ? RULES.abandonWorth : 1));
 function fall(s, p, how = 'force') {
   p.owner = 'V';
+  p.worksLost = p.works;
   p.lostHow = how;
   s.lostNow.push(p.id);
   s.lostHow = { ...(s.lostHow || {}), [p.id]: how };

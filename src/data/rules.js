@@ -70,6 +70,11 @@ export const RULES = {
   aiCounter: false,
   // Counter-attacks on guarded lost positions (test setting): counter on/off, counterBonus added to the French Attack.
   counter: false, counterBonus: 0,
+  // retakeWorks: Works of a position the French win back: a number, or 'keep' for what it had when it fell (0 today).
+  // bigeard: Bigeard's counter-attack card in the French deck (test setting).
+  retakeWorks: 0, bigeard: false,
+  // aiSeal: the computer French retake and counter-attack only for ground worth it (value 2+, or it closes a front).
+  aiSeal: false,
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Owner 2026-12-28 09:29: a unit next door spends its turn contesting, for 2 on the track.
   contestBy: 'unit', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest

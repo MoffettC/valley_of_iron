@@ -2,7 +2,7 @@
 // skill (0 to 1) is how often each choice is the sensible one rather than a random one.
 // Orders are mixed: half the equilibrium of this turn's order game (with the boosts in play), half regret matching
 // against how the other side has actually chosen so far.
-import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing } from '../data/rules.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import { DIST, neighbours } from '../data/strongpoints.js';
 import * as E from './engine.js';
@@ -70,7 +70,9 @@ export function planV(s, k) {
     // 'smart': keep a guard only where the French hold a position next door and could contest or retake it.
     // 'quiet': only where that French neighbour is not itself under assault (its garrison is busy defending, so it cannot retake).
     const besieged = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
-    const guard = RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
+    // 'access': only where a retake there would close a front or Claudine again, or the position is worth 2 or more.
+    const access = RULES.aiLeaveOne === 'access' && FRONTS[f].pos.some(id => E.point(s, id).owner === 'V' && neighbours(id).some(n => E.point(s, n).owner === 'F' && E.point(s, n).F.length) && (E.seals(s, id).length || worth(id) >= 2));
+    const guard = RULES.aiLeaveOne === 'access' ? access : RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
       ? FRONTS[f].pos.some(id => neighbours(id).some(n => { const q = E.point(s, n); return q.owner === 'F' && q.F.length && (RULES.aiLeaveOne === 'smart' || !besieged(q)); }))
       : !!RULES.aiLeaveOne;
     for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
@@ -235,10 +237,20 @@ export function planF(s, k) {
   if (RULES.aiRetake && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
     for (const n of neighbours(lost.id)) {
       const q = E.point(s, n);
-      if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
+      if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' || (RULES.aiSeal && E.seals(s, lost.id).length) ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
+  }
+  // Bigeard's counter-attack: on the lost position most worth winning back (track value + 3 for each front it closes
+  // again) that the fresh paratroops, Attack 3 + 2, can win alone: guard wiped out and its fire outlasted.
+  if (hand().includes('bigeard') && wise(k) && CARDS.bigeard.cost <= keep() + 1) {
+    const best = s.points.filter(p => !E.canPlay(s, 'F', 'bigeard', p.id)).map(p => {
+      const guard = E.vUnits(s, p.front), D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0);
+      const ok = 5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire;
+      return { p, ok, value: worth(p.id) + 3 * E.seals(s, p.id).length };
+    }).filter(x => x.ok && x.value >= 2).sort((a, b) => b.value - a.value)[0];
+    if (best) play('bigeard', best.p.id);
   }
   // Counter-attacks (RULES.counter): win back a guarded lost position when units from quiet neighbours, each keeping one
   // unit at home, can kill the whole guard and outlast its fire.
@@ -248,6 +260,8 @@ export function planF(s, k) {
     if (!guard.length) continue;
     const D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0), fire = guard.length * RULES.fire;
     for (const to of FRONTS[f].pos.filter(id => E.point(s, id).owner === 'V')) {
+      // RULES.aiSeal: only for ground worth it, a position worth 2 or more or one whose retake closes a front again.
+      if (RULES.aiSeal && worth(to) < 2 && !E.seals(s, to).length) continue;
       const pool = [];
       for (const n of neighbours(to)) {
         const q = E.point(s, n);

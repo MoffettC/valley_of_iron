@@ -23,6 +23,7 @@ const LIST = [
   F('feign', 'tactics', 'Feigned withdrawal', 1, 'At one front this turn: if your Defence wins, the attackers take 2 more damage.', { target: 'front', art: 'feign', count: 1 }),
   F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main assault this turn.', { boost: 'stand', art: 'flare', count: 1 }),
   F('dugouts', 'tactics', 'Deep dugouts', 1, 'Order boost, played face up: Under cover gets +3 at the main assault this turn.', { boost: 'cover', art: 'salvage', count: 1 }),
+  F('bigeard', 'tactics', 'Bigeard’s counter-attack', 2, 'Pick a lost position next to one you hold. A fresh paratroop battalion goes in to win it back this turn, Attack +2, and other units can join it. Win, and the paratroops stay there.', { target: 'pos', art: 'bigeard', count: 1 }),
   F('plan', 'tactics', 'Counter-attack plan', 1, 'Order boost, played face up: Counter-attack gets +3 at the main assault this turn.', { boost: 'counter', art: 'sally', count: 1 }),
   // French logistics
   F('airlift', 'logistics', 'Airlift', 0, '+3 Ammo (+2 once all of Huguette, the airstrip, is lost).', { art: 'airdrop', count: 1 }),

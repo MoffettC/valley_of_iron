@@ -862,3 +862,13 @@ Retakes already matter on the map: fronts open only while the Viet Minh hold a p
 3000 battles, 60% player, contest off (French / Viet Minh): no counter-attacks 51.8 / 51.3; counter-attacks 50.7 / 53.8 (0.11 a battle, all won); +2 bonus 50.1 / 54.2. With the computer never guarding: 36.0 / 67.4 (counter-attacks need a guard, so nothing changes); retakes worth double 36.5 / 67.1; free retakes and bold computer retakes 29.5 / 73.7 with 0.73 retakes a battle.
 
 Finding: retaking with spare units makes the French weaker. A retaken position starts at Works 0 with one or two units, the Viet Minh take it back, and each French unit lost moves the track 1. The opportunity is there, but the retaken ground is not worth holding.
+
+## Retaken Works, Bigeard's card, ground worth taking back (2026-12-28 17:59, test only)
+
+New settings, all off: `retakeWorks` (a number, or 'keep' for the Works a position had when it fell; it is stored as `worksLost`), `bigeard` (puts card Bigeard's counter-attack in the French deck: 2 Ammo, pick a lost position next to one you hold; a fresh paratroop battalion wins it back at once if unguarded, otherwise attacks the guard in the Combat step with Attack +2, other units may join; it stays there if it wins, else goes to Claudine; art bigeard.jpg), `aiSeal` (the computer French retake and counter-attack only for ground worth 2+ or whose retake closes a front; a lone unit may retake if it closes one), `aiLeaveOne: 'access'` (the computer Viet Minh guard only where a retake would close a front or Claudine, or the position is worth 2+). Engine `seals(s, id)` lists the open fronts a retake would close; `retaken()` is shared by marches, counter-attacks and the card.
+
+3000 battles, 60% player (French / Viet Minh), contest off, counter-attacks on:
+A counter-attacks 50.7 / 53.8; B + keep Works 51.1 / 53.7; C + Works 2 51.4 / 53.4; D + Bigeard 50.9 / 53.3; E keep Works + Bigeard 50.9 / 53.4; F E + aiSeal 50.9 / 53.4; G F + access guards 47.0 / 56.9; F with the computer never guarding 33.8 / 69.4.
+With today's contest action (+2) and F: smart guards 51.2 / 53.2; access guards 50.2 / 52.4; never guard 52.5 / 48.7.
+
+Per battle under F: counter-attacks 0.25 (all won), retakes of empty ground 0.01 (0.33 with no guards), Bigeard played about once (often for its Or line). Retaken Works and the card make winning ground back possible a few times a battle but do not change the balance or stop the stripped-guard plan; only contesting does that.
