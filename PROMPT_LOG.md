@@ -1132,3 +1132,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 18:45 · about 30 min (no new arrivals after a retake; Dominique and Éliane fully joined; cutting off attackers from behind; tested, settings off)
 
 "lets test that and also lets test making all elaine and dominique points interconnected, if viet decides to take the shorter route, the other french point can counter behind and cut them off"
+
+## 2026-12-28 18:58 · about 30 min (Viet Minh rear guards against cut-offs; computer weighs attacking forward, leaving rear guards or a safer road; tested, settings off)
+
+"your read is correct, lets test this, factor in viet ai to factor in  risk of attaking forward or leaving more units behind, or taking slower path and not leaving any french point behind"

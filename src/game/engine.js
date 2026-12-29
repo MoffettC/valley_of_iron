@@ -361,7 +361,34 @@ export function march(s, from, index, to) {
 export function behindAttack(s, id) {
   if (!RULES.retakeBehind) return false;
   const f = point(s, id).front, t = target(s, f), pos = FRONTS[f].pos;
-  return !!t && t.V.length > 0 && pos.indexOf(id) < pos.indexOf(t.id);
+  return !!t && t.V.length > 0 && pos.indexOf(id) < pos.indexOf(t.id) && !point(s, id).V.length;
+}
+// Rear guards (RULES.retakeBehind): a Viet Minh unit left at a lost position behind the attack, so the French cannot
+// retake it and cut the attackers off. It no longer attacks. rejoin() sends it back to the front's attackers.
+export function rearGuard(s, f, index, at) {
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  const t = target(s, f), p = point(s, at), u = vUnits(s, f)[index], pos = FRONTS[f].pos;
+  if (!RULES.retakeBehind) return 'No rear guards in these rules.';
+  if (!t || !u) return 'No attackers there.';
+  if (p.front !== f || p.owner !== 'V' || pos.indexOf(at) > pos.indexOf(t.id)) return 'Leave a rear guard on a position you hold behind the attack.';
+  t.V.splice(index, 1);
+  p.V.push(u);
+  log(s, 'Plan', `${UNITS[u.type].name} stay behind at ${name(at)} as a rear guard.`, { point: at, fx: 'march', side: 'V' });
+  return '';
+}
+export function rejoin(s, at) {
+  const p = point(s, at), c = camp(s, p.front);
+  if (p === c || !p.V.length) return '';
+  c.V.push(...p.V.splice(0));
+  return '';
+}
+// Lost positions behind the attack on front f that the French could retake from next door (not the position under attack).
+export function exposed(s, f) {
+  const t = target(s, f);
+  if (!t || !t.V.length || !RULES.retakeBehind) return [];
+  const pos = FRONTS[f].pos;
+  return pos.slice(0, pos.indexOf(t.id)).filter(id => point(s, id).owner === 'V'
+    && neighbours(id).some(n => n !== t.id && point(s, n).owner === 'F' && point(s, n).F.length));
 }
 // A lost position back in French hands, with its Works (RULES.retakeWorks) and the track moved back.
 function retaken(s, p, units) {

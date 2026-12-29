@@ -77,11 +77,14 @@ export function planV(s, k) {
       : !!RULES.aiLeaveOne;
     for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
   }
+  // Rear guards come back to their front's attackers first; RULES.aiRear then decides afresh below.
+  for (const p of s.points) if (p.V.length && p !== E.camp(s, p.front)) E.rejoin(s, p.id);
   const open = E.activeFronts(s);
   if (!open.length) return;
   // Where to push: the weakest defence, the fronts already engaged, and the deeper positions worth more.
   // Isabelle is worth taking while its guns fire on the main camp.
-  const score = f => atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
+  // RULES.aiRear 'path': prefer a slower road that leaves no French position able to cut the attack off.
+  const score = f => (RULES.aiRear === 'path' ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
   const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
   s.aiFocus = focus[0];
@@ -130,6 +133,16 @@ export function planV(s, k) {
     E.recruit(s, f, 'regional');
   }
   if (hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
+  // RULES.aiRear 'risk' or 'path': leave the weakest attacker behind at each lost position the French could retake from
+  // next door, as long as at least two attackers go on (one if the French next door outnumber what would stay).
+  if (RULES.aiRear === 'risk' || RULES.aiRear === 'path') for (const f of open) {
+    for (const id of E.exposed(s, f)) {
+      const men = E.vUnits(s, f);
+      if (men.length < 3) break;
+      const i = men.reduce((b, u, j) => (UNITS[u.type].str < UNITS[men[b].type].str ? j : b), 0);
+      E.rearGuard(s, f, i, id);
+    }
+  }
   // Cards with no use now are turned into supply, keeping a hand for later.
   while (hand().length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics'); E.playOr(s, 'V', i >= 0 ? i : 0); }
 }
