@@ -56,7 +56,7 @@ function siegeBlock(s) {
   }
   const box = block('sky-stat', 'Siege', el('div', 'mid-text', `💣 Level ${s.siege}/5${level !== s.siege ? ` (counts ${level})` : ''}`), steps,
     el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'));
-  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. At ${SIEGE.artillery}: Viet Minh artillery +1 · at ${SIEGE.air}: French air −1 · at ${SIEGE.drop}: air drop −1. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}. Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
+  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
   return box;
 }
 

@@ -6,6 +6,7 @@ import { LEVELS, RULES, TRACK, VERSION } from './data/rules.js';
 import { CARDS } from './data/cards.js';
 import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
+import './ui/hovercards.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';

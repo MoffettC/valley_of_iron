@@ -1046,3 +1046,14 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .effort-window.in-panel .head .title b{font-weight:700;font-size:15px}
 .act-panel{max-height:calc(100% - 200px)}
 .act-panel>.list{overflow-y:auto;min-height:0}
+
+/* Hover cards for plain tooltips (2026-12-29 14:50): the card look of #tip, sized to the text. */
+.hovercard{position:fixed;z-index:40;pointer-events:none;background:var(--card);color:var(--cink);border:2px solid var(--hi);border-radius:5px;box-shadow:0 8px 22px #000a;padding:7px 10px;font-size:13px;line-height:1.35;max-width:calc(100vw - 16px);animation:deal .18s ease-out both}
+.hovercard p{margin:0}
+.hovercard p+p{margin-top:6px;padding-top:6px;border-top:1px solid #2a241833}
+.hovercard em{font-style:normal;font-weight:700}
+.hovercard b{color:#7a2c22}
+.hovercard.xs{width:max-content;max-width:220px}
+.hovercard.s{width:240px}
+.hovercard.m{width:300px}
+.hovercard.l{width:380px}
