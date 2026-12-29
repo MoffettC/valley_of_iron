@@ -6,6 +6,7 @@ import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth } fr
 import { CARDS } from '../data/cards.js';
 import { DIST, neighbours } from '../data/strongpoints.js';
 import * as E from './engine.js';
+import { dryRun } from './logger.js';
 
 const R = () => E.rnd();
 const pickOne = list => list[Math.floor(R() * list.length)];
@@ -274,6 +275,7 @@ export function commitV(s, k) {
 // not random cards, and its temperament moves the lines: a bold commander attacks at worse odds, feints more and aims
 // the main assault at the most valuable ground; a patient one holds until the odds are good and puts the main assault
 // where the edge is biggest. Late in the battle and behind on the track, both take more risks.
+const lookInfo = s => s.aiLookLast?.turn === s.turn ? s.aiLookLast : null;
 function commitSmart(s, k) {
   const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
   const b = mood(s, 'V'), late = s.turn >= 9 && s.track < 0 ? 1 : 0;
@@ -409,6 +411,46 @@ function commitSmart(s, k) {
         E.stat(s, 'bluffs');
       }
     }
+    // Lookahead (owner, 2026-12-29 14:00): some turns, by skill, the commander plays its candidate main assaults out on a
+    // copy of the battle against the French computer's likely reply (their commit and the fights; not the cards they would
+    // play first, which it cannot see) and keeps the one that does best on average. RULES.aiLook 'V' turns it on;
+    // aiLookN copies per candidate; aiLookAt how much better a candidate must be to change its mind.
+    let look = null;
+    if (RULES.aiLook === 'V' || RULES.aiLook === 'both') {
+      const cands = [...new Set([main, ...[...placed].sort((x, y) => edge[y] - edge[x])])].slice(0, 4);
+      if (!forced && cands.length >= 2 && R() < k) {
+        const n = RULES.aiLookN ?? 3, kF = RULES.aiLookSkill ?? 0.57;
+        const score = {};
+        for (const f of cands) {
+          let total = 0;
+          for (let i = 0; i < n; i++) {
+            dryRun(() => {
+              const c = structuredClone(s);
+              // It plays the battle as it sees it: a French dummy garrison is a real Colonial infantry in the copy.
+              for (const x of c.fakes || []) { const p = E.point(c, x.pos); if (E.fakeOn(c, x.pos)) p.F.push({ type: 'colonial', hp: UNITS.colonial.hp, uid: ++c.uid, moved: 0 }); }
+              c.fakes = [];
+              E.setEffort(c, f);
+              E.setOrder(c, 'V', chooseOrder(c, 'V', k));
+              E.commit(c, 'V');
+              commitF(c, kF);
+              E.resolve(c);
+              total += c.track - s.track + (c.over ? (c.over.winner === 'V' ? 15 : -15) : 0);
+            });
+          }
+          score[f] = +(total / n).toFixed(2);
+        }
+        const best = cands.reduce((x, y) => (score[y] > score[x] ? y : x));
+        look = { score, before: main, after: main };
+        if (best !== main && score[best] - score[main] >= (RULES.aiLookAt ?? 0.5)) {
+          how += `; on a closer look the main assault goes to ${FRONTS[best].name} instead (${Object.entries(score).map(([f, v]) => `${FRONTS[f].name} ${v >= 0 ? '+' : ''}${v}`).join(', ')})`;
+          main = best; look.after = best;
+          if (bluffed && s.commit.assault[best] > 0 && strong.includes(best)) bluffed = false;
+          E.stat(s, 'lookChanged');
+        } else how += `; on a closer look it stays (${Object.entries(score).map(([f, v]) => `${FRONTS[f].name} ${v >= 0 ? '+' : ''}${v}`).join(', ')})`;
+        E.stat(s, 'looks');
+        s.aiLookLast = { turn: s.turn, ...look };
+      }
+    }
     E.stat(s, `plan_${plan2}`);
     if (shape === 'three') E.stat(s, 'plan_threeFronts');
     kind = plan2;
@@ -416,7 +458,7 @@ function commitSmart(s, k) {
     E.setEffort(s, main);
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
-  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}${doubt ? `, doubting French units by ${doubt.toFixed(1)}` : ''}; attack line ${attackAt.toFixed(1)}, feint line ${feintAt.toFixed(1)}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, shape, doubt, attackAt, feintAt, drainTried: drain, allIn, history: (s.aiMains || []).slice(-4), supplyLeft: s.supply, frenchAmmo: s.ammo, bluffChance: s.commit.effort ? +((0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1)).toFixed(2) : null });
+  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}${doubt ? `, doubting French units by ${doubt.toFixed(1)}` : ''}; attack line ${attackAt.toFixed(1)}, feint line ${feintAt.toFixed(1)}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, shape, look: lookInfo(s), doubt, attackAt, feintAt, drainTried: drain, allIn, history: (s.aiMains || []).slice(-4), supplyLeft: s.supply, frenchAmmo: s.ammo, bluffChance: s.commit.effort ? +((0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1)).toFixed(2) : null });
   E.commit(s, 'V');
 }
 

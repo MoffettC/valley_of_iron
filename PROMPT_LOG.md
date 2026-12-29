@@ -1250,3 +1250,11 @@ retest these changes"
 "can we add 2 copies of the card"
 
 23:10: "make sure to include in depth logs in debugging to help with fix issues and watch out for balance"
+
+## 2026-12-29 13:58 · answered in chat (does the computer plan several steps ahead?)
+
+"for both defending and attacking ai, does it look ahead and plan out several steps ahead?"
+
+## 2026-12-29 14:00 · about 25 min (Viet Minh lookahead on the main assault)
+
+"yes lets tryt"
