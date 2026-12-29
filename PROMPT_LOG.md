@@ -1188,3 +1188,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 21:21 · about 35 min (today's rules against Huguette 6–Dominique 2 joined at track −5: 1000-battle comparison, correlations, what each mechanic is worth)
 
 "if we do 'Huguette 6–Dominique 2 joined, track −5' how does that alter from current gameplay? can you continue playtesting and see what other info u can get from more tests and analysis"
+
+## 2026-12-28 21:30 · about 40 min (French temperaments widened, inner arrivals at +3, ways to a livelier opening; tested, settings off)
+
+"lets adjust french temperments in a range that matters, retest and also test open inner fronts at +3 for viet. what can we do for livelier opening, in case viet wants to be aggressive"

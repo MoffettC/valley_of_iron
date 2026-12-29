@@ -66,7 +66,19 @@ export const artilleryBonus = s => (siegeNow(s) >= SIEGE.artillery ? 1 : 0);
 export const reserveMax = s => (INNER.some(f => active(s, f)) ? RULES.reserveMaxInner : RULES.reserveMax);
 // What the next air drop should bring.
 export const dropNext = s => Math.max(0, RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
-export const supplyFor = turn => Math.min(RULES.supplyCap, RULES.supplyBase + turn);
+// RULES.earlyLoan (test setting): on turn 1 the Viet Minh may force the pace, +3 supply on turns 1 to 3 paid back with
+// −2 on turns 4 to 8.
+export const loanFor = turn => (turn <= 3 ? 3 : turn <= 8 ? -2 : 0);
+export function forcePace(s) {
+  if (!RULES.earlyLoan || s.turn !== 1 || s.loan || s.step !== 'plan') return 'Only on turn 1.';
+  s.loan = true;
+  s.supply += loanFor(1);
+  stat(s, 'forcedPace');
+  log(s, 'Plan', 'The Viet Minh force the pace: +3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { side: 'V', point: null });
+  return '';
+}
+// RULES.earlySupply: extra Viet Minh supply on turns 1 to 3 (test setting for a livelier opening).
+export const supplyFor = turn => Math.min(RULES.supplyCap, RULES.supplyBase + turn) + (turn <= 3 ? RULES.earlySupply || 0 : 0);
 // Units at Claudine that a Mobile reserve card could send.
 export const mobileUnit = s => {
   const all = FRONTS.claudine.pos.map(id => point(s, id)).filter(p => p.owner === 'F').flatMap(p => p.F.map(u => ({ p, u })));
@@ -94,7 +106,7 @@ export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
     ...(LINKS.extra = [...(RULES.crossLinks === 'all' ? CROSS : RULES.crossLinks ? RING : []), ...(MORE[RULES.moreLinks] || [])], joinFronts(), {}),
-    points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
+    points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: p.line === 'outer' && p.group !== 'isabelle' && RULES.outpostWorks !== undefined ? RULES.outpostWorks : RULES.worksStart, F: [], V: [] })),
     tally: { F: {}, V: {} }, stats: {}, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
@@ -138,7 +150,7 @@ export function startTurn(s) {
   const drop = dropNext(s);
   s.dropCut = 0;
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
-  s.supply = supplyFor(s.turn) + s.kept;
+  s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0);
   s.kept = 0;
   log(s, 'Supply', `Turn ${s.turn}: the air drop brings ${drop} Ammo (${s.ammo} in all). Viet Minh supply ${s.supply}.`, { fx: 'drop' });
   // Sapper companies dig one sap step at their front.
@@ -958,7 +970,7 @@ function end(s) {
     if (held.length) { s.track += move; log(s, 'End', `The Viet Minh hold ${held.length} position${held.length > 1 ? 's' : ''} worth ${value}: the track moves ${move} towards them.`, { hold: value }); }
   }
   if (TRACK.contest) { const c = contested(s); if (c.length) { s.track -= c.length * TRACK.contest; log(s, 'End', `The French contest ${c.map(id => name(id)).join(', ')} (no Viet Minh guard): the track moves ${c.length * TRACK.contest} towards the French.`, { contest: c }); } }
-  if (!s.lostNow.length) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
+  if (!s.lostNow.length && s.turn >= (RULES.quietFrom || 1)) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
   if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };

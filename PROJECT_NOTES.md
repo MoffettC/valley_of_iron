@@ -1004,3 +1004,19 @@ Pacing (both): the track averages −9 after turn 2, bottoms out near −12 on t
 What each piece is worth (3000 battles, proposal, 60% player French / Viet Minh): as is 52.3 / 52.7; computer French never retake 41.2 / 62.3 (retakes and cut-offs are worth about 10 points to the French); computer Viet Minh never leave rear guards 53.6 / 50.7 (about 2 points); no temperaments 56.9 / 47.9 (temperaments cost the computer French about 4–5 points); French temperament scaled ×0.5 52.2 / 52.4, ×0.3 51.8 / 52.8 (new setting `aiMoodF`, left at 1).
 
 Correlations over 2000 proposal battles (French win rate): opening at Anne-Marie 50.7%, at Béatrice or Gabrielle 53.8%; Bigeard used 53.1%, not 52.7%; Viet Minh temperament makes no difference (52.1–53.6%). Battles with cut-offs or rear guards, and the French temperament buckets, mostly reflect how far the Viet Minh got (the French temperament is only drawn when a retake is first on offer), so they are not causes.
+
+## French temperaments, deep arrivals +3, livelier opening (2026-12-28 21:30, test only)
+
+Baseline: the proposal (Huguette 6–Dominique 2 joined, fronts open along it, track −5). Temperaments are now drawn at each side's first plan, so every battle has one (before, the French one was drawn only when a retake was first on offer, which biased the earlier breakdown).
+
+`aiMoodWide` (off): the French temperament also sets Ammo kept back (±1.5) and how soon a hopeless garrison falls back (danger 5 ± 2.5, HP limit 2 ∓ 1). 1500 battles by temperament (French win; fall-backs, retakes, French units lost a battle): as before careful 55.2% (3.3, 1.15, 14.3), middle 51.5% (3.3, 1.16, 14.2), stubborn 58.3% (3.0, 1.21, 14.1) — the temperament barely changed behaviour; wider careful 50.1% (5.4, 1.42, 13.8), middle 52.1% (3.2, 1.17, 14.2), stubborn 53.7% (2.7, 1.24, 14.6). 3000 battles: 50.9 / 52.3.
+
+Deep arrivals +3 (on the wide baseline): 61.7 / 41.6 at −5; 55.4 / 48.1 at −3, and Claudine endings fall to 6%. Left at +2.
+
+Livelier opening, 3000 battles (French / Viet Minh) and 800-battle pacing (first position falls on turn; positions lost by the end of turn 4; track after turn 4):
+- today's proposal at −5: 50.9 / 52.3; turn 4.0; 1.24; −10.4.
+- quiet turns score only from turn 3 (`quietFrom`): 41.3 / 62.5 at −5, 54.3 / 49.5 at −9; pacing unchanged (turn 4.0, 1.24), only the track moves.
+- outposts start at Works 1 (`outpostWorks`): 44.7 / 58.9 at −5, 50.9 / 53.2 at −7; turn 3.8; 1.35; Claudine endings 12%.
+- 3 more supply on turns 1–3 (`earlySupply`): 37.2 / 66.7 at −5, 49.1 / 54.3 at −9; turn 3.6; 1.66; Claudine endings 16%.
+- forcing the pace as a Viet Minh choice (`earlyLoan`: +3 supply on turns 1–3, −2 on turns 4–8; the computer does it when bolder than 0.3): 51.3 / 51.1 at −5; always forcing it 51.5 / 51.1, turn 3.7, 1.62, track −8.7 after turn 4. Balance-neutral, so it is a real choice rather than a free boost.
+Live rules after this change (temperaments now drawn at the first plan, which also changes the random stream): 3000 battles, 60% player French 52.2, Viet Minh 53.5 (was 50.9 / 53.0).

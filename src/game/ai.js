@@ -67,6 +67,9 @@ const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
 
 // ---------- Viet Minh ----------
 export function planV(s, k) {
+  // A bold commander forces the pace on turn 1 (RULES.earlyLoan).
+  if (RULES.earlyLoan && s.turn === 1 && mood(s, 'V') > (RULES.earlyLoanAt ?? 0.3)) E.forcePace(s);
+  mood(s, 'V');
   const hand = () => s.hands.V;
   const play = (id, at, choice) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'V', i, at, choice); };
   for (const id of ['porters', 'shootdown']) if (hand().includes(id)) play(id);
@@ -238,6 +241,7 @@ export function keepF(s, k) {
 }
 
 export function planF(s, k) {
+  const fm = mood(s, 'F'); // drawn at the first plan, so every battle has one
   const hand = () => s.hands.F;
   const play = (id, at) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'F', i, at); };
   if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
@@ -245,13 +249,16 @@ export function planF(s, k) {
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
   const worst = wise(k) ? ranked : [...ranked].sort(() => R() - 0.5);
-  const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5); // Ammo spare after keeping some for Reserve cards
+  // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
+  const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
   for (const id of ['oncall', 'dugouts', 'plan']) if (hand().includes(id) && s.commit.effort && keep() >= 1 && R() < 0.75) { play(id); break; }
   // Hopeless garrisons fall back for free rather than die.
   if (wise(k)) for (const f of open) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
-    if (danger(s, f) >= 5 && hp <= 2 && t.id !== 'claudine') {
+    // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
+    const giveUp = RULES.aiMoodWide ? 5 + fm * 2.5 : 5;
+    if (danger(s, f) >= giveUp && hp <= (RULES.aiMoodWide ? 2 - Math.round(fm) : 2) && t.id !== 'claudine') {
       const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
       if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
     }
