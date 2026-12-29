@@ -118,6 +118,7 @@ function find(lane) {
 function build() {
   panel = Object.assign(document.createElement('aside'), { className: 'act-panel' });
   panel.setAttribute('aria-label', 'Actions');
+  draggable();
   panel.addEventListener('click', e => {
     const { app, map } = current;
     const go = e.target.closest('[data-go]');
@@ -161,5 +162,52 @@ export function actions(app, map) {
   const live = app.replay === null && !app.state.over;
   panel.hidden = !live;
   if (!live) return;
-  panel.innerHTML = `<div class="list">${chosen(app)}${here(app)}${todo(app)}</div>`;
+  panel.innerHTML = `<div class="grip" title="Drag to move this panel. Double-click to put it back.">⠿ ⠿ ⠿</div><div class="list">${chosen(app)}${here(app)}${todo(app)}</div>`;
+  place();
+}
+
+// The panel can be dragged anywhere over the map by its top strip or its turn heading (owner, 2026-12-29 14:54). Where
+// it was left is kept, also after a reload; a double-click on the strip puts it back at the top left.
+let spot = (() => { try { return JSON.parse(localStorage.getItem('panel-spot')) || null; } catch { return null; } })();
+function place() {
+  const wrap = panel.parentNode;
+  if (!wrap || getComputedStyle(panel).position !== 'absolute') return;
+  if (!spot) { panel.style.left = panel.style.top = ''; return; }
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  panel.style.left = `${Math.max(0, Math.min(spot.x, W - panel.offsetWidth))}px`;
+  panel.style.top = `${Math.max(0, Math.min(spot.y, H - 40))}px`;
+}
+function draggable() {
+  let from = null, lastDown = 0;
+  panel.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.grip, .list > section.list > h3') || getComputedStyle(panel).position !== 'absolute') return;
+    e.preventDefault(); e.stopPropagation();
+    // Two presses on the strip within 400 ms: back to the corner (the browser's dblclick is lost to the drag).
+    const now = performance.now();
+    if (e.target.closest('.grip') && now - lastDown < 400) {
+      lastDown = 0; spot = null;
+      try { localStorage.removeItem('panel-spot'); } catch { /* private window */ }
+      return place();
+    }
+    lastDown = now;
+    const r = panel.getBoundingClientRect(), w = panel.parentNode.getBoundingClientRect();
+    from = { dx: e.clientX - r.left, dy: e.clientY - r.top, wx: w.left, wy: w.top };
+    panel.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+  });
+  panel.addEventListener('pointermove', e => {
+    if (!from) return;
+    spot = { x: e.clientX - from.wx - from.dx, y: e.clientY - from.wy - from.dy };
+    place();
+  });
+  const stop = () => {
+    if (!from) return;
+    from = null;
+    panel.classList.remove('dragging');
+    try { localStorage.setItem('panel-spot', JSON.stringify(spot)); } catch { /* private window */ }
+  };
+  panel.addEventListener('pointerup', stop);
+  panel.addEventListener('pointercancel', stop);
+
+  addEventListener('resize', () => place());
 }

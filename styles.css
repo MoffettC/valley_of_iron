@@ -1057,3 +1057,12 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .hovercard.s{width:240px}
 .hovercard.m{width:300px}
 .hovercard.l{width:380px}
+
+/* Turn panel on the left, movable by its top strip or heading (2026-12-29 14:54). */
+.act-panel{right:auto;left:12px}
+.act-panel .grip{flex:none;cursor:grab;text-align:center;font-size:10px;letter-spacing:2px;line-height:12px;padding:2px 0 0;color:#cbbf94;opacity:.55;user-select:none;touch-action:none}
+.act-panel .grip:hover{opacity:1}
+.act-panel .list>section.list>h3{cursor:grab;user-select:none}
+.act-panel.dragging{opacity:.92;box-shadow:0 14px 30px #000c}
+.act-panel.dragging .grip,.act-panel.dragging h3{cursor:grabbing}
+@media(max-width:760px){.act-panel .grip{display:none}}

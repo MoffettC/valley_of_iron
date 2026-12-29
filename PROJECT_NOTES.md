@@ -1130,3 +1130,7 @@ The left-hand main-assault window is gone: `ordersWindow` now builds a `section.
 ## Tooltips as hover cards (2026-12-29 14:50)
 
 New src/ui/hovercards.js (imported by main.js): any element with a `title` shows it as a `.hovercard` in the #tip card look (card colour, gold border, numbers and "Label:" lead-ins emphasised with tooltip.js `emphasize`) after 280 ms, next to the pointer and kept on screen. On first hover the title moves to `data-hover`, so the browser's grey tooltip never shows; it works for anything built later. Width by text length: under 45 characters fits the text (max 220 px), under 140 240 px, under 320 300 px, longer 380 px. Blank lines in a title make separate paragraphs (the track card: win rule, then scoring; the siege card: rises, thresholds, next draw). Not used on touch, over #tip, or for SVG titles; hidden on press, scroll and blur. The card and position hovers (#tip) are unchanged.
+
+## Turn panel on the left, movable (2026-12-29 14:54)
+
+`.act-panel` now starts at the top left (left 12 px). A grip strip (⠿ ⠿ ⠿) on top and the "Turn n · plan, then commit" heading drag it anywhere over the map (pointer capture; clamped inside the map area; not on screens ≤ 760 px, where the panel is in the page flow). Its place is kept in `localStorage` 'panel-spot' (survives refreshes and reloads); two presses on the strip within 400 ms put it back (the browser's dblclick is lost to the drag's preventDefault). Tested: drag 600×150 px, refresh keeps it, chips inside still click, double press resets.

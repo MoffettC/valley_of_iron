@@ -1289,3 +1289,7 @@ begin testing these:
 ## 2026-12-29 14:50 · about 15 min (tooltips as hover cards sized to their text)
 
 "can you do a pass through the tooltips and make them hover card text (card size can depend on amount of text)"
+
+## 2026-12-29 14:54 · about 15 min (turn panel on the left, movable)
+
+"can you put the turn panel on left side then? also allow user to move box around window"
