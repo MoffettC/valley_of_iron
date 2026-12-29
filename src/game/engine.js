@@ -76,7 +76,7 @@ const GARRISON = {
   claudine5: ['legion'], claudine: ['para', 'chaffee'], isabelle5: ['colonial', 'colonial'], isabelle: ['legion'],
 };
 const blankCommit = () => ({ assault: {}, effort: null, order: { V: null, F: null }, reserve: {}, done: { V: false, F: false } });
-const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, left: {}, contest: {}, dumps: false, played: { F: [], V: [] } });
+const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: null, F: null }, flak: false, dug: {}, sapped: {}, left: {}, contest: {}, counter: {}, dumps: false, played: { F: [], V: [] } });
 
 export function newState(me, opts = {}) {
   const s = {
@@ -340,6 +340,64 @@ export function march(s, from, index, to) {
   return '';
 }
 
+// Counter-attacks (RULES.counter): French units move up from a neighbouring position to win back a lost position whose
+// front the Viet Minh have taken whole and still guard. They leave in the Plan step and fight the guard in the Combat
+// step, after the Viet Minh assaults: Attack (their Attack + RULES.counterBonus) against the guard's Defence (its Attack,
+// no Works), with the guard's fire on them. If no guard is left, they retake the position; otherwise the survivors go back.
+export function canCounter(s, from, index, to) {
+  if (!RULES.counter) return 'No counter-attacks in these rules.';
+  if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
+  const a = point(s, from), b = point(s, to), u = a?.F[index];
+  if (!u) return 'No unit there.';
+  if (u.moved === s.turn) return 'That unit has already moved this turn.';
+  if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Counter-attack a lost position next to one you hold.';
+  if (target(s, b.front)) return 'The Viet Minh are still attacking that front.';
+  if (!vUnits(s, b.front).length) return 'Nobody guards it: march in to retake it.';
+  const plan = s.mods.counter[b.front];
+  if (plan && plan.to !== to) return 'A counter-attack on that front is already going in elsewhere.';
+  if (!plan && marchCost(s, from, to) > s.ammo) return `Needs ${marchCost(s, from, to)} Ammo.`;
+  return '';
+}
+export function counter(s, from, index, to) {
+  const error = canCounter(s, from, index, to);
+  if (error) return error;
+  const a = point(s, from), f = point(s, to).front;
+  const [u] = a.F.splice(index, 1);
+  u.moved = s.turn;
+  if (!a.F.length) s.mods.left[from] = 'moved up to counter-attack';
+  let plan = s.mods.counter[f];
+  if (!plan) { plan = s.mods.counter[f] = { to, units: [] }; s.ammo -= marchCost(s, from, to); }
+  plan.units.push({ u, from });
+  log(s, 'Plan', `${UNITS[u.type].name} move up from ${name(from)} to counter-attack ${name(to)}.`, { point: to, fx: 'march', side: 'F' });
+  return '';
+}
+function counterFight(s, f) {
+  const plan = s.mods.counter[f], p = point(s, plan.to), guard = vUnits(s, f);
+  const units = plan.units.map(x => x.u), before = { F: roster(units), V: roster(guard) };
+  hits.length = 0;
+  const A = strength(units) + RULES.counterBonus, D = strength(guard), fire = guard.length * RULES.fire;
+  const unitsV = guard.length, unitsF = units.length;
+  let toV = 0, toF = 0;
+  if (A > D) toV = A - D; else if (D > A) toF = D - A;
+  hurt(s, guard, toV, 'V', p.id);
+  hurt(s, units, toF + fire, 'F', p.id);
+  const won = !guard.length && units.some(u => u.hp > 0), hitNow = hitText();
+  log(s, 'Combat', `Counter-attack on ${name(p.id)}: attackers ${before.F}; guard ${before.V}. Attack ${A} against Defence ${D}, and the guard's fire does ${fire}. Destroyed: ${unitsF - units.filter(u => u.hp > 0).length} French, ${unitsV - guard.length} Viet Minh.${hitNow ? ` Hit: ${hitNow}.` : ''}`, { point: p.id, fx: 'assault', side: 'F', counter: true });
+  const alive = plan.units.filter(x => x.u.hp > 0);
+  if (won) {
+    p.owner = 'F'; p.works = 0; delete p.lostHow;
+    p.F.push(...alive.map(x => x.u));
+    const back = Math.round(worth(p.id) * RULES.retakeWorth * TRACK.fallOnce);
+    s.track -= back;
+    settle(s);
+    log(s, 'Combat', `The French win back ${name(p.id)}: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'counter' });
+  } else for (const x of alive) {
+    const home = point(s, x.from).owner === 'F' ? point(s, x.from) : null;
+    if (home) home.F.push(x.u);
+  }
+  delete s.mods.counter[f];
+}
+
 // Viet Minh marches: from one front to a neighbouring open front, 1 supply, once a turn per unit.
 export function canMarchV(s, f, index, to) {
   if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
@@ -547,6 +605,7 @@ export function resolve(s) {
     if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
+  for (const f of Object.keys(s.mods.counter)) counterFight(s, f);
   // A reserve committed where no assault came is spent all the same.
   end(s);
 }

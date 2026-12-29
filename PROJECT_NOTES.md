@@ -852,3 +852,13 @@ Quiet guards under today's rules: 0.79 guards beside the French a turn (smart 1.
 `RULES.contestBy: 'quiet'`: no action or button. At the End step the French gain TRACK.contest for each front the Viet Minh have fully taken and left without a unit, if a French position with units next to it was not attacked this turn.
 
 3000 battles, 60% player (French / Viet Minh): +1 smart 52.0 / 51.2, quiet 48.4 / 53.6, never 45.8 / 56.1; +2 smart 52.2 / 51.0, quiet 50.3 / 51.5, never 52.2 / 48.7. At +2 the three guard plans fall within 2.8 points.
+
+## Counter-attacks and why retakes rarely pay (2026-12-28 17:50, test only)
+
+New settings: `RULES.counter` (off) and `counterBonus`. French units move up from neighbouring positions in the Plan step (1 Ammo, free inside the strongpoint; they leave their position, which then defends without them) and fight the guard of a wholly taken front in the Combat step, after the Viet Minh assaults: their Attack + counterBonus against the guard's Attack, no Works, and the guard's fire on them. Guard wiped out: the position is French again (Works 0), the track moves its value back. Otherwise survivors go home. Engine `canCounter`/`counter`/`counterFight`; the computer French counter-attack only when units from quiet neighbours, each keeping one at home, can wipe out the guard and outlast its fire. No button yet.
+
+Retakes already matter on the map: fronts open only while the Viet Minh hold a position next to them, and Claudine only while they hold Huguette 1, Dominique 3 or Éliane 4, so a retake can close a front or Claudine again.
+
+3000 battles, 60% player, contest off (French / Viet Minh): no counter-attacks 51.8 / 51.3; counter-attacks 50.7 / 53.8 (0.11 a battle, all won); +2 bonus 50.1 / 54.2. With the computer never guarding: 36.0 / 67.4 (counter-attacks need a guard, so nothing changes); retakes worth double 36.5 / 67.1; free retakes and bold computer retakes 29.5 / 73.7 with 0.73 retakes a battle.
+
+Finding: retaking with spare units makes the French weaker. A retaken position starts at Works 0 with one or two units, the Viet Minh take it back, and each French unit lost moves the track 1. The opportunity is there, but the retaken ground is not worth holding.

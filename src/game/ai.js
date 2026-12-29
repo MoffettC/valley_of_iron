@@ -240,6 +240,28 @@ export function planF(s, k) {
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
   }
+  // Counter-attacks (RULES.counter): win back a guarded lost position when units from quiet neighbours, each keeping one
+  // unit at home, can kill the whole guard and outlast its fire.
+  if (RULES.counter && wise(k)) for (const f of FRONT_IDS) {
+    if (f === 'isabelle' || E.target(s, f)) continue;
+    const guard = E.vUnits(s, f);
+    if (!guard.length) continue;
+    const D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0), fire = guard.length * RULES.fire;
+    for (const to of FRONTS[f].pos.filter(id => E.point(s, id).owner === 'V')) {
+      const pool = [];
+      for (const n of neighbours(to)) {
+        const q = E.point(s, n);
+        if (q.owner !== 'F' || open.some(x => E.target(s, x) === q && E.vUnits(s, x).length)) continue;
+        q.F.filter(u => u.moved !== s.turn).sort((x, y) => UNITS[y.type].str - UNITS[x.type].str).slice(0, Math.max(0, q.F.length - 1)).forEach(u => pool.push({ u, n }));
+      }
+      pool.sort((x, y) => UNITS[y.u.type].str - UNITS[x.u.type].str);
+      const go = []; let A = RULES.counterBonus, life = 0;
+      for (const x of pool) { if (A - D >= hp && life > fire + Math.max(0, D - A)) break; go.push(x); A += UNITS[x.u.type].str; life += x.u.hp; }
+      if (!go.length || A - D < hp || life <= fire || E.marchCost(s, go[0].n, to) > keep()) continue;
+      for (const x of go) E.counter(s, x.n, E.point(s, x.n).F.indexOf(x.u), to);
+      break;
+    }
+  }
   // Contest unguarded taken fronts with a unit that has not moved (RULES.contestBy 'unit'); retakes above come first.
   if (RULES.contestBy === 'unit') for (const p of s.points) {
     if (p.owner !== 'V') continue;

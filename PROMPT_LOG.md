@@ -1104,3 +1104,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 17:45 · about 10 min (simpler automatic contest tested; setting off)
 
 "can you make the contest more intuitive or simpler?"
+
+## 2026-12-28 17:50 · about 30 min (French counter-attacks on guarded lost positions built and tested; ways to make retakes worth taking explored; settings off)
+
+"i feel like this isnt intuitive, the french player should actively have to attack a point back my moving at least 1 or more units and recontest a point if the french player chooses to do so (if its empty it is opportunity to the french and weak move by viet), explore other ways to create possibilities for this dynamic. this doesnt have to be forced in a game, but should be a possibility if situations arise"

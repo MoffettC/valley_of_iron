@@ -68,6 +68,8 @@ export const RULES = {
   aiLeaveOne: 'smart', aiRetake: true,
   // Computer French clear a lone guard with a support card so they can retake (test setting).
   aiCounter: false,
+  // Counter-attacks on guarded lost positions (test setting): counter on/off, counterBonus added to the French Attack.
+  counter: false, counterBonus: 0,
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Owner 2026-12-28 09:29: a unit next door spends its turn contesting, for 2 on the track.
   contestBy: 'unit', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest
