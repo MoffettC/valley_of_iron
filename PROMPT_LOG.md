@@ -1297,3 +1297,11 @@ begin testing these:
 ## 2026-12-29 14:58 · about 10 min (hover card on the Ammo / Supply counter)
 
 "can there be a hover card over the ammo counter to explain that status effects and info"
+
+## 2026-12-29 15:01 · answered in chat (what the −2 for a turn with no position lost does)
+
+"can you explain the victory condition -2 points if no point lost?"
+
+## 2026-12-29 15:03 · about 15 min, test only (no points for a quiet turn)
+
+"what happens if we test it and we give 0 points to holding pts"
