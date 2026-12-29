@@ -93,13 +93,13 @@ export const RULES = {
   // aiMoodF: how strongly the French temperament bends its choices (1 full; tested 2026-12-28 21:21).
   aiMoodF: 1,
   // aiMoodWide: the French temperament also sets how much Ammo it keeps back and how soon a hopeless garrison falls back.
-  aiMoodWide: false,
+  aiMoodWide: true, // owner 2026-12-28 21:48
   // Livelier opening (test settings): quietFrom (first turn a quiet turn scores for the French), outpostWorks (starting
   // Works at Gabrielle, Anne-Marie and Béatrice; undefined = worksStart), earlySupply (extra Viet Minh supply on turns 1–3).
   quietFrom: 1, outpostWorks: undefined, earlySupply: 0,
-  // earlyLoan: the Viet Minh may force the pace on turn 1 (+3 supply on turns 1–3, −2 on turns 4–8); the computer does when its
+  // earlyLoan: true (a rule) or 'card' (a card in the Viet Minh opening hand): the Viet Minh may force the pace on turn 1 (+3 supply on turns 1–3, −2 on turns 4–8); the computer does when its
   // temperament is bolder than earlyLoanAt.
-  earlyLoan: false, earlyLoanAt: 0.3,
+  earlyLoan: false, earlyLoanAt: 0.3, loanBack: 5, // loanBack: how many turns from turn 4 pay back 2 supply each
   // French: 'hard' retakes (ranked by value, bringing units forward), only for ground worth it (aiSeal), counting the road
   // to Claudine (aiRoad, both sides); give a recently retaken position up again before an attack (aiRetreat).
   aiRetake: 'hard', aiRetakeOuter: true, aiSeal: true, aiRoad: true, aiRetreat: true,

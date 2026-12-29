@@ -1020,3 +1020,13 @@ Livelier opening, 3000 battles (French / Viet Minh) and 800-battle pacing (first
 - 3 more supply on turns 1–3 (`earlySupply`): 37.2 / 66.7 at −5, 49.1 / 54.3 at −9; turn 3.6; 1.66; Claudine endings 16%.
 - forcing the pace as a Viet Minh choice (`earlyLoan`: +3 supply on turns 1–3, −2 on turns 4–8; the computer does it when bolder than 0.3): 51.3 / 51.1 at −5; always forcing it 51.5 / 51.1, turn 3.7, 1.62, track −8.7 after turn 4. Balance-neutral, so it is a real choice rather than a free boost.
 Live rules after this change (temperaments now drawn at the first plan, which also changes the random stream): 3000 battles, 60% player French 52.2, Viet Minh 53.5 (was 50.9 / 53.0).
+
+## Wider French temperaments on; Force the pace as a card (2026-12-28 21:48)
+
+On: `aiMoodWide` (owner). Rules stay at the Dominique 2–3 and Éliane 1–4 lines, track −6, inner arrivals +2; the Huguette–Dominique proposal is dropped (settings stay off). 3000 battles, 60% player: French 51.2, Viet Minh 54.3.
+
+Force the pace (`earlyLoan`; test, off): +3 supply on turns 1–3, −2 on turns 4–8 (`loanBack` 5). As a rule the computer takes when bolder than 0.3: 8000 battles Viet Minh player 53.7% (always 54.1%, baseline 53.8%), so balance-neutral. As a card (`earlyLoan: 'card'`, card `forcepace`, count 0, dealt into the Viet Minh opening hand, playable on turn 1 only, removed afterwards and never reshuffled): never played 51.4%, bold computers 51.4%, always played 52.0% (8000 battles for the first two) — about 2.4 points below the rule version even when unplayed, cause not found (hand-size checks for Supply column, the draw room and the card clean-up were made to ignore it, with no change). Paying back over 4 turns instead of 5 with the card always played: 49.9 / 53.7.
+
+## Mobile reserve (2026-12-28 21:55)
+
+The Mobile reserve (1 Ammo, once a turn, not at Claudine) sends the strongest unit at Claudine (Legion Attack 3, Paratroops 3, Chaffee 4) to fight at one front and brings it back. It adds its Attack to the Defence, absorbs damage and adds 1 defensive fire: far more than a 1 card for the same price. The computer French place it 6.3 times a battle (number cards 1: 4.7, 2: 5.1, 3: 4.7), on the most dangerous front. At 2 Ammo: 39.9 / 64.3; at 3 Ammo: 30.3 / 73.3 — the French defence leans on it heavily. Assault cards: at most one per front (setAssault), the French see which fronts have one, not its value (by design; 0 feints and Dummy positions are the bluffs).

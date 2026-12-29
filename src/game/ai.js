@@ -68,12 +68,15 @@ const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
 // ---------- Viet Minh ----------
 export function planV(s, k) {
   // A bold commander forces the pace on turn 1 (RULES.earlyLoan).
-  if (RULES.earlyLoan && s.turn === 1 && mood(s, 'V') > (RULES.earlyLoanAt ?? 0.3)) E.forcePace(s);
+  if (RULES.earlyLoan && s.turn === 1 && mood(s, 'V') > (RULES.earlyLoanAt ?? 0.3)) {
+    const i = s.hands.V.indexOf('forcepace');
+    if (RULES.earlyLoan === 'card' ? i >= 0 && !E.playCard(s, 'V', i) : !E.forcePace(s)) E.note(s, `Viet Minh computer forces the pace (temperament ${mood(s, 'V').toFixed(2)}).`, { ai: 'V', forcePace: true });
+  }
   mood(s, 'V');
   const hand = () => s.hands.V;
   const play = (id, at, choice) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'V', i, at, choice); };
   for (const id of ['porters', 'shootdown']) if (hand().includes(id)) play(id);
-  if (hand().includes('column') && hand().length <= 4) play('column');
+  if (hand().includes('column') && hand().filter(id => id !== 'forcepace').length <= 4) play('column');
   // Units at fronts with nothing left to take move on.
   for (const f of FRONT_IDS) {
     if (E.target(s, f)) continue;
@@ -201,7 +204,7 @@ export function planV(s, k) {
     }
   }
   // Cards with no use now are turned into supply, keeping a hand for later.
-  while (hand().length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics'); E.playOr(s, 'V', i >= 0 ? i : 0); }
+  while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace')); }
 }
 
 export function commitV(s, k) {

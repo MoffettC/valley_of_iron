@@ -68,13 +68,13 @@ export const reserveMax = s => (INNER.some(f => active(s, f)) ? RULES.reserveMax
 export const dropNext = s => Math.max(0, RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
 // RULES.earlyLoan (test setting): on turn 1 the Viet Minh may force the pace, +3 supply on turns 1 to 3 paid back with
 // −2 on turns 4 to 8.
-export const loanFor = turn => (turn <= 3 ? 3 : turn <= 8 ? -2 : 0);
-export function forcePace(s) {
+export const loanFor = turn => (turn <= 3 ? 3 : turn <= 3 + (RULES.loanBack ?? 5) ? -2 : 0);
+export function forcePace(s, quiet = false) {
   if (!RULES.earlyLoan || s.turn !== 1 || s.loan || s.step !== 'plan') return 'Only on turn 1.';
   s.loan = true;
   s.supply += loanFor(1);
   stat(s, 'forcedPace');
-  log(s, 'Plan', 'The Viet Minh force the pace: +3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { side: 'V', point: null });
+  if (!quiet) log(s, 'Plan', 'The Viet Minh force the pace: +3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { side: 'V', point: null });
   return '';
 }
 // RULES.earlySupply: extra Viet Minh supply on turns 1 to 3 (test setting for a livelier opening).
@@ -121,6 +121,7 @@ export function newState(me, opts = {}) {
   target(s, open).works = 1;
   s.hands.F = draw(s, 'F', RULES.startF);
   s.hands.V = draw(s, 'V', RULES.startV);
+  if (RULES.earlyLoan === 'card') s.hands.V.push('forcepace');
   log(s, 'Setup', `The siege opens at ${FRONTS[open].name}: three Viet Minh units at its wire, and its Works down to 1.`, { point: target(s, open).id, fx: 'warn' });
   return s;
 }
@@ -128,7 +129,7 @@ export function newState(me, opts = {}) {
 function draw(s, side, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side]); s.discard[side] = []; }
+    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side].filter(id => CARDS[id].count)); s.discard[side] = []; } // cards not in the deck (Force the pace) are not reshuffled
     if (!s.decks[side].length) break;
     out.push(s.decks[side].shift());
   }
@@ -151,6 +152,8 @@ export function startTurn(s) {
   s.dropCut = 0;
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
   s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0);
+  // Force the pace is good on turn 1 only: an unplayed card goes once turn 1 is over.
+  if (s.turn > 1 && s.hands.V.includes('forcepace')) s.hands.V.splice(s.hands.V.indexOf('forcepace'), 1);
   s.kept = 0;
   log(s, 'Supply', `Turn ${s.turn}: the air drop brings ${drop} Ammo (${s.ammo} in all). Viet Minh supply ${s.supply}.`, { fx: 'drop' });
   // Sapper companies dig one sap step at their front.
@@ -222,6 +225,7 @@ export function canPlay(s, side, id, at) {
   if (s.step !== 'plan' || s.over) return 'Cards are played in the Plan step.';
   if (c.cost > funds(s, side)) return `Needs ${c.cost} ${money(side)}.`;
   if (c.boost && s.mods.boost[side]) return 'Only one order boost a turn.';
+  if (id === 'forcepace' && (s.turn !== 1 || s.loan)) return 'Only on turn 1.';
   if (!c.target) return '';
   const p = at && point(s, at);
   if (!p) return 'Pick a position on the map.';
@@ -299,13 +303,14 @@ export function playCard(s, side, i, at = null, choice = null) {
       say(`A fresh paratroop battalion goes in to win back ${name(p.id)} this turn, Attack +2.`, { fx: 'march' });
       break;
     }
+    case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
     case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
     case 'airlift': { const n = fHolds(s, 'huguette') ? 3 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
     case 'medevac': say(`${heal(p.F, 3)} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break;
     case 'nightdrop': { const n = siegeNow(s) >= 4 ? 1 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
-    case 'flight': case 'column': { const room = Math.max(0, (side === 'F' ? RULES.handF : RULES.handV) - s.hands[side].length); const got = draw(s, side, Math.min(2, room)); s.hands[side].push(...got); say(`${got.length} cards drawn.`, { point: null }); break; }
+    case 'flight': case 'column': { const room = Math.max(0, (side === 'F' ? RULES.handF : RULES.handV) - s.hands[side].filter(x => x !== 'forcepace').length); const got = draw(s, side, Math.min(2, room)); s.hands[side].push(...got); say(`${got.length} cards drawn.`, { point: null }); break; }
     case 'barrage': {
       const works = choice === 'works' || (!choice && t.works > 0 && !t.F.length);
       if (works) { t.works = Math.max(0, t.works - 1); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }

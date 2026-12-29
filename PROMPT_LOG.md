@@ -1192,3 +1192,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 21:30 · about 40 min (French temperaments widened, inner arrivals at +3, ways to a livelier opening; tested, settings off)
 
 "lets adjust french temperments in a range that matters, retest and also test open inner fronts at +3 for viet. what can we do for livelier opening, in case viet wants to be aggressive"
+
+## 2026-12-28 21:48 · about 25 min (wider French temperaments on; Huguette–Dominique proposal dropped; Force the pace tested as a card)
+
+"* Turn on the wider French temperaments. * Keep inner arrivals at +2. lets remove Huguette 6–Dominique 2 joined, fronts opening along it, track at −5) and then retest with the force the pace card option"
+
+## 2026-12-28 21:55 · about 10 min (Mobile reserve value checked; Assault cards shown per front explained)
+
+"can we re look into reserver card mobile reserve, why use 1 ammo when u can just call this one? does it show number of assault cards per position or just that is an assault, is this intentional?"

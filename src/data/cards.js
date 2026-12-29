@@ -32,6 +32,8 @@ const LIST = [
   F('flight', 'logistics', 'Reinforcement flight', 1, 'Draw 2 cards.', { art: 'reserve', count: 1 }),
 
   // Viet Minh units: placed at any active front.
+  // Force the pace (RULES.earlyLoan 'card'): not in the deck; dealt into the Viet Minh opening hand.
+  V('forcepace', 'logistics', 'Force the pace', 0, 'Turn 1 only: +3 supply now and on turns 2 and 3, paid back with −2 supply on turns 4 to 8.', { art: 'assembly', count: 0 }),
   V('regional', 'unit', 'Regional infantry', 1, 'A company of regional troops joins one front.', { unit: 'regional', target: 'front', art: 'regional', count: 3 }),
   V('main', 'unit', 'Main-force battalion', 2, 'A main-force battalion joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 3 }),
   V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 1 sap step there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
