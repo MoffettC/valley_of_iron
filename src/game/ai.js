@@ -281,27 +281,56 @@ function commitSmart(s, k) {
     // A patient commander puts the main assault where its edge is biggest; a bold one leans to valuable ground.
     const score = f => edge[f] + s.commit.assault[f] + Math.max(0, b) * ground(f) + (f === s.aiFocus ? 0.5 : 0);
     let main = pool.reduce((x, y) => (score(x) >= score(y) ? x : y));
-    how = 'biggest edge';
-    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; }
-    else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; }
-    // A bluff (owner, 2026-12-28 22:30): the main assault goes on a feint so the French put their Reserve cards and
-    // order there, while a strong real attack (edge 1+) goes in elsewhere. The fake goes on a feint, or on a held front
-    // not too weak (RULES.aiBluffReach below the feint line). Where a bluff is possible: about 1 in 2 for the boldest
-    // commander, 1 in 3 for an even one, 1 in 20 for the most patient; in a battle that is about 1 turn in 4.5 for the
-    // boldest third and 1 in 15 for the most patient. After a bluff, a quarter as likely the next turn.
+    how = real.length > 1 ? 'one strong attack as the main assault, the others to split the Reserve cards' : 'biggest edge';
+    let plan = 'honest';
+    // Two attacks or more (owner, 2026-12-28 22:38). The French see where the main assault is, not how strong any card
+    // is, so the computer has four ways to set up its two best attacks:
+    //  1. two fairly equal attacks (edges within 1.5): either can be the main assault, picked by a toss (a bold
+    //     commander leans to the more valuable ground);
+    //  2. the strong one is the main assault and the weaker one splits the French Reserve cards (the honest default);
+    //  3. a bluff: the weaker one is the main assault, with the order and the French Reserve cards drawn there, while
+    //     the strong one is left to win on its own (only when the strong one can win through a Reserve card, edge 1+,
+    //     and the weaker one has a chance with the main-assault order, edge −1 or better);
+    //  4. or a feint is the main assault (below), the real blow elsewhere.
+    // Cases 3 and 4 are bluffs: by temperament about half the time it can for the boldest, 1 in 20 for the most patient,
+    // a quarter as likely the turn after a bluff. Any of these can be no bluff at all.
+    const bluffing = !forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate);
+    const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1);
+    const byEdge = [...real].sort((x, y) => edge[y] - edge[x]);
     const strong = real.filter(f => edge[f] >= 1);
-    if (!forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate) && strong.length) {
+    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; plan = 'fixed'; }
+    else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; plan = 'hunch'; }
+    else if (byEdge.length >= 2 && edge[byEdge[0]] - edge[byEdge[1]] < 1.5) {
+      const [x, y] = byEdge, lean = 0.5 + 0.25 * Math.max(0, b) * Math.sign(ground(x) - ground(y));
+      main = R() < lean ? x : y;
+      how = `two fairly equal attacks: main at ${FRONTS[main].name}, ${FRONTS[main === x ? y : x].name} just as strong`;
+      plan = 'equal';
+    }
+    if (bluffing && plan !== 'fixed' && plan !== 'hunch' && strong.length) {
+      // Case 3 candidates: a weaker real attack that could win with the main-assault order.
+      const weaker = byEdge.filter(f => edge[f] >= -1 && edge[f] < edge[byEdge[0]] - 1.5 && !strong.every(g => g === f));
+      // Case 4 candidates: a feint, or a held front not too weak to take a 0 card.
       let fake = placed.filter(f => s.commit.assault[f] === 0);
       if (!fake.length && placed.length < RULES.assaultMax) fake = fronts.filter(f => !placed.includes(f) && edge[f] >= feintAt - (RULES.aiBluffReach ?? 3));
-      const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1);
-      if (fake.length && R() < p) {
-        main = fake.reduce((x, y) => (edge[x] >= edge[y] ? x : y));
-        if (s.commit.assault[main] === undefined) E.setAssault(s, main, 0);
-        how = `a bluff: a feint at ${FRONTS[main].name}, the real blow at ${strong.map(f => FRONTS[f].name).join(', ')}${s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : ''}`;
+      if ((weaker.length || fake.length) && R() < p) {
+        const useWeak = weaker.length && (!fake.length || R() < 0.5);
+        const again = s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : '';
+        if (useWeak) {
+          main = weaker[0];
+          const blow = strong.filter(f => f !== main);
+          how = `a bluff: the weaker attack at ${FRONTS[main].name} is the main assault, the strong one at ${blow.map(f => FRONTS[f].name).join(', ')}${again}`;
+          plan = 'bluffWeak';
+        } else {
+          main = fake.reduce((x, y) => (edge[x] >= edge[y] ? x : y));
+          if (s.commit.assault[main] === undefined) E.setAssault(s, main, 0);
+          how = `a bluff: a feint at ${FRONTS[main].name}, the real blow at ${strong.map(f => FRONTS[f].name).join(', ')}${again}`;
+          plan = 'bluffFeint';
+        }
         s.aiBluffed = s.turn;
         E.stat(s, 'bluffs');
       }
     }
+    E.stat(s, `plan_${plan}`);
     E.setEffort(s, main);
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }

@@ -1218,3 +1218,13 @@ based on the log of the last game was the game balanced enough? did ai lose beca
 ## 2026-12-28 22:30 · about 20 min (computer bluffs: main assault on a feint, by temperament; track −13)
 
 "yes lets add it with some tweaks, 1 in 4ish and ever rarely it does bluff repeatedly"
+
+## 2026-12-28 22:38 · about 20 min (two-attack setups: equal, strong main, bluff on the weaker attack, bluff on a feint)
+
+"lets add some bluff scenarios with 2 attacks (ignoring and assuming there may be small opporunity attacks as well to get easy wins)
+
+1. 2 fairly equal attacks, 1 is bluff 1 is main
+2. 1 strong attack which is main, 1 is weak attack which is bluff
+3. 1 strong attack which is bluff, 1 is weak attack which is main (assumes the bluff can still over come, and the weak attack with main attack boost is strong enough)
+4. the above 3 cases can also have no bluffs in any
+5. is there any other cases im missing?"

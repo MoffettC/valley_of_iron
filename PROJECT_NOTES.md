@@ -1056,3 +1056,13 @@ Effect (400–500 battles, French 60%, track −11): Viet Minh fights a battle 2
 Owner: bluff the main assault on a feint about 1 turn in 4 (by temperament), and only rarely two turns running. In `commitSmart`, after the main assault is chosen: if a real attack has edge 1+, the main assault may go on a feint instead (an existing 0 card, or a 0 added on a held front whose edge is at most `RULES.aiBluffReach` 3 below the feint line). Chance where possible 0.3 + 0.25·temperament (boldest ≈ 0.55, most patient ≈ 0.05), a quarter of that the turn after a bluff. `RULES.aiBluff`, `aiBluffLate` (bluffs also late and behind; without it the boldest bluffed 1 turn in 6.8), stat `bluffs`, note "a bluff: a feint at X, the real blow at Y". Measured (600 battles): 1.8 bluffs a battle; boldest third 1 turn in 4.5, most patient 1 in 15.5. First reach 1 and chance 0.15 + 0.1·t gave only 1 in 20: most turns have no feint front safe enough.
 
 Bluffs make the computer stronger (French 60% 51.3 → 48.7 at −12), so the track starts at −13. 1500 battles: French 45.6/52.1/58.2, Viet Minh 46.8/50.4/52.7; both at 60% Viet Minh 47.1. Fixed main assault (800): Béatrice 54.9, Isabelle 53.0, Gabrielle 51.1, Anne-Marie 50.0. Béatrice is at the edge of the 55% line: watch.
+
+## Two-attack setups (2026-12-28 22:38)
+
+Owner's cases, in `commitSmart` main-assault choice (plan names are stats `plan_*`):
+1. `equal`: the two best real attacks within 1.5 edge: main by a toss, a bold commander leaning to the more valuable ground.
+2. `honest`: the strong attack is the main assault, the weaker ones split the Reserve cards (default; also every turn with one attack).
+3. `bluffWeak`: the weaker real attack (edge −1 or better, 1.5+ below the best) is the main assault while the strong one (edge 1+) goes in unmarked.
+4. `bluffFeint`: the 22:30 feint bluff.
+Bluff chance where possible 0.3 + 0.25·temperament (a quarter the turn after a bluff); with both bluff kinds open, a toss between them. `hunch` and `fixed` as before. Share of Viet Minh computer turns (400 battles): honest 60.2, hunch 12.9, equal 9.6, bluff on a feint 10.8, bluff on the weaker attack 5.2 (bluffs 16%).
+Balance unchanged at −13 (1500): French 45.5/52.7/59.3, Viet Minh 47.3/51.7/53.9, both at 60% Viet Minh 47.9. Fixed main assault (800): Béatrice 54.5, Isabelle 54.4, Anne-Marie 53.6, Gabrielle 51.3.

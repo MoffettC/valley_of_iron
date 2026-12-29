@@ -154,7 +154,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-28 22:30: computer Viet Minh bluffs its main assault on a feint now and then (bold more); track −13';
+export const VERSION = 'rules 2026-12-28 22:38: computer Viet Minh sets up two attacks four ways (equal, strong main, bluff on the weaker attack, bluff on a feint); track −13';
 export const TRACK = { start: -13, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
