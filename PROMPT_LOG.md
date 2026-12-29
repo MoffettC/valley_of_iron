@@ -1136,3 +1136,15 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 18:58 · about 30 min (Viet Minh rear guards against cut-offs; computer weighs attacking forward, leaving rear guards or a safer road; tested, settings off)
 
 "your read is correct, lets test this, factor in viet ai to factor in  risk of attaking forward or leaving more units behind, or taking slower path and not leaving any french point behind"
+
+## 2026-12-28 19:17 · about 5 min (full list of changes for cut-offs and rear guards laid out before applying; nothing changed)
+
+"lets not have leave a rear guard an action, but ai logic choice as a human player would just do it, same for the french retaking attack. draw the extra lines, update rules. list full changes before applying"
+
+## 2026-12-28 19:20 · about 2 min (answered: the computer could not fight a rear guard; proposed counter-attacks on rear guards)
+
+"does the ai also take into account that it can try and fight and retake points even if there is a rearguard and its weak enough?"
+
+## 2026-12-28 19:22 · about 30 min (counter-attacks on rear guards; computer sizes rear guards and chooses to rush or grind; tested, settings off)
+
+"yes, also update the ai to weigh the logic of safer vs riskier path, since they are both about equal, there may need to be some risk decisions on ai on whether to rush or grind"

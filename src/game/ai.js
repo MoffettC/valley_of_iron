@@ -83,8 +83,13 @@ export function planV(s, k) {
   if (!open.length) return;
   // Where to push: the weakest defence, the fronts already engaged, and the deeper positions worth more.
   // Isabelle is worth taking while its guns fire on the main camp.
-  // RULES.aiRear 'path': prefer a slower road that leaves no French position able to cut the attack off.
-  const score = f => (RULES.aiRear === 'path' ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
+  // How the computer meets cut-offs. 'risk': rear guards. 'path': rear guards and a safer road. 'mixed': each battle starts
+  // as a rush (no rear guards, shortest road) or a grind (rear guards, safer road), half and half; late and behind on the
+  // track it rushes, well ahead it grinds.
+  if (RULES.aiRear === 'mixed' && !s.aiTemper) s.aiTemper = R() < RULES.aiRushChance ? 'rush' : 'grind';
+  const temper = RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
+  const safer = RULES.aiRear === 'path' || (RULES.aiRear === 'mixed' && temper === 'grind');
+  const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
   const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
   s.aiFocus = focus[0];
@@ -135,12 +140,23 @@ export function planV(s, k) {
   if (hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
   // RULES.aiRear 'risk' or 'path': leave the weakest attacker behind at each lost position the French could retake from
   // next door, as long as at least two attackers go on (one if the French next door outnumber what would stay).
-  if (RULES.aiRear === 'risk' || RULES.aiRear === 'path') for (const f of open) {
-    for (const id of E.exposed(s, f)) {
-      const men = E.vUnits(s, f);
-      if (men.length < 3) break;
-      const i = men.reduce((b, u, j) => (UNITS[u.type].str < UNITS[men[b].type].str ? j : b), 0);
-      E.rearGuard(s, f, i, id);
+  // Rear guards big enough that the French next door (all but one unit per position, as they keep) cannot wipe them out
+  // or cannot outlast their fire; where that would leave fewer than two attackers, none (a lone weak guard only feeds them).
+  if (RULES.aiRear && temper === 'grind') for (const f of open) {
+    const t = E.target(s, f);
+    for (const id of E.exposed(s, f).concat(FRONTS[f].pos.filter(x => E.point(s, x).V.length && E.point(s, x) !== t))) {
+      const spare = neighbours(id).filter(n => n !== t?.id).map(n => E.point(s, n)).filter(q => q.owner === 'F')
+        .flatMap(q => [...q.F].sort((a, b) => UNITS[a.type].str - UNITS[b.type].str).slice(1));
+      const A = spare.reduce((n, u) => n + UNITS[u.type].str, 0), life = spare.reduce((n, u) => n + u.hp, 0);
+      const here = () => E.point(s, id).V;
+      const safe = () => { const g = here(); const D = g.reduce((n, u) => n + UNITS[u.type].str, 0), hp = g.reduce((n, u) => n + u.hp, 0); return g.length && (A - D < hp || life <= g.length * RULES.fire); };
+      while (!safe()) {
+        const men = E.vUnits(s, f);
+        if (men.length < 3) break;
+        const i = men.reduce((b, u, j) => (UNITS[u.type].str < UNITS[men[b].type].str ? j : b), 0);
+        if (E.rearGuard(s, f, i, id)) break;
+      }
+      if (!safe()) E.rejoin(s, id);
     }
   }
   // Cards with no use now are turned into supply, keeping a hand for later.
@@ -245,6 +261,27 @@ export function planF(s, k) {
     const kills = { guns105: hp <= 2, b26: hp <= 3 - cut, napalm: most <= 2 - cut };
     const id = ['guns105', 'napalm', 'b26'].find(x => hand().includes(x) && kills[x] && CARDS[x].cost + E.marchCost(s, from[0], from[1]) <= (RULES.aiCounter === 'bold' ? s.ammo - 1 : keep()));
     if (id && play(id, E.camp(s, f).id)) break;
+  }
+  // Counter-attack a rear guard (RULES.counterRear) when spare units from quiet positions next door, each keeping one at
+  // home, can wipe it out and outlast its fire: the position comes back and the attack in front is cut off.
+  if (RULES.counterRear && RULES.retakeBehind && wise(k)) for (const f of FRONT_IDS) {
+    const t = E.target(s, f);
+    if (!t || !t.V.length) continue;
+    for (const id of FRONTS[f].pos.filter(x => E.rearGuarded(s, x))) {
+      const g = E.point(s, id).V, D = g.reduce((n, u) => n + UNITS[u.type].str, 0), hp = g.reduce((n, u) => n + u.hp, 0), fire = g.length * RULES.fire;
+      const pool = [];
+      for (const n of neighbours(id)) {
+        const q = E.point(s, n);
+        if (n === t.id || q.owner !== 'F' || FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length)) continue;
+        q.F.filter(u => u.moved !== s.turn).sort((a, b) => UNITS[b.type].str - UNITS[a.type].str).slice(0, Math.max(0, q.F.length - 1)).forEach(u => pool.push({ u, n }));
+      }
+      pool.sort((a, b) => UNITS[b.u.type].str - UNITS[a.u.type].str);
+      const go = []; let A = RULES.counterBonus, life = 0;
+      for (const x of pool) { if (A - D >= hp && life > fire + Math.max(0, D - A)) break; go.push(x); A += UNITS[x.u.type].str; life += x.u.hp; }
+      if (!go.length || A - D < hp || life <= fire || E.marchCost(s, go[0].n, id) > s.ammo - 1) continue;
+      for (const x of go) E.counter(s, x.n, E.point(s, x.n).F.indexOf(x.u), id);
+      break;
+    }
   }
   // RULES.aiRetake 'hard': look harder. Every empty lost position is ranked by what winning it back is worth (track
   // value, +3 for each front it closes again, +2 for each step it adds to the road to Claudine). A neighbour that is not

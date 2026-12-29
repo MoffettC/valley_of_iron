@@ -382,6 +382,12 @@ export function rejoin(s, at) {
   c.V.push(...p.V.splice(0));
   return '';
 }
+// RULES.counterRear: a lost position behind an attack still going on, held by a rear guard, can be counter-attacked.
+export function rearGuarded(s, id) {
+  if (!RULES.retakeBehind || !RULES.counterRear) return false;
+  const p = point(s, id), t = target(s, p.front), pos = FRONTS[p.front].pos;
+  return p.owner === 'V' && p.V.length > 0 && !!t && pos.indexOf(id) < pos.indexOf(t.id);
+}
 // Lost positions behind the attack on front f that the French could retake from next door (not the position under attack).
 export function exposed(s, f) {
   const t = target(s, f);
@@ -445,14 +451,15 @@ export function seals(s, id) {
 // step, after the Viet Minh assaults: Attack (their Attack + RULES.counterBonus) against the guard's Defence (its Attack,
 // no Works), with the guard's fire on them. If no guard is left, they retake the position; otherwise the survivors go back.
 export function canCounter(s, from, index, to) {
-  if (!RULES.counter) return 'No counter-attacks in these rules.';
   if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
   const a = point(s, from), b = point(s, to), u = a?.F[index];
+  const rear = rearGuarded(s, to);
+  if (!RULES.counter && !rear) return 'No counter-attacks in these rules.';
   if (!u) return 'No unit there.';
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Counter-attack a lost position next to one you hold.';
-  if (target(s, b.front)) return 'The Viet Minh are still attacking that front.';
-  if (!vUnits(s, b.front).length) return 'Nobody guards it: march in to retake it.';
+  if (!rear && target(s, b.front)) return 'The Viet Minh are still attacking that front.';
+  if (!rear && !vUnits(s, b.front).length) return 'Nobody guards it: march in to retake it.';
   const plan = s.mods.counter[b.front];
   if (plan && plan.to !== to) return 'A counter-attack on that front is already going in elsewhere.';
   if (!plan && marchCost(s, from, to) > s.ammo) return `Needs ${marchCost(s, from, to)} Ammo.`;
@@ -472,7 +479,7 @@ export function counter(s, from, index, to) {
   return '';
 }
 function counterFight(s, f) {
-  const plan = s.mods.counter[f], p = point(s, plan.to), guard = vUnits(s, f);
+  const plan = s.mods.counter[f], p = point(s, plan.to), guard = p.V.length && p !== camp(s, f) ? p.V : vUnits(s, f);
   const units = plan.units.map(x => x.u), before = { F: roster(units), V: roster(guard) };
   hits.length = 0;
   const A = strength(units) + RULES.counterBonus + (plan.bonus || 0), D = strength(guard), fire = guard.length * RULES.fire;
