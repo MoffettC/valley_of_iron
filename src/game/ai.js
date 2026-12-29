@@ -68,7 +68,11 @@ export function planV(s, k) {
     const to = FRONT_LINKS[f].filter(x => E.active(s, x));
     // With RULES.aiLeaveOne (test setting: true, or 'smart') one unit stays behind to guard what was taken.
     // 'smart': keep a guard only where the French hold a position next door and could contest or retake it.
-    const guard = RULES.aiLeaveOne === 'smart' ? FRONTS[f].pos.some(id => neighbours(id).some(n => E.point(s, n).owner === 'F' && E.point(s, n).F.length)) : !!RULES.aiLeaveOne;
+    // 'quiet': only where that French neighbour is not itself under assault (its garrison is busy defending, so it cannot retake).
+    const besieged = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
+    const guard = RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
+      ? FRONTS[f].pos.some(id => neighbours(id).some(n => { const q = E.point(s, n); return q.owner === 'F' && q.F.length && (RULES.aiLeaveOne === 'smart' || !besieged(q)); }))
+      : !!RULES.aiLeaveOne;
     for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
   }
   const open = E.activeFronts(s);

@@ -1088,3 +1088,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 17:03 · about 20 min (position points scored per turn held, without contest points; tested, settings off)
 
 "lets change it up try something different, lets keep the 'smart guards' remove the contest points. what if we count position points by number of positions held per turn, that way it gives incentive to defend and take back points if opportunity arrives"
+
+## 2026-12-28 17:28 · about 5 min (checked: smart guards stand only beside French positions; answered, nothing changed)
+
+"is this factoring that guards should only be on points next to french ones"
+
+## 2026-12-28 17:30 · about 15 min (guards only beside a French position not under assault; contest blocked from a position under assault; tested, settings off)
+
+"what about this, guards should only be next to uncontested points next to french points, if the point is contested with french, then no need to keep guards in bordering areas"

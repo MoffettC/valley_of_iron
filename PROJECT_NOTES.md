@@ -832,3 +832,17 @@ Value held at each End step averages 0.2 on turn 1, 2.7 on turn 5, 6.7 on turn 8
 Other runs: 0.22 a turn at −9 gives 54.9 / 48.2; one-time points kept in full plus 0.1 a turn gives 37.4 / 66.3.
 
 Per-turn scoring balances, but it does not stop the stripped-guard plan: with no guards the Viet Minh win by Claudine (29–31% of battles against 18%), and retakes stay rare (0.17 a battle with no guards, 0.28 with bold computer counter-attacks) because the French seldom have a spare unit next door. Only the contest action taxes stripped guards.
+
+## Guards only beside a quiet French position (2026-12-28 17:28–17:30, test only)
+
+Smart guards stand at 99% of taken fronts next to a French position and at none otherwise (the 27% elsewhere are units with nowhere to march). New computer setting `aiLeaveOne: 'quiet'`: keep a guard only beside a French position that is not itself under assault. New rule setting `contestBusy` (true today): false stops a position under assault from contesting, since defending units stay put anyway and could contest for free.
+
+3000 battles, 60% player (French / Viet Minh):
+
+| Rules | Smart guards | Quiet guards | Never guard |
+|---|---|---|---|
+| Contest action +2 (today) | 52.1 / 51.1 | 51.4 / 50.1 | 55.1 / 46.2 |
+| Contest action +2, not from a position under assault | 52.1 / 51.1 | 49.7 / 52.1 | 51.3 / 49.9 |
+| Per turn 0.25, track −10, no contest | 51.6 / 51.3 | 46.6 / 56.6 | 35.6 / 66.4 |
+
+Quiet guards under today's rules: 0.79 guards beside the French a turn (smart 1.14), 1.34 contests scored a battle (smart 0.06), 0.07 retakes, Claudine 21% against 18%. With contest blocked from positions under assault, the three Viet Minh guard plans come out within 2.2 points of each other, so none is dominant.

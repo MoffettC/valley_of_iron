@@ -70,7 +70,7 @@ export const RULES = {
   aiCounter: false,
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Owner 2026-12-28 09:29: a unit next door spends its turn contesting, for 2 on the track.
-  contestBy: 'unit', contestCost: 0,
+  contestBy: 'unit', contestCost: 0, contestBusy: true, // contestBusy false: a position under assault cannot contest
   // Viet Minh reinforcements bought without a card
   recruit: { regional: 1, main: 3 },
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front

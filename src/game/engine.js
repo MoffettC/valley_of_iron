@@ -653,6 +653,8 @@ export function canContest(s, from, index, to) {
   if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Contest a lost position next to one you hold.';
   if (target(s, b.front) || vUnits(s, b.front).length) return 'The Viet Minh still hold that front with units.';
   if (s.mods.contest[b.front]) return 'That front is already contested this turn.';
+  // RULES.contestBusy false: a position under assault (the target of a front with Viet Minh units) is too busy to contest.
+  if (RULES.contestBusy === false && FRONT_IDS.some(x => target(s, x) === a && vUnits(s, x).length)) return `${name(from)} is under assault and cannot contest.`;
   if (RULES.contestCost > s.ammo) return `Needs ${RULES.contestCost} Ammo.`;
   return '';
 }
