@@ -1160,3 +1160,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 20:10 · about 10 min (Bigeard's counter-attack followed by an immediate pull-out; tested, setting off)
 
 "one last change, before we apply, can we test if bigeards card allows the counter attack and then an immediate retreat after taking a point?"
+
+## 2026-12-28 20:14 · about 20 min (Bigeard's paratroops stay; computer temperaments and misjudgements for rush or grind and retake or hold; tested, setting off)
+
+"okay lets keep the stay as the rule. also can we tweak the ai logic on rush/grind and retake/hold? do you still remember about donkeyspace and making sure not to always play optimal?"

@@ -944,3 +944,12 @@ On the full set (adaptive, track −8), 3000 battles, 60% player (French / Viet 
 ## Bigeard's raid (2026-12-28 20:10, test only)
 
 `bigeardRaid` (off): when Bigeard's counter-attack wins, the position is French again (track back, Works kept) but everyone pulls out at once (paratroops to Claudine, joiners home), leaving it empty. On the final set at track −7, 3000 battles, 60% player: holding 54.1 / 50.1; raiding 53.6 / 50.1. 600 battles: the card goes in 0.12 times a battle and always wins (the computer plays it only when the paratroops can wipe out the guard and outlast its fire), no paratroops lost either way.
+
+## Computer temperaments (2026-12-28 20:14, test only)
+
+Owner: Bigeard's paratroops stay after winning (bigeardRaid stays off). Design aim (owner): the computer should not always play the best move, so its choices stay human and readable ("donkeyspace").
+
+`aiMoods` (off): each battle each computer commander gets a temperament from −1 to 1 (`s.aiMood`). Viet Minh: bold leans rush, patient leans grind (rush score +1.5 × mood); at the skill rate it misreads the board (±2 random); it keeps last turn's plan unless the case to change is clear by 1 or more. French: a careful commander passes over retakes worth little (value + 1.5 × mood under 1.5); a stubborn one holds a won-back position unless the attack is clearly stronger (danger 2 + 2 × mood); half of the unskilled turns skip a retake.
+
+Final set at track −7, 3000 battles, 60% player (French / Viet Minh): without moods 54.1 / 50.1; with moods 52.6 / 51.1; profiles 50/60/70 French 44.4/52.6/61.7, Viet Minh 46.0/51.1/54.2; both at 60% Viet Minh 48.4; best fixed plan Gabrielle main assault 54.8; taken fronts never guarded 39.7 / 65.4.
+400 battles: share of turns rushed per battle, spread 0.13 without moods and 0.25 with (battles mostly grinding 26 against 8); plan changes a battle 1.6 → 0.7; French retakes 0.98 ± 1.07 → 0.85 ± 0.99; rear guards 1.0 ± 2.7 → 0.7 ± 1.9.

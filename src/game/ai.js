@@ -11,6 +11,15 @@ const R = () => E.rnd();
 const pickOne = list => list[Math.floor(R() * list.length)];
 const sample = mix => { let x = R(); for (const [k, w] of Object.entries(mix)) { if ((x -= w) < 0) return k; } return Object.keys(mix)[0]; };
 const wise = k => R() < k;
+// RULES.aiMoods: each battle both commanders get a temperament, so the computer is not the same opponent every time and
+// is not always right: the Viet Minh commander leans bold (rush) or patient (grind), the French one stubborn (holds won
+// ground, chases retakes) or careful (gives ground up, takes only safe retakes). -1 to 1, set on first use.
+const mood = (s, side) => {
+  if (!RULES.aiMoods) return 0;
+  s.aiMood ||= {};
+  if (s.aiMood[side] === undefined) s.aiMood[side] = R() * 2 - 1;
+  return s.aiMood[side];
+};
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
 
@@ -96,8 +105,14 @@ export function planV(s, k) {
       const t = E.target(s, f);
       threat += neighbours(id).filter(n => n !== t?.id).map(n => E.point(s, n)).filter(q => q.owner === 'F').reduce((n, q) => n + Math.max(0, q.F.length - 1), 0);
     }
-    const rush = (E.claudineSteps(s) <= 1 ? 2 : 0) + (s.turn >= 9 && s.track < 0 ? 2 : 0) + (!s.cuts && s.turn >= 4 && threat <= 1 ? 1 : 0);
+    let rush = (E.claudineSteps(s) <= 1 ? 2 : 0) + (s.turn >= 9 && s.track < 0 ? 2 : 0) + (!s.cuts && s.turn >= 4 && threat <= 1 ? 1 : 0);
     const grind = (threat >= 3 ? 2 : threat > 0 ? 1 : 0) + (s.cuts ? 1 : 0) + (s.track >= 4 ? 1 : 0);
+    if (RULES.aiMoods) {
+      // Temperament, a hunch that misreads the board as often as a player at this skill would, and a habit of sticking
+      // with last turn's plan unless the case for changing is clear.
+      rush += mood(s, 'V') * 1.5 + (wise(k) ? 0 : (R() * 2 - 1) * 2);
+      if (s.aiTemperNow && Math.abs(rush - grind) < 1) return s.aiTemperNow;
+    }
     return rush > grind ? 'rush' : 'grind';
   };
   const temper = RULES.aiRear === 'adaptive' ? adapt() : RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
@@ -237,6 +252,8 @@ export function planF(s, k) {
   if (RULES.aiRetreat && wise(k)) for (const f of open) {
     const t = E.target(s, f);
     if (!t.retakenTurn || t.retakenTurn < s.turn - 2 || t.id === 'claudine' || !(E.marked(s).includes(f) || danger(s, f) > 0)) continue;
+    // A stubborn commander holds won ground unless the attack is clearly stronger.
+    if (RULES.aiMoods && mood(s, 'F') > 0.3 && danger(s, f) < 2 + mood(s, 'F') * 2) continue;
     const back = neighbours(t.id).filter(id => E.point(s, id).owner === 'F' && E.point(s, id).F.length < RULES.roomF).sort((a, b) => DIST[a] - DIST[b]);
     for (let i = t.F.length - 1; i >= 0; i--) { const to = back.find(id => !E.canMarch(s, t.id, i, id)); if (to) E.march(s, t.id, i, to); }
   }
@@ -319,6 +336,10 @@ export function planF(s, k) {
       .map(p => ({ id: p.id, v: value(p.id) })).sort((a, b) => b.v - a.v);
     for (const { id, v } of lost) {
       if (E.point(s, id).owner !== 'V') continue;
+      // A careful French commander passes over ground worth little; a stubborn one goes for it; and now and then either
+      // misjudges (skill).
+      if (RULES.aiMoods && wise(k) && v + mood(s, 'F') * 1.5 < 1.5) continue;
+      if (RULES.aiMoods && !wise(k) && R() < 0.5) continue;
       const spend = v >= 2 ? s.ammo - 1 : keep();
       let done = false;
       for (const n of neighbours(id)) {
