@@ -1313,3 +1313,7 @@ begin testing these:
 ## 2026-12-29 15:23 · about 15 min, test only (deep push + kills, no quiet-turn points)
 
 "can we also test the combination of deep push + kills?"
+
+## 2026-12-29 15:31 · about 15 min, test only (higher deep-push values instead of holding out)
+
+"lets also test another variation, instead of hold out, why dont we increase the deep push position values higher?"

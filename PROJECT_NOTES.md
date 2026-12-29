@@ -1163,3 +1163,7 @@ Read: deep + hold at start 0 keeps balance, puts the marker in the middle, and m
 ## Test: deep push + kills, no quiet-turn points (2026-12-29 15:23, not applied)
 
 `TRACK.quiet` 0, inner 3, claudine5 5, vietUnits 2. Scan (600): −14 26.3/72.5, −18 36.3/64.5, −22 49.2/53.7, −26 58.3/42.8. 1500: start −22 French 50.2, Viet Minh 52.6 (Claudine 17%, track 11%, to the end 72%); −23 53.3 / 50.0. Fixed (1200, −23): main assault Isabelle 52.1, Béatrice 49.8, Gabrielle 49.5, Anne-Marie 49.5 (the flattest yet); orders 29.2/36.9/38.1; French 44.2/34.8/40.3. Endings much like today's rules; the start stays far over (−22) and the header bar (from −14) would need widening.
+
+## Test: higher deep-push values, no hold-out, no quiet points (2026-12-29 15:31, not applied)
+
+Scans (600): inner 4 / Claudine 5 worth 6: −28 35.8/65.3, −34 50.2/49.5, −40 63.5/37.8. Inner 5 / 8: −36 40.3/59.7, −44 56.3/43.3, −52 69.0/32.2 (balance ≈ −40). Outer 0 / inner 4 / 6: −24 29.0/70.2, −30 45.3/55.2, −36 60.0/40.7 (≈ −32). 1500 at inner 4 / 6, −34: French 52.1, Viet Minh 49.7 (Claudine 17%, track 11–13%, to the end 70–72%); fixed main assault (1200) Isabelle 52.8, Béatrice 51.3, Gabrielle 51.0, Anne-Marie 49.9. Higher Viet Minh values push the balancing start further to the French side (each +1 on inner positions ≈ 6 spaces); only a French reward (hold-out, kills, quiet turns) pulls it back toward the middle.
