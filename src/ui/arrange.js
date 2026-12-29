@@ -63,7 +63,7 @@ async function keep(say) {
 
 // Adds the buttons to the map bar and the dragging to the window.
 export function arrange(wrap, bar, port) {
-  const tools = make('div', 'arrange', `<button type="button" data-edit aria-pressed="false">✥ Move strongpoints</button>
+  const tools = make('div', 'arrange', `<button type="button" data-edit aria-pressed="false" title="Drag the strongpoints to new places on the map">✥ Move</button>
     <button type="button" data-copy hidden>Copy positions</button>
     <button type="button" data-original hidden>Starting positions</button>
     <span role="status"></span>`);
@@ -79,7 +79,7 @@ export function arrange(wrap, bar, port) {
   edit.addEventListener('click', () => {
     const on = wrap.classList.toggle('editing');
     document.body.classList.toggle('arranging', on);
-    edit.textContent = on ? '✓ Done moving' : '✥ Move strongpoints';
+    edit.textContent = on ? '✓ Done moving' : '✥ Move';
     edit.setAttribute('aria-pressed', on);
     copy.hidden = original.hidden = !on;
     say(on ? 'Drag a strongpoint. Drag open ground to move the map.' : '');

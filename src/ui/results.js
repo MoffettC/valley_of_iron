@@ -19,7 +19,7 @@ function effort(last, me) {
 function fight(r, me) {
   const atk = r.atk, def = r.def, won = atk > def ? 'V' : def > atk ? 'F' : null;
   const cls = !won ? '' : won === me ? 'good' : 'bad';
-  return `<section class="${cls}"><h4>${r.main ? '⚑ ' : ''}${FRONTS[r.front].name} · ${name(r.pos)}</h4>
+  return `<section class="${cls}"><h4>${r.main ? '⚑ ' : ''}${FRONTS[r.front].name} · ${name(r.pos)} ${r.card === 0 ? '<span class="tag feint">🎭 Feint</span>' : r.card !== undefined ? `<span class="tag real">⚔ Real +${r.card}</span>` : ''}</h4>
     <small>Attack ${atk} against Defence ${def}</small>
     ${r.before ? `<p>Attackers: ${r.before.V}.<br>Defenders: ${r.before.F}.</p>` : ''}
     <p>Attack: ${sum(r.a)}${r.card === 0 ? ' (the Assault card was a feint)' : ''}.</p>

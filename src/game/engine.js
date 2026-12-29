@@ -360,6 +360,10 @@ export function marchCost(s, from, to) {
   if (point(s, to).owner === 'V') return groupOf(from) === groupOf(to) ? (RULES.retakeInside ?? RULES.retakeCost) : RULES.retakeCost;
   return fallBack(s, from, to) ? 0 : RULES.marchF;
 }
+// A French position is contested while a Viet Minh front with units is attacking it (it is that front's target). Its
+// units can only fall back: no retakes, counter-attacks or attacks on rear guards from it (owner, 2026-12-29 14:24).
+export const underAttack = (s, id) => FRONT_IDS.some(f => target(s, f)?.id === id && vUnits(s, f).length);
+const CONTESTED = 'Units under attack cannot go forward: from here they can only fall back to a French position.';
 export function canMarch(s, from, index, to) {
   if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
   const a = point(s, from), b = point(s, to), u = a?.F[index];
@@ -369,6 +373,7 @@ export function canMarch(s, from, index, to) {
   if (CUT.includes(from) !== CUT.includes(to)) return 'Isabelle is cut off: nobody marches in or out.';
   if (b.owner === 'V') {
     if (CUT.includes(to)) return 'Isabelle, once lost, cannot be retaken.';
+    if (RULES.contestedHold !== false && underAttack(s, from)) return CONTESTED;
     if (vUnits(s, b.front).length && !behindAttack(s, to)) return 'The Viet Minh still have units at that front: it cannot be retaken.';
   }
   if (b.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
@@ -549,6 +554,7 @@ export function canCounter(s, from, index, to) {
   if (!u) return 'No unit there.';
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Counter-attack a lost position next to one you hold.';
+  if (RULES.contestedHold !== false && underAttack(s, from)) return CONTESTED;
   if (!rear && target(s, b.front)) return 'The Viet Minh are still attacking that front.';
   if (!rear && !vUnits(s, b.front).length) return 'Nobody guards it: march in to retake it.';
   const plan = s.mods.counter[b.front];
@@ -815,7 +821,7 @@ export function resolve(s) {
     // The cards turn over one front at a time, each just before its fight, so playback shows them point by point.
     if (c.assault[f] !== undefined || c.reserve[f] !== undefined || s.mods.dummy.includes(f)) {
       const a = c.assault[f], r = c.reserve[f], dummy = s.mods.dummy.includes(f);
-      const aText = a === undefined ? (dummy ? 'a dummy card, no real assault' : 'no Assault card') : `Assault ${a}${a === 0 ? ' (feint)' : ''}${dummy ? ' (dummy)' : ''}`;
+      const aText = a === undefined ? (dummy ? 'a dummy card, no real assault' : 'no Assault card') : a === 0 ? 'a FEINT (Assault card 0)' : `a REAL assault (Assault card ${a})`;
       const rText = r === undefined ? 'no French Reserve card' : r === 'mobile' ? 'the French Mobile reserve' : `French Reserve ${r}`;
       const idle = !t || !t.V.length ? ' Nobody attacks here, so the Reserve card is spent for nothing.' : '';
       log(s, 'Reveal', `${FRONTS[f].name} front: Viet Minh ${aText} against ${rText}.${main === f ? ' This is the main assault.' : ''}${idle}`, { point: t?.id, reveal: { front: f, assault: a, reserve: r, dummy, main: main === f } });
@@ -891,7 +897,7 @@ function fight(s, f) {
   s.fought[t.id] = true;
   const hurtNow = hitText();
   r.hits = hurtNow;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}${card === 0 ? ' — a FEINT (Assault card 0)' : ` — a REAL assault (Assault card ${card})`}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
     fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV } });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);

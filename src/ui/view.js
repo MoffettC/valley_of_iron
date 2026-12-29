@@ -121,12 +121,12 @@ function draggable() {
 
 function build(board) {
   wrap = make('div', 'mapwrap');
-  bar = make('div', 'group mapbar', `<label for="card-size">Zoom</label>
+  bar = make('div', 'group mapbar', `<label for="card-size" title="Zoom">🔍</label>
     <button type="button" data-step="-${STEP}" aria-label="Zoom out">−</button>
     <input id="card-size" type="range" min="${label(MIN)}" max="${label(MAX)}" step="1">
     <button type="button" data-step="${STEP}" aria-label="Zoom in">+</button>
     <output for="card-size"></output>
-    <button type="button" data-reset>Reset</button>`);
+    <button type="button" data-reset title="Reset the zoom and centre the map">⟲</button>`);
   bar.title = 'Scroll on the map to zoom, drag to move';
   port = make('div', 'viewport');
   port.tabIndex = 0;

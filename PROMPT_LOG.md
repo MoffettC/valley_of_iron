@@ -1267,3 +1267,11 @@ begin testing these:
 
 * Add the same kind of lookahead to the French computer, for retakes and pull-backs.
 * Fix the Gabrielle opening first."
+
+## 2026-12-29 14:24 · about 50 min, with two 14:28 messages (no going forward from a position under attack; feints and real assaults told apart; header tidied)
+
+"can you update french counterattacks to only apply from uncontested french points to viet points? (right now contested french troops can capture empty viet points whereas contested french troops should only be able to fallback)"
+
+14:28: "can you make it more clear which assaults are feints and which are real?"
+
+14:28: "can we clean up header bar, condense menus while keeping relevant gameplay info visible?"

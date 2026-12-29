@@ -977,3 +977,25 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 #banner .speeds button.on{outline:2px solid #fff;filter:brightness(1.15)}
 /* Extra lines between Dominique and Éliane: units move along them, no attack runs along them. */
 .links line.route.cross{stroke-width:2.5px;stroke-dasharray:3 6;opacity:.7}
+
+/* Feints and real assaults told apart at a glance (2026-12-29 14:28). */
+.commit-mark.V.feint{background:repeating-linear-gradient(135deg,#3b3a35,#3b3a35 6px,#2f2e2a 6px,#2f2e2a 12px);border:2px dashed #b9b3a3;color:#e9e4d6}
+.commit-mark.V.real{border:2px solid var(--v);box-shadow:inset 4px 0 0 var(--v)}
+.spot-card.feint{border-style:dashed;border-color:#8d877a;background:#cfc8b6;filter:saturate(.4)}
+.spot-card.feint .back,.spot-card.real .back{position:relative}
+.spot-card.feint .back::after{content:'FEINT';position:absolute;inset:auto 0 8px;text-align:center;font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#5d574b;transform:rotate(-12deg)}
+.spot-card.real{border-width:4px;box-shadow:0 0 0 2px #0006,0 0 14px var(--v)}
+.spot-card.real .back::after{content:'REAL';position:absolute;inset:auto 0 8px;text-align:center;font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--v);transform:rotate(-12deg)}
+.tag{display:inline-block;font:600 12px 'Barlow Condensed',sans-serif;padding:0 6px;border-radius:3px;vertical-align:middle;margin-left:4px}
+.tag.feint{border:1px dashed #b9b3a3;color:#d9d3c3}
+.tag.real{background:var(--v);color:#fff}
+
+/* Header tidy (2026-12-29 14:28): the four stats share one row and keep to their content; the long rules are tooltips. */
+#hud{grid-template-columns:auto auto minmax(240px,1fr) auto}
+#hud .goal-line.alt{white-space:normal;font-size:12px;font-weight:400;opacity:.75}
+#hud .goal{cursor:help}
+#hud .ammo{justify-content:flex-start}
+.game-pop .pop{width:190px}
+.game-pop .pop>button{text-align:left}
+.mapbar label{font-size:15px}
+.mapbar input{width:100px}

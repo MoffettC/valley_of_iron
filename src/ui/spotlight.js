@@ -31,16 +31,17 @@ function scene(entry) {
   if (d.reveal) {
     const x = d.reveal, name = FRONTS[x.front].name;
     const atk = x.assault === undefined ? (x.dummy ? face(null, 'V', 'Dummy card', 'no real assault', 'under') : '<small>No Assault card</small>')
-      : face(null, 'V', `Assault ${x.assault}`, x.assault === 0 ? 'feint: no defensive fire' : x.dummy ? 'dummy' : 'added to the Attack', 'under');
+      : x.assault === 0 ? face(null, 'V', '🎭 Feint', 'card 0: it fights, but draws no defensive fire', 'under feint')
+      : face(null, 'V', `⚔ Real · +${x.assault}`, 'added to the Attack', 'under real');
     const res = x.reserve === undefined ? '<small>No Reserve card</small>'
       : face(null, 'F', x.reserve === 'mobile' ? 'Mobile reserve' : `Reserve ${x.reserve}`, x.reserve === 'mobile' ? 'a unit from Claudine joins' : 'added to the Defence', 'under');
-    return { side: 'V', title: `${x.main ? '⚑ Main assault · ' : ''}${name} front: the cards turn over`,
+    return { side: 'V', title: `${x.main ? '⚑ Main assault · ' : ''}${name} front: ${x.assault === 0 ? '🎭 a FEINT' : x.assault === undefined ? 'no assault' : `⚔ a REAL assault (+${x.assault})`}`,
       body: row(atk, 'by') + flight('march', 'across') + row(res, 'on') };
   }
   if (d.fight) {
     const x = d.fight;
     const won = x.atk > x.def ? 'Attack wins' : x.def > x.atk ? 'Defence wins' : 'Equal';
-    return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'} at ${where}: Attack ${x.atk} against Defence ${x.def} · ${won}`,
+    return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'}${x.card === 0 ? ' · 🎭 FEINT' : x.card !== undefined ? ` · ⚔ real (+${x.card})` : ''} at ${where}: Attack ${x.atk} against Defence ${x.def} · ${won}`,
       body: row(x.V.slice(0, 4).map(t => unit(t, 'V', 'charging')).join('') + (x.V.length > 4 ? `<b class="spot-num">+${x.V.length - 4}</b>` : ''), 'by')
         + flight('march', 'across')
         + row(x.F.map(t => unit(t, 'F', 'under')).join('') + (x.toF ? `<b class="spot-num">−${x.toF}</b>` : ''), 'on')

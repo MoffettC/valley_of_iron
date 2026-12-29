@@ -37,16 +37,20 @@ function trackBlock(s) {
   const bar = el('div', 'trackbar');
   bar.innerHTML = `<i class="side f" style="width:${(-lo / (hi - lo)) * 100}%"></i><i class="side v"></i><b class="mark" style="left:${((at - lo) / (hi - lo)) * 100}%"></b>`;
   bar.title = 'Viet Minh take an outer position +1, an inner or Isabelle position +2, Claudine 5 +3, each French unit destroyed +1. French: every 3 Viet Minh units destroyed −1, a turn with no position lost −2, a position retaken takes its value back.';
+  // Header kept short (owner, 2026-12-29 14:28): the full win rule is in the tooltip.
+  const rule = `Viet Minh win at once at 12 on their side, or if both Claudine positions fall. After turn ${TURNS}, the side the marker is on wins (level: French).`;
   const box = block('goal', 'Victory track', el('div', 'goal-line', E.trackText(s.track)), bar,
-    el('div', 'goal-line alt', `Viet Minh win at once at 12 on their side, or if both Claudine positions fall. After turn ${TURNS}, the side the marker is on wins (level: French).`));
+    el('div', 'goal-line alt', `Viet Minh win at 12 · after turn ${TURNS}, the marker's side wins`));
+  box.title = `${rule}\n\n${bar.title}`;
   return box;
 }
 
 function siegeBlock(s) {
   const next = SIEGE_TURNS.find(t => t > s.turn);
-  return block('sky-stat', 'Siege', el('div', 'mid-text', `Level ${s.siege}/5`),
-    el('small', E.siegeNow(s) >= SIEGE.artillery ? 'flak-warn' : '', `${next ? `Rises on turn ${next}` : 'At its peak'}${E.siegeNow(s) !== s.siege ? ` · counts ${E.siegeNow(s)} (Counter-battery)` : ''}`),
-    el('small', '', `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}`));
+  const box = block('sky-stat', 'Siege', el('div', 'mid-text', `Level ${s.siege}/5`),
+    el('small', E.siegeNow(s) >= SIEGE.artillery ? 'flak-warn' : '', `${next ? `Rises on turn ${next}` : 'At its peak'}${E.siegeNow(s) !== s.siege ? ` · counts ${E.siegeNow(s)} (Counter-battery)` : ''}`));
+  box.title = `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
+  return box;
 }
 
 // The replay pop-out in the header.
@@ -74,15 +78,32 @@ const compactSaved = () => { try { return localStorage.getItem('hud-compact') ==
 document.body.classList.toggle('compact-hud', compactSaved());
 new ResizeObserver(([e]) => document.documentElement.style.setProperty('--hud-h', `${Math.ceil(e.target.offsetHeight)}px`)).observe(document.getElementById('hud'));
 function sizeToggle() {
-  const label = on => (on ? '▾ Expand header' : '▴ Compact header');
+  const label = on => (on ? '▾ Bigger header' : '▴ Smaller header');
   const toggle = button(label(document.body.classList.contains('compact-hud')), () => {
     const on = document.body.classList.toggle('compact-hud');
     toggle.textContent = label(on);
     try { localStorage.setItem('hud-compact', on ? '1' : '0'); } catch { /* private window */ }
   });
-  toggle.className = 'hud-size';
   return toggle;
 }
+
+// One Game menu for the things used now and then: new game, log, rules, header size (owner, 2026-12-29 14:28).
+function gameMenu(app, newGame) {
+  const wrap = el('div', 'replay-pop game-pop');
+  const toggle = button('☰ Game ▾', () => { app.gameOpen = !app.gameOpen; app.replayOpen = false; app.refresh(); });
+  toggle.setAttribute('aria-expanded', String(!!app.gameOpen));
+  wrap.append(toggle);
+  if (app.gameOpen) {
+    const menu = el('div', 'pop'), head = el('div', 'head');
+    head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
+    const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
+    menu.append(head, button('New game…', close(() => app.chooseSide(true))), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
+    wrap.append(menu);
+  }
+  wrap.append(newGame);
+  return wrap;
+}
+document.addEventListener('click', e => { if (!e.target.closest?.('.game-pop') && appForPop?.gameOpen) { appForPop.gameOpen = false; appForPop.refresh(); } });
 
 function turnBar(...buttons) {
   let bar = document.getElementById('turnbar');
@@ -102,9 +123,6 @@ function renderHud(app) {
   undo.disabled = !app.history.length || app.replay !== null || !!s.over;
   undo.title = 'Take back your last move this turn (Ctrl+Z). Drawing cards cannot be undone.';
   const newGame = el('div', 'new-game');
-  const toggle = button('New game ▾', () => app.chooseSide(!app.choosing));
-  toggle.setAttribute('aria-expanded', String(app.choosing));
-  newGame.append(toggle);
   if (app.choosing) {
     const menu = el('div', 'side-menu');
     const level = el('label', 'detach'), pick = Object.assign(el('select', ''), { id: 'level' });
@@ -119,15 +137,14 @@ function renderHud(app) {
   }
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
-  const playback = button(app.autoPlay ? '🎬 Turn playback: on' : '🎬 Turn playback: off', () => app.setAutoPlay(!app.autoPlay));
+  const playback = button(app.autoPlay ? '🎬 Playback on' : '🎬 Playback off', () => app.setAutoPlay(!app.autoPlay));
   playback.title = app.autoPlay ? 'Each turn plays out on the map before its results. Click to go straight to the results.' : 'Turns go straight to their results. Click to watch each turn play out first.';
   playback.setAttribute('aria-pressed', String(app.autoPlay));
   const effort = ordersButton(app);
-  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app), playback),
-    group(newGame, button('📜 Log', () => openBox('logbox')), button('❓ Rules', () => openBox('rulesbox'))));
+  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app), playback), group(gameMenu(app, newGame)));
   document.getElementById('hud').replaceChildren(
     block('who', 'Turn', num(`${Math.min(s.turn, TURNS)}`, `/${TURNS}`), el('small', '', me === 'F' ? 'French' : 'Viet Minh')),
-    supplyBlock(s), trackBlock(s), siegeBlock(s), actions, sizeToggle());
+    supplyBlock(s), trackBlock(s), siegeBlock(s), actions);
   const id = app.selected === null ? null : s.hands[me][app.selected];
   const notice = app.notice;
   document.getElementById('message').textContent = s.over ? `${s.over.winner === 'F' ? 'The French' : 'The Viet Minh'} win.`

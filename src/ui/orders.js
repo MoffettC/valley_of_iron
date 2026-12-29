@@ -71,7 +71,7 @@ export function ordersWindow(app) {
     if (placed.length > 1) {
       body.append(el('p', '', 'Which Assault card is the main assault? The French will see where, not how strong.'));
       for (const f of placed) {
-        const b = button(`${FRONTS[f].name} · card ${c.assault[f]}${c.assault[f] === 0 ? ' (feint)' : ''}`, () => app.run(st => E.setEffort(st, f)));
+        const b = button(`${FRONTS[f].name} · ${c.assault[f] === 0 ? '🎭 feint' : `⚔ real, card ${c.assault[f]}`}`, () => app.run(st => E.setEffort(st, f)));
         b.className = `pick ${c.effort === f ? 'on' : ''}`;
         body.append(b);
       }
