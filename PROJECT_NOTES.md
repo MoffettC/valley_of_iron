@@ -1030,3 +1030,11 @@ Force the pace (`earlyLoan`; test, off): +3 supply on turns 1–3, −2 on turns
 ## Mobile reserve (2026-12-28 21:55)
 
 The Mobile reserve (1 Ammo, once a turn, not at Claudine) sends the strongest unit at Claudine (Legion Attack 3, Paratroops 3, Chaffee 4) to fight at one front and brings it back. It adds its Attack to the Defence, absorbs damage and adds 1 defensive fire: far more than a 1 card for the same price. The computer French place it 6.3 times a battle (number cards 1: 4.7, 2: 5.1, 3: 4.7), on the most dangerous front. At 2 Ammo: 39.9 / 64.3; at 3 Ammo: 30.3 / 73.3 — the French defence leans on it heavily. Assault cards: at most one per front (setAssault), the French see which fronts have one, not its value (by design; 0 feints and Dummy positions are the bluffs).
+
+## Mobile reserve without defensive fire (2026-12-28 22:02)
+
+Owner: the Mobile reserve unit adds its Attack but no defensive fire (`RULES.mobileFire` false). Alone it costs the French about 15 points (36.5 / 65.2 at track −6); the track now starts at −11. 3000 battles, 60% player: French 51.1, Viet Minh 51.4; profiles 50/60/70 French 46.2/51.1/57.8, Viet Minh 46.1/51.4/56.6; both at 60% Viet Minh 49.7; Claudine endings rise to about 21% (from 14%). Best fixed plan Béatrice main assault 55.3% (2000 battles, watch). VERSION updated.
+
+The reveal animation shows every front's card at once, one card per front; its title and labels now say so ("Dominique front: 2").
+
+Last game (game-2026-12-29T05-13-41, French player against Regular, seed 608586819): no refused moves or script errors; every track move matches a logged event; supply for deep arrivals and the Mass levy (+2) charged correctly; French win by 15 after the computer Viet Minh (temperament 0.50) rushed every turn. One fix: the "New game" and "Rules in play" notes were logged after the computer's opening moves; they now go first and entries are renumbered.

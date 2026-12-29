@@ -29,9 +29,9 @@ function scene(entry) {
         + (where && !or ? flight(SHOT[d.card] || 'march', 'down') + `<div class="spot-target">▼ ${where}</div>` : '') };
   }
   if (d.assault) {
-    const cards = Object.entries(d.assault).map(([f, v]) => face(null, 'V', `${FRONTS[f].name}: ${v}`, v === 0 ? 'feint' : 'Assault card', 'under')).join('');
-    const held = Object.entries(d.reserve).map(([f, v]) => face(null, 'F', `${FRONTS[f].name}: ${v === 'mobile' ? 'Mobile' : v}`, 'Reserve card', 'under')).join('');
-    return { side: 'V', title: 'The cards turn over',
+    const cards = Object.entries(d.assault).map(([f, v]) => face(null, 'V', `${FRONTS[f].name} front: ${v}`, v === 0 ? 'feint' : 'Assault card', 'under')).join('');
+    const held = Object.entries(d.reserve).map(([f, v]) => face(null, 'F', `${FRONTS[f].name} front: ${v === 'mobile' ? 'Mobile' : v}`, 'Reserve card', 'under')).join('');
+    return { side: 'V', title: 'The cards turn over: one card per front, every front at once',
       body: row(cards || '<small>No Assault cards</small>', 'by') + flight('march', 'across') + row(held || '<small>No Reserve cards</small>', 'on') };
   }
   if (d.fight) {

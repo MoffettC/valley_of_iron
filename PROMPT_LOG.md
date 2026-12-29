@@ -1200,3 +1200,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 21:55 · about 10 min (Mobile reserve value checked; Assault cards shown per front explained)
 
 "can we re look into reserver card mobile reserve, why use 1 ammo when u can just call this one? does it show number of assault cards per position or just that is an assault, is this intentional?"
+
+## 2026-12-28 22:02 · about 25 min (Mobile reserve without defensive fire, track −11; reveal animation clarified; last game log checked; setup notes moved to the top of the log)
+
+"is force the pace card free? mobile reserve adds no defensive fire how come in game i see multiple assault cards per position in animation? am i reading it wrong? can you check log of last game and see if there are any bugs"

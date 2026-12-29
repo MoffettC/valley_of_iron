@@ -832,7 +832,8 @@ function fight(s, f) {
     r.orders = { V: c.order.V, F: c.order.F };
     if (order.even) { hurt(s, t.V, 1, 'V', t.id); hurt(s, t.F, 1, 'F', t.id); r.even = true; }
   }
-  const defenders = t.F.length;
+  // The Mobile reserve unit fights but adds no defensive fire (owner, 2026-12-28 22:02; RULES.mobileFire).
+  const defenders = t.F.length - (mobile && !RULES.mobileFire ? 1 : 0);
   const attackers = t.V.map(u => u.type), defendersAt = t.F.map(u => u.type); // for the playback
   const A = strength(t.V), D = strength(t.F);
   r.a.push(['Units', A], ['Assault card', card]);

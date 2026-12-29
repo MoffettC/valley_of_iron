@@ -62,10 +62,13 @@ const app = {
     E.setRandom(seeded(seed));
     this.state = newGame(side, { skill: { F: k, V: k } });
     this.state.seed = seed;
-    // The computer's opening moves play out on the map.
-    this.autoStart = side === 'F' ? entries.findIndex(e => e.phase === 'Plan') : -1;
     log(this.state, 'Setup', `New game: you play the ${side === 'F' ? 'French' : 'Viet Minh'} against the ${LEVELS[this.level].name} computer. Opening at ${this.state.opening}. Seed ${seed}.`, { debug: true, seed, level: this.level, side });
     log(this.state, 'Setup', `Rules in play: ${VERSION}. Track starts ${TRACK.start}, win at ${TRACK.win}. Skill: you against ${this.state.skill?.[side === 'F' ? 'V' : 'F'] ?? '?'} for the computer. Settings and numbers are in this entry's data.`, { debug: true, version: VERSION, rules: structuredClone(RULES), track: { ...TRACK }, skill: this.state.skill, ua: navigator.userAgent, screen: `${innerWidth}x${innerHeight}` });
+    // The two setup notes go first in the log, before the computer's opening moves.
+    entries.unshift(...entries.splice(entries.length - 2, 2));
+    entries.forEach((e, i) => { e.n = i; });
+    // The computer's opening moves play out on the map.
+    this.autoStart = side === 'F' ? entries.findIndex(e => e.phase === 'Plan') : -1;
     this.selected = this.replay = this.moving = this.picked = null;
     this.history = [];
     this.choosing = this.reportOpen = false;

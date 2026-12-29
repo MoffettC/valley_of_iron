@@ -76,7 +76,7 @@ function here(app) {
       const values = [1, 2, 3].map(v => `<button type="button" data-reserve="${v}" class="${now === v ? 'on' : ''}"${E.canReserve(s, f, v) && now !== v ? ` disabled title="${E.canReserve(s, f, v)}"` : ''}>${v}<small>${v} Ammo</small></button>`).join('');
       const m = E.mobileUnit(s);
       const mobile = f !== 'claudine' ? `<button type="button" data-reserve="mobile" class="${now === 'mobile' ? 'on' : ''}"${E.canReserve(s, f, 'mobile') && now !== 'mobile' ? ` disabled title="${E.canReserve(s, f, 'mobile')}"` : ''}>Mobile<small>${m ? `${UNITS[m.u.type].name}, ${RULES.mobileCost} Ammo` : 'nobody at Claudine'}</small></button>` : '';
-      out.push(`<div class="todo"><b>🛡 Reserve card for ${FRONTS[f].name}</b><small>Added to your Defence here if they attack. Spent even if they do not. The Mobile reserve sends your strongest unit from Claudine to fight here, and it goes back afterwards.</small><div class="aim values">${values}${mobile}</div>${now !== undefined ? '<button type="button" class="chip" data-reserve="none">✕ Take it back</button>' : ''}</div>`);
+      out.push(`<div class="todo"><b>🛡 Reserve card for ${FRONTS[f].name}</b><small>Added to your Defence here if they attack. Spent even if they do not. The Mobile reserve sends your strongest unit from Claudine to fight here (its Attack, no defensive fire), and it goes back afterwards.</small><div class="aim values">${values}${mobile}</div>${now !== undefined ? '<button type="button" class="chip" data-reserve="none">✕ Take it back</button>' : ''}</div>`);
     }
   } else if (t) {
     out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
