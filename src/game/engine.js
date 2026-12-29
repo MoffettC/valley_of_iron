@@ -85,7 +85,7 @@ export function newState(me, opts = {}) {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
     ...(LINKS.extra = RULES.crossLinks ? CROSS : [], {}),
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
-    tally: { F: {}, V: {} }, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
+    tally: { F: {}, V: {} }, stats: {}, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
@@ -241,6 +241,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   const error = canPlay(s, side, id, at);
   if (error) return error;
   const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
+  if (side === 'V' && c.unit && f && deep(s, f)) stat(s, 'deepArrivals');
   pay(s, side, c.cost + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
@@ -266,6 +267,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       break;
     case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the attackers, front unit first' : ''}.`, { fx: 'fire' }); break; }
     case 'bigeard': {
+      stat(s, 'bigeardPlayed');
       const u = newUnit(s, 'para');
       u.moved = s.turn;
       if (!vUnits(s, f).length) { retaken(s, p, [u]); say(`The paratroops find ${name(p.id)} unguarded and win it back.`, { fx: 'capture' }); break; }
@@ -363,16 +365,66 @@ export function behindAttack(s, id) {
   const f = point(s, id).front, t = target(s, f), pos = FRONTS[f].pos;
   return !!t && t.V.length > 0 && pos.indexOf(id) < pos.indexOf(t.id) && !point(s, id).V.length;
 }
+// Debugging and balance records: counts kept through the battle (s.stats), and notes the playback skips.
+export const stat = (s, key, n = 1) => { s.stats ||= {}; s.stats[key] = (s.stats[key] || 0) + n; };
+export const note = (s, text, data = {}) => log(s, 'Debug', text, { debug: true, ...data });
+const unitsOn = (s, side) => s.points.reduce((n, p) => n + p[side].length, 0);
+const rearCount = s => s.points.filter(p => p.owner === 'V' && p.V.length && p !== camp(s, p.front)).reduce((n, p) => n + p.V.length, 0);
+
+// One click to move a unit, as a player does it: the engine works out which move it is.
+// French: a march (retake included), or else a counter-attack on a rear guard.
+export function moveF(s, from, index, to) {
+  const error = canMarch(s, from, index, to);
+  if (!error) return march(s, from, index, to);
+  if (!canCounter(s, from, index, to)) return counter(s, from, index, to);
+  return error;
+}
+// Viet Minh: from the attack to a lost position behind it on the same front, a rear guard; from a rear guard back to the
+// position under attack, rejoining; otherwise a march to a neighbouring front.
+export function moveV(s, from, index, to) {
+  const a = point(s, from), b = point(s, to), f = a.front;
+  if (b.front === f && a === camp(s, f) && b !== a) return rearGuard(s, f, index, to);
+  if (b.front === f && a !== camp(s, f) && b === camp(s, f)) return rejoinOne(s, from, index);
+  if (a !== camp(s, f)) return 'A rear guard first rejoins the attack on its own front.';
+  return marchV(s, f, index, b.front);
+}
+// What a click would do, without doing it: '' if it works, else why not.
+export function canMoveV(s, from, index, to) {
+  const a = point(s, from), b = point(s, to), f = a.front;
+  if (b.front === f && a === camp(s, f) && b !== a) return canRearGuard(s, f, index, to);
+  if (b.front === f && a !== camp(s, f) && b === camp(s, f)) return s.step === 'plan' && a.V[index] ? '' : 'No rear guard there.';
+  if (a !== camp(s, f)) return 'A rear guard first rejoins the attack on its own front.';
+  return canMarchV(s, f, index, b.front);
+}
+export const canMoveF = (s, from, index, to) => (canMarch(s, from, index, to) && canCounter(s, from, index, to)) || '';
+export function rejoinOne(s, at, index) {
+  const p = point(s, at), c = camp(s, p.front), u = p.V[index];
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!u || p === c) return 'No rear guard there.';
+  p.V.splice(index, 1);
+  c.V.push(u);
+  stat(s, 'rejoins');
+  log(s, 'Plan', `${UNITS[u.type].name} at ${name(at)} rejoin the attack on ${name(c.id)}.`, { point: c.id, fx: 'march', side: 'V' });
+  return '';
+}
+
 // Rear guards (RULES.retakeBehind): a Viet Minh unit left at a lost position behind the attack, so the French cannot
 // retake it and cut the attackers off. It no longer attacks. rejoin() sends it back to the front's attackers.
-export function rearGuard(s, f, index, at) {
+export function canRearGuard(s, f, index, at) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   const t = target(s, f), p = point(s, at), u = vUnits(s, f)[index], pos = FRONTS[f].pos;
   if (!RULES.retakeBehind) return 'No rear guards in these rules.';
   if (!t || !u) return 'No attackers there.';
   if (p.front !== f || p.owner !== 'V' || pos.indexOf(at) > pos.indexOf(t.id)) return 'Leave a rear guard on a position you hold behind the attack.';
+  return '';
+}
+export function rearGuard(s, f, index, at) {
+  const error = canRearGuard(s, f, index, at);
+  if (error) return error;
+  const t = target(s, f), p = point(s, at), u = vUnits(s, f)[index];
   t.V.splice(index, 1);
   p.V.push(u);
+  stat(s, 'rearGuards');
   log(s, 'Plan', `${UNITS[u.type].name} stay behind at ${name(at)} as a rear guard.`, { point: at, fx: 'march', side: 'V' });
   return '';
 }
@@ -399,6 +451,8 @@ export function exposed(s, f) {
 // A lost position back in French hands, with its Works (RULES.retakeWorks) and the track moved back.
 function retaken(s, p, units) {
   const was = target(s, p.front), cut = was && was.V.length && behindAttack(s, p.id) ? was : null;
+  stat(s, 'retakes');
+  if (cut) stat(s, 'retakesBehind');
   if (RULES.retakeLock) (s.lock ||= {})[p.front] = s.turn + 1;
   p.retakenTurn = s.turn;
   p.owner = 'F';
@@ -411,6 +465,7 @@ function retaken(s, p, units) {
   if (cut) {
     s.cuts = (s.cuts || 0) + 1;
     const men = cut.V.splice(0), n = men.length;
+    stat(s, 'cutOffs'); stat(s, 'unitsCutOff', n);
     p.V.push(...men);
     const dead = RULES.cutoff ? hurtEach(s, p, 'V', RULES.cutoff) : 0;
     log(s, 'Plan', `The ${n} Viet Minh unit${n > 1 ? 's' : ''} attacking ${name(cut.id)} ${n > 1 ? 'are' : 'is'} cut off: ${n > 1 ? 'they turn' : 'it turns'} back to fight for ${name(p.id)}${RULES.cutoff ? `, ${RULES.cutoff} damage each (${dead} destroyed)` : ''}.`, { point: p.id, fx: 'capture', side: 'F', cutoff: n });
@@ -491,6 +546,7 @@ function counterFight(s, f) {
   hurt(s, guard, toV, 'V', p.id);
   hurt(s, units, toF + fire, 'F', p.id);
   const won = !guard.length && units.some(u => u.hp > 0), hitNow = hitText();
+  stat(s, plan.bonus ? 'bigeardFights' : 'counterAttacks'); if (won) stat(s, plan.bonus ? 'bigeardWon' : 'counterWon');
   log(s, 'Combat', `Counter-attack on ${name(p.id)}: attackers ${before.F}; guard ${before.V}. Attack ${A} against Defence ${D}, and the guard's fire does ${fire}. Destroyed: ${unitsF - units.filter(u => u.hp > 0).length} French, ${unitsV - guard.length} Viet Minh.${hitNow ? ` Hit: ${hitNow}.` : ''}`, { point: p.id, fx: 'assault', side: 'F', counter: true });
   const alive = plan.units.filter(x => x.u.hp > 0);
   if (won && plan.bonus && RULES.bigeardRaid) {
@@ -551,6 +607,7 @@ export function recruit(s, f, type) {
   const error = canRecruit(s, f, type);
   if (error) return error;
   const cost = recruitCost(s, f, type);
+  if (deep(s, f)) stat(s, 'deepArrivals');
   s.supply -= cost;
   vUnits(s, f).push(newUnit(s, type));
   log(s, 'Plan', `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${cost} supply).`, { point: camp(s, f).id, fx: 'march', side: 'V' });
@@ -798,6 +855,7 @@ const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'ab
 function fall(s, p, how = 'force') {
   p.owner = 'V';
   p.worksLost = p.works;
+  stat(s, `falls_${how}`);
   p.lostHow = how;
   s.lostNow.push(p.id);
   s.lostHow = { ...(s.lostHow || {}), [p.id]: how };
@@ -870,6 +928,12 @@ function settle(s) {
 
 function end(s) {
   s.step = 'end';
+  // Rear guards rejoin their front once it is wholly taken: there is nothing left behind to guard.
+  for (const f of FRONT_IDS) {
+    if (target(s, f)) continue;
+    const c = camp(s, f);
+    for (const id of FRONTS[f].pos) { const p = point(s, id); if (p !== c && p.V.length) { const n = p.V.length; c.V.push(...p.V.splice(0)); log(s, 'End', `${n} rear guard${n > 1 ? 's' : ''} at ${name(id)} rejoin${n > 1 ? '' : 's'} the units at ${name(c.id)}: ${FRONTS[f].name} is wholly taken.`, { point: c.id, side: 'V' }); } }
+  }
   for (const p of s.points) {
     if (p.owner !== 'F' || s.fought[p.id]) continue;
     const n = RULES.heal + (p.front === 'claudine' ? RULES.hospital : 0);
@@ -889,5 +953,10 @@ function end(s) {
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
   if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };
   if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > 0 ? 'V' : 'F', how: 'end', turn: s.turn };
+  const held = side => s.points.filter(p => p.owner === side).map(p => p.id);
+  note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
+    { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });
+  if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
+    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally });
   if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
 }

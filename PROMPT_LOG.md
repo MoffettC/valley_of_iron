@@ -1164,3 +1164,11 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 20:14 · about 20 min (Bigeard's paratroops stay; computer temperaments and misjudgements for rush or grind and retake or hold; tested, setting off)
 
 "okay lets keep the stay as the rule. also can we tweak the ai logic on rush/grind and retake/hold? do you still remember about donkeyspace and making sure not to always play optimal?"
+
+## 2026-12-28 20:27 · about 2 min (temperaments explained: a spectrum from −1 to 1)
+
+"are the temperaments a spectrum or is it just a set"
+
+## 2026-12-28 20:29 · about 60 min (the final set applied: cut-offs, rear guards, cross links, inner arrivals, Bigeard, retaken Works, Claudine Works 4, computer logic and temperaments, track −7; debug logs expanded; text updated)
+
+"all the changes look good, make sure to update debug logs for all relevant info and meta data for fixing bugs and helping balance and any other information that may be relevant for improvement"

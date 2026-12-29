@@ -32,14 +32,26 @@ Run `start.bat` (Python) for http://localhost:8000.
   results window after each turn, battle report. Each turn plays out on the map before the results (src/ui/spotlight.js):
   every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header; speeds ½×, 1×, 2×).
 - Isabelle's guns are built but switched off (RULES.isabelleGuns 0) until the owner decides: see PROJECT_NOTES 2026-12-28 03:51.
-- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Since 2026-12-28 08:21: retakes cost 1 Ammo (free inside a strongpoint), no defensive fire on 0 feints, contest points scrapped at 18:32 (TRACK.contest 0), track starts at −9, the computer Viet Minh keep smart guards and the computer French retake. Still off: retakeWorth below 1, abandonWorth below 1, TRACK whole, holdTurn, set (see PROJECT_NOTES 2026-12-28 04:20 to 08:21).
+- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Since 2026-12-28 08:21: retakes cost 1 Ammo (free inside a strongpoint), no defensive fire on 0 feints, contest points scrapped at 18:32 (TRACK.contest 0). Still off: retakeWorth below 1, abandonWorth below 1, TRACK whole, holdTurn, set (see PROJECT_NOTES 2026-12-28 04:20 to 08:21).
+- Taking ground back (2026-12-28 20:29, PROJECT_NOTES has every test): every Dominique position joined to every Éliane one
+  (strongpoints.js CROSS, dotted on the map); the French retake behind an attack and cut it off (1 damage each); Viet Minh rear
+  guards stop that and can be counter-attacked; rear guards rejoin when a front is wholly taken; retaken positions keep their
+  Works; Claudine Works 4; new Viet Minh units may arrive at open inner fronts for 2 more supply; Bigeard's counter-attack card;
+  track starts at −7. All through normal moves (engine moveF / moveV): no extra buttons.
+- Computer (ai.js): French 'hard' retakes ranked by value (seals, road to Claudine, cut-offs), rear-guard attacks, Bigeard,
+  giving a just-retaken position up before an attack; Viet Minh smart guards, sized rear guards, 'adaptive' rush or grind
+  reweighed each turn, and per-battle temperaments with skill-based slips (aiMoods): not always optimal by design.
+- Debug logs: a rules snapshot (RULES, TRACK, VERSION) at game start, a note per turn of each computer decision (plan,
+  temperament, scores, retake options, rear guard sizing), a turn summary and a battle summary with counts (s.stats). All
+  carry data.debug, so the playback skips them; they are in src/logs.
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 
 ## To do, most useful first
-1. Human playtest of the rebuild on both sides.
-2. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.
-3. Owner to choose how Claudine opens (RULES.claudineOpens, tests in PROJECT_NOTES). New art for new cards (they reuse paintings).
+1. Human playtest of the rebuild on both sides, especially cut-offs and rear guards.
+2. Open issue: a Viet Minh side that never guards a wholly taken front wins about 65% against the computer French.
+3. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.
+4. Owner to choose how Claudine opens (RULES.claudineOpens, tests in PROJECT_NOTES). New art for new cards (they reuse paintings).
 
 ## Where things are
 | Change | File |

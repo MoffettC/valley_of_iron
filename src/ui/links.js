@@ -2,7 +2,7 @@
 // Positions of one strongpoint sit inside its trench perimeter, joined by communication trenches.
 // Every line carries a chevron pointing the way the attack goes: from the position that must fall first
 // to the one it opens.
-import { POINTS, GROUP_NAMES, CUT_OFF } from '../data/strongpoints.js';
+import { POINTS, GROUP_NAMES, CUT_OFF, LINKS } from '../data/strongpoints.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const shape = (tag, attrs, text) => {
@@ -40,7 +40,9 @@ export function links(map, points) {
   const lane = id => map.querySelector(`:scope > [data-point="${id}"]`);
   let now = points;
   const owner = id => now.find(p => p.id === id).owner;
-  const pairs = POINTS.flatMap(p => p.after.map(from => [from, p.id]));
+  const base = POINTS.flatMap(p => p.after.map(from => [from, p.id]));
+  // Extra lines (RULES.crossLinks) are drawn without a chevron: no attack runs along them.
+  const pairs = () => base.map(x => [...x, true]).concat(LINKS.extra.filter(([a, b]) => !base.some(([x, y]) => (x === a && y === b) || (x === b && y === a))).map(x => [...x, false]));
   const groups = [...new Set(POINTS.map(p => p.group))].filter(g => POINTS.filter(p => p.group === g).length > 1);
   const draw = () => {
     const at = Object.fromEntries(POINTS.map(p => [p.id, lane(p.id)]).filter(([, n]) => n).map(([id, n]) => [id, box(n)]));
@@ -58,16 +60,16 @@ export function links(map, points) {
       parts.push(shape('text', { x: (left + right) / 2, y: top - 8, class: `gname ${cls}` }, GROUP_NAMES[g].toUpperCase()));
     }
     // The lines, then a chevron on each pointing the way the attack runs.
-    for (const [a, b] of pairs) {
+    for (const [a, b, arrow] of pairs()) {
       if (!at[a] || !at[b]) continue;
       const [x1, y1] = edge(at[a], at[b]), [x2, y2] = edge(at[b], at[a]);
       const inside = group(a) === group(b);
       const state = owner(a) === 'V' && owner(b) === 'V' ? 'fallen' : owner(a) === 'V' || owner(b) === 'V' ? 'open' : 'held';
       const cls = `${inside ? 'trench' : 'route'} ${state} l-${a} l-${b}`;
       const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      parts.push(shape('line', { x1, y1, x2, y2, class: cls }),
-        shape('circle', { cx: x1, cy: y1, r: inside ? 4 : 6, class: cls }), shape('circle', { cx: x2, cy: y2, r: inside ? 4 : 6, class: cls }),
-        shape('path', { d: 'M-8,-7 L4,0 L-8,7', transform: `translate(${mx},${my}) rotate(${angle})`, class: `arrow ${cls}` }));
+      parts.push(shape('line', { x1, y1, x2, y2, class: `${cls}${arrow ? '' : ' cross'}` }),
+        shape('circle', { cx: x1, cy: y1, r: inside ? 4 : 6, class: cls }), shape('circle', { cx: x2, cy: y2, r: inside ? 4 : 6, class: cls }));
+      if (arrow) parts.push(shape('path', { d: 'M-8,-7 L4,0 L-8,7', transform: `translate(${mx},${my}) rotate(${angle})`, class: `arrow ${cls}` }));
     }
     svg.replaceChildren(...parts);
   };

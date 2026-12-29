@@ -50,7 +50,7 @@ export const RULES = {
   // Commitment
   cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1,
   // Works per position
-  worksMax: 4, worksStart: 2, worksClaudine: 3, digCost: 1, sapCost: 2,
+  worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
   claudineOpens: 'gate',
   // Room
@@ -63,31 +63,32 @@ export const RULES = {
   retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
-  // Computer play, test settings: the Viet Minh leave a guard in each position they take; the French march back into lost empty positions.
-  // Owner 2026-12-28 08:21: smart guards (a guard only where the French are next door) and French retakes are on.
-  aiLeaveOne: 'smart', aiRetake: true,
-  // Computer French clear a lone guard with a support card so they can retake (test setting).
-  aiCounter: false,
-  // Counter-attacks on guarded lost positions (test setting): counter on/off, counterBonus added to the French Attack.
+  // ----- Taking ground back (owner, 2026-12-28 20:29) -----
+  // Every Dominique position is joined to every Éliane position (strongpoints.js CROSS).
+  crossLinks: true,
+  // The French may retake a lost position behind an attack still going on; the attackers are cut off, turn back to fight
+  // for it and take `cutoff` damage each. A Viet Minh rear guard on that position stops it, and can itself be
+  // counter-attacked (counterRear). Rear guards rejoin their front once it is wholly taken.
+  retakeBehind: true, cutoff: 1, counterRear: true,
+  // A position the French win back keeps the Works it had when it fell ('keep'; a number sets them instead).
+  retakeWorks: 'keep',
+  // Bigeard's counter-attack card is in the French deck; the paratroops stay in the position they win (no raid).
+  bigeard: true, bigeardRaid: false,
+  // New Viet Minh units may arrive at any open inner front (not Claudine) for arriveDeep more supply (or card cost).
+  arriveOpen: 'inner', arriveDeep: 2,
+  // Counter-attacks on a guard of a wholly taken front (not rear guards): tested, left off. counterBonus adds to the Attack.
   counter: false, counterBonus: 0,
-  // retakeWorks: Works of a position the French win back: a number, or 'keep' for what it had when it fell (0 today).
-  // bigeard: Bigeard's counter-attack card in the French deck (test setting).
-  retakeWorks: 0, bigeard: false, bigeardRaid: false, // bigeardRaid: after Bigeard's counter-attack wins, the troops pull out at once
-  // aiSeal: the computer French retake and counter-attack only for ground worth it (value 2+, or it closes a front).
-  aiSeal: false,
-  // aiRoad: both computer sides also count how much longer a retake makes the road to Claudine. arriveOpen: false,
-  // 'inner' (new Viet Minh units may arrive at any open inner front) or 'all' (Claudine too).
-  aiRoad: false, arriveOpen: false, aiRetakeOuter: true,
-  // Test settings: retakeLock (no new arrivals at a front the turn after a retake there), crossLinks (every Dominique
-  // position joined to every Éliane position), retakeBehind (retake a lost position behind the attackers and cut them
-  // off) with cutoff damage to each cut-off unit.
-  retakeLock: false, crossLinks: false, retakeBehind: false, cutoff: 1,
-  // aiRear: how the computer Viet Minh meet cut-offs: false, 'risk' (rear guards where the French could cut in), 'path'
-  // (rear guards, and prefer fronts that leave no French position behind).
-  aiRear: false, aiRushChance: 0.5, // aiRear also 'mixed': rush or grind per battle (aiRushChance), urgency overrides
-  aiMoods: false, // each battle the computer commanders get a temperament and make skill-based misjudgements
-  aiRetreat: false, // the computer French give a recently retaken position up again before an attack
-  counterRear: false, // counter-attacks on rear guards (with retakeBehind) arriveDeep: 0, // arriveDeep: extra supply for a unit arriving that way
+  // No new arrivals at a front the turn after a retake: tested, left off.
+  retakeLock: false,
+  // ----- Computer play -----
+  // Viet Minh: smart guards on wholly taken fronts (only where the French are next door); 'adaptive' rush or grind,
+  // weighed every turn (aiRushChance only for 'mixed'); aiMoods gives each commander a temperament and skill-based slips.
+  aiLeaveOne: 'smart', aiRear: 'adaptive', aiRushChance: 0.5, aiMoods: true,
+  // French: 'hard' retakes (ranked by value, bringing units forward), only for ground worth it (aiSeal), counting the road
+  // to Claudine (aiRoad, both sides); give a recently retaken position up again before an attack (aiRetreat).
+  aiRetake: 'hard', aiRetakeOuter: true, aiSeal: true, aiRoad: true, aiRetreat: true,
+  // Clearing a lone guard with a support card so the French can retake: tested, left off.
+  aiCounter: false,
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Contest points scrapped by the owner 2026-12-28 18:32 (TRACK.contest 0); the 'unit' version is kept in the code for tests.
   contestBy: 'near', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest
@@ -136,7 +137,9 @@ export const winner = (v, f) => (RESULT[v][f].a ? 'V' : RESULT[v][f].d ? 'F' : n
 export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
-export const TRACK = { start: -9, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+// Which rules a log was played under (written into every game log).
+export const VERSION = 'rules 2026-12-28 20:29: cut-offs, rear guards, inner arrivals, Bigeard, adaptive computer';
+export const TRACK = { start: -7, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

@@ -111,12 +111,19 @@ export function planV(s, k) {
       // Temperament, a hunch that misreads the board as often as a player at this skill would, and a habit of sticking
       // with last turn's plan unless the case for changing is clear.
       rush += mood(s, 'V') * 1.5 + (wise(k) ? 0 : (R() * 2 - 1) * 2);
-      if (s.aiTemperNow && Math.abs(rush - grind) < 1) return s.aiTemperNow;
+      if (s.aiTemperNow && Math.abs(rush - grind) < 1) { s.aiWhy = { rush, grind, threat, kept: true }; return s.aiTemperNow; }
     }
+    s.aiWhy = { rush, grind, threat };
     return rush > grind ? 'rush' : 'grind';
   };
   const temper = RULES.aiRear === 'adaptive' ? adapt() : RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
   s.aiTemperNow = temper;
+  if (RULES.aiRear) {
+    E.stat(s, temper === 'rush' ? 'turnsRush' : 'turnsGrind');
+    const w = s.aiWhy || {};
+    E.note(s, `Viet Minh computer: ${temper}${w.kept ? ' (kept from last turn: the case to change was not clear)' : ''}. Temperament ${mood(s, 'V').toFixed(2)} (−1 patient, +1 bold), skill ${k}. Rush ${w.rush?.toFixed?.(2) ?? '–'} against grind ${w.grind ?? '–'}; French spare units behind the attacks ${w.threat ?? '–'}; road to Claudine ${E.claudineSteps(s)}; cut-offs suffered ${s.cuts || 0}; track ${s.track}.`,
+      { ai: 'V', temper, mood: s.aiMood?.V, why: w, road: E.claudineSteps(s), cuts: s.cuts || 0 });
+  }
   const safer = RULES.aiRear === 'path' || ((RULES.aiRear === 'mixed' || RULES.aiRear === 'adaptive') && temper === 'grind');
   const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
@@ -185,7 +192,9 @@ export function planV(s, k) {
         const i = men.reduce((b, u, j) => (UNITS[u.type].str < UNITS[men[b].type].str ? j : b), 0);
         if (E.rearGuard(s, f, i, id)) break;
       }
-      if (!safe()) E.rejoin(s, id);
+      const ok = safe();
+      if (!ok) E.rejoin(s, id);
+      E.note(s, `Viet Minh computer, rear guard at ${E.name(id)}: French spare units next door Attack ${A}, HP ${life}. ${ok ? `Left ${here().length} unit(s), Attack ${here().reduce((n, u) => n + UNITS[u.type].str, 0)}.` : 'None left: a guard big enough would leave fewer than two attackers.'}`, { ai: 'V', rear: id, frenchAttack: A, frenchHp: life, guard: here().length });
     }
   }
   // Cards with no use now are turned into supply, keeping a hand for later.
@@ -255,6 +264,8 @@ export function planF(s, k) {
     // A stubborn commander holds won ground unless the attack is clearly stronger.
     if (RULES.aiMoods && mood(s, 'F') > 0.3 && danger(s, f) < 2 + mood(s, 'F') * 2) continue;
     const back = neighbours(t.id).filter(id => E.point(s, id).owner === 'F' && E.point(s, id).F.length < RULES.roomF).sort((a, b) => DIST[a] - DIST[b]);
+    E.stat(s, 'retreats');
+    E.note(s, `French computer: giving ${E.name(t.id)} up again before the attack (won back on turn ${t.retakenTurn}).`, { ai: 'F', retreat: t.id });
     for (let i = t.F.length - 1; i >= 0; i--) { const to = back.find(id => !E.canMarch(s, t.id, i, id)); if (to) E.march(s, t.id, i, to); }
   }
   // Claudine is the last line: once it is open, both its positions keep two units if they can.
@@ -317,7 +328,8 @@ export function planF(s, k) {
       pool.sort((a, b) => UNITS[b.u.type].str - UNITS[a.u.type].str);
       const go = []; let A = RULES.counterBonus, life = 0;
       for (const x of pool) { if (A - D >= hp && life > fire + Math.max(0, D - A)) break; go.push(x); A += UNITS[x.u.type].str; life += x.u.hp; }
-      if (!go.length || A - D < hp || life <= fire || E.marchCost(s, go[0].n, id) > s.ammo - 1) continue;
+      if (!go.length || A - D < hp || life <= fire || E.marchCost(s, go[0].n, id) > s.ammo - 1) { E.note(s, `French computer: no attack on the rear guard at ${E.name(id)} (guard Attack ${D}, HP ${hp}; spare French Attack ${A}, HP ${life}).`, { ai: 'F', rearAttack: id, go: false }); continue; }
+      E.note(s, `French computer: attacking the rear guard at ${E.name(id)} with ${go.length} unit(s), Attack ${A} against ${D}.`, { ai: 'F', rearAttack: id, go: true });
       for (const x of go) E.counter(s, x.n, E.point(s, x.n).F.indexOf(x.u), id);
       break;
     }
@@ -334,6 +346,7 @@ export function planF(s, k) {
       // RULES.aiRetakeOuter false: skip the outer line, where new Viet Minh units can arrive straight back.
       .filter(p => RULES.aiRetakeOuter !== false || FRONTS[p.front].line !== 'outer' || E.behindAttack(s, p.id))
       .map(p => ({ id: p.id, v: value(p.id) })).sort((a, b) => b.v - a.v);
+    if (lost.length) E.note(s, `French computer, retakes on offer: ${lost.map(x => `${E.name(x.id)} worth ${x.v}${E.behindAttack(s, x.id) ? ' (cuts off an attack)' : ''}`).join(', ')}. Temperament ${mood(s, 'F').toFixed(2)} (−1 careful, +1 stubborn), skill ${k}, Ammo ${s.ammo}.`, { ai: 'F', retakes: lost, mood: s.aiMood?.F });
     for (const { id, v } of lost) {
       if (E.point(s, id).owner !== 'V') continue;
       // A careful French commander passes over ground worth little; a stubborn one goes for it; and now and then either
@@ -379,7 +392,7 @@ export function planF(s, k) {
       const ok = 5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire;
       return { p, ok, value: worth(p.id) + 3 * E.seals(s, p.id).length + (RULES.aiRoad ? 2 * E.delays(s, p.id) : 0) };
     }).filter(x => x.ok && x.value >= 2).sort((a, b) => b.value - a.value)[0];
-    if (best) play('bigeard', best.p.id);
+    if (best) { E.note(s, `French computer: Bigeard's counter-attack on ${E.name(best.p.id)} (worth ${best.value}).`, { ai: 'F', bigeard: best.p.id, value: best.value }); play('bigeard', best.p.id); }
   }
   // Counter-attacks (RULES.counter): win back a guarded lost position when units from quiet neighbours, each keeping one
   // unit at home, can kill the whole guard and outlast its fire.

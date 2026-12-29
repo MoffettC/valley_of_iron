@@ -2,7 +2,7 @@
 import { newGame, endTurn } from './game/flow.js';
 import * as E from './game/engine.js';
 import { entries, save, resetLog, rewind, getStage, log } from './game/logger.js';
-import { LEVELS } from './data/rules.js';
+import { LEVELS, RULES, TRACK, VERSION } from './data/rules.js';
 import { CARDS } from './data/cards.js';
 import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
 import { showTip, hideTip } from './ui/tooltip.js';
@@ -65,6 +65,7 @@ const app = {
     // The computer's opening moves play out on the map.
     this.autoStart = side === 'F' ? entries.findIndex(e => e.phase === 'Plan') : -1;
     log(this.state, 'Setup', `New game: you play the ${side === 'F' ? 'French' : 'Viet Minh'} against the ${LEVELS[this.level].name} computer. Opening at ${this.state.opening}. Seed ${seed}.`, { debug: true, seed, level: this.level, side });
+    log(this.state, 'Setup', `Rules in play: ${VERSION}. Track starts ${TRACK.start}, win at ${TRACK.win}. Skill: you against ${this.state.skill?.[side === 'F' ? 'V' : 'F'] ?? '?'} for the computer. Settings and numbers are in this entry's data.`, { debug: true, version: VERSION, rules: structuredClone(RULES), track: { ...TRACK }, skill: this.state.skill, ua: navigator.userAgent, screen: `${innerWidth}x${innerHeight}` });
     this.selected = this.replay = this.moving = this.picked = null;
     this.history = [];
     this.choosing = this.reportOpen = false;
@@ -143,7 +144,7 @@ const app = {
     const s = this.state;
     if (this.moving) {
       const m = this.moving;
-      const error = this.run(st => (m.side === 'F' ? E.march(st, m.id, m.index, id) : E.marchV(st, E.point(st, m.id).front, m.index, E.point(st, id).front)));
+      const error = this.run(st => (m.side === 'F' ? E.moveF(st, m.id, m.index, id) : E.moveV(st, m.id, m.index, id)));
       if (!error) this.moving = null;
       return this.refresh();
     }

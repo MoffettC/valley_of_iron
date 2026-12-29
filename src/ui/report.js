@@ -17,6 +17,7 @@ export function renderReport(app) {
     <p class="note">${mine ? 'Victory' : 'Defeat'} on turn ${o.turn}. ${why}</p>
     <table><tr><th></th><th>French</th><th>Viet Minh</th></tr>
     <tr><td>Units destroyed</td><td>${s.kills.F}</td><td>${s.kills.V}</td></tr>
+    <tr><td>Positions won back · attacks cut off</td><td>${s.stats?.retakes || 0} · ${s.stats?.cutOffs || 0}</td><td>Rear guards left: ${s.stats?.rearGuards || 0}</td></tr>
     <tr><td>Positions held at the end</td><td>${s.points.filter(p => p.owner === 'F').length}</td><td>${s.points.filter(p => p.owner === 'V').length}</td></tr>
     <tr><td>Main assaults read right</td><td>${s.orders.filter(x => ({ wave: { stand: 1 }, bombard: { counter: 1 }, infil: { cover: 1 } })[x.v][x.f]).length}</td><td>${s.orders.filter(x => ({ wave: { cover: 1 }, bombard: { stand: 1 }, infil: { counter: 1 } })[x.v][x.f]).length}</td></tr></table>
     <h3>Ground changing hands</h3>${falls.length ? `<ul>${falls.map(e => `<li>Turn ${e.turn}: ${e.text}</li>`).join('')}</ul>` : '<p>None: every position held.</p>'}

@@ -26,7 +26,8 @@ function unit(app, u, side, index, p, live) {
   return `<div class="u ${side}${moving ? ' acting' : ''}" data-unit="${side}" data-index="${index}">${badged(t.art, side, { atk: t.str, hp: `${u.hp}/${t.hp}` }, undefined, ['♟', 'Unit'], t.name)}`
     + `<b>${t.name}</b>${u.moved === app.state.turn ? '<br><small>moved this turn</small>' : ''}`
     + (index === 0 && p.F.length + p.V.length > 0 ? ' <b>▸ FRONT</b>' : '')
-    + (mine ? `<button data-move class="move">${moving ? '✕ Cancel march' : '⇄ March'}</button>` : '')
+    + (side === 'V' && p.owner === 'V' && live && p.id !== E.camp(app.state, p.front).id ? '<br><small>⛨ rear guard</small>' : '')
+    + (mine ? `<button data-move class="move">${moving ? '✕ Cancel' : '⇄ Move'}</button>` : '')
     + '</div>';
 }
 
@@ -70,13 +71,17 @@ function reachable(app, p) {
   const s = app.state, m = app.moving;
   if (!m || app.replay !== null) return null;
   if (m.side === 'F') {
-    if (E.canMarch(s, m.id, m.index, p.id)) return null;
+    if (E.canMoveF(s, m.id, m.index, p.id)) return null;
     const cost = E.marchCost(s, m.id, p.id);
     const price = cost ? `${cost} Ammo` : 'free';
-    return p.owner === 'V' ? `⚑ Retake it here: ${price}` : E.fallBack(s, m.id, p.id) ? `↩ Fall back here: ${price}` : `⇄ March here: ${price}`;
+    if (E.canMarch(s, m.id, m.index, p.id)) return `⚔ Attack the rear guard: ${price}, fought in the Combat step`;
+    if (p.owner === 'V') return E.behindAttack(s, p.id) ? `⚑ Retake it and cut off the attack: ${price}` : `⚑ Retake it here: ${price}`;
+    return E.fallBack(s, m.id, p.id) ? `↩ Fall back here: ${price}` : `⇄ March here: ${price}`;
   }
-  const from = E.point(s, m.id).front;
-  if (p.front === from || E.target(s, p.front) !== p || E.canMarchV(s, from, m.index, p.front)) return null;
+  const a = E.point(s, m.id), f = a.front;
+  if (p.id === a.id || E.canMoveV(s, m.id, m.index, p.id)) return null;
+  if (p.front === f) return a.id === E.camp(s, f).id ? '⛨ Stay here as a rear guard: free' : `↩ Rejoin the attack on ${E.name(p.id)}: free`;
+  if (E.target(s, p.front)?.id !== p.id) return null;
   return `⇄ March to ${FRONTS[p.front].name}: ${RULES.marchV} supply`;
 }
 

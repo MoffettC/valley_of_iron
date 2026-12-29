@@ -131,7 +131,7 @@ function renderHud(app) {
   const id = app.selected === null ? null : s.hands[me][app.selected];
   const notice = app.notice;
   document.getElementById('message').textContent = s.over ? `${s.over.winner === 'F' ? 'The French' : 'The Viet Minh'} win.`
-    : notice || (app.moving ? 'Click a lit position to march there (Esc to cancel).' : id ? `${CARDS[id].name}: ${CARDS[id].target ? 'click a lit position to play it, or use the panel on the right.' : 'play it from the panel on the right.'}` : '');
+    : notice || (app.moving ? 'Click a lit position to move there (Esc to cancel).' : id ? `${CARDS[id].name}: ${CARDS[id].target ? 'click a lit position to play it, or use the panel on the right.' : 'play it from the panel on the right.'}` : '');
 }
 
 function dockToggle(app) {

@@ -47,6 +47,21 @@ function chosen(app) {
     + '</section>';
 }
 
+// What a lost position means for each side: retakes, cut-offs and rear guards.
+function lostNote(s, p, me) {
+  if (p.owner !== 'V') return '';
+  const t = E.target(s, p.front), behind = t && FRONTS[p.front].pos.indexOf(p.id) < FRONTS[p.front].pos.indexOf(t.id);
+  const guards = behind ? p.V.length : 0;
+  if (me === 'V') {
+    if (!t) return 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it.';
+    return guards ? `Rear guard: ${guards} unit${guards > 1 ? 's' : ''} here stop the French cutting off the attack on ${E.name(t.id)}. Select one and click ${E.name(t.id)} to send it back into the attack.`
+      : `Behind your attack on ${E.name(t.id)}. If French units next door retake it, the attackers are cut off: they turn back and take ${RULES.cutoff} damage each. To leave a rear guard, select an attacker and click here.`;
+  }
+  if (!t) return 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. It keeps the Works it had when it fell.';
+  return guards ? `Held by a rear guard behind the attack on ${E.name(t.id)}. Units next door can attack it (1 Ammo, or free inside the strongpoint): win, and the position is yours and the attack is cut off.`
+    : `Behind the attack on ${E.name(t.id)}, and empty. March a unit in from next door to retake it: the attackers are cut off and take ${RULES.cutoff} damage each.`;
+}
+
 // The actions at the picked position.
 function here(app) {
   const s = app.state, me = s.me, id = app.picked;
@@ -84,7 +99,8 @@ function here(app) {
       out.push(act(`data-contest="${n}:${i}"`, `⚑ Contest it from ${E.name(n)} (${UNITS[q.F[i].type].name})`, `The unit stays put this turn. If no Viet Minh unit is here at the End step, the track moves ${TRACK.contest} towards you.${RULES.contestCost ? ` ${RULES.contestCost} Ammo.` : ''}`, error));
     }
   }
-  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint.' : 'Nothing to order here now.'}</p>`);
+  if (lostNote(s, p, me)) out.unshift(`<p class="note">${lostNote(s, p, me)}</p>`);
+  if (!out.length) out.push('<p class="note">Nothing to order here now.</p>');
   return `<section class="spot" data-at="${id}"><div class="head"><h3>${name}</h3><button type="button" data-close aria-label="Close">×</button></div>${out.join('')}</section>`;
 }
 
