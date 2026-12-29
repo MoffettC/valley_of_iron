@@ -974,3 +974,9 @@ Track set to −6: 50.9 / 53.0; profiles 50/60/70 French 43.0/50.9/60.9, Viet Mi
 `moreLinks` ('' today; 'h6d2' Huguette 6–Dominique 2, 'h1d3' Huguette 1–Dominique 3, 'both'; strongpoints.js MORE). They carry marches, retakes and cut-offs only: which fronts open still follows the original lines (FRONT_LINKS), and distances to Claudine (DIST) are unchanged.
 3000 battles at track −6, 60% player (French / Viet Minh): today 50.9 / 53.0; h6d2 54.1 / 50.8 (profiles 50/70 French 44.7/62.7, Viet Minh 45.7/51.6; both at 60% Viet Minh 46.8; best fixed plan Gabrielle 53.2); h1d3 50.9 / 52.7; both 53.8 / 50.7.
 Per battle (400): cut-offs today 0.77, h6d2 0.95 (at Huguette 6 0.31 against 0.13), h1d3 0.78, both 0.95; moves along Huguette 6–Dominique 2 about 0.3 a battle; nothing ever used Huguette 1–Dominique 3 (both are the last positions of their fronts, so nothing is behind them to cut off).
+
+## Fronts joined along the new lines (2026-12-28 21:13, test only)
+
+`linksOpen` (off): the extra lines between strongpoints (moreLinks) also join their fronts. FRONT_LINKS is rebuilt from its base for each battle (engine `joinFronts`), so Dominique opens once the Viet Minh hold a Huguette position and the reverse, and Viet Minh units can march between the two fronts.
+3000 battles, 60% player (French / Viet Minh), track −6: Huguette 6–Dominique 2 55.7 / 49.1 (Claudine 10% of battles against 15%); Huguette 1–Dominique 3 53.1 / 51.5; both 55.9 / 49.0. Track −5: Huguette 6–Dominique 2 52.3 / 52.7 (profiles 50/70 French 43.4/61.4, Viet Minh 46.8/52.2; both at 60% Viet Minh 47.8); both 52.4 / 52.7.
+Dominique opens on turn 6.6 on average instead of 7.4; Huguette 5.3 instead of 5.5. The computer Viet Minh spread over more open fronts, so fewer battles end at Claudine; the French gain about 5 points until the track moves to −5.

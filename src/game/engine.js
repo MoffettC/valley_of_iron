@@ -49,6 +49,16 @@ export const activeFronts = s => FRONT_IDS.filter(f => active(s, f));
 // RULES.arriveOpen (test setting): 'inner' lets new units arrive at any open inner front, 'all' at Claudine too.
 export const canArrive = (s, f) => active(s, f) && !(RULES.retakeLock && s.lock?.[f] >= s.turn) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f)
   || (RULES.arriveOpen === 'inner' && FRONTS[f].line === 'inner') || RULES.arriveOpen === 'all');
+// RULES.linksOpen: the extra lines between strongpoints also join their fronts (FRONT_LINKS is rebuilt for each battle).
+const BASE_LINKS = Object.fromEntries(Object.entries(FRONT_LINKS).map(([k, v]) => [k, [...v]]));
+function joinFronts() {
+  for (const f of Object.keys(FRONT_LINKS)) FRONT_LINKS[f] = [...BASE_LINKS[f]];
+  if (!RULES.linksOpen) return;
+  for (const [a, b] of LINKS.extra) {
+    const x = frontOf(a), y = frontOf(b);
+    if (x !== y && !FRONT_LINKS[x].includes(y)) { FRONT_LINKS[x].push(y); FRONT_LINKS[y].push(x); }
+  }
+}
 export const strength = units => units.reduce((n, u) => n + UNITS[u.type].str, 0);
 export const siegeNow = s => Math.max(0, s.siege - (s.cbUntil >= s.turn ? 1 : 0));
 export const airCut = s => (siegeNow(s) >= SIEGE.air ? 1 : 0) + (s.mods.flak ? 1 : 0);
@@ -83,7 +93,7 @@ const blankMods = () => ({ atk: {}, def: {}, feign: {}, dummy: [], boost: { V: n
 export function newState(me, opts = {}) {
   const s = {
     me, turn: 0, step: 'plan', over: null, track: TRACK.start, siege: 0, ammo: RULES.ammoStart, supply: 0, kept: 0, dropCut: 0, cbUntil: 0, hidden: false,
-    ...(LINKS.extra = [...(RULES.crossLinks === 'all' ? CROSS : RULES.crossLinks ? RING : []), ...(MORE[RULES.moreLinks] || [])], {}),
+    ...(LINKS.extra = [...(RULES.crossLinks === 'all' ? CROSS : RULES.crossLinks ? RING : []), ...(MORE[RULES.moreLinks] || [])], joinFronts(), {}),
     points: POINTS.map(p => ({ id: p.id, front: frontOf(p.id), owner: 'F', works: RULES.worksStart, F: [], V: [] })),
     tally: { F: {}, V: {} }, stats: {}, hands: { F: [], V: [] }, decks: { F: shuffle(deckOf('F').filter(id => id !== 'bigeard' || RULES.bigeard)), V: shuffle(deckOf('V')) }, discard: { F: [], V: [] }, offer: null, uid: 0,
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],

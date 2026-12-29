@@ -69,6 +69,9 @@ export const RULES = {
   crossLinks: 'ring',
   // Lines under test for playtesting: 'h6d2' (Huguette 6 to Dominique 2), 'h1d3' (Huguette 1 to Dominique 3), 'both', or ''.
   moreLinks: '',
+  // linksOpen: extra lines between strongpoints also join their fronts, so a front opens from the other one and Viet Minh
+  // units can march along them (test setting).
+  linksOpen: false,
   // The French may retake a lost position behind an attack still going on; the attackers are cut off, turn back to fight
   // for it and take `cutoff` damage each. A Viet Minh rear guard on that position stops it, and can itself be
   // counter-attacked (counterRear). Rear guards rejoin their front once it is wholly taken.

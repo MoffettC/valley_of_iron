@@ -1180,3 +1180,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 21:01 · about 15 min (two more lines tested for playtesting: Huguette 6–Dominique 2, Huguette 1–Dominique 3; setting off)
 
 "okay looks good at -6, lets test 2 other connections for playtesting: 1. connect hugette 6 to dom 2 2. connect hugette 1 to dom 3"
+
+## 2026-12-28 21:13 · about 15 min (fronts opening along the new Huguette–Dominique lines; tested, setting off)
+
+"what if we make fronts open on these new lines? can we retest"
