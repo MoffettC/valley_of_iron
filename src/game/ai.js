@@ -45,6 +45,14 @@ export function equilibrium(boost) {
 }
 // After each main assault, both sides learn how each of their orders would have done against what was actually chosen.
 export function learn(s) {
+  // What the French saw this turn once the cards turned over (RULES.aiLearn).
+  const c = s.commit, L = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } });
+  for (const f of new Set([...Object.keys(c.assault), ...s.mods.dummy])) { L.marks.n++; if (!c.assault[f]) L.marks.fake++; }
+  if (c.effort) {
+    const r = s.fights.find(x => x.main), won = s.fights.some(x => !x.main && x.atk > x.def);
+    L.mains.n++;
+    if (!c.assault[c.effort] || (r && r.atk <= r.def && won)) L.mains.fake++;
+  }
   const o = s.orders.at(-1);
   if (!o || o.turn !== s.turn) return;
   const uV = k => payoff(k, o.f, o.boost), uF = k => -payoff(o.v, k, o.boost);
@@ -63,6 +71,10 @@ export const chooseOrder = (s, side, k) => s.fixed?.[side] || sample(orderMix(s,
 // ---------- reading a front ----------
 const def0 = (s, f) => { const t = E.target(s, f); return t ? E.strength(t.F) + t.works + (s.mods.def[f] || 0) : 99; };
 const atk0 = (s, f) => E.strength(E.vUnits(s, f)) + (s.mods.atk[f] || 0);
+// The defence as the Viet Minh see it: a French dummy garrison shows as one more Colonial infantry (3), less what the
+// commander has learned to doubt after finding dummies out (RULES.aiLearn).
+const doubtV = s => (RULES.aiLearn === false ? 0 : Math.min(2, 4 * (s.learnV?.fakes || 0) / Math.max(4, s.turn)));
+const defV = (s, f) => def0(s, f) + (E.fakeAt(s, f) ? 3 - doubtV(s) : 0);
 const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
 
 // ---------- Viet Minh ----------
@@ -90,7 +102,7 @@ export function planV(s, k) {
     const guard = RULES.aiLeaveOne === 'access' ? access : RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
       ? FRONTS[f].pos.some(id => neighbours(id).some(n => { const q = E.point(s, n); return q.owner === 'F' && q.F.length && (RULES.aiLeaveOne === 'smart' || !besieged(q)); }))
       : !!RULES.aiLeaveOne;
-    for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (def0(s, a) <= def0(s, b) ? a : b)) : pickOne(to));
+    for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (defV(s, a) <= defV(s, b) ? a : b)) : pickOne(to));
   }
   // Rear guards come back to their front's attackers first; RULES.aiRear then decides afresh below.
   for (const p of s.points) if (p.V.length && p !== E.camp(s, p.front)) E.rejoin(s, p.id);
@@ -131,10 +143,30 @@ export function planV(s, k) {
       { ai: 'V', temper, mood: s.aiMood?.V, why: w, road: E.claudineSteps(s), cuts: s.cuts || 0 });
   }
   const safer = RULES.aiRear === 'path' || ((RULES.aiRear === 'mixed' || RULES.aiRear === 'adaptive') && temper === 'grind');
-  const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - def0(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
+  const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - defV(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
-  const focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
+  let focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
   s.aiFocus = focus[0];
+  // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
+  // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
+  // decoys are made; easy attacks elsewhere still go in (commitSmart).
+  const late = s.turn >= 9 && s.track < 0;
+  if (RULES.aiAssault === 'smart' && RULES.aiAllIn !== false && open.length >= 2 && !s.fixed?.effort
+    && (((late && s.track >= -(RULES.aiAllInReach ?? 5)) || E.claudineSteps(s) <= 1) && R() < 0.35 + 0.3 * mood(s, 'V')
+      || (s.turn >= 4 && mood(s, 'V') > 0.4 && R() < 0.06))) {
+    // Only when it pays: the units pulled in come from fronts that would not win anyway, and together they break through.
+    const f0 = focus[0], from = FRONT_LINKS[f0].filter(y => E.active(s, y) && y !== f0 && atk0(s, y) - defV(s, y) < 0);
+    const gain = from.reduce((n, y) => n + E.vUnits(s, y).filter(u => u.moved !== s.turn).slice(0, Math.max(0, room(s, f0))).reduce((m, u) => m + UNITS[u.type].str, 0), 0);
+    if (atk0(s, f0) + gain - defV(s, f0) >= (RULES.aiAllInEdge ?? 3)) s.aiAllIn = s.turn;
+  }
+  if (s.aiAllIn === s.turn) {
+    focus = [focus[0]];
+    const f = focus[0];
+    let moved = 0;
+    for (const x of FRONT_LINKS[f].filter(y => E.active(s, y) && y !== f && atk0(s, y) - defV(s, y) < 0)) for (let i = E.vUnits(s, x).length - 1; i >= 0 && room(s, f) > 0 && s.supply > 3; i--) if (E.vUnits(s, x)[i].moved !== s.turn && !E.marchV(s, x, i, f)) moved++;
+    E.stat(s, 'allIns');
+    E.note(s, `Viet Minh computer goes all in at ${FRONTS[f].name}${late ? ' (late and behind)' : ''}: ${moved} unit(s) march in from next door.`, { ai: 'V', allIn: f, moved });
+  }
   // A focus that new units cannot reach is fed by marches from next door.
   for (const f of focus) {
     if (E.canArrive(s, f)) continue;
@@ -179,7 +211,8 @@ export function planV(s, k) {
     if (!f) break;
     E.recruit(s, f, 'regional');
   }
-  if (hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
+  // The Dummy positions card is kept for the commit, where it thickens a bluff or a drain (RULES.aiAssault 'smart').
+  if (RULES.aiAssault !== 'smart' && hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
   // RULES.aiRear 'risk' or 'path': leave the weakest attacker behind at each lost position the French could retake from
   // next door, as long as at least two attackers go on (one if the French next door outnumber what would stay).
   // Rear guards big enough that the French next door (all but one unit per position, as they keep) cannot wipe them out
@@ -243,15 +276,38 @@ function commitSmart(s, k) {
   const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
   const b = mood(s, 'V'), late = s.turn >= 9 && s.track < 0 ? 1 : 0;
   const misread = () => (R() * 2 - 1) * 3 * (1 - k);
+  // What it has learned of French dummy garrisons (owner, 2026-12-28 22:50): a visible unit may be a fake.
+  const doubt = doubtV(s);
   // The edge before cards, as read: a French Reserve card is expected where one could go (−1).
-  const edge = Object.fromEntries(fronts.map(f => [f, atk0(s, f) - def0(s, f) - 1 + misread()]));
+  const edge = Object.fromEntries(fronts.map(f => [f, atk0(s, f) - defV(s, f) - 1 + misread()]));
   const attackAt = (RULES.aiAttackAt ?? -1.5) - b - late, feintAt = attackAt - 1 + 0.5 * b;
   const ground = f => (f === 'claudine' ? 3 : FRONTS[f].line === 'inner' ? 1 : 0);
   const plan = {}, why = [];
-  let feints = 0;
+  let feints = 0, shape = 'normal';
   const ranked = [...fronts].sort((x, y) => edge[y] - edge[x]);
   const forced = s.fixed?.effort && fronts.includes(s.fixed.effort) ? s.fixed.effort : null;
-  for (const f of ranked) {
+  const hand = () => s.hands.V;
+  const dummy = f => { const i = hand().indexOf('dummy'); if (i < 0 || s.supply < CARDS.dummy.cost || !E.target(s, f)) return false; return !E.playCard(s, 'V', i, E.target(s, f).id); };
+  // All in (owner, 2026-12-28 22:50): planned in planV; one front gets everything, no decoys.
+  const allIn = s.aiAllIn === s.turn && fronts.includes(s.aiFocus) && !forced;
+  // Draining Ammo: no strong attack anywhere, the French rich in Ammo: feints only (and a dummy card), so their Reserve
+  // cards are spent for nothing while the Viet Minh build up. A patient commander does it more.
+  const drain = !allIn && !forced && !late && RULES.aiDrain !== false && fronts.length >= 2 && !fronts.some(f => edge[f] >= 1)
+    && s.ammo >= (RULES.aiDrainAmmo ?? 5) && R() < 0.45 - 0.2 * b;
+  if (allIn) {
+    const f = s.aiFocus;
+    plan[f] = Math.min(3, s.supply);
+    shape = 'allIn';
+    why.push(`all in at ${FRONTS[f].name}: attack ${plan[f]} (edge ${edge[f].toFixed(1)})`);
+    for (const x of ranked) if (x !== f && edge[x] >= 1 && s.supply - sum(plan) >= 1) { plan[x] = Math.min(2, s.supply - sum(plan)); why.push(`${FRONTS[x].name} easy attack ${plan[x]} (edge ${edge[x].toFixed(1)})`); }
+  } else if (drain) {
+    shape = 'drain';
+    for (const f of ranked.filter(x => edge[x] >= feintAt - 1).slice(0, 3)) { plan[f] = 0; why.push(`${FRONTS[f].name} feint to drain Ammo (edge ${edge[f].toFixed(1)})`); }
+    const spare = ranked.filter(f => plan[f] === undefined);
+    if (spare.length && dummy(spare[0])) why.push(`dummy card at ${FRONTS[spare[0]].name}`);
+    if (!Object.keys(plan).length) shape = 'normal';
+  }
+  if (shape === 'normal') for (const f of ranked) {
     const m = edge[f];
     if (Object.keys(plan).length >= RULES.assaultMax) break;
     if (m >= attackAt || f === forced) {
@@ -267,22 +323,27 @@ function commitSmart(s, k) {
     } else why.push(`${FRONTS[f].name} hold (edge ${m.toFixed(1)})`);
   }
   // Nobody attacks: a bold or desperate commander still goes in at its best front.
-  if (!Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
+  if (shape === 'normal' && !Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
     const f = ranked[0];
     plan[f] = Math.min(3, Math.max(1, s.supply - sum(plan)));
     if (s.supply < 1) plan[f] = 0;
     why.push(`${FRONTS[f].name} goes in anyway`);
   }
+  // Three fronts: now and then a third front gets a feint too, to spread the Reserve cards thinner.
+  if (shape === 'normal' && Object.values(plan).some(v => v > 0) && Object.keys(plan).length === 2 && R() < 0.3 + 0.2 * b) {
+    const f = ranked.find(x => plan[x] === undefined && edge[x] >= feintAt - 1);
+    if (f) { plan[f] = 0; shape = 'three'; why.push(`${FRONTS[f].name} feint as a third front (edge ${edge[f].toFixed(1)})`); }
+  }
   for (const [f, v] of Object.entries(plan)) E.setAssault(s, f, v);
   const placed = Object.keys(s.commit.assault), real = placed.filter(f => s.commit.assault[f] > 0);
-  let how = '';
+  let how = '', kind = shape;
   if (placed.length) {
     const pool = real.length ? real : placed;
     // A patient commander puts the main assault where its edge is biggest; a bold one leans to valuable ground.
     const score = f => edge[f] + s.commit.assault[f] + Math.max(0, b) * ground(f) + (f === s.aiFocus ? 0.5 : 0);
     let main = pool.reduce((x, y) => (score(x) >= score(y) ? x : y));
-    how = real.length > 1 ? 'one strong attack as the main assault, the others to split the Reserve cards' : 'biggest edge';
-    let plan = 'honest';
+    how = real.length > 1 ? 'one strong attack as the main assault, the others to split the Reserve cards' : real.length ? 'biggest edge' : 'the feint with the best edge';
+    let plan2 = 'honest';
     // Two attacks or more (owner, 2026-12-28 22:38). The French see where the main assault is, not how strong any card
     // is, so the computer has four ways to set up its two best attacks:
     //  1. two fairly equal attacks (edges within 1.5): either can be the main assault, picked by a toss (a bold
@@ -294,19 +355,31 @@ function commitSmart(s, k) {
     //  4. or a feint is the main assault (below), the real blow elsewhere.
     // Cases 3 and 4 are bluffs: by temperament about half the time it can for the boldest, 1 in 20 for the most patient,
     // a quarter as likely the turn after a bluff. Any of these can be no bluff at all.
-    const bluffing = !forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate);
-    const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1);
+    // Patterns across turns (owner, 2026-12-28 22:50): after a bluff at X, a real main assault at X next turn (a double
+    // bluff); after an honest main assault at Y, staying at Y while it is still among the best (steady), and the longer
+    // it stays, the likelier a bluff to break the pattern.
+    const last = s.aiMains?.at(-1), prev = last?.turn === s.turn - 1 ? last : null;
+    const streak = (() => { let n = 0; for (let i = (s.aiMains?.length || 0) - 1; i >= 0; i--) { const m = s.aiMains[i]; if (m.turn !== s.turn - 1 - n || m.front !== prev?.front || m.bluff) break; n++; } return n; })();
+    const bluffing = !forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate) && shape !== 'allIn' && shape !== 'drain';
+    const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1) * (1 + 0.3 * Math.min(3, streak));
     const byEdge = [...real].sort((x, y) => edge[y] - edge[x]);
     const strong = real.filter(f => edge[f] >= 1);
-    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; plan = 'fixed'; }
-    else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; plan = 'hunch'; }
-    else if (byEdge.length >= 2 && edge[byEdge[0]] - edge[byEdge[1]] < 1.5) {
+    let settled = false;
+    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; plan2 = 'fixed'; settled = true; }
+    else if (shape === 'allIn' || shape === 'drain') { plan2 = shape; settled = true; }
+    else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; plan2 = 'hunch'; settled = true; }
+    else if (RULES.aiPatterns !== false && prev?.bluff && real.includes(prev.front) && edge[prev.front] >= -0.5 && R() < 0.35 + 0.2 * b) {
+      main = prev.front; how = `a double bluff: last turn's fake main assault at ${FRONTS[main].name} is real this time`; plan2 = 'doubleBluff'; settled = true;
+    } else if (RULES.aiPatterns !== false && prev && !prev.bluff && real.includes(prev.front) && byEdge.length && edge[prev.front] >= edge[byEdge[0]] - 1.5 && R() < 0.5 - 0.2 * b) {
+      main = prev.front; how = `steady: the main assault stays at ${FRONTS[main].name} (${streak + 1} turns running)`; plan2 = 'steady';
+    } else if (byEdge.length >= 2 && edge[byEdge[0]] - edge[byEdge[1]] < 1.5) {
       const [x, y] = byEdge, lean = 0.5 + 0.25 * Math.max(0, b) * Math.sign(ground(x) - ground(y));
       main = R() < lean ? x : y;
       how = `two fairly equal attacks: main at ${FRONTS[main].name}, ${FRONTS[main === x ? y : x].name} just as strong`;
-      plan = 'equal';
+      plan2 = 'equal';
     }
-    if (bluffing && plan !== 'fixed' && plan !== 'hunch' && strong.length) {
+    let bluffed = false;
+    if (bluffing && !settled && strong.length) {
       // Case 3 candidates: a weaker real attack that could win with the main-assault order.
       const weaker = byEdge.filter(f => edge[f] >= -1 && edge[f] < edge[byEdge[0]] - 1.5 && !strong.every(g => g === f));
       // Case 4 candidates: a feint, or a held front not too weak to take a 0 card.
@@ -314,33 +387,44 @@ function commitSmart(s, k) {
       if (!fake.length && placed.length < RULES.assaultMax) fake = fronts.filter(f => !placed.includes(f) && edge[f] >= feintAt - (RULES.aiBluffReach ?? 3));
       if ((weaker.length || fake.length) && R() < p) {
         const useWeak = weaker.length && (!fake.length || R() < 0.5);
-        const again = s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : '';
+        const again = s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : streak >= 2 ? `, breaking ${streak + 1} turns at ${FRONTS[prev.front].name}` : '';
         if (useWeak) {
           main = weaker[0];
           const blow = strong.filter(f => f !== main);
           how = `a bluff: the weaker attack at ${FRONTS[main].name} is the main assault, the strong one at ${blow.map(f => FRONTS[f].name).join(', ')}${again}`;
-          plan = 'bluffWeak';
+          plan2 = 'bluffWeak';
         } else {
           main = fake.reduce((x, y) => (edge[x] >= edge[y] ? x : y));
           if (s.commit.assault[main] === undefined) E.setAssault(s, main, 0);
           how = `a bluff: a feint at ${FRONTS[main].name}, the real blow at ${strong.map(f => FRONTS[f].name).join(', ')}${again}`;
-          plan = 'bluffFeint';
+          plan2 = 'bluffFeint';
         }
+        // A dummy card on one more front now and then, to thicken the bluff.
+        const spare = fronts.filter(f => s.commit.assault[f] === undefined && !s.mods.dummy.includes(f));
+        if (spare.length && R() < 0.5 && dummy(spare[0])) how += `, and a dummy card at ${FRONTS[spare[0]].name}`;
         s.aiBluffed = s.turn;
+        bluffed = true;
         E.stat(s, 'bluffs');
       }
     }
-    E.stat(s, `plan_${plan}`);
+    E.stat(s, `plan_${plan2}`);
+    if (shape === 'three') E.stat(s, 'plan_threeFronts');
+    kind = plan2;
+    (s.aiMains ||= []).push({ turn: s.turn, front: main, bluff: bluffed });
     E.setEffort(s, main);
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
-  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how });
+  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, doubt });
   E.commit(s, 'V');
 }
 
 // ---------- French ----------
 // How much a front threatens, as the French see it: units, any Assault card they can see, and the main assault.
-const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 : 0) + (s.commit.effort === f ? 2 : 0) - def0(s, f);
+// RULES.aiLearn (owner, 2026-12-28 22:50): the French commander learns, battle by battle, how often the main assault
+// was a bluff (a feint, or a fight that failed while another front's went through) and how often a marked front was
+// empty (a feint or a dummy card), and trusts them less in proportion (with a prior, so one bluff does not undo it).
+const trust = (s, key) => { if (RULES.aiLearn === false) return 1; const l = s.learnF?.[key]; return l ? 1 - Math.min(0.8, 1.5 * l.fake / (l.n + 3)) : 1; };
+const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 * trust(s, 'marks') : 0) + (s.commit.effort === f ? 2 * trust(s, 'mains') : 0) - def0(s, f);
 
 export function keepF(s, k) {
   const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (c.boost ? 1.5 : 0) + R(); };
@@ -555,6 +639,12 @@ export function planF(s, k) {
     else if (['b26', 'guns105'].includes(id) && E.vUnits(s, f).length) play(id, E.target(s, f).id);
     else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
     else if (id === 'counterbty' && s.siege >= 2) play(id);
+  }
+  // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
+  if (hand().includes('decoy') && keep() >= 1 && open.length) {
+    const f = [...open].sort((a, b) => (danger(s, b) - E.target(s, b).F.length) - (danger(s, a) - E.target(s, a).F.length))[0];
+    const t = E.target(s, f);
+    if (t && t.F.length && !E.fakeOn(s, t.id) && R() < 0.7) play('decoy', t.id);
   }
   if (hand().includes('hold') && worst[0] && keep() >= 1) play('hold', E.target(s, worst[0]).id);
   if (hand().includes('feign') && s.commit.effort && keep() >= 1) play('feign', E.target(s, s.commit.effort).id);

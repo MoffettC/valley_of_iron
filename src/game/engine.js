@@ -84,6 +84,10 @@ export const mobileUnit = s => {
   const all = FRONTS.claudine.pos.map(id => point(s, id)).filter(p => p.owner === 'F').flatMap(p => p.F.map(u => ({ p, u })));
   return all.sort((a, b) => UNITS[b.u.type].str - UNITS[a.u.type].str || b.u.hp - a.u.hp)[0] || null;
 };
+// French dummy garrisons (owner, 2026-12-28 22:50): what the Viet Minh see at a position, a dummy unit included,
+// from the French turn it is played through the end of the next Viet Minh turn, while the French still hold it.
+export const fakeOn = (s, id) => (s.fakes || []).find(x => x.pos === id && x.until >= s.turn && point(s, id).owner === 'F' && point(s, id).F.length) || null;
+export const fakeAt = (s, f) => { const t = target(s, f); return t ? fakeOn(s, t.id) : null; };
 // The fronts the French can see an Assault card on (real or dummy).
 // How many copies of a card a side's deck has, how many have been played this battle, and how many are still to be drawn.
 export function deckCount(s, side, id) {
@@ -304,6 +308,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       break;
     }
     case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
+    case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 1 }); stat(s, 'decoys'); say(`Through the next Viet Minh turn they see a dummy unit at ${name(p.id)}.`, { point: p.id }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
     case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
@@ -822,6 +827,13 @@ export function resolve(s) {
 
 function fight(s, f) {
   const c = s.commit, t = target(s, f), isMain = c.effort === f;
+  const fake = fakeOn(s, t.id);
+  if (fake) {
+    s.fakes = s.fakes.filter(x => x !== fake);
+    (s.learnV ||= { fakes: 0 }).fakes += 1;
+    stat(s, 'decoysFound');
+    log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.`, { point: t.id, fooled: 'V', decoy: 'decoy' });
+  }
   const card = c.assault[f], res = c.reserve[f];
   const r = { front: f, pos: t.id, main: isMain, card, reserve: res, works: t.works, a: [], d: [] };
   // The Mobile reserve: a unit from Claudine fights here and goes back afterwards.
@@ -964,6 +976,7 @@ function settle(s) {
 
 function end(s) {
   s.step = 'end';
+  if (s.fakes) s.fakes = s.fakes.filter(x => x.until > s.turn && point(s, x.pos).owner === 'F');
   // Rear guards rejoin their front once it is wholly taken: there is nothing left behind to guard.
   for (const f of FRONT_IDS) {
     if (target(s, f)) continue;

@@ -31,6 +31,12 @@ function unit(app, u, side, index, p, live) {
     + '</div>';
 }
 
+// A French dummy garrison as the Viet Minh see it: just another unit of Colonial infantry.
+function dummyUnit() {
+  const t = UNITS.colonial;
+  return `<div class="u F">${badged(t.art, 'F', { atk: t.str, hp: `${t.hp}/${t.hp}` }, undefined, ['♟', 'Unit'], t.name)}<b>${t.name}</b></div>`;
+}
+
 // Which line a position is on, and whether it can be attacked yet.
 function role(s, p) {
   const f = p.front, line = FRONTS[f].line;
@@ -56,6 +62,7 @@ function commitMarks(s, p, live) {
     if (s.mods.dummy.includes(f)) out.push('<div class="commit-mark V dim">🎭 Dummy positions: the French see an Assault card here</div>');
   } else {
     if (E.marked(s).includes(f)) out.push('<div class="commit-mark V">🂠 Viet Minh Assault card, face down</div>');
+    if (E.fakeOn(s, p.id)) out.push(`<div class="commit-mark F dim">🎭 Dummy garrison: the Viet Minh see one more unit here${E.fakeOn(s, p.id).until > s.turn ? ' next turn' : ''}</div>`);
     if (c.reserve[f] !== undefined) out.push(`<div class="commit-mark F">🛡 Your Reserve card: <b>${c.reserve[f] === 'mobile' ? `Mobile reserve (${E.mobileUnit(s) ? UNITS[E.mobileUnit(s).u.type].name : 'nobody left'})` : c.reserve[f]}</b></div>`);
   }
   const extra = [];
@@ -111,7 +118,7 @@ function lane(app, p, live) {
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Cut off: nobody marches in or out, no Reserve card reaches it, and once lost it can never be retaken.' : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
       ${p.id === 'claudine' ? '<div class="perk special">⚑ The command post: if both Claudine positions fall, the Viet Minh win at once.</div>' : ''}
     </div>
-    <div class="bot"><div class="slots">${p.F.map((u, i) => unit(app, u, 'F', i, p, live)).join('')}</div></div>`;
+    <div class="bot"><div class="slots">${p.F.map((u, i) => unit(app, u, 'F', i, p, live)).join('')}${live && s.me === 'V' && E.fakeOn(s, p.id) ? dummyUnit() : ''}</div></div>`;
   node.onclick = e => {
     const move = e.target.closest('[data-move]');
     if (move) { const tile = move.closest('[data-unit]'); return app.pickUp(p.id, tile.dataset.unit, Number(tile.dataset.index)); }

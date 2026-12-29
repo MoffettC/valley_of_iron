@@ -1228,3 +1228,9 @@ based on the log of the last game was the game balanced enough? did ai lose beca
 3. 1 strong attack which is bluff, 1 is weak attack which is main (assumes the bluff can still over come, and the weak attack with main attack boost is strong enough)
 4. the above 3 cases can also have no bluffs in any
 5. is there any other cases im missing?"
+
+## 2026-12-28 22:50 · about 55 min (Ammo drains, three-front setups, patterns across turns, all-ins, French Dummy garrison card, learning on both sides; track −12)
+
+"yes sounds good for all, lets add draining ammo, with feints only, have 3 front combinations sometimes, patterns across turns, all-ins, dummy positions (for both sides), add learning for the french side as well"
+
+(Answer to the question on the French dummy: "New French dummy card".)
