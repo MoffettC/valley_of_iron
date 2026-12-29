@@ -208,6 +208,7 @@ export function planV(s, k) {
 }
 
 export function commitV(s, k) {
+  if (RULES.aiAssault === 'smart') return commitSmart(s, k);
   const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
   const margin = f => atk0(s, f) - def0(s, f) - 1;
   const ranked = [...fronts].sort((a, b) => margin(b) - margin(a));
@@ -230,6 +231,63 @@ export function commitV(s, k) {
     E.setEffort(s, forced || (wise(k) ? planned : pickOne(placed)));
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
+  E.commit(s, 'V');
+}
+
+// RULES.aiAssault 'smart' (owner, 2026-12-28 22:19): front by front the computer attacks, feints or holds, and picks
+// its main assault, by its edge there as it reads it. Its mistakes are misreadings of the edge (more at lower skill),
+// not random cards, and its temperament moves the lines: a bold commander attacks at worse odds, feints more and aims
+// the main assault at the most valuable ground; a patient one holds until the odds are good and puts the main assault
+// where the edge is biggest. Late in the battle and behind on the track, both take more risks.
+function commitSmart(s, k) {
+  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
+  const b = mood(s, 'V'), late = s.turn >= 9 && s.track < 0 ? 1 : 0;
+  const misread = () => (R() * 2 - 1) * 3 * (1 - k);
+  // The edge before cards, as read: a French Reserve card is expected where one could go (−1).
+  const edge = Object.fromEntries(fronts.map(f => [f, atk0(s, f) - def0(s, f) - 1 + misread()]));
+  const attackAt = (RULES.aiAttackAt ?? -1.5) - b - late, feintAt = attackAt - 1 + 0.5 * b;
+  const ground = f => (f === 'claudine' ? 3 : FRONTS[f].line === 'inner' ? 1 : 0);
+  const plan = {}, why = [];
+  let feints = 0;
+  const ranked = [...fronts].sort((x, y) => edge[y] - edge[x]);
+  const forced = s.fixed?.effort && fronts.includes(s.fixed.effort) ? s.fixed.effort : null;
+  for (const f of ranked) {
+    const m = edge[f];
+    if (Object.keys(plan).length >= RULES.assaultMax) break;
+    if (m >= attackAt || f === forced) {
+      // Every point over the defence is damage, so the card is as big as can be afforded (2 where the edge is already
+      // wide, unless the commander is bold).
+      let v = m >= 2 && b < 0.3 ? 2 : 3;
+      while (v > 0 && v > s.supply - sum(plan)) v--;
+      plan[f] = v;
+      why.push(`${FRONTS[f].name} ${v ? `attack ${v}` : 'feint (no supply for more)'} (edge ${m.toFixed(1)})`);
+    } else if (m >= feintAt && feints < 2 && R() < 0.45 + 0.3 * b) {
+      plan[f] = 0; feints++;
+      why.push(`${FRONTS[f].name} feint (edge ${m.toFixed(1)})`);
+    } else why.push(`${FRONTS[f].name} hold (edge ${m.toFixed(1)})`);
+  }
+  // Nobody attacks: a bold or desperate commander still goes in at its best front.
+  if (!Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
+    const f = ranked[0];
+    plan[f] = Math.min(3, Math.max(1, s.supply - sum(plan)));
+    if (s.supply < 1) plan[f] = 0;
+    why.push(`${FRONTS[f].name} goes in anyway`);
+  }
+  for (const [f, v] of Object.entries(plan)) E.setAssault(s, f, v);
+  const placed = Object.keys(s.commit.assault), real = placed.filter(f => s.commit.assault[f] > 0);
+  let how = '';
+  if (placed.length) {
+    const pool = real.length ? real : placed;
+    // A patient commander puts the main assault where its edge is biggest; a bold one leans to valuable ground.
+    const score = f => edge[f] + s.commit.assault[f] + Math.max(0, b) * ground(f) + (f === s.aiFocus ? 0.5 : 0);
+    let main = pool.reduce((x, y) => (score(x) >= score(y) ? x : y));
+    how = 'biggest edge';
+    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; }
+    else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; }
+    E.setEffort(s, main);
+    E.setOrder(s, 'V', chooseOrder(s, 'V', k));
+  }
+  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how });
   E.commit(s, 'V');
 }
 

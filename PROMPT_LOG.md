@@ -1210,3 +1210,7 @@ can you play battle animations a bit slower and add in a speed controls"
 "can you play assault/reserve card animations point by point
 
 based on the log of the last game was the game balanced enough? did ai lose because of poor play or poor balance"
+
+## 2026-12-28 22:19 · about 30 min (computer Viet Minh feints, holds and picks its main assault by temperament; supply 11 + turn, track −12)
+
+"can you add in feint, holding on fronts and to pick its main assault sometimes? depending on temperment etc."
