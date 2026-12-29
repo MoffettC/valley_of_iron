@@ -999,3 +999,37 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .game-pop .pop>button{text-align:left}
 .mapbar label{font-size:15px}
 .mapbar input{width:100px}
+
+/* Siege in the header (2026-12-29 14:38): its three thresholds as small tags, the ones in force lit. */
+#hud .sky-stat{cursor:help}
+.siege-steps{display:flex;gap:4px;flex-wrap:wrap;margin:1px 0}
+.siege-steps span{font:600 11px 'Barlow Condensed',sans-serif;padding:0 5px;border:1px solid #ffffff38;border-radius:3px;opacity:.6;white-space:nowrap}
+.siege-steps span.on{opacity:1;background:var(--v);border-color:var(--v);color:#fff}
+.compact-hud .siege-steps{margin:0}
+@media(max-width:860px){.sky-stat{display:flex}#hud{grid-template-columns:auto auto minmax(0,1fr)}.sky-stat{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;border-top:1px solid #ffffff2a}}
+.mapwrap>.forecast[hidden],.forecast[hidden]{display:none!important}
+
+/* Side panels condensed (2026-12-29 14:39). The turn panel: one line a job, details in tooltips. */
+.act-panel .list .todo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:5px 0}
+.act-panel .list .todo>b{font-size:14px}
+.act-panel .list .todo .line{font-size:12px;opacity:.75}
+.act-panel .list .todo .chips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.act-panel .list .todo .chips:empty{display:none}
+.act-panel .list h3{margin-bottom:2px}
+/* The main-assault window: a 4-column grid of your orders against theirs. */
+.effort-window{width:min(330px,40vw)}
+.effort-window .body>p{margin:2px 0}
+.effort-window .boost{font:600 13px 'Barlow Condensed',sans-serif;background:var(--v);color:#fff;padding:2px 8px;border-radius:3px;display:inline-block}
+.effort-window .boost.mine{background:var(--f)}
+.order-grid{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.og-row{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:3px;align-items:stretch;text-align:left;width:100%}
+.og-row>*{font-size:12px;line-height:1.2;padding:3px 4px;border-radius:3px;min-width:0}
+.og-head>span{font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.04em;opacity:.75;padding:0 4px}
+.og-row.pick{padding:2px;cursor:pointer}
+.og-row.pick>b{font-size:14px;align-self:center}
+.og-row .gain{background:#2f6b3a;color:#e6f5e3}
+.og-row .loss{background:#7a2c22;color:#f8e1da}
+.og-row .even{background:#ffffff18}
+.og-row.pick.on{outline:2px solid var(--hi);outline-offset:1px}
+.effort-window .body .og-row.pick{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:3px;width:100%;margin:0}
+.effort-window .body .og-row.pick>*{display:block;margin:0}

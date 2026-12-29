@@ -9,29 +9,32 @@ let panel, current;
 const chip = (id, text) => `<button type="button" class="chip" data-go="${id}">${text}</button>`;
 const act = (attrs, label, note, error) => `<button type="button" class="dig" ${attrs}${error ? ` disabled title="${error}"` : ''}>${label}${note ? `<small>${error || note}</small>` : error ? `<small>${error}</small>` : ''}</button>`;
 
-// What still needs doing this turn, with the places it can be done.
+// What still needs doing this turn, with the places it can be done. Kept to one line a job, the explanations in
+// tooltips (owner, 2026-12-29 14:39).
+const esc = t => t.replace(/"/g, '&quot;');
+const row = (title, line, tip, chips = '') => `<div class="todo" title="${esc(tip)}"><b>${title}</b>${line ? `<span class="line">${line}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</div>`;
 function todo(app) {
   const s = app.state, me = s.me, c = s.commit, rows = [];
   const fronts = list => list.map(f => chip(E.target(s, f).id, FRONTS[f].name)).join('');
   if (me === 'F') {
-    if (s.offer) rows.push('<div class="todo"><b>Draw</b><small>Keep 2 of the 3 cards offered first.</small></div>');
+    if (s.offer) rows.push(row('Draw', 'keep 2 of the 3 offered', 'Keep 2 of the 3 cards offered first.'));
     const seen = E.marked(s);
-    rows.push(`<div class="todo"><b>Assault cards seen</b><small>${seen.length ? 'Face down: you see where, not how strong.' : 'None this turn: the Viet Minh are holding back.'}</small>${fronts(seen)}</div>`);
-    if (c.effort) rows.push(`<div class="todo"><b>⚑ Main assault: ${FRONTS[c.effort].name}</b><small>${c.order.F ? `Your order: ${ORDERS.F[c.order.F].name}.` : 'Choose your order in the Main assault window (Under cover if you do not).'}${s.mods.boost.V ? ` Viet Minh boost in play: ${ORDERS.V[s.mods.boost.V].name} +${RULES.boost}.` : ''}</small></div>`);
+    rows.push(row('⚔ Assault cards', seen.length ? '' : 'none: they are holding back', 'Face down: you see where, not how strong. A feint (0) looks the same as a real card.', fronts(seen)));
+    if (c.effort) rows.push(row(`⚑ Main assault: ${FRONTS[c.effort].name}`, `${c.order.F ? `your order: ${ORDERS.F[c.order.F].name}` : 'no order yet (Under cover)'}${s.mods.boost.V ? ` · their boost: ${ORDERS.V[s.mods.boost.V].name} +${RULES.boost}` : ''}`, 'Choose your order in the Main assault window. Without one you stay Under cover.'));
     if (E.gunsReady(s)) {
       const reach = E.activeFronts(s).filter(f => !E.canGuns(s, f));
-      if (reach.length) rows.push(`<div class="todo"><b>💥 Isabelle's guns ready</b><small>Free, once a turn while you hold Isabelle 1 with a unit in it: ${RULES.isabelleGuns} damage to the attackers at one front of the main camp. Pick a position to fire.</small>${fronts(reach)}</div>`);
+      if (reach.length) rows.push(row("💥 Isabelle's guns", 'ready', `Free, once a turn while you hold Isabelle 1 with a unit in it: ${RULES.isabelleGuns} damage to the attackers at one front of the main camp. Pick a position to fire.`, fronts(reach)));
     }
     const placed = Object.keys(c.reserve);
-    rows.push(`<div class="todo"><b>🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}</b><small>Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.</small>${fronts(placed)}</div>`);
+    rows.push(row(`🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}`, placed.length ? '' : 'pick a position', 'Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.', fronts(placed)));
   } else {
-    const placed = Object.keys(c.assault);
-    rows.push(`<div class="todo"><b>⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}</b><small>Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint (at most ${RULES.feintMax} a turn): the front still fights, but draws no defensive fire. Every front with one fights.</small>${fronts(placed)}</div>`);
-    rows.push(`<div class="todo"><b>⚑ Main assault</b><small>${c.effort ? `${FRONTS[c.effort].name}. ${c.order.V ? `Your order: ${ORDERS.V[c.order.V].name}.` : 'Choose your order (Bombard if you do not).'}` : placed.length ? 'Pick one of your Assault cards to be the main assault: the French see where, not how strong.' : 'Needs an Assault card first.'}${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}</small></div>`);
+    const placed = Object.keys(c.assault), feints = placed.filter(f => c.assault[f] === 0).length;
+    rows.push(row(`⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}`, feints ? `${feints} feint${feints > 1 ? 's' : ''} (max ${RULES.feintMax})` : '', `Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint (at most ${RULES.feintMax} a turn): the front still fights, but draws no defensive fire. Every front with one fights.`, placed.map(f => chip(E.target(s, f).id, `${FRONTS[f].name} ${c.assault[f] === 0 ? '🎭' : `⚔${c.assault[f]}`}`)).join('')));
+    rows.push(row('⚑ Main assault', c.effort ? `${FRONTS[c.effort].name} · ${c.order.V ? `order: ${ORDERS.V[c.order.V].name}` : 'no order yet (Bombard)'}` : placed.length ? 'pick one of your cards' : 'needs an Assault card first', `Pick one of your Assault cards to be the main assault: the French see where, not how strong. Choose your order in the Main assault window (Bombard if you do not).${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}`));
     const fresh = E.activeFronts(s).filter(f => E.canArrive(s, f));
-    rows.push(`<div class="todo"><b>➕ Reinforcements</b><small>Regional infantry ${RULES.recruit.regional} supply, Main-force ${RULES.recruit.main}, at the outer line, Isabelle, or a front where you hold a position. Supply left over at the end of the turn is lost.</small>${fronts(fresh)}</div>`);
+    rows.push(row('➕ Reinforcements', `${s.supply} supply left`, `Regional infantry ${RULES.recruit.regional} supply, Main-force ${RULES.recruit.main}, at the outer line, Isabelle, or a front where you hold a position. Supply left over at the end of the turn is lost.`, fronts(fresh)));
   }
-  return `<section class="list"><h3>Turn ${s.turn}: plan, then commit</h3>${rows.join('')}<p class="note">Press End turn: both sides' cards turn over and every front with an Assault card fights.</p></section>`;
+  return `<section class="list"><h3>Turn ${s.turn} · plan, then commit</h3>${rows.join('')}<p class="note">End turn: the cards turn over and every front with one fights.</p></section>`;
 }
 
 // The picked card: play it, or turn it into Ammo or supply.

@@ -1275,3 +1275,9 @@ begin testing these:
 14:28: "can you make it more clear which assaults are feints and which are real?"
 
 14:28: "can we clean up header bar, condense menus while keeping relevant gameplay info visible?"
+
+## 2026-12-29 14:38 · about 25 min, with 14:39 (siege folded into the header; main assault window and turn panel condensed)
+
+"can the siege level ui element also be condensed into header element"
+
+14:39: "can we also condense the main assault ui element on left and the turn ui element on the right into a cleaner interface"

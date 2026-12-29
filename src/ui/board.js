@@ -199,6 +199,8 @@ export function renderBoard(app) {
       + `${[`at ${SIEGE.artillery}: Viet Minh artillery +1`, `at ${SIEGE.air}: French air −1`, `at ${SIEGE.drop}: air drop −1`].map((t, i) => (level >= [SIEGE.artillery, SIEGE.air, SIEGE.drop][i] ? `<b>${t}</b>` : t)).join(' · ')}`
       + `<br><small>Rises on turns 3, 5, 7, 9 and 11 of ${TURNS}.</small></div>`,
   });
+  // The siege now lives in the header's Siege box (owner, 2026-12-29 14:38); the map panel is kept but not shown.
+  siege.hidden = true;
   show(map, siege, sky);
   actions(app, map);
   ordersWindow(app);

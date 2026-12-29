@@ -76,26 +76,42 @@ export function ordersWindow(app) {
         body.append(b);
       }
     }
-  } else body.append(el('p', '', `The Viet Minh have named ${FRONTS[c.effort].name} as their main assault. How hard it is pushed stays hidden until the reveal.`));
+  } else body.append(el('p', 'note', 'How hard it is pushed stays hidden until the reveal.'));
   const boost = s.mods.boost;
-  if (boost[foe]) body.append(el('p', 'note', `They played an order boost face up: ${ORDERS[foe][boost[foe]].name} +${RULES.boost} this turn.`));
-  if (boost[me]) body.append(el('p', 'note', `Your boost: ${ORDERS[me][boost[me]].name} +${RULES.boost} this turn.`));
-  body.append(el('p', '', 'Your order, secret until the reveal:'));
+  if (boost[foe]) body.append(el('p', 'boost', `Their boost, face up: ${ORDERS[foe][boost[foe]].name} +${RULES.boost}`));
+  if (boost[me]) body.append(el('p', 'boost mine', `Your boost: ${ORDERS[me][boost[me]].name} +${RULES.boost}`));
+  // The orders as a grid (owner, 2026-12-29 14:39): your orders down, theirs across, each cell what it does there, green
+  // when it helps you and red when it hurts; the full wording is in each cell's tooltip. Click a row to choose it.
+  const cell = (v, f) => {
+    const r = RESULT[v][f], a = (r.a || 0) + (boost.V === v ? RULES.boost : 0), d = (r.d || 0) + (boost.F === f ? RULES.boost : 0), bits = [];
+    if (a) bits.push(`Atk +${a}`);
+    if (d) bits.push(`Def +${d}`);
+    if (r.works) bits.push('Works −1');
+    if (r.even) bits.push('both −1');
+    return bits.join(', ') || 'even';
+  };
+  const grid = el('div', 'order-grid');
+  const heads = el('div', 'og-row og-head');
+  heads.append(el('span', '', 'Your order ↓ · theirs →'), ...Object.values(ORDERS[foe]).map(o => el('span', '', o.name)));
+  grid.append(heads);
   for (const key of Object.keys(ORDERS[me])) {
-    const b = button(ORDERS[me][key].name, () => app.run(st => E.setOrder(st, me, key)));
-    b.className = `pick ${c.order[me] === key ? 'on' : ''}`;
+    const b = button('', () => app.run(st => E.setOrder(st, me, key)));
+    b.className = `og-row pick ${c.order[me] === key ? 'on' : ''}`;
     b.setAttribute('aria-pressed', String(c.order[me] === key));
+    b.append(el('b', '', `${c.order[me] === key ? '✓ ' : ''}${ORDERS[me][key].name}`));
     for (const other of Object.keys(ORDERS[foe])) {
       const [v, f] = me === 'V' ? [key, other] : [other, key];
       const net = (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0) + (boost.V === v ? RULES.boost : 0) - (boost.F === f ? RULES.boost : 0);
       const good = me === 'V' ? net > 0 : net < 0;
-      b.append(el('small', net === 0 ? 'even' : good ? 'gain' : 'loss', `Against ${ORDERS[foe][other].name}: ${outcome(v, f, boost)}`));
+      const span = el('span', net === 0 ? 'even' : good ? 'gain' : 'loss', cell(v, f));
+      span.title = `Against ${ORDERS[foe][other].name}: ${outcome(v, f, boost)}`;
+      b.append(span);
     }
-    body.append(b);
+    grid.append(b);
   }
-  body.append(el('p', 'note', `Choose nothing and you ${me === 'F' ? 'stay Under cover' : 'Bombard'}.`));
+  body.append(grid);
   const last = s.orders.at(-1);
-  if (last) body.append(el('p', 'note', `Last main assault (turn ${last.turn}): ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}.`));
+  body.append(el('p', 'note', `No order: ${me === 'F' ? 'Under cover' : 'Bombard'}.${last ? ` Last main assault (turn ${last.turn}): ${ORDERS.V[last.v].name} against ${ORDERS.F[last.f].name}.` : ''}`));
   const why = button('What beats what', () => table(app));
   why.className = 'why';
   body.append(why);

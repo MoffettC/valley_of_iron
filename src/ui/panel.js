@@ -47,9 +47,16 @@ function trackBlock(s) {
 
 function siegeBlock(s) {
   const next = SIEGE_TURNS.find(t => t > s.turn);
-  const box = block('sky-stat', 'Siege', el('div', 'mid-text', `Level ${s.siege}/5`),
-    el('small', E.siegeNow(s) >= SIEGE.artillery ? 'flak-warn' : '', `${next ? `Rises on turn ${next}` : 'At its peak'}${E.siegeNow(s) !== s.siege ? ` · counts ${E.siegeNow(s)} (Counter-battery)` : ''}`));
-  box.title = `Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
+  // What each level does, the ones in force lit (owner, 2026-12-29 14:38: the map's siege panel folded in here).
+  const level = E.siegeNow(s), steps = el('div', 'siege-steps');
+  for (const [at, text, tip] of [[SIEGE.artillery, 'artillery +1', 'Viet Minh artillery damage +1'], [SIEGE.air, 'air −1', 'French air cards do 1 less'], [SIEGE.drop, 'drop −1', 'the air drop brings 1 less Ammo']]) {
+    const step = el('span', level >= at ? 'on' : '', `${at}: ${text}`);
+    step.title = `At level ${at}: ${tip}${level >= at ? ' (in force now)' : ''}.`;
+    steps.append(step);
+  }
+  const box = block('sky-stat', 'Siege', el('div', 'mid-text', `💣 Level ${s.siege}/5${level !== s.siege ? ` (counts ${level})` : ''}`), steps,
+    el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'));
+  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. At ${SIEGE.artillery}: Viet Minh artillery +1 · at ${SIEGE.air}: French air −1 · at ${SIEGE.drop}: air drop −1. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}. Next draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
   return box;
 }
 
