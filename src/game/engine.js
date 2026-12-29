@@ -1024,7 +1024,7 @@ function end(s) {
     const whole = ['huguette', 'dominique', 'eliane'].filter(g => s.points.filter(p => groupOf(p.id) === g).every(p => p.owner === 'F'));
     if (whole.length) { s.track -= whole.length * TRACK.frenchHold; log(s, 'End', `The French still hold all of ${whole.map(g => NAMES[g]).join(', ')}: the track moves ${whole.length * TRACK.frenchHold} towards them.`, { frenchHold: whole }); }
   }
-  if (!s.lostNow.length && s.turn >= (RULES.quietFrom || 1)) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
+  if (TRACK.quiet && !s.lostNow.length && s.turn >= (RULES.quietFrom || 1)) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
   if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };

@@ -1066,3 +1066,6 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .act-panel.dragging{opacity:.92;box-shadow:0 14px 30px #000c}
 .act-panel.dragging .grip,.act-panel.dragging h3{cursor:grabbing}
 @media(max-width:760px){.act-panel .grip{display:none}}
+
+/* Track drawn with the start in the middle (2026-12-29 15:50). */
+.trackbar .start{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dotted #f4e6b880}

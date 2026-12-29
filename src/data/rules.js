@@ -154,8 +154,10 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-29 14:28: units on a position under attack can only fall back (no retakes or counter-attacks from it); feints and real assaults marked clearly; header tidied; track −11';
-export const TRACK = { start: -11, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+export const VERSION = 'rules 2026-12-29 15:50: scoring reshaped (inner 4, Claudine 5 6, every Viet Minh unit destroyed 1, no quiet-turn points), track −13 drawn as the middle of the bar';
+// Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
+// killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
+export const TRACK = { start: -13, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

@@ -1325,3 +1325,7 @@ begin testing these:
 ## 2026-12-29 15:45 · about 25 min, test only (stronger French units to bring the start toward 0)
 
 "so far this looks good. lets explore small tweaks to close the -13 to 0, what if we increase french card stats a bit (in hp or attack)?"
+
+## 2026-12-29 15:50 · about 25 min (new scoring applied; track drawn with the start in the middle)
+
+"lets do option 1"

@@ -40,17 +40,20 @@ function supplyBlock(s) {
   return box;
 }
 
-// The tug-of-war track: the French end on the left, the Viet Minh win at the right end.
+// The tug-of-war track, drawn with the start in the middle (owner, 2026-12-29 15:50): the right end is the Viet Minh's
+// outright win, the left end as far again on the French side. Blue and red meet at the line that decides the battle
+// after the last turn; a faint tick marks where the marker started.
 function trackBlock(s) {
-  const lo = -14, hi = TRACK.win, at = Math.max(lo, Math.min(hi, s.track));
+  const hi = TRACK.win, lo = TRACK.start - (TRACK.win - TRACK.start), at = Math.max(lo, Math.min(hi, s.track));
+  const pct = v => ((v - lo) / (hi - lo)) * 100;
   const bar = el('div', 'trackbar');
-  bar.innerHTML = `<i class="side f" style="width:${(-lo / (hi - lo)) * 100}%"></i><i class="side v"></i><b class="mark" style="left:${((at - lo) / (hi - lo)) * 100}%"></b>`;
-  bar.title = 'Viet Minh take an outer position +1, an inner or Isabelle position +2, Claudine 5 +3, each French unit destroyed +1. French: every 3 Viet Minh units destroyed −1, a turn with no position lost −2, a position retaken takes its value back.';
-  // Header kept short (owner, 2026-12-29 14:28): the full win rule is in the tooltip.
-  const rule = `Viet Minh win at once at 12 on their side, or if both Claudine positions fall. After turn ${TURNS}, the side the marker is on wins (level: French).`;
-  const box = block('goal', 'Victory track', el('div', 'goal-line', E.trackText(s.track)), bar,
-    el('div', 'goal-line alt', `Viet Minh win at 12 · after turn ${TURNS}, the marker's side wins`));
-  box.title = `${rule}\n\n${bar.title}`;
+  bar.innerHTML = `<i class="side f" style="width:${pct(0)}%"></i><i class="side v"></i><i class="start" style="left:${pct(TRACK.start)}%"></i><b class="mark" style="left:${pct(at)}%"></b>`;
+  const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner or Isabelle position ${TRACK.inner}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
+  const rule = `The marker starts in the middle of the bar, ${-TRACK.start} spaces short of the line where blue meets red. The Viet Minh win at once if it reaches the right end (${TRACK.win - TRACK.start} spaces from the start) or if both Claudine positions fall. After turn ${TURNS}, whoever's colour the marker is on wins (exactly on the line: French).`;
+  const lead = s.track < 0 ? `French ahead by ${-s.track}` : s.track > 0 ? `Viet Minh ahead by ${s.track}` : 'Level (French hold the line)';
+  const box = block('goal', 'Victory track', el('div', 'goal-line', lead), bar,
+    el('div', 'goal-line alt', `Red: the Viet Minh lead · right end: they win at once`));
+  box.title = `${rule}\n\n${scoring}`;
   return box;
 }
 
