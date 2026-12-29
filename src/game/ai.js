@@ -53,6 +53,8 @@ export function learn(s) {
     L.mains.n++;
     if (!c.assault[c.effort] || (r && r.atk <= r.def && won)) L.mains.fake++;
   }
+  if (RULES.aiLearn !== false) E.note(s, `French computer learns: main assaults seen ${L.mains.n}, bluffs ${L.mains.fake} (trust ${trust(s, 'mains').toFixed(2)}); marked fronts seen ${L.marks.n}, empty ${L.marks.fake} (trust ${trust(s, 'marks').toFixed(2)})${L.decoy ? `; dummies played ${L.decoy.played}, found out ${L.decoy.found}, not attacked ${L.decoy.held}` : ''}. Viet Minh doubt of French units ${doubtV(s).toFixed(2)} (${s.learnV?.fakes || 0} dummies found).`,
+    { ai: 'learn', learnF: structuredClone(L), trust: { mains: trust(s, 'mains'), marks: trust(s, 'marks') }, learnV: { ...(s.learnV || {}) }, doubtV: doubtV(s) });
   const o = s.orders.at(-1);
   if (!o || o.turn !== s.turn) return;
   const uV = k => payoff(k, o.f, o.boost), uF = k => -payoff(o.v, k, o.boost);
@@ -414,7 +416,7 @@ function commitSmart(s, k) {
     E.setEffort(s, main);
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
-  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, doubt });
+  E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}${doubt ? `, doubting French units by ${doubt.toFixed(1)}` : ''}; attack line ${attackAt.toFixed(1)}, feint line ${feintAt.toFixed(1)}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, shape, doubt, attackAt, feintAt, drainTried: drain, allIn, history: (s.aiMains || []).slice(-4), supplyLeft: s.supply, frenchAmmo: s.ammo, bluffChance: s.commit.effort ? +((0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1)).toFixed(2) : null });
   E.commit(s, 'V');
 }
 
@@ -641,10 +643,18 @@ export function planF(s, k) {
     else if (id === 'counterbty' && s.siege >= 2) play(id);
   }
   // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
+  // Only where it can sway them: a front where their edge as they read it is close (−1 to 2.5), so one more unit
+  // would tip it to holding. And it learns (RULES.aiLearn): every dummy found out makes the next one less likely.
   if (hand().includes('decoy') && keep() >= 1 && open.length) {
-    const f = [...open].sort((a, b) => (danger(s, b) - E.target(s, b).F.length) - (danger(s, a) - E.target(s, a).F.length))[0];
-    const t = E.target(s, f);
-    if (t && t.F.length && !E.fakeOn(s, t.id) && R() < 0.7) play('decoy', t.id);
+    const D = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).decoy ||= { played: 0, found: 0, held: 0 };
+    const sway = f => atk0(s, f) - def0(s, f) - 1;
+    const cands = open.filter(f => { const t = E.target(s, f); return t && t.F.length && !E.fakeOn(s, t.id) && f !== s.commit.effort && sway(f) >= -1 && sway(f) <= 2.5; }); // not this turn's main assault front: they are likely set on it
+    const f = cands.sort((a, b) => danger(s, b) - danger(s, a))[0];
+    const p = 0.7 * (RULES.aiLearn === false ? 1 : 1 - Math.min(0.9, D.found / (D.played + 1)));
+    const go = f && R() < p;
+    E.note(s, `French computer, dummy garrison: ${f ? `best place ${E.name(E.target(s, f).id)} (their edge there ${sway(f)})` : 'nowhere a dummy could sway them'}; so far ${D.played} played, ${D.found} found out, ${D.held} not attacked; chance ${(100 * p).toFixed(0)}%: ${go ? 'played' : 'kept'}.`,
+      { ai: 'F', decoy: { at: f ? E.target(s, f).id : null, sway: f ? sway(f) : null, p, ...D, played: go } });
+    if (go && play('decoy', E.target(s, f).id)) D.played++;
   }
   if (hand().includes('hold') && worst[0] && keep() >= 1) play('hold', E.target(s, worst[0]).id);
   if (hand().includes('feign') && s.commit.effort && keep() >= 1) play('feign', E.target(s, s.commit.effort).id);

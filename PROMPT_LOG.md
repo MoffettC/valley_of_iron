@@ -1244,3 +1244,9 @@ viet has feints but no dummy garrison
 retest these changes"
 
 23:04: "the dummy garrison should have some hp to soak up some attacks"
+
+## 2026-12-28 23:09 · about 35 min, with 23:10 (two Dummy garrison cards; French dummy placement learns; deeper debug notes)
+
+"can we add 2 copies of the card"
+
+23:10: "make sure to include in depth logs in debugging to help with fix issues and watch out for balance"

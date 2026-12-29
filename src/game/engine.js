@@ -835,6 +835,7 @@ function fight(s, f) {
   if (fake) {
     s.fakes = s.fakes.filter(x => x !== fake);
     (s.learnV ||= { fakes: 0 }).fakes += 1;
+    if (s.learnF?.decoy) s.learnF.decoy.found++;
     stat(s, 'decoysFound');
   }
   const card = c.assault[f], res = c.reserve[f];
@@ -981,7 +982,14 @@ function settle(s) {
 
 function end(s) {
   s.step = 'end';
-  if (s.fakes) s.fakes = s.fakes.filter(x => x.until > s.turn && point(s, x.pos).owner === 'F');
+  if (s.fakes) {
+    for (const x of s.fakes.filter(y => y.until <= s.turn && point(s, y.pos).owner === 'F')) {
+      if (s.learnF?.decoy) s.learnF.decoy.held++;
+      stat(s, 'decoysHeld');
+      note(s, `The dummy garrison at ${name(x.pos)} was not attacked: it is taken down.`, { decoy: x, attacked: false });
+    }
+    s.fakes = s.fakes.filter(x => x.until > s.turn && point(s, x.pos).owner === 'F');
+  }
   // Rear guards rejoin their front once it is wholly taken: there is nothing left behind to guard.
   for (const f of FRONT_IDS) {
     if (target(s, f)) continue;

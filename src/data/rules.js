@@ -154,7 +154,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-28 23:04: feints at most 2 a turn; Ammo drains at any Ammo; Viet Minh Dummy positions out of the deck; French Dummy garrison soaks 2 damage; track −12';
+export const VERSION = 'rules 2026-12-28 23:10: two Dummy garrison cards, placed only where they can sway the Viet Minh and less after being found out; feints at most 2; track −12';
 export const TRACK = { start: -12, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
