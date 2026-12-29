@@ -980,3 +980,27 @@ Per battle (400): cut-offs today 0.77, h6d2 0.95 (at Huguette 6 0.31 against 0.1
 `linksOpen` (off): the extra lines between strongpoints (moreLinks) also join their fronts. FRONT_LINKS is rebuilt from its base for each battle (engine `joinFronts`), so Dominique opens once the Viet Minh hold a Huguette position and the reverse, and Viet Minh units can march between the two fronts.
 3000 battles, 60% player (French / Viet Minh), track −6: Huguette 6–Dominique 2 55.7 / 49.1 (Claudine 10% of battles against 15%); Huguette 1–Dominique 3 53.1 / 51.5; both 55.9 / 49.0. Track −5: Huguette 6–Dominique 2 52.3 / 52.7 (profiles 50/70 French 43.4/61.4, Viet Minh 46.8/52.2; both at 60% Viet Minh 47.8); both 52.4 / 52.7.
 Dominique opens on turn 6.6 on average instead of 7.4; Huguette 5.3 instead of 5.5. The computer Viet Minh spread over more open fronts, so fewer battles end at Claudine; the French gain about 5 points until the track moves to −5.
+
+## Playtest analysis: today against Huguette 6–Dominique 2 joined, track −5 (2026-12-28 21:21)
+
+1000 computer battles each (French skill 0.6, Viet Minh 0.56). Today = track −6, no Huguette–Dominique line; proposal = moreLinks 'h6d2', linksOpen, track −5.
+
+| | Today | Proposal |
+|---|---|---|
+| French wins | 52.6% | 53.0% |
+| Viet Minh win at Claudine / by the track / after turn 12 | 14.2 / 10.7 / 22.5% | 9.2 / 13.0 / 24.8% |
+| Dominique opens on turn (avg) | 7.2 | 6.5 |
+| Claudine opens on turn (avg, 13 = never) | 10.6 | 11.0 |
+| Huguette 1 / Claudine 5 / Claudine 1 lost at the end | 64 / 34 / 14% | 59 / 27 / 9% |
+| Main assaults at Huguette / Dominique / Claudine per battle | 2.19 / 1.75 / 0.49 | 2.39 / 1.87 / 0.31 |
+| Cut-offs / units cut off / rear guards / retakes per battle | 0.79 / 4.2 / 0.66 / 0.94 | 0.98 / 5.1 / 1.04 / 1.13 |
+| French positions held at the end | 7.3 | 7.6 |
+| Close finishes (track within 2 after turn 12) | 16.2% | 17.0% |
+
+Unchanged: length 11.8 turns, 26 fights, 14 French and 37–38 Viet Minh units destroyed, 0.56 lead changes a battle, about 11 deep arrivals a battle.
+
+Pacing (both): the track averages −9 after turn 2, bottoms out near −12 on turn 6, then climbs to about −4 by turn 12. Outer positions first fall on turns 5.5 (Anne-Marie) to 8.4 (Béatrice); inner positions on turns 9.5–11. The Viet Minh almost always come from behind: a French comeback after the track was +4 Viet Minh happened in 0.2–0.5% of battles.
+
+What each piece is worth (3000 battles, proposal, 60% player French / Viet Minh): as is 52.3 / 52.7; computer French never retake 41.2 / 62.3 (retakes and cut-offs are worth about 10 points to the French); computer Viet Minh never leave rear guards 53.6 / 50.7 (about 2 points); no temperaments 56.9 / 47.9 (temperaments cost the computer French about 4–5 points); French temperament scaled ×0.5 52.2 / 52.4, ×0.3 51.8 / 52.8 (new setting `aiMoodF`, left at 1).
+
+Correlations over 2000 proposal battles (French win rate): opening at Anne-Marie 50.7%, at Béatrice or Gabrielle 53.8%; Bigeard used 53.1%, not 52.7%; Viet Minh temperament makes no difference (52.1–53.6%). Battles with cut-offs or rear guards, and the French temperament buckets, mostly reflect how far the Viet Minh got (the French temperament is only drawn when a retake is first on offer), so they are not causes.

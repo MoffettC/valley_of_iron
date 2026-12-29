@@ -90,6 +90,8 @@ export const RULES = {
   // Viet Minh: smart guards on wholly taken fronts (only where the French are next door); 'adaptive' rush or grind,
   // weighed every turn (aiRushChance only for 'mixed'); aiMoods gives each commander a temperament and skill-based slips.
   aiLeaveOne: 'smart', aiRear: 'adaptive', aiRushChance: 0.5, aiMoods: true,
+  // aiMoodF: how strongly the French temperament bends its choices (1 full; tested 2026-12-28 21:21).
+  aiMoodF: 1,
   // French: 'hard' retakes (ranked by value, bringing units forward), only for ground worth it (aiSeal), counting the road
   // to Claudine (aiRoad, both sides); give a recently retaken position up again before an attack (aiRetreat).
   aiRetake: 'hard', aiRetakeOuter: true, aiSeal: true, aiRoad: true, aiRetreat: true,

@@ -1184,3 +1184,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 21:13 · about 15 min (fronts opening along the new Huguette–Dominique lines; tested, setting off)
 
 "what if we make fronts open on these new lines? can we retest"
+
+## 2026-12-28 21:21 · about 35 min (today's rules against Huguette 6–Dominique 2 joined at track −5: 1000-battle comparison, correlations, what each mechanic is worth)
+
+"if we do 'Huguette 6–Dominique 2 joined, track −5' how does that alter from current gameplay? can you continue playtesting and see what other info u can get from more tests and analysis"

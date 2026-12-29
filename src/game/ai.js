@@ -18,7 +18,7 @@ const mood = (s, side) => {
   if (!RULES.aiMoods) return 0;
   s.aiMood ||= {};
   if (s.aiMood[side] === undefined) s.aiMood[side] = R() * 2 - 1;
-  return s.aiMood[side];
+  return s.aiMood[side] * (side === 'F' ? RULES.aiMoodF ?? 1 : 1);
 };
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
