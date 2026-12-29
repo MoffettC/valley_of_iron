@@ -799,10 +799,18 @@ export function resolve(s) {
   // Every card turned over, for the record.
   const shown = Object.entries(c.assault).map(([f, v]) => `${FRONTS[f].name} ${v}`);
   const held = Object.entries(c.reserve).map(([f, v]) => `${FRONTS[f].name} ${v === 'mobile' ? 'Mobile reserve' : v}`);
-  log(s, 'Reveal', `Cards turned over. Viet Minh Assault: ${shown.join(', ') || 'none'}${s.mods.dummy.length ? ` (dummy at ${s.mods.dummy.map(f => FRONTS[f].name).join(', ')})` : ''}. French Reserve: ${held.join(', ') || 'none'}.`, { assault: c.assault, reserve: c.reserve, dummy: s.mods.dummy });
+  log(s, 'Reveal', `Cards turned over. Viet Minh Assault: ${shown.join(', ') || 'none'}${s.mods.dummy.length ? ` (dummy at ${s.mods.dummy.map(f => FRONTS[f].name).join(', ')})` : ''}. French Reserve: ${held.join(', ') || 'none'}.`, { debug: true, assault: c.assault, reserve: c.reserve, dummy: s.mods.dummy });
   if (main) s.orders.push({ turn: s.turn, front: main, v: c.order.V, f: c.order.F, boost: { ...s.mods.boost } });
   for (const f of FRONT_IDS) {
     const t = target(s, f);
+    // The cards turn over one front at a time, each just before its fight, so playback shows them point by point.
+    if (c.assault[f] !== undefined || c.reserve[f] !== undefined || s.mods.dummy.includes(f)) {
+      const a = c.assault[f], r = c.reserve[f], dummy = s.mods.dummy.includes(f);
+      const aText = a === undefined ? (dummy ? 'a dummy card, no real assault' : 'no Assault card') : `Assault ${a}${a === 0 ? ' (feint)' : ''}${dummy ? ' (dummy)' : ''}`;
+      const rText = r === undefined ? 'no French Reserve card' : r === 'mobile' ? 'the French Mobile reserve' : `French Reserve ${r}`;
+      const idle = !t || !t.V.length ? ' Nobody attacks here, so the Reserve card is spent for nothing.' : '';
+      log(s, 'Reveal', `${FRONTS[f].name} front: Viet Minh ${aText} against ${rText}.${main === f ? ' This is the main assault.' : ''}${idle}`, { point: t?.id, reveal: { front: f, assault: a, reserve: r, dummy, main: main === f } });
+    }
     if (!t || !t.V.length) continue;
     if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');

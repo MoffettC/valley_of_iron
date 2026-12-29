@@ -28,11 +28,14 @@ function scene(entry) {
       body: row(face(c.art, c.side, c.name, or ? entry.text.split(': ').slice(1).join(': ') : c.text, `lead ${or ? '' : SHOT[d.card] || 'deploy'}`), 'by')
         + (where && !or ? flight(SHOT[d.card] || 'march', 'down') + `<div class="spot-target">▼ ${where}</div>` : '') };
   }
-  if (d.assault) {
-    const cards = Object.entries(d.assault).map(([f, v]) => face(null, 'V', `${FRONTS[f].name} front: ${v}`, v === 0 ? 'feint' : 'Assault card', 'under')).join('');
-    const held = Object.entries(d.reserve).map(([f, v]) => face(null, 'F', `${FRONTS[f].name} front: ${v === 'mobile' ? 'Mobile' : v}`, 'Reserve card', 'under')).join('');
-    return { side: 'V', title: 'The cards turn over: one card per front, every front at once',
-      body: row(cards || '<small>No Assault cards</small>', 'by') + flight('march', 'across') + row(held || '<small>No Reserve cards</small>', 'on') };
+  if (d.reveal) {
+    const x = d.reveal, name = FRONTS[x.front].name;
+    const atk = x.assault === undefined ? (x.dummy ? face(null, 'V', 'Dummy card', 'no real assault', 'under') : '<small>No Assault card</small>')
+      : face(null, 'V', `Assault ${x.assault}`, x.assault === 0 ? 'feint: no defensive fire' : x.dummy ? 'dummy' : 'added to the Attack', 'under');
+    const res = x.reserve === undefined ? '<small>No Reserve card</small>'
+      : face(null, 'F', x.reserve === 'mobile' ? 'Mobile reserve' : `Reserve ${x.reserve}`, x.reserve === 'mobile' ? 'a unit from Claudine joins' : 'added to the Defence', 'under');
+    return { side: 'V', title: `${x.main ? '⚑ Main assault · ' : ''}${name} front: the cards turn over`,
+      body: row(atk, 'by') + flight('march', 'across') + row(res, 'on') };
   }
   if (d.fight) {
     const x = d.fight;

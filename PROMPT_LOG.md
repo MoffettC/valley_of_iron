@@ -1204,3 +1204,9 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 22:02 · about 25 min (Mobile reserve without defensive fire, track −11; reveal animation clarified; last game log checked; setup notes moved to the top of the log)
 
 "is force the pace card free? mobile reserve adds no defensive fire how come in game i see multiple assault cards per position in animation? am i reading it wrong? can you check log of last game and see if there are any bugs"
+
+## 2026-12-28 22:11 · about 15 min (Assault and Reserve cards turn over one front at a time; last game read for balance)
+
+"can you play assault/reserve card animations point by point
+
+based on the log of the last game was the game balanced enough? did ai lose because of poor play or poor balance"

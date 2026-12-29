@@ -1038,3 +1038,9 @@ Owner: the Mobile reserve unit adds its Attack but no defensive fire (`RULES.mob
 The reveal animation shows every front's card at once, one card per front; its title and labels now say so ("Dominique front: 2").
 
 Last game (game-2026-12-29T05-13-41, French player against Regular, seed 608586819): no refused moves or script errors; every track move matches a logged event; supply for deep arrivals and the Mass levy (+2) charged correctly; French win by 15 after the computer Viet Minh (temperament 0.50) rushed every turn. One fix: the "New game" and "Rules in play" notes were logged after the computer's opening moves; they now go first and entries are renumbered.
+
+## Cards turn over front by front (2026-12-28 22:11)
+
+Owner asked for the Assault and Reserve card animation point by point. The reveal is now one log entry per front (`data.reveal: {front, assault, reserve, dummy, main}`, with `point` so the map moves there), each just before that front's fight; a front with only a Reserve card or a dummy gets one too. The old all-fronts "Cards turned over" entry is kept as a debug note for log analysis (t41 still reads it) and is skipped in playback.
+
+Last game read (French player, won by 15 from track −6, old rules with Mobile fire): the Viet Minh computer lost 13 of 27 fights and drew 6; four were lost by 4 or more, two of them main assaults on Béatrice (6 v 15, 4 v 12). Against 400–500 simulated battles at the same rules this is ordinary Regular play (it loses 41–43% of its fights, 20% by 4+, 16% of main assaults by 4+). The result itself is rare: a 60% French player ends at −15 or lower in 9% of battles (70%: 18%, 80%: 22%). Read: a strong French game, not a balance tilt; the computer's hopeless attacks are a standing weakness (one in five fights), a candidate fix that would need the track re-tuned. Tool: /home/claude/t/t42.mjs (start, mobileFire, games, French skill).
