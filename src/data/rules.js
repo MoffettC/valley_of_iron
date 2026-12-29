@@ -67,6 +67,8 @@ export const RULES = {
   // Extra lines: 'ring' joins Dominique 2 to Dominique 3 and Éliane 1 to Éliane 4 (strongpoints.js RING); 'all' would
   // join every Dominique position to every Éliane one (tested, not used); false: none.
   crossLinks: 'ring',
+  // Lines under test for playtesting: 'h6d2' (Huguette 6 to Dominique 2), 'h1d3' (Huguette 1 to Dominique 3), 'both', or ''.
+  moreLinks: '',
   // The French may retake a lost position behind an attack still going on; the attackers are cut off, turn back to fight
   // for it and take `cutoff` damage each. A Viet Minh rear guard on that position stops it, and can itself be
   // counter-attacked (counterRear). Rear guards rejoin their front once it is wholly taken.

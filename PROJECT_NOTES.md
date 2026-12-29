@@ -968,3 +968,9 @@ Checks: 3000 battles, 60% player French 52.1, Viet Minh 51.3; profiles 50/60/70 
 
 The owner meant two lines, not nine: Dominique 2 to Dominique 3 and Éliane 1 to Éliane 4 (`crossLinks: 'ring'`, strongpoints.js RING; 'all' keeps the nine for tests). 3000 battles, 60% player (French / Viet Minh), track −7: ring 53.7 / 49.6, all nine 52.1 / 51.3, no extra lines 47.6 / 55.0. Per battle (400): cut-offs ring 0.79 (Dominique 2 0.37, Éliane 1 0.22, Huguette 6 0.13), all nine 0.73, none 0.43; rear guards ring 0.55, all nine 0.78.
 Track set to −6: 50.9 / 53.0; profiles 50/60/70 French 43.0/50.9/60.9, Viet Minh 47.5/53.0/55.4; both at 60% Viet Minh 48.6; Gabrielle as the fixed main assault 56.2 (watch; 53.2 at −7, where both at 60% gives 45.8); never guarding a wholly taken front 39.1 / 65.0.
+
+## Huguette–Dominique lines (2026-12-28 21:01, test only)
+
+`moreLinks` ('' today; 'h6d2' Huguette 6–Dominique 2, 'h1d3' Huguette 1–Dominique 3, 'both'; strongpoints.js MORE). They carry marches, retakes and cut-offs only: which fronts open still follows the original lines (FRONT_LINKS), and distances to Claudine (DIST) are unchanged.
+3000 battles at track −6, 60% player (French / Viet Minh): today 50.9 / 53.0; h6d2 54.1 / 50.8 (profiles 50/70 French 44.7/62.7, Viet Minh 45.7/51.6; both at 60% Viet Minh 46.8; best fixed plan Gabrielle 53.2); h1d3 50.9 / 52.7; both 53.8 / 50.7.
+Per battle (400): cut-offs today 0.77, h6d2 0.95 (at Huguette 6 0.31 against 0.13), h1d3 0.78, both 0.95; moves along Huguette 6–Dominique 2 about 0.3 a battle; nothing ever used Huguette 1–Dominique 3 (both are the last positions of their fronts, so nothing is behind them to cut off).

@@ -1176,3 +1176,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 20:48 · about 15 min (extra lines corrected to Dominique 2–3 and Éliane 1–4; retested; track −6)
 
 "i dont mean every dominique positioned joined to every eliane, mainly i wanted instead 2 more connections, dom 2 and 3 connected, eliane 1 and 4 connected. retest, does that change anything"
+
+## 2026-12-28 21:01 · about 15 min (two more lines tested for playtesting: Huguette 6–Dominique 2, Huguette 1–Dominique 3; setting off)
+
+"okay looks good at -6, lets test 2 other connections for playtesting: 1. connect hugette 6 to dom 2 2. connect hugette 1 to dom 3"

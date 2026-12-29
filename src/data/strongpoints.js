@@ -33,6 +33,8 @@ export const isOuter = id => POINTS.find(p => p.id === id)?.line === 'outer';
 // Dominique position to every Éliane position (tested 2026-12-28, not used).
 export const LINKS = { extra: [] };
 export const RING = [['dominique', 'dominique3'], ['eliane1', 'eliane4']];
+// Lines under test (RULES.moreLinks): Huguette 6 to Dominique 2 ('h6d2'), Huguette 1 to Dominique 3 ('h1d3'), or 'both'.
+export const MORE = { h6d2: [['huguette', 'dominique']], h1d3: [['huguette1', 'dominique3']], both: [['huguette', 'dominique'], ['huguette1', 'dominique3']] };
 export const CROSS = ['dominique', 'dominique1', 'dominique3'].flatMap(d => ['eliane1', 'eliane', 'eliane4'].map(e => [d, e]));
 export const neighbours = id => POINTS.filter(x => x.id !== id && (POINTS.find(p => p.id === id).after.includes(x.id) || x.after.includes(id)
   || LINKS.extra.some(([a, b]) => (a === id && b === x.id) || (b === id && a === x.id)))).map(x => x.id);
