@@ -400,6 +400,7 @@ export function exposed(s, f) {
 function retaken(s, p, units) {
   const was = target(s, p.front), cut = was && was.V.length && behindAttack(s, p.id) ? was : null;
   if (RULES.retakeLock) (s.lock ||= {})[p.front] = s.turn + 1;
+  p.retakenTurn = s.turn;
   p.owner = 'F';
   p.works = RULES.retakeWorks === 'keep' ? (p.worksLost ?? 0) : Math.min(RULES.retakeWorks || 0, RULES.worksMax);
   delete p.lostHow;

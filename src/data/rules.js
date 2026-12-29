@@ -85,6 +85,7 @@ export const RULES = {
   // aiRear: how the computer Viet Minh meet cut-offs: false, 'risk' (rear guards where the French could cut in), 'path'
   // (rear guards, and prefer fronts that leave no French position behind).
   aiRear: false, aiRushChance: 0.5, // aiRear also 'mixed': rush or grind per battle (aiRushChance), urgency overrides
+  aiRetreat: false, // the computer French give a recently retaken position up again before an attack
   counterRear: false, // counter-attacks on rear guards (with retakeBehind) arriveDeep: 0, // arriveDeep: extra supply for a unit arriving that way
   // How the French earn TRACK.contest: 'near' (units next door) or 'unit' (a unit next door spends its turn, contestCost Ammo).
   // Contest points scrapped by the owner 2026-12-28 18:32 (TRACK.contest 0); the 'unit' version is kept in the code for tests.

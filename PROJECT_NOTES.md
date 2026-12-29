@@ -933,3 +933,10 @@ Grinding is the stronger plan for the computer by 3–4 points; rushing when lat
 Set tested: hard French retakes, cross links, cut-offs, rear-guard counter-attacks, inner arrivals +2 supply, Bigeard's card, aiSeal and aiRoad. 3000 battles, 60% player (French / Viet Minh):
 track −6: grind 44.8 / 58.9, rush or grind 50.1 / 54.8, adaptive 49.0 / 56.3; track −7: grind 46.9 / 56.6, rush or grind 52.6 / 52.0, adaptive 51.2 / 54.2; track −8: grind 50.0 / 53.5, rush or grind 55.3 / 49.4, adaptive 54.0 / 51.3 (profiles 50/60/70 French 45.7/54.0/59.9, Viet Minh 45.5/51.3/56.8; both at 60% Viet Minh 48.8; taken fronts never guarded 37.6 / 65.7).
 Adaptive at −8 grinds on turns 1–2, then rushes 87–99% of turns (it grinds where the French have spare units behind an attack); about 1.6 changes of plan a battle. With inner arrivals the grind is again the strongest plan.
+
+## Retake and fall back (2026-12-28 20:02, test only)
+
+Retake-then-fall-back is legal: a retaken position records `retakenTurn`; on a later turn the French see the Assault cards before they plan, and a fall back is free. The Viet Minh then walk in ("abandoned", full value with abandonWorth 1), so it trades the track back and forth without losing the unit. New setting `aiRetreat` (off): the computer French give up a position won back in the last two turns when an Assault card or a stronger attack faces it.
+
+On the full set (adaptive, track −8), 3000 battles, 60% player (French / Viet Minh): 54.0 / 51.3; + retaken Works kept 55.5 / 49.4; + Claudine Works 4 55.3 / 49.0 (Claudine 14% of battles against 17%); + retreat 53.4 / 50.6; all three 57.0 / 47.5; all three at track −7 54.1 / 50.1.
+400 battles at −7: retakes 0.95–0.98 a battle, lost again 0.79–0.83; with retreat 0.12 are given up before the fight (0.03 without) and French units lost in retaken positions fall from 0.87 to 0.81. Most retaken positions are lost the same turn: a retake behind an attack turns the cut-off attackers, who still have their Assault card, onto it at once.

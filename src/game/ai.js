@@ -232,6 +232,14 @@ export function planF(s, k) {
       if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
     }
   }
+  // RULES.aiRetreat: a position won back in the last two turns, now facing an Assault card or a stronger attack, is given
+  // up again before the fight: its units fall back to a French neighbour with room (free), so no unit is lost with it.
+  if (RULES.aiRetreat && wise(k)) for (const f of open) {
+    const t = E.target(s, f);
+    if (!t.retakenTurn || t.retakenTurn < s.turn - 2 || t.id === 'claudine' || !(E.marked(s).includes(f) || danger(s, f) > 0)) continue;
+    const back = neighbours(t.id).filter(id => E.point(s, id).owner === 'F' && E.point(s, id).F.length < RULES.roomF).sort((a, b) => DIST[a] - DIST[b]);
+    for (let i = t.F.length - 1; i >= 0; i--) { const to = back.find(id => !E.canMarch(s, t.id, i, id)); if (to) E.march(s, t.id, i, to); }
+  }
   // Claudine is the last line: once it is open, both its positions keep two units if they can.
   if (E.active(s, 'claudine')) for (const id of ['claudine5', 'claudine']) {
     const p = E.point(s, id);

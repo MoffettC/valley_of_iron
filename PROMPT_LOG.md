@@ -1152,3 +1152,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 19:53 · about 25 min (inner arrivals, Bigeard's card and road to Claudine added to the cut-off set; computer reassesses rush or grind each turn; tested, settings off)
 
 "lets add inner arrivals, bigeards card, road to claudine logic; for grind vs rush can ai reassess as games goes on so it is more adaptive and test again"
+
+## 2026-12-28 20:02 · about 20 min (retaken Works kept, Claudine Works 4, computer French retake then fall back before an attack; tested, settings off)
+
+"lets test out retaken ground keeping its Works, claudine works 4, and adding ai logic to french about retaking a point and then retreating before a viet counter attack, is this a valid play?"
