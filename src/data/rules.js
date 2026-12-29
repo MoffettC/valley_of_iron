@@ -48,7 +48,7 @@ export const RULES = {
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
   supplyBase: 11, supplyCap: 22,
   // Commitment
-  cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart',
+  cardMax: 3, assaultMax: 5, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3,
   // Works per position
   worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
@@ -154,8 +154,8 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-28 22:19: computer Viet Minh attacks, feints or holds by its edge and picks its main assault by temperament; supply 11 + turn, track −12';
-export const TRACK = { start: -12, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
+export const VERSION = 'rules 2026-12-28 22:30: computer Viet Minh bluffs its main assault on a feint now and then (bold more); track −13';
+export const TRACK = { start: -13, win: 12, outer: 1, inner: 2, cut: 2, claudine5: 3, frenchUnit: 1, vietUnits: 3, quiet: 2,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

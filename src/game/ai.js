@@ -284,6 +284,24 @@ function commitSmart(s, k) {
     how = 'biggest edge';
     if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; }
     else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; }
+    // A bluff (owner, 2026-12-28 22:30): the main assault goes on a feint so the French put their Reserve cards and
+    // order there, while a strong real attack (edge 1+) goes in elsewhere. The fake goes on a feint, or on a held front
+    // not too weak (RULES.aiBluffReach below the feint line). Where a bluff is possible: about 1 in 2 for the boldest
+    // commander, 1 in 3 for an even one, 1 in 20 for the most patient; in a battle that is about 1 turn in 4.5 for the
+    // boldest third and 1 in 15 for the most patient. After a bluff, a quarter as likely the next turn.
+    const strong = real.filter(f => edge[f] >= 1);
+    if (!forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate) && strong.length) {
+      let fake = placed.filter(f => s.commit.assault[f] === 0);
+      if (!fake.length && placed.length < RULES.assaultMax) fake = fronts.filter(f => !placed.includes(f) && edge[f] >= feintAt - (RULES.aiBluffReach ?? 3));
+      const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1);
+      if (fake.length && R() < p) {
+        main = fake.reduce((x, y) => (edge[x] >= edge[y] ? x : y));
+        if (s.commit.assault[main] === undefined) E.setAssault(s, main, 0);
+        how = `a bluff: a feint at ${FRONTS[main].name}, the real blow at ${strong.map(f => FRONTS[f].name).join(', ')}${s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : ''}`;
+        s.aiBluffed = s.turn;
+        E.stat(s, 'bluffs');
+      }
+    }
     E.setEffort(s, main);
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }

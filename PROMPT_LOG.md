@@ -1214,3 +1214,7 @@ based on the log of the last game was the game balanced enough? did ai lose beca
 ## 2026-12-28 22:19 · about 30 min (computer Viet Minh feints, holds and picks its main assault by temperament; supply 11 + turn, track −12)
 
 "can you add in feint, holding on fronts and to pick its main assault sometimes? depending on temperment etc."
+
+## 2026-12-28 22:30 · about 20 min (computer bluffs: main assault on a feint, by temperament; track −13)
+
+"yes lets add it with some tweaks, 1 in 4ish and ever rarely it does bluff repeatedly"
