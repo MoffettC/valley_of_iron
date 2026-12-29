@@ -302,7 +302,7 @@ function commitSmart(s, k) {
     for (const x of ranked) if (x !== f && edge[x] >= 1 && s.supply - sum(plan) >= 1) { plan[x] = Math.min(2, s.supply - sum(plan)); why.push(`${FRONTS[x].name} easy attack ${plan[x]} (edge ${edge[x].toFixed(1)})`); }
   } else if (drain) {
     shape = 'drain';
-    for (const f of ranked.filter(x => edge[x] >= feintAt - 1).slice(0, 3)) { plan[f] = 0; why.push(`${FRONTS[f].name} feint to drain Ammo (edge ${edge[f].toFixed(1)})`); }
+    for (const f of ranked.filter(x => edge[x] >= feintAt - 1).slice(0, RULES.feintMax ?? 3)) { plan[f] = 0; why.push(`${FRONTS[f].name} feint to drain Ammo (edge ${edge[f].toFixed(1)})`); }
     const spare = ranked.filter(f => plan[f] === undefined);
     if (spare.length && dummy(spare[0])) why.push(`dummy card at ${FRONTS[spare[0]].name}`);
     if (!Object.keys(plan).length) shape = 'normal';
@@ -330,7 +330,7 @@ function commitSmart(s, k) {
     why.push(`${FRONTS[f].name} goes in anyway`);
   }
   // Three fronts: now and then a third front gets a feint too, to spread the Reserve cards thinner.
-  if (shape === 'normal' && Object.values(plan).some(v => v > 0) && Object.keys(plan).length === 2 && R() < 0.3 + 0.2 * b) {
+  if (shape === 'normal' && Object.values(plan).some(v => v > 0) && Object.keys(plan).length === 2 && Object.values(plan).filter(v => v === 0).length < (RULES.feintMax ?? 99) && R() < 0.3 + 0.2 * b) {
     const f = ranked.find(x => plan[x] === undefined && edge[x] >= feintAt - 1);
     if (f) { plan[f] = 0; shape = 'three'; why.push(`${FRONTS[f].name} feint as a third front (edge ${edge[f].toFixed(1)})`); }
   }
@@ -384,7 +384,7 @@ function commitSmart(s, k) {
       const weaker = byEdge.filter(f => edge[f] >= -1 && edge[f] < edge[byEdge[0]] - 1.5 && !strong.every(g => g === f));
       // Case 4 candidates: a feint, or a held front not too weak to take a 0 card.
       let fake = placed.filter(f => s.commit.assault[f] === 0);
-      if (!fake.length && placed.length < RULES.assaultMax) fake = fronts.filter(f => !placed.includes(f) && edge[f] >= feintAt - (RULES.aiBluffReach ?? 3));
+      if (!fake.length && placed.length < RULES.assaultMax && placed.filter(f => s.commit.assault[f] === 0).length < (RULES.feintMax ?? 99)) fake = fronts.filter(f => !placed.includes(f) && edge[f] >= feintAt - (RULES.aiBluffReach ?? 3));
       if ((weaker.length || fake.length) && R() < p) {
         const useWeak = weaker.length && (!fake.length || R() < 0.5);
         const again = s.aiBluffed === s.turn - 1 ? ', bluffing two turns running' : streak >= 2 ? `, breaking ${streak + 1} turns at ${FRONTS[prev.front].name}` : '';

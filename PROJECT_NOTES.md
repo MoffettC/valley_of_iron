@@ -1079,3 +1079,11 @@ Owner asked for all the missing cases; for "dummy positions for both sides" chos
 - **Learning** (`aiLearn`): French `learnF.mains/marks` {n, fake}: a main assault was a bluff if its card was 0 or it failed while another front's fight won; a mark was empty if no card or a 0. Trust = 1 − min(0.8, 1.5·fake/(n + 3)); the main-assault (+2) and mark (+1.5) danger bonuses scale by it. Viet Minh: a French unit at a front with a dummy reads as +3 less doubt, doubt = min(2, 4·found/max(4, turn)).
 Balance at −12 (1500): French 45.0/52.7/58.3, Viet Minh 45.0/50.6/55.3; both at 60% Viet Minh 48.3. Fixed (800): main assault Gabrielle 54.1, Isabelle 54.0, Béatrice 52.8, Anne-Marie 50.4; orders wave 30.1, bombard 40.4, infil 36.4; French stand 41.6, cover 30.8, counter 35.8. Small comparisons (600 battles, decoy removed) moved by ±3 from deck desync alone: trust only the 1500 runs.
 Turn shares (Viet Minh computer, 400 battles): honest 41.8, hunch 10.9, steady 9.6, all-in 7.4, equal 5.9, drain 2.6, double bluff 1.5; bluffs 19.0 (feint 13.0, weaker attack 6.0); three fronts 2.2.
+
+## Feints at most 2, drains at any Ammo, dummies French only, Dummy garrison soaks (2026-12-28 23:03 / 23:04)
+
+- `RULES.feintMax` 2: at most two 0 Assault cards a turn, for the player too (canAssault refuses a third; panel text says so). The computer's drains (were up to 3), third-front feint and bluff feints all respect it.
+- `aiDrainAmmo` 0: the computer may drain whatever the French Ammo. Drains rose from 2.6% to 6.1% of its turns.
+- Read "viet has feints but no dummy garrison" as: the Viet Minh fake with feints only. The Viet Minh Dummy positions card is out of the deck (count 0, kept in cards.js; 0 played in 200 battles). Rules text updated.
+- Dummy garrison now soaks up `RULES.decoyHp` 2 damage before the real defenders when found out by an attack (no Defence, no defensive fire); log line says how much. About 1.2 damage soaked per dummy found.
+Balance after both, at −12 (1500): French 45.1/50.7/56.5, Viet Minh 48.1/51.9/56.0; both at 60% Viet Minh 51.9. Fixed main assault (800): Isabelle 55.0 (on the line, watch), Anne-Marie 54.0, Béatrice 53.0, Gabrielle 52.3. Before the soak (feint and drain changes only): French 50.0, Viet Minh 52.7.

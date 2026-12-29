@@ -1234,3 +1234,13 @@ based on the log of the last game was the game balanced enough? did ai lose beca
 "yes sounds good for all, lets add draining ammo, with feints only, have 3 front combinations sometimes, patterns across turns, all-ins, dummy positions (for both sides), add learning for the french side as well"
 
 (Answer to the question on the French dummy: "New French dummy card".)
+
+## 2026-12-28 23:03 · about 15 min, with 23:04 (feints at most 2; drains at any Ammo; no Viet Minh dummy card; Dummy garrison soaks 2 damage)
+
+"lets limit feints up to 2
+drain ammo can happen at any limit
+viet has feints but no dummy garrison
+
+retest these changes"
+
+23:04: "the dummy garrison should have some hp to soak up some attacks"

@@ -720,6 +720,8 @@ export function canAssault(s, f, v) {
   if (!(v >= 0 && v <= RULES.cardMax)) return 'Assault cards are 0 to 3.';
   const old = s.commit.assault[f];
   if (old === undefined && Object.keys(s.commit.assault).length >= RULES.assaultMax) return `At most ${RULES.assaultMax} Assault cards.`;
+  // At most RULES.feintMax feints (0 cards) a turn (owner, 2026-12-28 23:03).
+  if (v === 0 && old !== 0 && Object.values(s.commit.assault).filter(x => x === 0).length >= (RULES.feintMax ?? 99)) return `At most ${RULES.feintMax} feints a turn.`;
   if (cardCost(v) > s.supply + (old === undefined ? 0 : cardCost(old))) return `Needs ${cardCost(v)} supply.`;
   return '';
 }
@@ -827,12 +829,13 @@ export function resolve(s) {
 
 function fight(s, f) {
   const c = s.commit, t = target(s, f), isMain = c.effort === f;
+  // A dummy garrison is found out when attacked; it soaks up to RULES.decoyHp damage before the real defenders (owner,
+  // 2026-12-28 23:04), but adds no Defence and no defensive fire.
   const fake = fakeOn(s, t.id);
   if (fake) {
     s.fakes = s.fakes.filter(x => x !== fake);
     (s.learnV ||= { fakes: 0 }).fakes += 1;
     stat(s, 'decoysFound');
-    log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.`, { point: t.id, fooled: 'V', decoy: 'decoy' });
   }
   const card = c.assault[f], res = c.reserve[f];
   const r = { front: f, pos: t.id, main: isMain, card, reserve: res, works: t.works, a: [], d: [] };
@@ -876,7 +879,9 @@ function fight(s, f) {
   const fire = RULES.fireOnFeint === false && card === 0 ? 0 : defenders * RULES.fire;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
-  r.toF = hurt(s, t.F, toF, 'F', t.id);
+  const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;
+  if (fake) { r.soak = soak; stat(s, 'decoySoak', soak); log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.${soak ? ` It soaks up ${soak} damage before the defenders.` : ''}`, { point: t.id, fooled: 'V', decoy: 'decoy', soak }); }
+  r.toF = hurt(s, t.F, toF - soak, 'F', t.id);
   r.toV = hurt(s, t.V, toV + fire, 'V', t.id);
   r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
