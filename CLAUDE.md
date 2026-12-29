@@ -32,7 +32,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   results window after each turn, battle report. Each turn plays out on the map before the results (src/ui/spotlight.js):
   every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header; speeds ½×, 1×, 2×).
 - Isabelle's guns are built but switched off (RULES.isabelleGuns 0) until the owner decides: see PROJECT_NOTES 2026-12-28 03:51.
-- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Since 2026-12-28 08:21: retakes cost 1 Ammo (free inside a strongpoint), no defensive fire on 0 feints, a French unit next to an unguarded taken position can spend its turn contesting it for 2 on the track (TRACK.contest, RULES.contestBy 'unit', since 09:29), track starts at −9, the computer Viet Minh keep smart guards and the computer French retake. Still off: retakeWorth below 1, abandonWorth below 1, TRACK whole, holdTurn, set (see PROJECT_NOTES 2026-12-28 04:20 to 08:21).
+- Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Since 2026-12-28 08:21: retakes cost 1 Ammo (free inside a strongpoint), no defensive fire on 0 feints, contest points scrapped at 18:32 (TRACK.contest 0), track starts at −9, the computer Viet Minh keep smart guards and the computer French retake. Still off: retakeWorth below 1, abandonWorth below 1, TRACK whole, holdTurn, set (see PROJECT_NOTES 2026-12-28 04:20 to 08:21).
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 

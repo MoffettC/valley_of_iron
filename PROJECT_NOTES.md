@@ -884,3 +884,12 @@ Counter package (counter-attacks, retaken Works kept, Bigeard, aiSeal) 51.2 / 53
 
 arriveOpen 'inner', arriveDeep 2, worksClaudine 4, counter, retakeWorks 'keep', bigeard, aiSeal, aiRoad, on top of today's rules (contest action +2, smart guards). 3000 battles, 60% player (French / Viet Minh): track −9 47.4 / 54.7; access guards 48.0 / 55.5; never guard 51.6 / 50.2. Track −10: 50.5 / 52.4; never guard 53.5 / 48.3; profiles 50/60/70 French 46.1/50.5/55.2, Viet Minh 47.6/52.4/58.4; both at 60% Viet Minh 51.6; no fixed plan over 54.8 (Béatrice main assault).
 Per battle at −10: 4.0 deep arrivals at inner fronts, 0.21 counter-attacks (all won), 0.02 retakes, Bigeard played for its effect 0.15, contests 0.04. Claudine ends 19% of battles.
+
+## Contest points scrapped (2026-12-28 18:32)
+
+TRACK.contest 0 and contestBy 'near': no Contest button, no contest scoring; the code stays for tests. Rules text, track tooltip and panel notes no longer mention contesting. Smart guards stay for the computer.
+
+Inner arrivals (arriveOpen 'inner', still a test setting) only reach inner fronts that are open, and an inner front opens only once the Viet Minh hold a position on a neighbouring front; Claudine is not included.
+
+3000 battles, 60% player (French / Viet Minh): today 51.8 / 51.3; profiles 50/60/70 French 46.6/51.8/58.0, Viet Minh 46.8/51.3/55.0; both at 60% Viet Minh 49.4; no fixed plan over 54.2. Computer never guards: 34.3 / 67.2. Everything together without contest (inner arrivals +2, Claudine Works 4, counter package, aiRoad): track −10 50.4 / 52.6, −11 53.2 / 50.2; never guard at −10 38.2 / 65.6; access guards 48.9 / 55.0.
+Open issue: with no contest points, a Viet Minh side that strips its guards beside French positions wins about two thirds of the time against the computer French.

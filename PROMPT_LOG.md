@@ -1120,3 +1120,7 @@ can you play battle animations a bit slower and add in a speed controls"
 ## 2026-12-28 18:24 · about 10 min (inner arrivals +2, Claudine Works 4, counter package and road to Claudine tested together; settings off)
 
 "lets test inner fronts, 2 extra supply, Claudine Works, Counter-attack package + road to Claudine all together"
+
+## 2026-12-28 18:32 · about 15 min (contest points scrapped; text updated; confirmed inner arrivals still follow the outer unlocks)
+
+"lets scrap contest points, they dont make sense / inner points viet arrival still follows unlocks by outer points correct? not every inner point becomes available"

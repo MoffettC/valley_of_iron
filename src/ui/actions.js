@@ -84,7 +84,7 @@ function here(app) {
       out.push(act(`data-contest="${n}:${i}"`, `⚑ Contest it from ${E.name(n)} (${UNITS[q.F[i].type].name})`, `The unit stays put this turn. If no Viet Minh unit is here at the End step, the track moves ${TRACK.contest} towards you.${RULES.contestCost ? ` ${RULES.contestCost} Ammo.` : ''}`, error));
     }
   }
-  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it, and each turn it stands unguarded a French unit next door can contest it, moving the track 2 towards the French.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. While it stands unguarded, a unit next door can contest it instead, for 2 on the track.' : 'Nothing to order here now.'}</p>`);
+  if (!out.length) out.push(`<p class="note">${p.owner === 'V' && me === 'V' && !E.target(s, p.front) ? 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it.' : p.owner === 'V' && me === 'F' ? 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint.' : 'Nothing to order here now.'}</p>`);
   return `<section class="spot" data-at="${id}"><div class="head"><h3>${name}</h3><button type="button" data-close aria-label="Close">×</button></div>${out.join('')}</section>`;
 }
 
