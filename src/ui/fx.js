@@ -1,6 +1,7 @@
 // Short animations that show what a step did, drawn over the strongpoint it happened at.
 // Prototypes: each is plain markup plus a CSS animation, so they are easy to change.
 import { reveal } from './view.js';
+import { burst } from './pixi-map.js';
 const add = (node, cls, html = '') => {
   const fx = Object.assign(document.createElement('div'), { className: `fx ${cls}`, innerHTML: html });
   fx.setAttribute('aria-hidden', 'true');
@@ -32,6 +33,8 @@ export function effects(map, entry) {
   if (!lane) return;
   if (fx === 'capture') add(lane, `fx-capture ${side}`, `<b>⚑</b><span>${side === 'V' ? 'Captured' : 'Retaken'}</span>`);
   else if (DRAW[fx]) add(lane, `fx-${fx}`, DRAW[fx]());
+  // 2026-12-29 17:00: sparks, smoke and a flash drawn by PixiJS over the map, on top of the markup ones.
+  burst(lane, fx, side);
   if (n !== undefined && unit) add(lane, 'fx-num', `<b>−${n}</b> ${unit}`);
   // Centre it in the space between the header and the playback pop-up.
   // With a card shown in the middle, the strongpoint is brought in to the right of it.

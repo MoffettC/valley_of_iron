@@ -274,6 +274,9 @@ export function canPlay(s, side, id, at) {
       return '';
     }
     if (p.owner !== 'F') return 'Pick a position you hold.';
+    // Minefields go only where no attack is going in (owner, 2026-12-29 17:00), one per position.
+    if (c.id === 'mines' && underAttack(s, p.id)) return 'Not on a position under attack: lay mines where the Viet Minh are not attacking yet.';
+    if (c.id === 'mines' && fakeOn(s, p.id)) return 'There is already something laid there.';
     if (c.id === 'medevac' && !p.F.some(u => u.hp < UNITS[u.type].hp)) return 'Nobody is wounded there.';
     return '';
   }

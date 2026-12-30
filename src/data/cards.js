@@ -20,7 +20,7 @@ const LIST = [
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
   F('wire', 'tactics', 'Barbed wire', 1, 'Works +1 at one position and at every other position you hold in the same strongpoint.', { target: 'pos', art: 'wire', count: 1 }),
-  F('mines', 'tactics', 'Minefield', 1, 'At a position you hold, with or without units: the Viet Minh see one more unit there. The first time they attack it or walk in, the mines hit their front unit for 2 damage before the fight. It adds no Defence and no defensive fire.', { target: 'pos', art: 'wire', count: 0 }),
+  F('mines', 'tactics', 'Minefield', 1, 'At a position you hold that is not under attack, with or without units: the Viet Minh see one more unit there. The first time they attack it or walk in, the mines hit their front unit for 2 damage before the fight. It adds no Defence and no defensive fire.', { target: 'pos', art: 'wire', count: 1 }),
   F('decoy', 'tactics', 'Dummy garrison', 1, 'At a position you hold: through the next Viet Minh turn they see one more unit there, a dummy. If they attack it, it is found out and soaks up 2 damage before your units.', { target: 'pos', art: 'hollow', count: 2 }),
   F('feign', 'tactics', 'Feigned withdrawal', 1, 'At one front this turn: if your Defence wins, the attackers take 3 more damage.', { target: 'front', art: 'feign', count: 1 }),
   F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main assault this turn.', { boost: 'stand', art: 'flare', count: 1 }),

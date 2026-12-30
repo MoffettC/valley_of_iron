@@ -1365,3 +1365,21 @@ adding a 'minefield' card to french, it can only apply to french points, and is 
 i want to increase performance still, zooming/dragging is slow and opening hover cards is too slow. if needed look into a new dev stack for browser games. 
 
 i also want to look into implementing better animations/art, what options do i have (also may need better engine)"
+
+## 2026-12-29 17:00 · about 80 min (track −11 kept; Minefield only on positions not under attack, retested, put in the deck; GSAP and PixiJS added; map zoom as one picture; ground drawn by PixiJS; PixiJS bursts)
+
+"lets keep the -11 for now then
+
+for mines, there are other tactics such as using mines into a defended position to weaken any attacker(french dont leave), or the french do leave with the aim of a counter attack. let change it so it cant be laid on contested points, only uncontested french points. acting as a deterent is also a valid use case. retest after these changes
+
+lets try this so i can test
+'Within the current code:
+* Scale the whole map as one picture when zooming instead of resizing each strongpoint, and only redo the layout at a few zoom steps.
+* Turn the hills and terrain into one cached image instead of 1,355 live shapes.
+That should make zoom and drag near-instant. It's a moderate rewrite of how the map is drawn, and the panels, cards and rules stay as they are.'
+
+do we have gsap installed and setup? if not can you setup
+
+do we have pixijs setup? if not can you setup
+
+lets move map to pixiJS and see how the new zoom/drag and effects are"

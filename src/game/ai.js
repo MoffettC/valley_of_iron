@@ -750,26 +750,24 @@ export function planF(s, k) {
     else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
     else if (id === 'counterbty' && s.siege >= 2) play(id);
   }
-  // Minefields (owner, 2026-12-29 16:45): laid where the Viet Minh will most likely come next turn, and above all on a
-  // position about to be given up or already empty, so whoever walks in pays. Armed from the next turn.
+  // Minefields (owner, 2026-12-29 16:45; only on positions not under attack, 17:00): laid ahead of the attack, on the
+  // next position in line behind a front under attack, or on the front position of a quiet front with units at it.
+  // It deters (the Viet Minh see one more unit), weakens whoever attacks a defended position, or makes the walk into an
+  // empty one costly.
   if (hand().includes('mines') && keep() >= 1 && RULES.aiMines !== false) {
     const M = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).mines ||= { laid: 0, blown: 0 };
-    let cands, score;
-    if (RULES.mineDelay) {
-      // Armed next turn: where the attack comes next turn. A front with units but no Assault card this turn, or the
-      // position behind one about to fall (its next position).
-      const next = f => { const t = E.target(s, f), i = FRONTS[f].pos.indexOf(t.id); return E.point(s, FRONTS[f].pos[i + 1] || t.id); };
-      cands = open.flatMap(f => (E.marked(s).includes(f) && danger(s, f) > 0 ? [next(f)] : [E.target(s, f)]))
-        .filter(t => t && t.owner === 'F' && t.id !== 'claudine' && !E.fakeOn(s, t.id) && E.vUnits(s, t.front).length);
-      score = t => E.vUnits(s, t.front).length + (t === E.target(s, t.front) ? 1 : 0);
-    } else {
-      cands = open.map(f => E.target(s, f)).filter(t => t && t.owner === 'F' && t.id !== 'claudine' && !E.fakeOn(s, t.id) && E.vUnits(s, t.front).length);
-      score = t => danger(s, t.front) + (t.F.length ? 0 : 4);
+    const cands = [];
+    for (const f of open) {
+      const t = E.target(s, f), units = E.vUnits(s, f).length;
+      if (!t || !units) continue;
+      const i = FRONTS[f].pos.indexOf(t.id), next = FRONTS[f].pos[i + 1];
+      const spot = E.underAttack(s, t.id) ? (next && E.point(s, next)) : t;
+      if (spot && spot.owner === 'F' && spot.id !== 'claudine' && !E.fakeOn(s, spot.id) && !E.underAttack(s, spot.id)) cands.push({ p: spot, v: units + (spot === t ? 1 : 0) + worth(spot.id) });
     }
-    const t = cands.sort((a, b) => score(b) - score(a))[0];
-    const go = t && R() < 0.75;
-    E.note(s, `French computer, minefield${RULES.mineDelay ? ' (armed next turn)' : ''}: ${t ? `best place ${E.name(t.id)} (danger ${danger(s, t.front).toFixed(1)}${t.F.length ? '' : ', empty'})` : 'nowhere under threat'}; laid so far ${M.laid}, gone off ${M.blown}: ${go ? 'laid' : 'kept'}.`, { ai: 'F', mines: { at: t?.id ?? null, ...M, laid: go } });
-    if (go && play('mines', t.id)) M.laid++;
+    const best = cands.sort((a, b) => b.v - a.v)[0];
+    const go = best && R() < 0.75;
+    E.note(s, `French computer, minefield: ${best ? `best place ${E.name(best.p.id)} (worth ${best.v})` : 'nowhere quiet that the attack will reach'}; laid so far ${M.laid}, gone off ${M.blown}: ${go ? 'laid' : 'kept'}.`, { ai: 'F', mines: { at: best?.p.id ?? null, ...M, laid: go } });
+    if (go && play('mines', best.p.id)) M.laid++;
   }
   // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
   // Only where it can sway them: a front where their edge as they read it is close (−1 to 2.5), so one more unit

@@ -1,5 +1,6 @@
 import { arrange, place } from './arrange.js';
 import { hideTip } from './tooltip.js';
+import { paint, repaint } from './pixi-map.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
 // The drawing is still measured against a scale of .65 (--k in styles.css), whatever BASE is.
@@ -12,55 +13,85 @@ const scale = l => l * BASE / 100;
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
 // The game always opens at 100%; a zoom lasts until the page is closed.
-let wrap, port, bar, size = BASE; // bar: the zoom controls, which live in the header
+let wrap, port, bar, sizer, size = BASE; // bar: the zoom controls, which live in the header
+
+// The map is laid out at only a few sizes, one for each band of zoom (2026-12-29 17:00). Within a band the laid-out
+// map is scaled as one picture, which the browser does without measuring anything again.
+// Each band: [from, to, the size it is laid out at]. The 100% view is laid out at its own size, so it is never scaled.
+const BANDS = [[MIN, FULL, 14.3], [FULL, NEAR, BASE], [NEAR, CLOSE, 21.9], [CLOSE, MAX + 1, 24.4]];
+const bandOf = s => BANDS.find(([a, b]) => s < b - 0.01) || BANDS[BANDS.length - 1];
+const narrow = () => matchMedia('(max-width:760px)').matches;
+let laid = BASE, natural = null; // the size the map is laid out at, and the ground's size unscaled
+const ground = () => port.querySelector(':scope > .sizer > .ground') || port.firstElementChild;
+
+// Scales the laid-out map to the zoom, and gives the scroll area its scaled size.
+function apply() {
+  const g = ground();
+  if (!g) return;
+  const f = size / laid;
+  if (narrow() || !sizer) { g.style.transform = ''; return; }
+  natural ||= { w: g.offsetWidth, h: g.offsetHeight };
+  g.style.transform = Math.abs(f - 1) < 1e-4 ? '' : `scale(${f})`;
+  sizer.style.width = `${natural.w * f}px`;
+  sizer.style.height = `${natural.h * f}px`;
+}
+
+// Lays the map out again for the band the zoom is in: only when the band changes.
+function layout() {
+  const want = narrow() ? size : bandOf(size)[2];
+  if (want === laid && natural) return false;
+  laid = want;
+  wrap.style.setProperty('--card', laid / 100);
+  // Zooming in brings out finer detail on the ground.
+  wrap.classList.toggle('zoom-near', laid >= NEAR - 0.01);
+  wrap.classList.toggle('zoom-close', laid >= CLOSE - 0.01);
+  // Zoomed out, the strongpoints shrink to their essentials rather than to unreadable type.
+  wrap.classList.toggle('compact', laid < FULL - 0.01);
+  const g = ground();
+  if (g) { g.style.transform = ''; natural = { w: g.offsetWidth, h: g.offsetHeight }; }
+  const map = port.querySelector('.map');
+  map?.dispatchEvent(new Event('moved'));
+  repaint(map);
+  return true;
+}
 
 // Zooms the map, keeping the spot at `at` (inside the window; the middle by default) where it is.
-function resize(next, at) {
+// `settle` false (while the wheel is turning) only scales the picture; the layout catches up when it stops.
+function resize(next, at, settle = true) {
   const old = size;
   size = Math.max(MIN, Math.min(MAX, next));
   const ax = at ? at.x : port.clientWidth / 2, ay = at ? at.y : port.clientHeight / 2;
   const x = (port.scrollLeft + ax) / port.scrollWidth;
   const y = (port.scrollTop + ay) / port.scrollHeight;
-  wrap.style.setProperty('--card', size / 100);
-  // Zooming in brings out finer detail on the ground.
-  wrap.classList.toggle('zoom-near', size >= NEAR - 0.01);
-  wrap.classList.toggle('zoom-close', size >= CLOSE - 0.01);
-  // Zoomed out, the strongpoints shrink to their essentials rather than to unreadable type.
-  wrap.classList.toggle('compact', size < FULL - 0.01);
+  const relaid = settle && layout();
+  apply();
   bar.querySelector('input').value = label(size);
   bar.querySelector('output').textContent = `${label(size)}%`;
-  if (size !== old) {
-    port.querySelector('.map')?.dispatchEvent(new Event('moved'));
+  if (size !== old || relaid) {
     port.scrollLeft = x * port.scrollWidth - ax;
     port.scrollTop = y * port.scrollHeight - ay;
   }
 }
 
-// While the wheel or slider is moving, the drawn map is only stretched, which is cheap.
-// It is laid out and redrawn properly once, when the movement stops.
+// While the wheel or slider is moving, the picture is only scaled, which is cheap.
 let pending = null, timer;
 function gesture(next, at) {
-  const ground = port.firstElementChild;
-  pending ||= { at: at || { x: port.clientWidth / 2, y: port.clientHeight / 2 }, left: port.scrollLeft, top: port.scrollTop };
-  pending.size = Math.max(MIN, Math.min(MAX, next));
-  ground.style.transformOrigin = `${pending.left + pending.at.x}px ${pending.top + pending.at.y}px`;
-  ground.style.willChange = 'transform';
-  ground.style.transform = `scale(${pending.size / size})`;
-  bar.querySelector('input').value = label(pending.size);
-  bar.querySelector('output').textContent = `${label(pending.size)}%`;
+  pending = { at };
+  const g = ground();
+  if (g) g.style.willChange = 'transform';
+  resize(next, at, false);
   clearTimeout(timer);
   timer = setTimeout(commit, 220);
 }
 function commit() {
   clearTimeout(timer);
   if (!pending) return;
-  const { size: next, at, left, top } = pending;
+  const { at } = pending;
   pending = null;
-  const ground = port.firstElementChild;
-  ground.style.transform = ground.style.willChange = '';
-  port.scrollLeft = left;
-  port.scrollTop = top;
-  resize(next, at);
+  // Without will-change the browser draws the scaled text sharp again.
+  const g = ground();
+  if (g) g.style.willChange = '';
+  resize(size, at, true);
 }
 
 // The mouse wheel (or a trackpad) zooms towards the pointer. Narrow screens scroll the page as usual.
@@ -71,7 +102,7 @@ function zoomable() {
     hideTip();
     const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
     const box = port.getBoundingClientRect();
-    gesture((pending?.size ?? size) * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
+    gesture(size * Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top });
   }, { passive: false });
 }
 
@@ -153,17 +184,24 @@ export function show(map, overlay, sky) {
   commit();
   const { scrollLeft, scrollTop } = port;
   // The same map is kept from turn to turn, so it is only put in once.
-  if (port.firstElementChild?.firstElementChild !== map) {
+  if (port.querySelector('.ground')?.firstElementChild !== map) {
     const ground = make('div', 'ground');
     ground.append(map);
-    port.replaceChildren(ground);
+    // The sizer holds the scroll area at the scaled size; the ground inside it is scaled as one picture.
+    sizer = make('div', 'sizer');
+    sizer.append(ground);
+    port.replaceChildren(sizer);
+    natural = null;
+    // The map grows when a strongpoint is dragged past its edge: the scroll area follows.
+    new ResizeObserver(() => { natural = null; apply(); }).observe(ground);
+    paint(map);
   }
   // The header is rebuilt on every refresh, so the zoom controls are put back into it each time.
   document.querySelector('#hud .actions')?.append(bar);
   wrap.querySelectorAll(':scope > .forecast, :scope > .sky').forEach(el => el.remove());
   wrap.append(sky, overlay);
-  resize(size);
   place(map);
+  resize(size);
   if (first) centre();
   else { port.scrollLeft = scrollLeft; port.scrollTop = scrollTop; }
 }

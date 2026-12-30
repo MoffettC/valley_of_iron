@@ -37,7 +37,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   Éliane 4 (strongpoints.js RING, dotted on the map; corrected at 20:48 from every Dominique to every Éliane); the French retake behind an attack and cut it off (1 damage each); Viet Minh rear
   guards stop that and can be counter-attacked; rear guards rejoin when a front is wholly taken; retaken positions keep their
   Works; Claudine Works 4; new Viet Minh units may arrive at open inner fronts for 2 more supply; Bigeard's counter-attack card;
-  track starts at −11, drawn as the middle of the bar (16:29: French damage cards +1; 15:50 scoring: inner 4, Claudine 5 6, every Viet Minh unit destroyed 1, no quiet-turn points; before that lookahead, Gabrielle Works 3, bluffs, drains, all-ins, Dummy garrison, learning) and Viet Minh supply is 11 + turn (since 22:19, when the computer learned to feint, hold and choose its main assault: RULES.aiAssault 'smart'). All through normal moves (engine moveF / moveV): no extra buttons.
+  track starts at −11, drawn as the middle of the bar (17:00: Minefield in the deck, only on positions not under attack; map ground drawn by PixiJS; 16:29: French damage cards +1; 15:50 scoring: inner 4, Claudine 5 6, every Viet Minh unit destroyed 1, no quiet-turn points; before that lookahead, Gabrielle Works 3, bluffs, drains, all-ins, Dummy garrison, learning) and Viet Minh supply is 11 + turn (since 22:19, when the computer learned to feint, hold and choose its main assault: RULES.aiAssault 'smart'). All through normal moves (engine moveF / moveV): no extra buttons.
 - Computer (ai.js): French 'hard' retakes ranked by value (seals, road to Claudine, cut-offs), rear-guard attacks, Bigeard,
   giving a just-retaken position up before an attack; Viet Minh smart guards, sized rear guards, 'adaptive' rush or grind
   reweighed each turn, and per-battle temperaments with skill-based slips (aiMoods): not always optimal by design.
@@ -63,6 +63,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Turn order | src/game/flow.js |
 | Computer opponent | src/game/ai.js |
 | Map and positions | src/ui/board.js, styles.css |
+| Zoom and drag (one scaled picture, layout per zoom band) | src/ui/view.js |
+| Ground picture and effect bursts (PixiJS + GSAP, vendor/) | src/ui/pixi-map.js |
 | Right-hand panel / main-effort window / turn results | src/ui/actions.js / orders.js / results.js |
 | Header, hand, log, playback | src/ui/panel.js |
 | The app (clicks, undo, replay) | src/main.js |

@@ -106,7 +106,8 @@ export function arrange(wrap, bar, port) {
     if (!lane) return;
     e.stopPropagation();
     e.preventDefault();
-    const id = lane.dataset.point, ground = groundOf(map());
+    // The map may be drawn scaled (the zoom), so a screen pixel is not a layout pixel.
+    const m = map(), id = lane.dataset.point, ground = groundOf(m) * (m.getBoundingClientRect().width / m.offsetWidth || 1);
     held = { id, ground, x: e.clientX + port.scrollLeft, y: e.clientY + port.scrollTop, from: layout.points[id] || [0, 0] };
     port.setPointerCapture(e.pointerId);
   }, true);
