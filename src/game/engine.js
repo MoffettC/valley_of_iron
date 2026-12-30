@@ -21,6 +21,8 @@ export const trackText = t => (t < 0 ? `${-t} French` : t > 0 ? `${t} Viet Minh`
 export const point = (s, id) => s.points.find(p => p.id === id);
 export const name = id => POINTS.find(p => p.id === id).name;
 const CUT = FRONTS.isabelle.pos;
+// RULES.cardDmg (test, 2026-12-29): extra damage for each French damage card, e.g. { napalm: 1 }.
+const dmgUp = id => RULES.cardDmg?.[id] || 0;
 
 // ---------- reading the board ----------
 // The position a front is attacking: its first position the French still hold.
@@ -291,13 +293,13 @@ export function playCard(s, side, i, at = null, choice = null) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
   } else switch (id) {
-    case 'napalm': { const n = air(2), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
-    case 'b26': { const n = air(3); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
-    case 'guns105': hurt(s, vUnits(s, f), 2, 'V', camp(s, f).id); say(`2 damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
+    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
+    case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
+    case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
     case 'counterbty':
       if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); } else { s.cbUntil = s.turn + 1; say('The Siege level counts 1 lower this turn and next.'); }
       break;
-    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? ', and 1 damage to the attackers, front unit first' : ''}.`, { fx: 'fire' }); break; }
+    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); break; }
     case 'bigeard': {
       stat(s, 'bigeardPlayed');
       const u = newUnit(s, 'para');
@@ -312,7 +314,7 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
     case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 1 }); stat(s, 'decoys'); say(`Through the next Viet Minh turn they see a dummy unit at ${name(p.id)}.`, { point: p.id }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
-    case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take 2 more.`, { point: t?.id }); break;
+    case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take ${2 + dmgUp('feign')} more.`, { point: t?.id }); break;
     case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
     case 'airlift': { const n = fHolds(s, 'huguette') ? 3 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
     case 'medevac': say(`${heal(p.F, 3)} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break;
@@ -883,7 +885,7 @@ function fight(s, f) {
   r.atk = atk; r.def = def;
   let toF = 0, toV = 0;
   if (atk > def) toF = atk - def;
-  else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 : 0);
+  else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 + dmgUp('feign') : 0);
   // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
   const fire = RULES.fireOnFeint === false && card === 0 ? 0 : defenders * RULES.fire;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.

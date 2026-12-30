@@ -1335,3 +1335,9 @@ begin testing these:
 "can i see what 'Make the track longer. Start at 0 and move the Viet Minh's outright win from 12 to about 25. The track then plays like today's, but the end-of-battle rule (whichever side of the middle the marker is on) has to move with it, so this needs a balance retest.' looks like?
 
 can you list pending or unresolved issues?"
+
+## 2026-12-29 16:17 · about 40 min, test only (other French unit buffs and damage cards to close the −13)
+
+"lets continue to explore other unit tweaks to close the -13, instead of colonial or every french unit getting buffs, what about the other units (or combination of?)"
+
+16:17: "lets also include buffing dmg cards (some or all)"

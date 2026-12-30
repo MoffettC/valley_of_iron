@@ -1189,3 +1189,29 @@ Balance (1500): French 43.9/50.9/56.1, Viet Minh 49.8/52.1/55.4; both at 60% Vie
 ## Longer track shown (2026-12-29 15:59, not applied)
 
 Test lever `TRACK.line` (engine: the Viet Minh win after turn 12 only if the track is past it; default 0). The header bar now splits blue/red at `TRACK.line` and counts "ahead by" from it, so it follows. (a) start 0, win 25, line 13 is today's game renumbered: 600 battles French 48.2, Viet Minh 53.3 against 49.0 / 52.8 at today's numbers (small gaps: computer checks such as "late and behind" still use 0). (b) start 0, win 25, line 0: French 22.8, Viet Minh 77.8 (any net gain wins at the end). Picture sent: today, (a) and (b), marker 6 spaces in.
+
+## Test: other French unit buffs and damage cards (2026-12-29 16:17, not applied)
+
+Current rules (start −13), 600 battles a side; "balances near" = −13 + (French − Viet Minh)/4.4 (≈2.2 points a space from earlier scans). New test lever `RULES.cardDmg` {napalm, b26, guns105, bearcat, feign}: extra damage per French damage card (engine `dmgUp`), off by default.
+| buff | French | Viet Minh | Claudine (F/V lines) | balances near |
+| none | 49.0 | 52.8 | 17/14 | −13.9 |
+| Legion HP 4→5 | 58.0 | 45.2 | 11/11 | −10.1 |
+| Legion Atk 3→4 | 67.8 | 39.2 | 9/12 | −6.5 |
+| Para HP 3→4 | 53.0 | 48.7 | 15/11 | −12.0 |
+| Para Atk 3→4 | 58.8 | 46.0 | 9/10 | −10.1 |
+| Chaffee HP 4→5 | 51.8 | 48.7 | 14/12 | −12.3 |
+| Chaffee Atk 4→5 | 56.3 | 41.7 | 11/12 | −9.7 |
+| Thai HP 2→3 | 50.3 | 52.8 | 15/14 | −13.6 |
+| Thai Atk 1→2 | 53.0 | 50.2 | 16/13 | −12.4 |
+| Napalm +1 | 50.3 | 51.7 | 16/14 | −13.3 |
+| B-26 +1 | 51.2 | 51.0 | 17/13 | −13.0 |
+| 105mm +1 | 53.7 | 50.0 | 15/13 | −12.2 |
+| Bearcat +1 | 49.5 | 51.0 | 17/15 | −13.3 |
+| Feigned withdrawal +1 | 50.0 | 52.3 | 16/14 | −13.5 |
+| all damage cards +1 | 58.0 | 44.7 | 14/11 | −10.0 |
+| all damage cards +2 | 60.8 | 43.5 | 13/11 | −9.1 |
+| Legion Atk + cards +1 | 71.0 | 33.3 | 10/10 | −4.4 |
+| Legion+Para+Chaffee Atk | 74.5 | 24.7 | 4/4 | −1.7 |
+| Legion HP + Para/Chaffee Atk + cards +1 | 76.8 | 26.5 | 6/5 | −1.6 |
+| Legion+Para+Chaffee Atk + cards +1 | 78.7 | 20.8 | 4/4 | +0.2 |
+Checked at their own balance: Legion Atk + cards +1 at −4: French 50.2, Viet Minh 52.3, Claudine 5–7%, track 22–28%; all three Atk + cards +1 at 0: 53.7 / 47.8, Claudine 2%, track 23–25%. Same lesson as the colonial test: the nearer the start to 0, the rarer the Claudine ending (≈15% at −13, ≈6% at −4, ≈2% at 0). Damage cards are single copies, so each alone is worth ≤ 1 space.
