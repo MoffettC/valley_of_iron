@@ -1645,3 +1645,7 @@ Put the approved Bearcat scene (soldier animation A) into the strike panel, spli
 > lets give more dispersion to the bombs
 
 B-26 preview only: bombs scatter along the track, nearer and farther, in timing and burst size; only riflemen close to a burst are killed.
+
+## 2026-12-30 14:29 · about 4 min (B-26 preview: higher plane, zoomed out, real bomb fall)
+> and also place the plane higher (probably will need to zoom out scene)
+> (mid-turn) check how the bombs are launched from the plane and land, make them more realistic
