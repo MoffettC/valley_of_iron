@@ -1725,3 +1725,13 @@ French positions and Viet Minh saps rebuilt as real 3D models made in code (sand
 > yes lets continue to improve on how things look, especially viet side. the hill redoubt also needs more work, i think having the entire map slightly grade as a hill with left side highest to right lowest would be a better look
 
 The whole map now slopes from high on the left to low on the right. Earthworks are one smooth 3D terrain with sun and shadows: Viet Minh saps have winding walls, rounded spoil, revetment stakes, branch camouflage, covered stretches and mortar pits. Hill redoubt redone as a domed summit with stepped contour trenches, shell scars and stumps. Building the ground takes about 0.3 s per setting in the test browser (needs preparing ahead of time when it goes into the game). Preview only.
+
+## 2026-12-30 15:19 · about 6 min (preview: troops in saps, clearer hill, wrecked dig levels)
+> yes iterate and fix these:
+>
+> * Viet Minh soldiers are drawn on top of the saps, not down inside them. I think that's the next thing that would make this side convincing.
+> * Hill at levels 3 and 4 is busy, and individual trenches are harder to pick out.
+>
+> also if a dig level starts higher and then goes lower, it will need a variation showing all the damaged or destroyed higher level dig elements
+
+Viet Minh soldiers now stand down inside the saps, hidden up to the chest by the bank in front. Hill redoubt simplified to one widely spaced trench per building stage (1, 2 and 4). New "Was dug to" setting: anything built above the current level is shown wrecked (caved trenches, broken bunkers and gun pits, flattened wire, fallen flag). Fixed marks piling up at the bottom of the Bearcat scene. Preview only. For the game, the engine will need to remember each position's highest dig level.
