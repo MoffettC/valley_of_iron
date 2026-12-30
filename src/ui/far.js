@@ -38,7 +38,7 @@ export const AREAS = [[-92, -18, 40, 22], [170, -40, 44, 18], [186, 48, 34, 26],
 // Names (page text, so they stay sharp). [x, y, text, kind]: big for regions, small for notes.
 export const FAR_NAMES = [
   [-118, -36, 'To Lai Chau by the Pavie Track: evacuated in December 1953 (Operation Pollux)', 'note'],
-  [180, -47, 'RP 41 to Tuan Giao, about 80 km: the Viet Minh supply road', 'note'],
+  [178, -43, 'RP 41 to Tuan Giao, about 80 km: the Viet Minh supply road', 'note'],
   [-126, 104, 'To Laos over the Tay Trang pass, about 35 km', 'note'],
   [180, 108, 'Hanoi about 300 km east by air: the airlift flew from Gia Lam, Bach Mai and Cat Bi', 'note'],
   [-86, -16, 'Division 308 (the Vanguard): assembly', 'unit'],

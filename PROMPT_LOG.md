@@ -1399,3 +1399,13 @@ lets move map to pixiJS and see how the new zoom/drag and effects are"
 ## 2026-12-29 21:15 · about 55 min (zoom out to 20%; the country round the valley drawn out to the edge; one PixiJS world layer)
 
 "can we extend zoom back to 20%?, keep extending map historically as necessary"
+
+## 2026-12-29 21:27–21:31 · about 60 min (map background pass; trenches dug as the battle goes; even line weights; contours joined out to the far country; title screen; strongpoints tinted by holder)
+
+"can you do another pass on all the map background details; check their positions, etc. for the viet trenches is it possible to have some placed from the start and then as the battle goes on draw more depending on the strongpoints battling? looks like some trenches are bigger weight then others, please check why"
+
+"on refresh the game also auto starts playing, can we have a menu screen?"
+
+"can the elevation lines in the extended map also connect (they have different ones than the ones closer to strongpoints)"
+
+"can we also slightly color the backround of the strongpoint depending on who controls it"

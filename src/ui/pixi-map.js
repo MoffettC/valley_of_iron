@@ -8,7 +8,7 @@
 // changes (a shape changes, the map changes size, a new zoom band). Text stays live page text, so it stays sharp.
 // PixiJS, GSAP and its PixiPlugin are loaded as plain scripts from vendor/ (globals PIXI and gsap).
 // If PixiJS is missing or WebGL fails, the SVG is simply left showing.
-import { FAR, RIDGES, ROADS, GUNS, FLAK, AREAS } from './far.js';
+import { FAR, ROADS, GUNS, FLAK, AREAS } from './far.js';
 const PIXI = globalThis.PIXI, gsap = globalThis.gsap;
 const SOURCES = ':scope > svg.hills, :scope > svg.terrain, :scope > .lod svg, :scope > svg.wood, :scope > svg.deco';
 const STYLE = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap',
@@ -18,7 +18,10 @@ const ok = !!PIXI && !matchMedia('(max-width:760px)').matches;
 export const stats = { bakes: 0, last: 0, shapes: 0, size: '' }; // read by tests and the debug log
 
 // Copies one shape with its looks written on it, so it draws the same outside the page's style sheet.
-function copy(el) {
+// R: canvas pixels to a map pixel. A line drawn with non-scaling-stroke is that many canvas pixels wide whatever the
+// picture's size, so its width is multiplied by R to stay the same on the map at every sharpness (2026-12-29 21:27:
+// the ring, drawn at lower sharpness, had heavier lines than the camp).
+function copy(el, R = 1) {
   const out = el.cloneNode(true);
   const from = [el, ...el.querySelectorAll('*')], to = [out, ...out.querySelectorAll('*')];
   from.forEach((node, i) => {
@@ -26,7 +29,12 @@ function copy(el) {
     if (node.tagName === 'text') return dup.remove();
     const cs = getComputedStyle(node);
     dup.removeAttribute('class');
-    dup.setAttribute('style', STYLE.map(k => `${k}:${cs.getPropertyValue(k)}`).join(';'));
+    let style = STYLE.map(k => `${k}:${cs.getPropertyValue(k)}`).join(';');
+    if (cs.getPropertyValue('vector-effect') === 'non-scaling-stroke') style += `;stroke-width:${(parseFloat(cs.strokeWidth) || 1) * R}px`;
+    else if (dup.getAttribute('vector-effect') === 'non-scaling-stroke' || node.getAttribute('vector-effect') === 'non-scaling-stroke') {
+      style += `;stroke-width:${(parseFloat(node.getAttribute('stroke-width') || cs.strokeWidth) || 1) * R}px`;
+    }
+    dup.setAttribute('style', style);
   });
   out.removeAttribute('style');
   stats.shapes += to.length;
@@ -34,7 +42,7 @@ function copy(el) {
 }
 
 // One SVG holding every source shape in its place, covering `area` (map pixels), less `hole` if given.
-function compose(map, area, hole) {
+function compose(map, area, hole, R = 1) {
   const frame = map.getBoundingClientRect(), f = frame.width / map.offsetWidth || 1;
   const root = document.createElementNS(NS, 'svg');
   root.setAttribute('xmlns', NS);
@@ -42,7 +50,7 @@ function compose(map, area, hole) {
   root.setAttribute('height', area.h);
   root.setAttribute('viewBox', `${area.x} ${area.y} ${area.w} ${area.h}`);
   const defs = map.querySelector(':scope > svg.bit-defs');
-  if (defs) root.append(copy(defs));
+  if (defs) root.append(copy(defs, R));
   let into = root;
   if (hole) {
     // The ring round the camp leaves out the camp itself, which is drawn sharper on top.
@@ -67,7 +75,7 @@ function compose(map, area, hole) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('transform', `translate(${cx} ${cy})${m ? ` matrix(${m.a} ${m.b} ${m.c} ${m.d} 0 0)` : ''} translate(${-w / 2} ${-h / 2})`);
     g.setAttribute('opacity', cs.opacity * (lod ? +getComputedStyle(lod).opacity : 1));
-    const svg = copy(el);
+    const svg = copy(el, R);
     svg.setAttribute('width', w);
     svg.setAttribute('height', h);
     svg.setAttribute('overflow', cs.overflow === 'visible' ? 'visible' : 'hidden');
@@ -197,18 +205,7 @@ async function drawFar(w) {
   const sideF = colour(cs.getPropertyValue('--f').trim() || '#6f9fc8'), sideV = colour(cs.getPropertyValue('--v').trim() || '#c8644f');
   const paper = 0xcbbf94;
   const g = new PIXI.Graphics();
-  // Hills: rings like the contours inside the camp, the inner ones darker.
-  for (const [x, y, rx, ry, n] of RIDGES) {
-    for (let i = 0; i < n; i++) {
-      const k = 1 - i / (n + 0.5);
-      const pts = [];
-      for (let a = 0; a < 40; a++) {
-        const t = a / 40 * Math.PI * 2, wob = 1 + (rand(x * 7 + y * 3 + i * 11 + a) - 0.5) * 0.18;
-        pts.push(X(x + Math.cos(t) * rx * k * wob), Y(y + Math.sin(t) * ry * k * wob));
-      }
-      g.poly(pts, true).fill({ color: 0x1c2016, alpha: 0.1 }).stroke({ width: 2, color: paper, alpha: 0.1 + i * 0.03 });
-    }
-  }
+  // The hills' contours come from the one height field (relief.js) and are in the ring picture.
   // Roads (dashed), rivers and streams.
   const dashed = (pts, dash, gap) => {
     for (let i = 1; i < pts.length; i++) {
@@ -271,12 +268,13 @@ async function bake(map) {
     map.classList.remove('baked');            // the sources must be drawn (not hidden) to read their looks
     const W = map.offsetWidth, H = map.offsetHeight;
     const camp = { x: 0, y: 0, w: W, h: H };
-    const ring = { x: Math.round(-0.5 * W), y: Math.round(-0.45 * H), w: Math.round(2 * W), h: Math.round(1.9 * H) };
-    const campSvg = compose(map, camp), shapes = stats.shapes;
-    const ringSvg = compose(map, ring, camp);
-    map.classList.add('baked');
+    // The ring picture covers the whole far country, so the contours (one height field) run on unbroken.
+    const ring = { x: Math.round(FAR.x0 / 100 * W), y: Math.round(FAR.y0 / 100 * H), w: Math.round((FAR.x1 - FAR.x0) / 100 * W), h: Math.round((FAR.y1 - FAR.y0) / 100 * H) };
     const Ri = Math.min(2, (devicePixelRatio || 1) * 1.25, Math.sqrt(30e6 / (W * H)));
-    const Ro = Math.min(0.85, Math.sqrt(16e6 / (ring.w * ring.h)));
+    const Ro = Math.min(0.85, Math.sqrt(22e6 / (ring.w * ring.h)));
+    const campSvg = compose(map, camp, null, Ri), shapes = stats.shapes;
+    const ringSvg = compose(map, ring, camp, Ro);
+    map.classList.add('baked');
     const [campTiles, ringTiles] = await Promise.all([raster(campSvg, camp, Ri, w.most), raster(ringSvg, ring, Ro, w.most)]);
     w.W0 = W; w.H0 = H;
     sprites(w.inner, campTiles, Ri, 0, 0);

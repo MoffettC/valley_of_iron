@@ -13,6 +13,7 @@ import { hills } from './hills.js';
 import { terrain } from './terrain.js';
 import { effects } from './fx.js';
 import { scars } from './scars.js';
+import { setTrenches } from './follow.js';
 import { spotlight, clearSpotlight } from './spotlight.js';
 import { badged } from './art.js';
 import { unitText, cardView, showTip, hideTip } from './tooltip.js';
@@ -174,6 +175,29 @@ function hurry(speed) {
   for (const a of document.getAnimations()) if (a.effect?.target?.closest?.('.fx, .fx-drop, .spotlight, .spot-link, .lane.hit')) a.playbackRate = speed;
 }
 
+// How far each Viet Minh approach trench has been dug (follow.js draws them; 2026-12-29 21:27). The outer siege lines are
+// there from the start (decor.js). A trench reaches a position once it is the one under threat on its front: a little
+// way while the front is open, about half way once Viet Minh units are at its wire, then further with every point of
+// Works sapped or shelled away and as the weeks go by. A fallen position keeps its trench, dug all the way.
+function trenchProgress(points, s) {
+  const at = Object.fromEntries(points.map(p => [p.id, p]));
+  const start = p => (FRONTS.claudine.pos.includes(p.id) ? RULES.worksClaudine
+    : POINTS.find(q => q.id === p.id).line === 'outer' && p.id !== 'isabelle' && p.id !== 'isabelle5' && RULES.outpostWorks !== undefined ? RULES.outpostWorks : RULES.worksStart);
+  const out = {};
+  for (const [f, front] of Object.entries(FRONTS)) {
+    const list = front.pos.map(id => at[id]).filter(Boolean);
+    const target = list.find(p => p.owner === 'F');
+    const fallen = list.some(p => p.owner === 'V');
+    for (const p of list) {
+      if (p.owner === 'V') { out[p.id] = 1; continue; }
+      if (p !== target) { out[p.id] = 0; continue; }
+      if (p.V?.length) out[p.id] = Math.min(1, 0.45 + 0.15 * Math.max(0, start(p) - p.works) + 0.04 * (s.turn || 0) + 0.03 * (s.siege || 0));
+      else out[p.id] = fallen || front.line === 'outer' || front.line === 'cut' ? 0.2 : 0;
+    }
+  }
+  return out;
+}
+
 export function renderBoard(app) {
   const live = app.replay === null;
   const points = app.view();
@@ -192,6 +216,7 @@ export function renderBoard(app) {
   map.className = 'map clear';
   map.querySelectorAll('.fx-drop').forEach(n => n.remove());
   POINTS.forEach(i => paint(map.querySelector(`:scope > [data-point="${i.id}"]`), lane(app, points.find(p => p.id === i.id), live)));
+  setTrenches(trenchProgress(points, s));
   const sky = Object.assign(document.createElement('div'), { className: 'sky clear', ariaHidden: 'true' });
   const level = E.siegeNow(s);
   const siege = Object.assign(document.createElement('div'), {

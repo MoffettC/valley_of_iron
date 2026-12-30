@@ -84,7 +84,11 @@ img.art{aspect-ratio:8/5;object-fit:cover}
 .pip{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--f);color:#fff;border:2px solid #e3d5ae}
 .c.V .pip{background:var(--v)}
 .lane{border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff14,0 3px 8px #0007;background:var(--contours,none) 0 0/100% 100%,var(--pan)}
-.lane.fall{background:var(--contours,none) 0 0/100% 100%,#4a2a22}
+.lane.fall{background:var(--contours,none) 0 0/100% 100%,linear-gradient(#b4492f2e,#b4492f2e),#3e2c24}
+/* Who holds it, shown faintly in the card's ground (2026-12-29 21:31): French blue; red creeping in from the top while
+   it is under attack; Viet Minh red once lost (above). */
+.lane.closed{background:var(--contours,none) 0 0/100% 100%,linear-gradient(#46709c30,#46709c30),var(--pan)}
+.lane.threat{background:var(--contours,none) 0 0/100% 100%,linear-gradient(#b4492f40,#b4492f00 45%),linear-gradient(#46709c30,#46709c30),var(--pan)}
 .lane.threat{border-color:#b4492faa}
 .lane.closed{border:2px dashed #ffffff33;filter:saturate(.45) brightness(.82)}
 .lane.ok{border:2px solid var(--hi);filter:none}
@@ -1086,3 +1090,24 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .mapwrap{position:relative}
 .mapwrap>canvas.fx-layer{position:absolute;pointer-events:none;z-index:6}
 #hand .c .next-unit{display:block;font-size:11px;font-weight:600;color:#5b4a2a;margin:3px 6px 0}
+
+/* The title screen (title.js, 2026-12-29 21:27). */
+#title{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto;
+  background:linear-gradient(#14170fcc,#14170ff2),url(src/art/point_eliane.jpg) center/cover,#1b1f16}
+#title[hidden]{display:none}
+.at-title #hud,.at-title #hand,.at-title #hand-toggle{visibility:hidden}
+.title-card{max-width:860px;width:100%;text-align:center;display:grid;gap:14px}
+.title-card .kicker{margin:0;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--hi)}
+.title-card h1{font-size:clamp(44px,8vw,88px);letter-spacing:.06em;margin:0;line-height:1;color:var(--ink);text-shadow:0 3px 0 #0008}
+.title-card .lede{margin:0 auto;max-width:52ch;opacity:.8}
+.title-card .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.title-card .side{display:grid;gap:6px;text-align:left;padding:18px 20px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit;border:2px solid #ffffff22;transition:transform .12s,border-color .12s}
+.title-card .side:hover,.title-card .side:focus-visible{transform:translateY(-2px);border-color:var(--hi);outline:none}
+.title-card .side-f{background:linear-gradient(#46709c55,#46709c22),#262c22}
+.title-card .side-v{background:linear-gradient(#b4492f55,#b4492f22),#2a2620}
+.title-card .side b{font:400 26px 'Saira Stencil One',serif;letter-spacing:.04em}
+.title-card .side .line{font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--hi)}
+.title-card .side .blurb{font-size:14px;line-height:1.45;opacity:.85}
+.title-card .options{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
+.title-card .options small{flex-basis:100%;opacity:.65}
+.title-card .more{display:flex;gap:10px;justify-content:center}

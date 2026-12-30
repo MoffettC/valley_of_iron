@@ -7,16 +7,20 @@ const rand = n => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x -
 const MAIN = [[8, 8, 17, 9, .8], [92, 7, 16, 9, .9], [50, 2, 14, 6, .55], [96, 38, 14, 14, 1.05], [3, 48, 12, 13, .85],
   [84, 62, 13, 8, .6], [12, 88, 18, 9, .7], [88, 92, 17, 10, .8], [28, 4, 10, 6, .5], [72, 6, 9, 6, .6],
   [2, 22, 9, 10, .8], [98, 72, 10, 12, .85], [2, 74, 8, 9, .6], [50, 98, 15, 6, .45], [68, 97, 9, 5, .5]];
-// The surrounding ranges: a jittered grid beyond the edges of the map, higher the further out.
+// The surrounding ranges: a jittered grid beyond the edges of the map, higher the further out, out to the edge of
+// the far country (far.js; 2026-12-29 21:29: one height field for all of it, so its contours join the near ones).
+import { FAR, RIDGES } from './far.js';
 const OUTER = [];
-for (let y = -40, i = 1; y <= 140; y += 16) {
-  for (let x = -42; x <= 142; x += 16, i += 4) {
+for (let y = FAR.y0 + 6, i = 1; y <= FAR.y1 - 6; y += 16) {
+  for (let x = FAR.x0 + 6; x <= FAR.x1 - 6; x += 16, i += 4) {
     const px = x + (rand(i) - 0.5) * 13, py = y + (rand(i + 1) - 0.5) * 13;
     if (px > -3 && px < 103 && py > -3 && py < 103) continue;
     const out = Math.min(1, Math.max(-px, px - 100, -py, py - 100) / 40);
     OUTER.push([px, py, 9 + rand(i + 2) * 8, 7 + rand(i + 3) * 7, 0.3 + rand(i + 2) * 0.45 + out * 0.35]);
   }
 }
+// The named ranges of the far country: the eastern heights stand highest.
+for (const [x, y, rx, ry] of RIDGES) OUTER.push([x, y, rx * 0.8, ry * 0.8, x > 100 ? 1.35 : 1.15]);
 
 // Smooth noise, the same every time.
 function noise(x, y) {
@@ -28,34 +32,35 @@ function noise(x, y) {
   return (top + (low - top) * sy) * 2 - 1;
 }
 
-const FROM = -55, TO = 155, STEP = 0.75;
-const N = Math.round((TO - FROM) / STEP) + 1;
+// The field covers the far country too; it is wider than tall. NX × NY points.
+const FROMX = FAR.x0 - 5, TOX = FAR.x1 + 5, FROMY = FAR.y0 - 5, TOY = FAR.y1 + 5, STEP = 0.75;
+const NX = Math.round((TOX - FROMX) / STEP) + 1, NY = Math.round((TOY - FROMY) / STEP) + 1, NN = NX * NY;
 
 function field(extra) {
-  const sum = new Float64Array(N * N);
+  const sum = new Float64Array(NN);
   // Each point is nudged a little before it is measured, which makes spurs and gullies.
-  const wx = new Float32Array(N * N), wy = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      const x = FROM + i * STEP, y = FROM + j * STEP, k = j * N + i;
+  const wx = new Float32Array(NN), wy = new Float32Array(NN);
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const x = FROMX + i * STEP, y = FROMY + j * STEP, k = j * NX + i;
       wx[k] = x + 2.6 * noise(x / 9, y / 9) + 1.1 * noise(x / 3.7 + 40, y / 3.7);
       wy[k] = y + 2.6 * noise(x / 9 + 17, y / 9 + 31) + 1.1 * noise(x / 3.7, y / 3.7 + 40);
     }
   }
   for (const [hx, hy, rx, ry, h] of [...MAIN, ...OUTER, ...extra]) {
-    const span = (c, r) => [Math.max(0, Math.floor((c - r - 5 - FROM) / STEP)), Math.min(N - 1, Math.ceil((c + r + 5 - FROM) / STEP))];
-    const [i0, i1] = span(hx, rx * 1.5), [j0, j1] = span(hy, ry * 1.5);
+    const span = (c, r, from, n) => [Math.max(0, Math.floor((c - r - 5 - from) / STEP)), Math.min(n - 1, Math.ceil((c + r + 5 - from) / STEP))];
+    const [i0, i1] = span(hx, rx * 1.5, FROMX, NX), [j0, j1] = span(hy, ry * 1.5, FROMY, NY);
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
-        const k = j * N + i, dx = (wx[k] - hx) / (rx * 1.5), dy = (wy[k] - hy) / (ry * 1.5), d = dx * dx + dy * dy;
+        const k = j * NX + i, dx = (wx[k] - hx) / (rx * 1.5), dy = (wy[k] - hy) / (ry * 1.5), d = dx * dx + dy * dy;
         // A soft maximum: overlapping hills join at a saddle instead of piling up.
         if (d < 1) sum[k] += (h * (1 - d) * (1 - d)) ** 3;
       }
     }
   }
-  const out = new Float32Array(N * N);
-  for (let j = 1; j < N - 1; j++) {
-    for (let i = 1; i < N - 1; i++) out[j * N + i] = Math.cbrt(sum[j * N + i]); // the rim stays at 0, so every line closes
+  const out = new Float32Array(NN);
+  for (let j = 1; j < NY - 1; j++) {
+    for (let i = 1; i < NX - 1; i++) out[j * NX + i] = Math.cbrt(sum[j * NX + i]); // the rim stays at 0, so every line closes
   }
   return out;
 }
@@ -64,10 +69,10 @@ function field(extra) {
 function loops(h, level) {
   const next = new Map(), where = new Map();
   const cross = (a, b) => {
-    const key = a < b ? a * N * N + b : b * N * N + a;
+    const key = a < b ? a * NN + b : b * NN + a;
     if (!where.has(key)) {
       const t = (level - h[a]) / (h[b] - h[a]);
-      where.set(key, [a % N + (b % N - a % N) * t, Math.floor(a / N) + (Math.floor(b / N) - Math.floor(a / N)) * t]);
+      where.set(key, [a % NX + (b % NX - a % NX) * t, Math.floor(a / NX) + (Math.floor(b / NX) - Math.floor(a / NX)) * t]);
     }
     return key;
   };
@@ -75,9 +80,9 @@ function loops(h, level) {
     (next.get(p) || next.set(p, []).get(p)).push(q);
     (next.get(q) || next.set(q, []).get(q)).push(p);
   };
-  for (let j = 0; j < N - 1; j++) {
-    for (let i = 0; i < N - 1; i++) {
-      const c = [j * N + i, j * N + i + 1, (j + 1) * N + i + 1, (j + 1) * N + i];
+  for (let j = 0; j < NY - 1; j++) {
+    for (let i = 0; i < NX - 1; i++) {
+      const c = [j * NX + i, j * NX + i + 1, (j + 1) * NX + i + 1, (j + 1) * NX + i];
       const up = c.map(k => h[k] > level);
       const cuts = [0, 1, 2, 3].filter(e => up[e] !== up[(e + 1) % 4]).map(e => cross(c[e], c[(e + 1) % 4]));
       if (cuts.length === 2) join(cuts[0], cuts[1]);
@@ -104,7 +109,7 @@ function loops(h, level) {
 
 // One path for all the lines at a height, in pixels of a map w by h.
 function path(rings, w, h) {
-  const px = ([i, j]) => [(FROM + i * STEP) * w / 100, (FROM + j * STEP) * h / 100];
+  const px = ([i, j]) => [(FROMX + i * STEP) * w / 100, (FROMY + j * STEP) * h / 100];
   const fix = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
   const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   return rings.map(ring => {

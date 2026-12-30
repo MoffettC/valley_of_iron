@@ -170,11 +170,16 @@ function wire(boxes, pad, w, h) {
     const k = Math.max(1, Math.round(len / 260)); return Array.from({ length: k }, (_, j) => [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); });
   return smooth(dense, true, w, h);
 }
+// How far the Viet Minh approach trench to each position has been dug, 0 (none) to 1 (to the wire, with its side
+// branch), from the state of the battle (board.js trenchProgress; 2026-12-29 21:27). Unset: all dug, as before.
+let dug = null;
+export const setTrenches = progress => { dug = progress; };
+
 function landmarks(map) {
   const w = map.offsetWidth, h = map.offsetHeight;
   const boxes = {};
   for (const lane of map.querySelectorAll(':scope > [data-point]')) {
-    const id = lane.dataset.point, b = { x: lane.offsetLeft, y: lane.offsetTop, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 };
+    const id = lane.dataset.point, b = { id, x: lane.offsetLeft, y: lane.offsetTop, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 };
     (boxes[groupOf(id)] ||= []).push(b);
   }
   if (!MAIN.every(g => boxes[g]) || !boxes.isabelle) return null;
@@ -213,7 +218,9 @@ function landmarks(map) {
     return x > o.x - 20 && x < o.x + o.w + 20 && y > o.y - 20 && y < o.y + o.h + 20;
   }));
   const sieges = [];
-  for (const [list, centre, reach] of [[all, mid(all), 330], [isa, mid(isa), 260]]) {
+  // The outposts too (2026-12-29 21:27), dug towards from the hills beyond them, away from the main camp.
+  const outposts = ['gabrielle', 'annemarie', 'beatrice'].flatMap(g => boxes[g] || []);
+  for (const [list, centre, reach] of [[[...all, ...outposts], mid(all), 330], [isa, mid(isa), 260]]) {
     for (const b of list) {
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       let dx = cx - centre[0], dy = cy - centre[1];
@@ -222,9 +229,15 @@ function landmarks(map) {
       const t = Math.min(b.w / 2 / Math.abs(dx || 1e-6), b.h / 2 / Math.abs(dy || 1e-6));
       const end = [cx + dx * (t + 26), cy + dy * (t + 26)], start = [end[0] + dx * reach, end[1] + dy * reach];
       if (through(start, end, b)) continue;
-      // A side branch: the parallel trench the assault forms up in.
-      const side = [end[0] + dx * reach * 0.45 - dy * 90, end[1] + dy * reach * 0.45 + dx * 90];
-      sieges.push([start, end], [[end[0] + dx * reach * 0.45, end[1] + dy * reach * 0.45], side]);
+      // Dug from the hills towards the wire: only the part dug so far is drawn.
+      const done = dug ? dug[b.id] || 0 : 1;
+      if (done <= 0) continue;
+      sieges.push([start, [start[0] + (end[0] - start[0]) * done, start[1] + (end[1] - start[1]) * done]]);
+      // A side branch, once the trench is close: the parallel trench the assault forms up in.
+      if (done >= 0.7) {
+        const side = [end[0] + dx * reach * 0.45 - dy * 90, end[1] + dy * reach * 0.45 + dx * 90];
+        sieges.push([[end[0] + dx * reach * 0.45, end[1] + dy * reach * 0.45], side]);
+      }
     }
   }
   const zig = ([a, b]) => {
@@ -257,6 +270,15 @@ const FRENCH_HOME = {
   'III/3 REI': ['isabelle', -0.42, 0.1], 'II/1 RTA': ['isabelle5', 1.12, 0.1],
   '155mm': ['claudine5', 1.08, 0.75], 'Gun pits': ['isabelle', 1.08, 0.75], 'Aid post': ['claudine', 1.08, 0.75],
   'Ammunition': ['isabelle', -0.5, 0.75], Headquarters: ['claudine', 1.1, 0.05], 'Quartermaster': ['claudine5', -0.55, 0.85], 'G.M. Isabelle': ['isabelle', -0.1, 1.15],
+};
+// Other landmarks kept beside the positions they belong with, the same way (2026-12-29 21:27 map pass): placed by
+// per cent of the map they had drifted far from where they were (the Bailey bridge and Muong Thanh by Isabelle, the
+// five-hills note on the west side). Keyed by their name.
+const ANCHOR = {
+  'Muong Thanh': ['claudine5', 1.2, 0.3],            // the village the camp was built round, by the river and the command post
+  'Bailey bridge': ['claudine', 1.6, 0.12],         // across the Nam Youm between Claudine and Éliane
+  'Phase II': ['dominique1', 1.6, 0.25],              // 30 March: the battle of the five hills, east of the river
+  'Phase III': ['eliane', 1.3, 1.05],                // 1–7 May: the last assault, on Éliane and the centre
 };
 const OWN = { 'main-river': 'river', 'main-wire': 'mainWire', 'isa-wire': 'isaWire', 'main-strip': 'strip', 'reserve-strip': 'reserve', 'main-barbed': 'barbed', 'inner-siege': 'siege', 'south-river': 'south' };
 
@@ -298,6 +320,13 @@ export function follow(map, ground) {
   for (const node of map.querySelectorAll('div.deco.regiment.f, div.deco.gun.f, div.deco.aid, div.deco.dump, div.deco.tanks, div.deco.post, div.deco.note.f')) {
     const key = (node.querySelector('small') || node.querySelector('b'))?.textContent.trim();
     const home = FRENCH_HOME[key], lane = home && map.querySelector(`:scope > [data-point="${home[0]}"]`);
+    if (!lane) continue;
+    const tx = lane.offsetLeft + lane.offsetWidth * home[1], ty = lane.offsetTop + lane.offsetWidth * home[2];
+    node.style.translate = `${(tx - node.offsetLeft).toFixed(1)}px ${(ty - node.offsetTop).toFixed(1)}px`;
+  }
+  for (const node of map.querySelectorAll('div.deco.village, div.deco.bridge, div.deco.note.v')) {
+    const key = (node.querySelector('small') || node.querySelector('b'))?.textContent.trim(), home = ANCHOR[key];
+    const lane = home && map.querySelector(`:scope > [data-point="${home[0]}"]`);
     if (!lane) continue;
     const tx = lane.offsetLeft + lane.offsetWidth * home[1], ty = lane.offsetTop + lane.offsetWidth * home[2];
     node.style.translate = `${(tx - node.offsetLeft).toFixed(1)}px ${(ty - node.offsetTop).toFixed(1)}px`;

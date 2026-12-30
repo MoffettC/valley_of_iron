@@ -16,11 +16,6 @@ function zigzag(points, amp = 0.7, step = 1.6) {
 }
 const line = (cls, d) => `<path class="${cls}" d="${d}"/>`;
 
-const SIEGE = [
-  [[99, 24], [90, 28], [82, 34]], [[84, 1], [74, 6], [66, 12], [64, 22]], [[1, 27], [8, 29], [20, 33]],
-  [[1, 57], [8, 55], [17, 58], [22, 62]], [[1, 74], [14, 73], [28, 70], [34, 66]], [[99, 74], [88, 72], [76, 67], [70, 62]],
-  [[30, 99], [36, 90], [40, 83]], [[74, 99], [66, 93], [62, 86]], [[30, 2], [36, 8], [38, 18]],
-];
 const COMMS = [[[50, 63], [47, 72], [50, 80]], [[36, 50], [42, 42], [40, 33], [46, 25]], [[50, 58], [58, 55], [68, 56]]];
 const PADDY = [[33, 71], [57, 73], [36, 40], [62, 26], [12, 66]].map(([x, y]) =>
   [0, 1, 2, 3].map(i => `M${x + i * 1.5},${y}l-2.2,2.4`).join('') + `M${x - 3},${y + 2.8}h7.5`).join('');
@@ -35,7 +30,9 @@ const OUTER_SIEGE = [
 const GRID = [20, 40, 60, 80].map(n => `M${n},0V100M0,${n}H100`).join('');
 
 export const lines = () => line('grid', GRID) + line('flight', 'M100 74C86 80 70 82 52 76M100 90C84 92 68 80 58 62')
-  + line('supply', 'M100 3C86 5 74 10 70 20S84 30 88 40') + SIEGE.map(p => line('siege', zigzag(p))).join('')
+  // The siege lines inside the camp map are drawn by follow.js as the battle goes (2026-12-29 21:27): only the
+  // network out in the hills is there from the start.
+  + line('supply', 'M100 3C86 5 74 10 70 20S84 30 88 40')
   + OUTER_SIEGE.map(p => line('siege', zigzag(p))).join('')
   + line('flight', 'M100 74C114 70 130 72 150 66M100 90C116 94 132 92 150 98')
   + line('supply', 'M100 3C112 1 128-8 150-12')
@@ -129,7 +126,7 @@ const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 2
 
 // Positions beyond the map, in the open country round it.
 export const outerMarks = () => [
-  village(-22, 12, 'Ban Na Loi'), village(118, 56, 'Ban Hong Lech'), village(24, -20, 'Ban Tau'), village(70, 119, 'Ban Pa Pet'), village(-18, 78, 'Ban Kho Lai'),
+  village(-22, 12, 'Ban Na Loi'), village(118, 56, 'Ban Hong Lech'), village(24, -20, 'Ban Tau'), village(70, 119, 'Ban Pa Pet'),
   gun(112, 18, 'v'), gun(116, 21, 'v'), gun(-15, 38, 'v'), gun(-18, 41, 'v'), gun(63, -12, 'v'),
   porters(-30, 4, 'Supply columns'), porters(112, -10, 'Trucks from Tuan Giao'), flak(122, 40), flak(-26, 56), flak(40, 118),
   unit(120, 82, 'Reserve regiment', 'III'), unit(-24, 96, 'Laos screen', 'III'), unit(46, -24, 'Lai Chau column', 'III'),

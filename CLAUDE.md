@@ -66,6 +66,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Zoom and drag (one scaled picture, layout per zoom band) | src/ui/view.js |
 | Ground picture and effect bursts (PixiJS + GSAP, vendor/): one world layer behind the map window | src/ui/pixi-map.js |
 | The far country round the valley (zoomed out) | src/ui/far.js |
+| Title screen | src/ui/title.js |
+| Viet Minh approach trenches (how far dug: board.js trenchProgress) | src/ui/follow.js |
 | Right-hand panel / main-effort window / turn results | src/ui/actions.js / orders.js / results.js |
 | Header, hand, log, playback | src/ui/panel.js |
 | The app (clicks, undo, replay) | src/main.js |

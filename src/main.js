@@ -8,6 +8,7 @@ import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
 import { POINT_STORIES } from './data/history.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import './ui/hovercards.js';
+import { showTitle, hideTitle } from './ui/title.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
@@ -56,6 +57,7 @@ const app = {
   report(open) { this.reportOpen = open; this.refresh(); },
 
   newGame(side) {
+    hideTitle();
     this.pause();
     resetLog();
     const enemy = side === 'F' ? 'V' : 'F', k = LEVELS[this.level][enemy];
@@ -218,10 +220,11 @@ const app = {
   },
 
   hoverPoint(id, event) { showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${POINT_STORIES[id] || STORIES[groupOf(id)]}</div>`, event); },
-  refresh() { hideTip(); renderPanels(this); showOffer(this); },
+  refresh() { if (!this.state) return; hideTip(); renderPanels(this); showOffer(this); },
 };
 
 addEventListener('keydown', e => {
+  if (!app.state) return;
   if (e.key === 'Escape') { if (app.moving) { app.moving = null; app.refresh(); } else if (app.selected !== null) app.select(app.selected); else if (app.picked) app.pick(null); }
   if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); }
 });
@@ -248,4 +251,6 @@ document.addEventListener('layout', () => app.refresh());
 addEventListener('error', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.message} at ${e.filename?.split('/').pop()}:${e.lineno}`, { debug: true, stack: e.error?.stack }); save(app.state); } });
 addEventListener('unhandledrejection', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.reason?.message || e.reason}`, { debug: true, stack: e.reason?.stack }); save(app.state); } });
 window.app = app;
-app.newGame('F');
+// The game opens on its title screen (2026-12-29 21:27: it used to start a French game, and the computer's opening
+// moves, at once). The board is drawn behind it only once a side is picked.
+showTitle(app);

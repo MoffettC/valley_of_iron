@@ -10,6 +10,7 @@ import { renderBoard } from './board.js';
 import { badged, ICON } from './art.js';
 import { renderReport } from './report.js';
 import { ordersButton } from './orders.js';
+import { showTitle } from './title.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 const button = (label, action) => Object.assign(el('button', '', label), { onclick: action });
@@ -119,7 +120,7 @@ function gameMenu(app, newGame) {
     const menu = el('div', 'pop'), head = el('div', 'head');
     head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
     const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
-    menu.append(head, button('New game…', close(() => app.chooseSide(true))), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
+    menu.append(head, button('New game…', close(() => showTitle(app))), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
     wrap.append(menu);
   }
   wrap.append(newGame);
