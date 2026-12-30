@@ -1662,3 +1662,8 @@ B-26 preview: the ground is now a surface seen at an angle; soldiers, craters, t
 
 ## 2026-12-30 14:34 · about 1 min (B-26 preview: bigger bursts, more scatter)
 > also lets make the explosions bigger relative to the men, slightly more bomb dispersion
+
+## 2026-12-30 14:35 · about 1 min (B-26 preview: livelier flight)
+> can we also give the plane slight more variation during flying? some parts it seems flying very still, so lets add some movement to make that flight path more realistic looking
+
+Rough-air bob and wing rock, a lift as the bombs leave, then a banking climb.
