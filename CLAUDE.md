@@ -74,6 +74,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Viet Minh approach trenches (how far dug: board.js trenchProgress) | src/ui/follow.js |
 | Right-hand panel / main-effort window / turn results | src/ui/actions.js / orders.js / results.js |
 | Header, hand, log, playback (stages, stage card, bar) | src/ui/panel.js |
+| Fixed map rows (cards never move the ground: lockRows, CARD_ROOM) | src/ui/board.js |
 | The app (clicks, undo, replay) | src/main.js |
 | Rough simulator of the draft (before the build) | tools/rebuild-sim |
 

@@ -197,12 +197,12 @@ export function planV(s, k) {
     else if (id === 'katyusha' && t.F.length >= 2) play(id, t.id);
     else if (id === 'mountain' && t.works > 0) play(id, t.id);
   }
-  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x).works >= 2); if (f) play('zigzag', E.target(s, f).id); }
-  if (hand().includes('commissar') && spend() >= 1) play('commissar', E.target(s, focus[0]).id);
+  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= 2); if (f) play('zigzag', E.target(s, f).id); }
+  if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0])) play('commissar', E.target(s, focus[0]).id);
   if (hand().includes('flak') && spend() >= 1 && R() < 0.5) play('flak');
   if (hand().includes('hidden') && spend() >= 1 && R() < 0.4) play('hidden');
   // Saps where the Works are.
-  for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f).works > 0) E.sap(s, f);
+  for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
   let guard = 0;
   while (spend() >= RULES.recruit.main && guard++ < 20) {
     const f = arrive.find(x => room(s, x) > 0);
@@ -215,7 +215,7 @@ export function planV(s, k) {
     E.recruit(s, f, 'regional');
   }
   // The Dummy positions card is kept for the commit, where it thickens a bluff or a drain (RULES.aiAssault 'smart').
-  if (RULES.aiAssault !== 'smart' && hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f) play('dummy', E.target(s, f).id); }
+  if (RULES.aiAssault !== 'smart' && hand().includes('dummy') && s.supply >= 2) { const f = open.find(x => !focus.includes(x)); if (f && E.target(s, f)) play('dummy', E.target(s, f).id); }
   // RULES.aiRear 'risk' or 'path': leave the weakest attacker behind at each lost position the French could retake from
   // next door, as long as at least two attackers go on (one if the French next door outnumber what would stay).
   // Rear guards big enough that the French next door (all but one unit per position, as they keep) cannot wipe them out

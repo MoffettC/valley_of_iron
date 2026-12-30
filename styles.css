@@ -251,7 +251,7 @@ body{padding-bottom:190px}
 .place.wire{left:1.5%;top:42%;color:#a9cdee;max-width:90px}
 
 /* Background detail: kept faint so the strongpoints stay in front. */
-.siege{stroke:#d9765c;stroke-width:.6px;opacity:.4;stroke-linejoin:round}
+.siege{stroke:#d9765c;stroke-width:.45px;opacity:.26;stroke-linejoin:round}
 .comms{stroke:#8fbbe6;stroke-width:1.5px;opacity:.28;stroke-linejoin:round}
 .paddy{stroke:#9fbf78;stroke-width:1px;opacity:.28}
 .barbed{stroke:#8fbbe6;stroke-width:8px;stroke-dasharray:1.5 9;opacity:.2}
@@ -940,7 +940,7 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .effort-window .pick small.gain{color:#9fd08a}
 .effort-window .pick small.loss{color:#ff9a7a}
 .effort-window .pick small.even{opacity:.65}
-.terrain .inner-siege{stroke-width:1.6px;opacity:.55}
+.terrain .inner-siege{stroke-width:1px;opacity:.36}
 
 /* Rebuild (2026-12-27): commitments, the victory track, the action panel's value pickers. */
 .act-panel{max-height:calc(100% - 300px)}
@@ -1227,3 +1227,9 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 #stage-card.stage-battle{border-color:#e0b14a}#stage-card.stage-them{border-color:var(--v)}#stage-card.stage-start{border-color:#cbbf94}#stage-card.stage-you{border-color:var(--f)}
 @keyframes stage-card{0%{opacity:0;transform:translate(-50%,-10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#stage-card{animation-duration:2.2s;animation-timing-function:steps(1)}}
+/* A position dug in this turn (board.js, actions.js; owner 2026-12-29 23:15): the new Works segment glows, a tag says so. */
+.trench.dug .tr{box-shadow:0 0 0 1px #9fd08a99}
+.tr i.fresh{background:#9fd08a!important;box-shadow:0 0 6px #9fd08acc;animation:fresh-dig 1.6s ease-out 1}
+.dug-tag{color:#b6e3a2;font-weight:700}
+@keyframes fresh-dig{0%{transform:scaleY(1.8);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.done-act{padding:6px 10px;border:1px solid #9fd08a88;border-radius:4px;color:#cfeec2;background:#9fd08a1a;font:600 13px 'Barlow Condensed',sans-serif}

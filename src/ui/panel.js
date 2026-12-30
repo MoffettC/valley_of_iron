@@ -286,7 +286,7 @@ function renderBanner(app) {
   const banner = document.getElementById('banner');
   banner.hidden = app.replay === null;
   document.body.classList.toggle('replaying', !banner.hidden);
-  if (banner.hidden) return;
+  if (banner.hidden) { document.getElementById('stage-card')?.remove(); return; } // skipped or over: no stage card left behind
   // While a turn plays out by itself the bar stays out of the way altogether (owner, 2026-12-29 22:57): the map says
   // what is happening (a card at each new stage, a caption at each step), and the header's playback button opens the
   // bar for speed, stepping or skipping. Esc skips, Space pauses.

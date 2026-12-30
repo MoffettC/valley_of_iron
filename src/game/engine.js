@@ -311,6 +311,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   s.mods.played[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
   hits.length = 0;
+  const had = side === 'V' ? [t, p].filter(Boolean).map(q => [q, q.F.length]) : []; // defenders before the card
   // The card's log line ends with every unit it hurt: before and after.
   const say = (text, data = {}) => { const h = hitText(); log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}${h ? ` Hit: ${h}.` : ''}`, { card: id, side, point: data.point ?? at, ...data }); };
   const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
@@ -368,7 +369,15 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'dumps': s.mods.dumps = true; say('Up to 4 unspent supply is kept for next turn.', { point: null }); break;
     default: break;
   }
+  // A Viet Minh card that clears out the last defenders while attackers stand at the wire takes the position there
+  // and then, not at the Reveal (owner, 2026-12-29 23:14). Mines still go off first.
+  for (const [q, n] of had) if (n && !q.F.length) takenNow(s, q);
   return '';
+}
+function takenNow(s, p) {
+  if (RULES.takeNow === false || !p || p.owner !== 'F' || p.F.length || !p.V.length || target(s, p.front) !== p) return;
+  blowMine(s, p);
+  if (!p.F.length && p.V.length) fall(s, p, 'shelled');
 }
 
 // Any card can be played for its "Or" line instead: +1 Ammo or +2 supply.
@@ -766,7 +775,7 @@ export function sap(s, f) {
 
 // ---------- step 4: commit (secret) ----------
 // A card costs its value: a 0 Assault card (a feint) is free. French Reserve cards are 1 to 3, or the Mobile reserve.
-const cardCost = v => (v === 'mobile' ? RULES.mobileCost : v);
+const cardCost = v => (v === 'mobile' ? RULES.mobileCost : v === 0 ? RULES.feintCost || 0 : v); // RULES.feintCost: a feint's supply (test lever)
 export function canAssault(s, f, v) {
   if (s.commit.done.V) return 'The Viet Minh have already committed.';
   if (!active(s, f)) return 'That front is not open.';
@@ -873,7 +882,14 @@ export function resolve(s) {
       log(s, 'Reveal', `${FRONTS[f].name} front: Viet Minh ${aText} against ${rText}.${main === f ? ' This is the main assault.' : ''}${idle}`, { point: t?.id, reveal: { front: f, assault: a, reserve: r, dummy, main: main === f } });
     }
     if (!t || !t.V.length) continue;
-    if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
+    // A feint (Assault card 0) brings no fight at all (owner, 2026-12-29 23:04; RULES.feintFight false): no Attack, no
+    // Defence, no damage either way, no defensive fire, no main-assault orders. It only draws the French Reserve card.
+    if (c.assault[f] === 0 && !RULES.feintFight) {
+      // RULES.feintFire (test lever, 0 = off): the defenders fire on the show at the wire, that much per defender.
+      const shot = RULES.feintFire ? hurt(s, t.V, t.F.length * RULES.feintFire, 'V', t.id) : 0;
+      log(s, 'Combat', `${FRONTS[f].name}: the feint at ${name(t.id)} was a bluff. The Viet Minh make a show at the wire and pull back: no fight.${shot ? ` Defensive fire catches them: ${shot} damage.` : ''}${c.reserve[f] !== undefined ? ' The French Reserve card here is spent for nothing.' : ''}`, { point: t.id, fx: shot ? 'hit' : 'warn', side: 'V', feint: true, n: shot || undefined, unit: shot ? 'Viet Minh HP' : undefined });
+      stat(s, 'feints');
+    } else if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
     if (!t.F.length && t.V.length) blowMine(s, t);
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
@@ -975,7 +991,7 @@ function fall(s, p, how = 'force') {
   if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
   // A position the French gave up of their own accord can be set to count for less (RULES.abandonWorth, a share).
   else s.track += gainOf(p.id, how);
-  const why = { force: 'taken by assault', abandoned: `abandoned: the French ${s.mods.left[p.id]} this turn, and the Viet Minh walked in`, empty: 'found empty: no defenders were left, and the Viet Minh walked in' }[how];
+  const why = { force: 'taken by assault', shelled: 'its last defenders shelled out, and the attackers at the wire went straight in', abandoned: `abandoned: the French ${s.mods.left[p.id]} this turn, and the Viet Minh walked in`, empty: 'found empty: no defenders were left, and the Viet Minh walked in' }[how];
   log(s, 'Combat', `${name(p.id)} falls to the Viet Minh, ${why}${p.id === 'claudine' || !gainOf(p.id, how) ? '' : `: the track moves ${gainOf(p.id, how)} towards them`}.`, { point: p.id, fx: 'capture', side: 'V', how });
   settle(s);
 }

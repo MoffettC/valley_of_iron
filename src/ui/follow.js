@@ -14,7 +14,7 @@ export function warper(map, ground) {
   const anchors = [...map.querySelectorAll(':scope > [data-point]')].map(lane => {
     const [mx, my] = shift(map, lane, ground);
     return [(lane.offsetLeft + lane.offsetWidth / 2) / map.offsetWidth * 100 - mx,
-      (lane.offsetTop + lane.offsetHeight / 2) / map.offsetHeight * 100 - my, mx, my];
+      (lane.offsetTop + lane.offsetHeight / 2) / map.offsetHeight * 100 - my, mx, my]; // a card's middle: cards sit centred in rows of fixed height (board.js lockRows), so it stays put as the card grows
   }).concat([[0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 100], [100, 100]].map(p => [...p, 0, 0]));
   return (x, y) => {
     // The country beyond the edges settles back to where it was.
@@ -133,7 +133,7 @@ function isabelle(map) {
   const lane = map.querySelector(':scope > [data-point="isabelle"]');
   // Measured from the card's top and width, so units arriving (which make it taller) don't drag the ground about.
   const by = lane ? [(lane.offsetLeft + lane.offsetWidth / 2) / map.offsetWidth * 100 - ALONE[0],
-    (lane.offsetTop + lane.offsetWidth * 0.8) / map.offsetHeight * 100 - ALONE[1]] : [0, 0]; // 0.8 widths down is its middle when empty
+    (lane.offsetTop + lane.offsetHeight / 2) / map.offsetHeight * 100 - ALONE[1]] : [0, 0]; // its middle, which stays put (rows of fixed height)
   return (x, y) => [x + by[0], y + by[1]];
 }
 
@@ -180,7 +180,7 @@ function landmarks(map) {
   const w = map.offsetWidth, h = map.offsetHeight;
   const boxes = {};
   for (const lane of map.querySelectorAll(':scope > [data-point]')) {
-    const id = lane.dataset.point, b = { id, x: lane.offsetLeft, y: lane.offsetTop, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 };
+    const id = lane.dataset.point, b = { id, x: lane.offsetLeft, y: lane.offsetTop + lane.offsetHeight / 2 - lane.offsetWidth * 0.4, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 }; // round its middle, which stays put
     (boxes[groupOf(id)] ||= []).push(b);
   }
   if (!MAIN.every(g => boxes[g]) || !boxes.isabelle) return null;
@@ -229,8 +229,8 @@ function landmarks(map) {
   const outposts = ['gabrielle', 'annemarie', 'beatrice'].flatMap(g => boxes[g] || []);
   for (const [list, centre, reach] of [[[...all, ...outposts], mid(all), 330], [isa, mid(isa), 260]]) {
     for (const b of list) {
-      if (fallen.has(b.id)) continue;
-      const p = done(b.id);
+      // A taken position keeps the trenches dug to it, all the way (owner, 2026-12-29 23:21).
+      const p = fallen.has(b.id) ? 1 : done(b.id);
       if (p <= 0) continue;
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       let dx = cx - centre[0], dy = cy - centre[1];
@@ -317,7 +317,7 @@ export function follow(map, ground) {
   // Nothing to bend again if no strongpoint moved or changed size and no trench was dug further (most refreshes:
   // selecting or playing a card). Bending rewrote ~250 paths and labels each time and made the ground be copied again.
   const key = JSON.stringify([map.offsetWidth, map.offsetHeight, ground, dug,
-    [...map.querySelectorAll(':scope > [data-point]')].map(l => `${l.offsetLeft},${l.offsetTop},${l.offsetWidth},${l.offsetHeight},${l.style.getPropertyValue('--dx')},${l.style.getPropertyValue('--dy')}`)]);
+    [...map.querySelectorAll(':scope > [data-point]')].map(l => `${l.offsetLeft},${Math.round((l.offsetTop + l.offsetHeight / 2) / 4)},${l.offsetWidth},${l.style.getPropertyValue('--dx')},${l.style.getPropertyValue('--dy')}`)]);
   if (key === map.bentFor) return;
   map.bentFor = key;
   const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map), own = isabelle(map);

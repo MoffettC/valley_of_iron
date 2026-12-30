@@ -50,7 +50,7 @@ export function showResults(app) {
   const cards = played.length ? `<section><h4>Cards played this turn</h4><ul>${played.map(e => `<li>${e.text}</li>`).join('')}</ul></section>` : '';
   const html = cards + effort(last, me) + last.fights.map(r => fight(r, me)).join('')
     + (spent.length ? `<section><h4>🛡 Reserve cards spent with no assault</h4><p>${spent.map(([f, v]) => `${FRONTS[f].name} (${v === 'mobile' ? 'Mobile reserve' : v})`).join(', ')}: the Assault card there was a dummy, or there was none.</p></section>` : '')
-    + (fell.length ? `<section class="${me === 'V' ? 'good' : 'bad'}"><h4>Taken without a fight</h4><p>${fell.map(id => `${name(id)}: ${last.lostHow?.[id] === 'abandoned' ? 'abandoned (the French left it this turn)' : 'found empty (no defenders were left)'}`).join('<br>')}.</p></section>` : '')
+    + (fell.length ? `<section class="${me === 'V' ? 'good' : 'bad'}"><h4>Taken without a fight</h4><p>${fell.map(id => `${name(id)}: ${last.lostHow?.[id] === 'abandoned' ? 'abandoned (the French left it this turn)' : last.lostHow?.[id] === 'shelled' ? 'shelled out (its last defenders were killed by Viet Minh fire, and the attackers went straight in)' : 'found empty (no defenders were left)'}`).join('<br>')}.</p></section>` : '')
     + `<section><h4>The track</h4><p>${trackText(last.from)} → ${trackText(last.to)}. The Viet Minh win at once 12 spaces on their side; otherwise the side the marker is on after turn 12 wins (level goes to the French).</p></section>`;
   if (!box) {
     box = Object.assign(document.createElement('dialog'), { className: 'gamblebox results' });

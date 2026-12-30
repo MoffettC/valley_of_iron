@@ -1,3 +1,4 @@
+const ROOM = 2.3; // board.js CARD_ROOM
 // The ground wears as the battle goes on: craters, burnt patches, broken wire, saps,
 // built from the action log, so a replay shows the map as it was then.
 const NS = 'http://www.w3.org/2000/svg';
@@ -8,9 +9,9 @@ const SYMBOLS = {
   fire: '<ellipse cy="7" rx="17" ry="8" fill="#120c07" opacity=".65"/><path d="M-8 7q-4-9 3-13q-1 6 3 6q-1-10 6-15q-2 8 3 11q4 5 0 11z" fill="#d5622a" opacity=".85"/><path d="M-3 7q-1-6 3-9q0 5 3 5q2 2 0 4z" fill="#f4bd4a"/>',
   smoke: '<g fill="#cfc8b4" opacity=".2"><circle cy="-6" r="7"/><circle cx="6" cy="-18" r="9"/><circle cx="1" cy="-33" r="12"/></g>',
   wire: '<path d="M-18 3q4-9 8 0t8 0M4 6q4-9 8 0M-9-3v8M9-3v8" fill="none" stroke="#c9c2aa" stroke-width="1.3" opacity=".55"/>',
-  // Drawn exactly like the siege trenches (styles.css .siege: 0.6 px, the same red, 0.4; a zigzag of ±12 px every 34 px), so a
+  // Drawn exactly like the siege trenches (styles.css .siege: 0.45 px, 0.26 opacity, the same red, 0.4; a zigzag of ±12 px every 34 px), so a
   // sap and a trench look the same on the map (owner, 2026-12-29 22:48).
-  sap: '<path d="M-68 0L-34 12L0-12L34 12L68 0" fill="none" stroke="#d9765c" stroke-width=".6" stroke-linejoin="round" opacity=".4"/>',
+  sap: '<path d="M-68 0L-34 12L0-12L34 12L68 0" fill="none" stroke="#d9765c" stroke-width=".45" stroke-linejoin="round" opacity=".26"/>',
   // French works: dugouts and gun pits round every strongpoint.
   dugout: '<path d="M-10 6v-7q10-9 20 0v7z" fill="#17150e" stroke="#b59a68" stroke-width="1.6"/><path d="M-3 6v-5h6v5" fill="#b59a68"/>',
   pit: '<circle r="9" fill="#17150e" stroke="#b59a68" stroke-width="2.4" stroke-dasharray="5 2.5"/><path d="M-2 2L11-9" stroke="#cfc4a0" stroke-width="2.2"/>',
@@ -95,7 +96,8 @@ function draw(map) {
     const lane = boxes.get(point);
     // Parachutes come down anywhere in the valley.
     if (!lane) return [map.offsetWidth * (0.2 + rand(seed) * 0.6), map.offsetHeight * (0.15 + rand(seed + 1) * 0.7)];
-    const hw = lane.offsetWidth / 2, hh = lane.offsetHeight / 2, x = lane.offsetLeft + hw, y = lane.offsetTop + hh;
+    // The room the card can grow into, not its size now: the marks stay put when a card grows or shrinks.
+    const hw = lane.offsetWidth / 2, hh = lane.offsetWidth * ROOM / 2, x = lane.offsetLeft + hw, y = lane.offsetTop + lane.offsetHeight / 2;
     if (kind === 'flag' || kind === 'french') return [x + hw + 18 * k, y - hh + 20 * k];
     // A ring round the card, where it can be seen.
     const a = rand(seed) * Math.PI * 2, far = (14 + rand(seed + 1) * 120) * k;
@@ -112,7 +114,7 @@ function draw(map) {
 
 export function scars(map, entries, upto, wear) {
   const marks = collect(entries, upto);
-  const layout = [...map.querySelectorAll(':scope > [data-point]')].map(n => `${n.offsetLeft >> 5},${n.offsetTop >> 5},${n.offsetHeight >> 6}`).join(';');
+  const layout = [...map.querySelectorAll(':scope > [data-point]')].map(n => `${n.offsetLeft >> 5},${(n.offsetTop + n.offsetHeight / 2) >> 5},${n.offsetWidth >> 5}`).join(';');
   const key = `${marks.length}:${marks.at(-1)?.seed}:${wear.toFixed(1)}:${layout}`;
   if (map.scars?.key === key && map.querySelector(':scope > svg.scars')) return;
   if (!map.scars) { let queued = 0; map.addEventListener('moved', () => { queued ||= requestAnimationFrame(() => { queued = 0; draw(map); }); }); }

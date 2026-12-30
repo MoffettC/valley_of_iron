@@ -1474,3 +1474,21 @@ every step by step during turn has an animation, for ones that dont show cards i
 lets simplify playback for clarity, right now theres a step that player has actions, then end turn and a series of ai actions (enemy/neutral game ones). can you make it more clear? the player step seems to be in the middle"
 
 "ideally during play of enemy/netural actions we hide the playbar (open if user selects it in the menu to configure it, ie speed/skip) otherwise everything in the playback should be very clear what is happening. the player shouldnt really need the bar visible"
+
+## 2026-12-29 23:04–23:21 · about 45 min (feints bring no fight; +1 HP for falling back; rebalanced; shelled-out positions taken at once; dig in shown; trenches kept, thinner; map details no longer move with the cards)
+
+"lets update feints to not trigger any regular combat, and see how that changes balance
+
+also lets add the +1 hp for falling back and explore options on how to balance"
+
+"if a viet action clears out defenders while viet units are currently there, they can take over the point immediately and not wait the next turn"
+
+"see isabelle logs from latest game for example"
+
+"after dig in is used for a position, can you make it more clear in ui"
+
+"after viet takes a spot still keep the old trenches/sap details
+
+make the trench/sap map details thinner/less bold/more transparent?
+
+the dynamic map details and the cards should be on different layers, updating the cards shouldnt change map details (which should be underneath"

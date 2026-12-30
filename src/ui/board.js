@@ -18,7 +18,8 @@ import { spotlight, clearSpotlight } from './spotlight.js';
 import { badged } from './art.js';
 import { unitText, cardView, showTip, hideTip } from './tooltip.js';
 
-const segments = (n, on, side) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}"></i>`).join('');
+// `fresh`: the segment just dug this turn, marked so the player sees the dig took (owner, 2026-12-29 23:15).
+const segments = (n, on, side, fresh = -1) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? `on ${side}` : ''}${i === fresh ? ' fresh' : ''}"></i>`).join('');
 const info = id => POINTS.find(p => p.id === id);
 
 function unit(app, u, side, index, p, live) {
@@ -105,6 +106,7 @@ function lane(app, p, live) {
   const threatened = live && t === p && E.active(s, p.front);
   const node = { className: `lane ${held ? (threatened ? 'threat' : 'closed') : 'fall'} ${playable || march ? 'ok' : ''} ${focused ? 'hit' : ''} ${app.picked === p.id && live ? 'picked' : ''}` };
   const g = groupOf(p.id), split = POINTS.filter(x => x.group === g).length > 1;
+  const dug = live && held && !!s.mods.dug?.[p.id];
   node.html = `
     <div class="top"><div class="slots">${p.V.map((u, i) => unit(app, u, 'V', i, p, live)).reverse().join('')}</div></div>
     <div class="mid">
@@ -112,9 +114,9 @@ function lane(app, p, live) {
       <img class="pointart" src="src/art/point_${g}.webp" alt="" loading="eager">
       <h2>${EMBLEM[g]}${info(p.id).name} <small class="posn" title="Numbered positions">${split ? `part of ${GROUP_NAMES[g]}` : POSITIONS[g]}</small></h2>
       <div class="role">${live ? role(s, p) : ''}</div>
-      <div class="trench" data-works>
-        <small class="bar-label">Works ${p.works}/${RULES.worksMax} · ⓘ</small>
-        <div class="tr defences">${segments(RULES.worksMax, p.works, held ? 'D' : 'V')}</div>
+      <div class="trench${dug ? ' dug' : ''}" data-works>
+        <small class="bar-label">Works ${p.works}/${RULES.worksMax}${dug ? ' · <b class="dug-tag">⛏ Dug in this turn</b>' : ''} · ⓘ</small>
+        <div class="tr defences">${segments(RULES.worksMax, p.works, held ? 'D' : 'V', dug ? p.works - 1 : -1)}</div>
       </div>
       ${march ? `<div class="march-here">${march}</div>` : ''}
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Cut off: nobody marches in or out, no Reserve card reaches it, and once lost it can never be retaken.' : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
@@ -200,6 +202,25 @@ function trenchProgress(points, s) {
   return { progress: out, fallen };
 }
 
+// The map's rows are sized for the tallest a card gets (CARD_ROOM widths), not for the cards as they are now, so a card
+// that grows or shrinks never moves the other cards, the ground, the trenches or the battle wear (owner, 2026-12-29
+// 23:21: the map's details stay put underneath, whatever the cards do). Measured again only when the cards' width or the
+// map's width changes (zoom bands, window size).
+export const CARD_ROOM = 2.3;
+function lockRows(map) {
+  const lanes = [...map.querySelectorAll(':scope > [data-point]')];
+  if (!lanes.length || getComputedStyle(map).display !== 'grid') { map.style.gridTemplateRows = ''; map.rowsKey = null; return; }
+  const key = `${lanes[0].offsetWidth}|${map.clientWidth}`;
+  if (map.rowsKey === key) return;
+  map.style.gridTemplateRows = '';
+  const room = `${Math.round(lanes[0].offsetWidth * CARD_ROOM)}px`;
+  lanes.forEach(l => { l.style.minHeight = room; });
+  const rows = getComputedStyle(map).gridTemplateRows;
+  lanes.forEach(l => { l.style.minHeight = ''; });
+  map.style.gridTemplateRows = rows;
+  map.rowsKey = `${lanes[0].offsetWidth}|${map.clientWidth}`;
+}
+
 export function renderBoard(app) {
   const live = app.replay === null;
   const points = app.view();
@@ -220,6 +241,7 @@ export function renderBoard(app) {
   map.classList.add('map', 'clear');
   map.querySelectorAll('.fx-drop').forEach(n => n.remove());
   POINTS.forEach(i => paint(map.querySelector(`:scope > [data-point="${i.id}"]`), lane(app, points.find(p => p.id === i.id), live)));
+  lockRows(map);
   setTrenches(trenchProgress(points, s));
   const sky = Object.assign(document.createElement('div'), { className: 'sky clear', ariaHidden: 'true' });
   const level = E.siegeNow(s);
