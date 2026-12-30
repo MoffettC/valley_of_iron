@@ -1667,3 +1667,9 @@ B-26 preview: the ground is now a surface seen at an angle; soldiers, craters, t
 > can we also give the plane slight more variation during flying? some parts it seems flying very still, so lets add some movement to make that flight path more realistic looking
 
 Rough-air bob and wing rock, a lift as the bombs leave, then a banking climb.
+
+## 2026-12-30 14:36 · about 3 min (B-26 preview: steadier run, soldiers blown apart)
+> lets slightly reduce the plane flight movement, it should still be relatively steady while dropping bombs
+> have some soldiers dying/blowing up chunks
+
+Calmer bob and wing rock, steadiest during the drop. Extra men under the stick; those closest to a burst come apart into pieces (no blood). Fixed a preview bug where soldier depth was not set when deaths were decided.
