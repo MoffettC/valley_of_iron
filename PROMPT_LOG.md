@@ -1649,3 +1649,8 @@ B-26 preview only: bombs scatter along the track, nearer and farther, in timing 
 ## 2026-12-30 14:29 · about 4 min (B-26 preview: higher plane, zoomed out, real bomb fall)
 > and also place the plane higher (probably will need to zoom out scene)
 > (mid-turn) check how the bombs are launched from the plane and land, make them more realistic
+
+## 2026-12-30 14:31 · about 3 min (B-26 preview: bomb physics, zoom out)
+> some of the bombs seem to fly ahead of plane, check the realism/physics, zoom out a bit more, its okay if soldiers are hard to read
+
+Cause: each bomb had a random speed change, some positive. Now only drag acts after release, checked: no bomb gets ahead of its bay.
