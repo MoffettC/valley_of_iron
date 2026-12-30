@@ -1757,3 +1757,8 @@ Preview: trench shape 2, second line moved further back, smaller bunkers with on
 > show artifact with new french trenches and configs so i can test different variations
 
 Opened the air strike preview with the trench settings. No changes.
+
+## 2026-12-30 15:40 · about 6 min (preview: planes fly in 3D)
+> okay this looks good enough for now. lets update the b26/bearcat flight path/physics because the map is now 3d ish but the planes still fly 2d
+
+Both planes now move in depth: they change size with distance, turn their nose along the ground track and cast a shadow that follows them over the ground. Bombs travel in depth from the bay to their mark with a shadow under each. "Flight path" setting: A sweeps toward you, B pulls away, or the old flat pass. Preview only.
