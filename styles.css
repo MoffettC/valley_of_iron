@@ -682,8 +682,8 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
 @media(min-width:761px){
   .viewport .map{--k:calc(var(--card) / .65 * 1.35);min-width:calc((100vw + 416px) * var(--k));gap:calc(97px * var(--k)) var(--gap);
     padding:calc(110px * var(--k)) calc(208px * var(--k)) calc(268px * var(--k));align-items:center;
-    grid-template-rows:minmax(calc(900px * var(--k)),auto) minmax(calc(340px * var(--k)),auto) minmax(calc(600px * var(--k)),auto) minmax(calc(740px * var(--k)),auto)}
-  .replaying .viewport .map{padding-bottom:max(420px,calc(268px * var(--k)))}
+    grid-template-rows:calc(900px * var(--k)) calc(340px * var(--k)) calc(600px * var(--k)) calc(740px * var(--k)) calc(553px * var(--k)) calc(1480px * var(--k))} /* fixed rows (v0.10): a card that grows is centred in its row and spills over it, so the map never changes height and the ground under the cards stays put */
+  .viewport .map,.replaying .viewport .map{padding-bottom:max(420px,calc(268px * var(--k)))} /* the same in play and out of it: the map must not change height when a turn is played out */
   .viewport [data-point=annemarie]{margin-top:calc(230px * var(--k))}
   .viewport [data-point=beatrice]{margin-top:calc(180px * var(--k))}
   .viewport [data-point=isabelle]{margin-top:calc(240px * var(--k))}

@@ -134,7 +134,8 @@ function gameMenu(app, newGame) {
     const menu = el('div', 'pop'), head = el('div', 'head');
     head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
     const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
-    menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
+    menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle(),
+      Object.assign(button(document.body.classList.contains('arranging') ? '✓ Done moving strongpoints' : '✥ Move strongpoints', close(() => document.dispatchEvent(new Event('arrange-toggle')))), { title: 'Drag the strongpoints to new places on the map (a development tool). The positions are saved to src/data/layout.json.' }));
     wrap.append(menu);
   }
   wrap.append(newGame);

@@ -76,15 +76,23 @@ export function arrange(wrap, bar, port) {
   take(stored());
   fetch(FILE, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(found => { take(found); place(map()); }).catch(() => {});
 
-  edit.addEventListener('click', () => {
+  // The Move button lives in the Game menu now (owner, 2026-12-30 12:53): it fires 'arrange-toggle'. The bar shows
+  // "Done moving" and the copy / starting-positions buttons only while moving.
+  edit.hidden = true;
+  const toggle = () => {
     const on = wrap.classList.toggle('editing');
+    edit.hidden = !on;
     document.body.classList.toggle('arranging', on);
     edit.textContent = on ? '✓ Done moving' : '✥ Move';
     edit.setAttribute('aria-pressed', on);
     copy.hidden = original.hidden = !on;
     say(on ? 'Drag a strongpoint. Drag open ground to move the map.' : '');
     if (!on) document.dispatchEvent(new Event('layout'));
-  });
+  };
+  edit.addEventListener('click', toggle);
+  if (document.arrangeToggle) document.removeEventListener('arrange-toggle', document.arrangeToggle);
+  document.arrangeToggle = toggle;
+  document.addEventListener('arrange-toggle', toggle);
   // Asked twice, because it throws away every strongpoint placed by hand.
   let sure = 0;
   original.addEventListener('click', () => {

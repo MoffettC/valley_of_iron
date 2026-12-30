@@ -1596,3 +1596,9 @@ Done in the same request (12:34 to about 13:15): start 0 / Works 3 / Ammo 7 appl
 "lets do 'Alternative: starting Ammo 6 instead of the extra supply also balances it (50.1 / 53.3). It's your call; tell me if you'd prefer that.'
 
 fo ranimations can you make the specific combat sequence more detailed between attackers and defenders (may need more sub steps)"
+
+## 2026-12-30 12:53 · about 20 min (map details fixed in place; Move button into the Game menu)
+
+"the map details shift during enemy player turn, looks like its due to interacting strongpoints? map details should only update on zoom or when dev shifts strongpoint positions (move this button to menu), otherwise during play only strongpoint cards need to expand/contract, the map details should stay the same underneath"
+
+(Mid-turn, 12:53: "i have done this: git push --force origin main and git push origin v0.9-beta".)
