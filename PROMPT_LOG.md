@@ -1353,3 +1353,15 @@ can you list pending or unresolved issues?"
 All damage cards +1: start about −10, Claudine endings about 12%. Gentle, and it makes air and artillery feel stronger.
 
 can we also explore how do we make the viet side of track longer? if it starts at french -12/-13, how do we increase viet victory by 12/23? weaker units? increase claudine value? lower french kill value?"
+
+## 2026-12-29 16:45 · about 70 min (start 0 with Viet Minh win 23 tested; Minefield card built and tested, off; zoom and hover speed-ups; stack and art options)
+
+"what if we try set balance at 0, but move viet track from 12 to 23
+
+several other things i want to research into:
+
+adding a 'minefield' card to french, it can only apply to french points, and is a 'decoy' type card (it shows as a unit to viet) and it activated at start of battle before attack/defense is applied. the minefield will damage 'x' amount of viet units. the purpose is to allow french to bait viet to attack and take dmg. the french can choose to use it on defense, use it on an empty point (and counter attack the weakened viet units) or to just kill viet units and leave point abandoned (trade off, or if the point was going to lose the french can mine it and leave). the viet player must factor this in attacks, if it thinks a position is mined it can either send in a weak unit (but it will lose it and give points) or send a better unit (survives, but now the unit is damaged). test for balance and if this is worth it?
+
+i want to increase performance still, zooming/dragging is slow and opening hover cards is too slow. if needed look into a new dev stack for browser games. 
+
+i also want to look into implementing better animations/art, what options do i have (also may need better engine)"

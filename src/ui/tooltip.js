@@ -34,7 +34,7 @@ export function unitText(u) {
     + (FLAVOUR[t.art] ? `<div class="flavour">${FLAVOUR[t.art]}</div>` : '') + '</div>';
 }
 
-const WAIT = 300;
+const WAIT = 120; // was 300 (owner, 2026-12-29: hover cards open too slowly)
 let pending = 0, showing = null, shown = '';
 
 function place(tip, lane) {

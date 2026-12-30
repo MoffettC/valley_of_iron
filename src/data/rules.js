@@ -48,7 +48,7 @@ export const RULES = {
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
   supplyBase: 11, supplyCap: 22,
   // Commitment
-  cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 2, gabrielleWorks: 1, contestedHold: true,
+  cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 2, mineDmg: 2, mineDelay: 0, gabrielleWorks: 1, contestedHold: true,
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
   cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position

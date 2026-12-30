@@ -339,6 +339,14 @@ function commitSmart(s, k) {
     if (f) { plan[f] = 0; shape = 'three'; why.push(`${FRONTS[f].name} feint as a third front (edge ${edge[f].toFixed(1)})`); }
   }
   for (const [f, v] of Object.entries(plan)) E.setAssault(s, f, v);
+  // A front that shows one unit more than it should may hide mines or a dummy: now and then, more the more it has
+  // found before, the weakest unit goes in front to take the mines (owner, 2026-12-29 16:45).
+  for (const f of Object.keys(plan)) {
+    if (!E.fakeAt(s, f) || RULES.aiMines === false) continue;
+    const list = E.vUnits(s, f);
+    const weak = list.reduce((w, u, i) => (u.hp < list[w].hp ? i : w), 0);
+    if (weak > 0 && R() < 0.25 + 0.5 * Math.min(1, doubtV(s))) { E.leadWith(s, f, weak); why.push(`${FRONTS[f].name}: the weakest unit goes in front, in case of mines`); E.stat(s, 'mineBait'); }
+  }
   const placed = Object.keys(s.commit.assault), real = placed.filter(f => s.commit.assault[f] > 0);
   let how = '', kind = shape;
   if (placed.length) {
@@ -741,6 +749,27 @@ export function planF(s, k) {
     else if (['b26', 'guns105'].includes(id) && E.vUnits(s, f).length) play(id, E.target(s, f).id);
     else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
     else if (id === 'counterbty' && s.siege >= 2) play(id);
+  }
+  // Minefields (owner, 2026-12-29 16:45): laid where the Viet Minh will most likely come next turn, and above all on a
+  // position about to be given up or already empty, so whoever walks in pays. Armed from the next turn.
+  if (hand().includes('mines') && keep() >= 1 && RULES.aiMines !== false) {
+    const M = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).mines ||= { laid: 0, blown: 0 };
+    let cands, score;
+    if (RULES.mineDelay) {
+      // Armed next turn: where the attack comes next turn. A front with units but no Assault card this turn, or the
+      // position behind one about to fall (its next position).
+      const next = f => { const t = E.target(s, f), i = FRONTS[f].pos.indexOf(t.id); return E.point(s, FRONTS[f].pos[i + 1] || t.id); };
+      cands = open.flatMap(f => (E.marked(s).includes(f) && danger(s, f) > 0 ? [next(f)] : [E.target(s, f)]))
+        .filter(t => t && t.owner === 'F' && t.id !== 'claudine' && !E.fakeOn(s, t.id) && E.vUnits(s, t.front).length);
+      score = t => E.vUnits(s, t.front).length + (t === E.target(s, t.front) ? 1 : 0);
+    } else {
+      cands = open.map(f => E.target(s, f)).filter(t => t && t.owner === 'F' && t.id !== 'claudine' && !E.fakeOn(s, t.id) && E.vUnits(s, t.front).length);
+      score = t => danger(s, t.front) + (t.F.length ? 0 : 4);
+    }
+    const t = cands.sort((a, b) => score(b) - score(a))[0];
+    const go = t && R() < 0.75;
+    E.note(s, `French computer, minefield${RULES.mineDelay ? ' (armed next turn)' : ''}: ${t ? `best place ${E.name(t.id)} (danger ${danger(s, t.front).toFixed(1)}${t.F.length ? '' : ', empty'})` : 'nowhere under threat'}; laid so far ${M.laid}, gone off ${M.blown}: ${go ? 'laid' : 'kept'}.`, { ai: 'F', mines: { at: t?.id ?? null, ...M, laid: go } });
+    if (go && play('mines', t.id)) M.laid++;
   }
   // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
   // Only where it can sway them: a front where their edge as they read it is close (−1 to 2.5), so one more unit

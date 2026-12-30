@@ -112,7 +112,8 @@ export function hills(map) {
   draw();
   let queued = 0;
   const later = () => { queued ||= requestAnimationFrame(() => { queued = 0; draw(); }); };
-  map.addEventListener('moved', draw);
+  // Performance (owner, 2026-12-29 16:45): zooming and the resize that follows share one redraw a frame.
+  map.addEventListener('moved', later);
   watcher?.disconnect();
   watcher = new ResizeObserver(later);
   [map, ...map.querySelectorAll('.lane')].forEach(n => watcher.observe(n));

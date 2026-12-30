@@ -88,7 +88,26 @@ export const mobileUnit = s => {
 };
 // French dummy garrisons (owner, 2026-12-28 22:50): what the Viet Minh see at a position, a dummy unit included,
 // from the French turn it is played through the end of the next Viet Minh turn, while the French still hold it.
-export const fakeOn = (s, id) => (s.fakes || []).find(x => x.pos === id && x.until >= s.turn && point(s, id).owner === 'F' && point(s, id).F.length) || null;
+export const fakeOn = (s, id) => (s.fakes || []).find(x => x.pos === id && x.until >= s.turn && point(s, id).owner === 'F' && (x.mine || point(s, id).F.length)) || null;
+// Minefields (owner, 2026-12-29 16:45): a fake unit to the Viet Minh that hits the front attacker when it goes off.
+// The front unit of a Viet Minh front can be chosen (mines, 2026-12-29): the unit at index moves to the front.
+export function leadWith(s, f, index) { const list = vUnits(s, f); if (index > 0 && index < list.length) list.unshift(...list.splice(index, 1)); return ''; }
+export const mineOn = (s, id) => (s.fakes || []).find(x => x.mine && x.pos === id && point(s, id).owner === 'F') || null;
+function blowMine(s, t) {
+  const m = mineOn(s, t.id);
+  // RULES.mineDelay: 0 = armed at once (laid after the Viet Minh commit, so it can catch this turn's attack, and the
+  // French can mine a position and leave it); 1 = armed from the next turn.
+  if (!m || !t.V.length || m.from + (RULES.mineDelay ?? 0) > s.turn) return;
+  s.fakes = s.fakes.filter(x => x !== m);
+  (s.learnV ||= { fakes: 0 }).fakes += 1;
+  if (s.learnF?.mines) s.learnF.mines.blown++;
+  const u = t.V[0], n = Math.min(RULES.mineDmg ?? 2, u.hp), name0 = UNITS[u.type].name;
+  hits.length = 0;
+  hurt(s, t.V, n, 'V', t.id, 'mines');
+  const dead = u.hp <= 0;
+  stat(s, 'minesBlown'); if (dead) stat(s, 'mineKills'); stat(s, 'mineDamage', n);
+  log(s, 'Combat', `Mines at ${name(t.id)}! The ${name0} in front takes ${n} damage${dead ? ' and is destroyed' : ` (${u.hp} HP left)`}. The extra unit the Viet Minh saw there was the minefield.`, { point: t.id, fx: 'fire', mine: { pos: t.id, unit: u.type, dmg: n, dead } });
+}
 export const fakeAt = (s, f) => { const t = target(s, f); return t ? fakeOn(s, t.id) : null; };
 // The fronts the French can see an Assault card on (real or dummy).
 // How many copies of a card a side's deck has, how many have been played this battle, and how many are still to be drawn.
@@ -312,6 +331,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       break;
     }
     case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
+    case 'mines': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: 999, mine: true }); stat(s, 'minesLaid'); say(`Mines laid at ${name(p.id)}: the Viet Minh will see one more unit there until they go off.`, { point: p.id }); break;
     case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 1 }); stat(s, 'decoys'); say(`Through the next Viet Minh turn they see a dummy unit at ${name(p.id)}.`, { point: p.id }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take ${2 + dmgUp('feign')} more.`, { point: t?.id }); break;
@@ -830,6 +850,7 @@ export function resolve(s) {
     }
     if (!t || !t.V.length) continue;
     if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
+    if (!t.F.length && t.V.length) blowMine(s, t);
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
   for (const f of Object.keys(s.mods.counter)) counterFight(s, f);
@@ -841,6 +862,8 @@ function fight(s, f) {
   const c = s.commit, t = target(s, f), isMain = c.effort === f;
   // A dummy garrison is found out when attacked; it soaks up to RULES.decoyHp damage before the real defenders (owner,
   // 2026-12-28 23:04), but adds no Defence and no defensive fire.
+  blowMine(s, t);
+  if (!t.V.length) return;
   const fake = fakeOn(s, t.id);
   if (fake) {
     s.fakes = s.fakes.filter(x => x !== fake);

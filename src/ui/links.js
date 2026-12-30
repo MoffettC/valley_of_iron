@@ -76,10 +76,13 @@ export function links(map, points) {
   map.redrawLinks = next => { now = next; draw(); };
   draw();
   // Zooming can move the cards without changing their size.
-  map.addEventListener('moved', draw);
+  // One redraw a frame, however many zoom and resize events come (performance, 2026-12-29).
+  let queued = 0;
+  const later = () => { queued ||= requestAnimationFrame(() => { queued = 0; draw(); }); };
+  map.addEventListener('moved', later);
   // Pictures and fonts change the box sizes after the first draw.
   watcher?.disconnect();
-  watcher = new ResizeObserver(draw);
+  watcher = new ResizeObserver(later);
   [map, ...map.querySelectorAll('.lane')].forEach(n => watcher.observe(n));
   // Pointing at a position picks out its lines and its strongpoint, and fades the rest.
   for (const node of map.querySelectorAll(':scope > .lane')) {

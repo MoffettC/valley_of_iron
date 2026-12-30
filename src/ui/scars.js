@@ -113,7 +113,7 @@ export function scars(map, entries, upto, wear) {
   const layout = [...map.querySelectorAll(':scope > [data-point]')].map(n => `${n.offsetLeft >> 5},${n.offsetTop >> 5},${n.offsetHeight >> 6}`).join(';');
   const key = `${marks.length}:${marks.at(-1)?.seed}:${wear.toFixed(1)}:${layout}`;
   if (map.scars?.key === key && map.querySelector(':scope > svg.scars')) return;
-  if (!map.scars) map.addEventListener('moved', () => draw(map));
+  if (!map.scars) { let queued = 0; map.addEventListener('moved', () => { queued ||= requestAnimationFrame(() => { queued = 0; draw(map); }); }); }
   map.scars = { key, marks, wear };
   draw(map);
 }

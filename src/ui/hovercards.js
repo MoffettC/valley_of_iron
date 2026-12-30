@@ -3,7 +3,7 @@
 // moves to data-hover on first hover, so the browser's own tooltip never shows; pages built later get the same.
 import { emphasize } from './tooltip.js';
 
-const WAIT = 280;
+const WAIT = 150;
 let card, timer, over = null;
 
 const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
