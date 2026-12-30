@@ -1524,3 +1524,9 @@ keep old napalm and start -3
 lets have french computer play by my way default (but keep other playstyles, just add mine as one of the variations)
 
 lets test 'Digging in is free only where no attack is coming this turn.'"
+
+## 2026-12-30 11:48 · about 15 min (test only: at most two Reserve cards a turn; a look at card combos in the computer)
+
+"lets test 'At most two Reserve cards a turn.'
+
+does the ai for both sides understand card combos?"
