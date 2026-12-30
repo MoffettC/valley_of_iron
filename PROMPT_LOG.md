@@ -1409,3 +1409,9 @@ lets move map to pixiJS and see how the new zoom/drag and effects are"
 "can the elevation lines in the extended map also connect (they have different ones than the ones closer to strongpoints)"
 
 "can we also slightly color the backround of the strongpoint depending on who controls it"
+
+## 2026-12-29 21:46 · about 15 min (Phase I by the northern outposts; one Eastern heights; Muong Phang out east; sap marks drawn like the trenches)
+
+"is phase 1 label too far? eastern heights has 2 labels, check muong phang label position
+
+also still looks like viet trenches have varying widths sometimes"

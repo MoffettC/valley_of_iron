@@ -41,6 +41,9 @@ export const FAR_NAMES = [
   [178, -43, 'RP 41 to Tuan Giao, about 80 km: the Viet Minh supply road', 'note'],
   [-126, 104, 'To Laos over the Tay Trang pass, about 35 km', 'note'],
   [180, 108, 'Hanoi about 300 km east by air: the airlift flew from Gia Lam, Bach Mai and Cat Bi', 'note'],
+  // Giap's command post, in the hills about 15 km east, at the end of the track (moved out here 2026-12-29 21:46: it sat
+  // beside Béatrice, under the near 'Eastern heights' name).
+  [192, 16, 'Muong Phang, General Giap’s headquarters, about 15 km east →', 'unit'],
   [-86, -16, 'Division 308 (the Vanguard): assembly', 'unit'],
   [176, -38, 'Division 312: assembly', 'unit'],
   [190, 52, 'Division 316: assembly', 'unit'],
@@ -48,7 +51,6 @@ export const FAR_NAMES = [
   [172, 28, 'Division 351 (heavy): 105mm howitzers dug into the forward slopes', 'note'],
   [-80, 28, '37mm flak west of the airstrip, raided on 28 March', 'note'],
   [-100, 64, 'Western hills', 'region'],
-  [190, 76, 'Eastern heights, over 1,000 m', 'region'],
   [30, -48, 'Upper valley', 'region'],
   [30, 148, 'The Nam Youm runs south towards Laos', 'note'],
   [-118, 140, 'Porters’ trails through the hills', 'note'],

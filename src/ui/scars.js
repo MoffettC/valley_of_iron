@@ -8,7 +8,7 @@ const SYMBOLS = {
   fire: '<ellipse cy="7" rx="17" ry="8" fill="#120c07" opacity=".65"/><path d="M-8 7q-4-9 3-13q-1 6 3 6q-1-10 6-15q-2 8 3 11q4 5 0 11z" fill="#d5622a" opacity=".85"/><path d="M-3 7q-1-6 3-9q0 5 3 5q2 2 0 4z" fill="#f4bd4a"/>',
   smoke: '<g fill="#cfc8b4" opacity=".2"><circle cy="-6" r="7"/><circle cx="6" cy="-18" r="9"/><circle cx="1" cy="-33" r="12"/></g>',
   wire: '<path d="M-18 3q4-9 8 0t8 0M4 6q4-9 8 0M-9-3v8M9-3v8" fill="none" stroke="#c9c2aa" stroke-width="1.3" opacity=".55"/>',
-  sap: '<path d="M-24 8l10-7 6 6 10-9 6 6 12-8" fill="none" stroke="#a3452f" stroke-width="3" opacity=".8"/>',
+  sap: '<path d="M-24 8l10-7 6 6 10-9 6 6 12-8" fill="none" stroke="#d9765c" stroke-width="1.5" stroke-linejoin="round" opacity=".6"/>',
   // French works: dugouts and gun pits round every strongpoint.
   dugout: '<path d="M-10 6v-7q10-9 20 0v7z" fill="#17150e" stroke="#b59a68" stroke-width="1.6"/><path d="M-3 6v-5h6v5" fill="#b59a68"/>',
   pit: '<circle r="9" fill="#17150e" stroke="#b59a68" stroke-width="2.4" stroke-dasharray="5 2.5"/><path d="M-2 2L11-9" stroke="#cfc4a0" stroke-width="2.2"/>',

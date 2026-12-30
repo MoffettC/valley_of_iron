@@ -277,6 +277,7 @@ const FRENCH_HOME = {
 const ANCHOR = {
   'Muong Thanh': ['claudine5', 1.2, 0.3],            // the village the camp was built round, by the river and the command post
   'Bailey bridge': ['claudine', 1.6, 0.12],         // across the Nam Youm between Claudine and Éliane
+  'Phase I': ['gabrielle', 1.2, 0.6],                // 13–17 March: the northern outposts
   'Phase II': ['dominique1', 1.6, 0.25],              // 30 March: the battle of the five hills, east of the river
   'Phase III': ['eliane', 1.3, 1.05],                // 1–7 May: the last assault, on Éliane and the centre
 };

@@ -117,7 +117,6 @@ const EXTRA = () => porters(66, 4.5, 'Porter columns from China') + porters(2, 2
   + mark(59, 75.5, 'tanks', 40, 24, CRATES, 'Quartermaster')
   + mark(86, 40.5, 'casemate', 36, 24, CAVE, 'Guns in casemates') + mark(94, 45, 'casemate', 36, 24, CAVE)
   + plane(44, 43, 118, 'Burnt-out Dakota', 'wreck') + plane(72, 82, 250, 'Air drop from Hanoi') + plane(79, 84, 250, '')
-  + note(84, 33, 'v', 'Muong Phang →', 'General Giap’s headquarters')
   + note(3, 3.5, 'v', 'Phase I', '13–17 March: the northern hills')
   + note(2.5, 56.5, 'v', 'Phase II', '30 March: the battle of the five hills')
   + note(33, 76.5, 'v', 'Phase III', '1–7 May: the last assault')

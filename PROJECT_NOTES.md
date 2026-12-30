@@ -1270,3 +1270,9 @@ Strongpoint hover card smaller: the big copy is scaled up to 1.15× and 75% of t
 - **Landmark positions** (follow.js ANCHOR, kept beside the positions they belong with): Muong Thanh village by Claudine and the river (it had drifted to Isabelle), the Bailey bridge across the Nam Youm between Claudine and Éliane (was by Isabelle), Phase II (30 March, the five hills) east of the river by Dominique (was on the west side), Phase III (1–7 May) by Éliane (was by Isabelle). The duplicate "Ban Kho Lai" outside the map removed. RP 41 note moved down so it is not cut off.
 - **Title screen** (new src/ui/title.js): the page opens on it instead of starting a French game: the two sides with a line each, the computer level, Rules. Game ▸ New game opens it too (with Back to the game). app.newGame still works directly (tests).
 - **Holder tint**: French-held strongpoints have a faint blue ground, red creeps in from the top while under attack, lost ones a faint red (styles.css .lane.closed/.threat/.fall).
+
+## Labels and sap marks (2026-12-29 21:46)
+- Phase I (13–17 March, the northern hills) kept beside Gabrielle (follow.js ANCHOR); it sat in the map's top-left corner.
+- One "Eastern heights": the far-country copy removed (far.js); the near one stays.
+- Muong Phang (Giap's headquarters) moved from beside Béatrice to the far east, at the end of the track, "about 15 km east →" (far.js; removed from decor.js).
+- The other trench width: the battle-scar "sap" marks (scars.js), drawn when sap steps are dug, were 3 px wide at 0.8 opacity in a darker red, next to 1.5 px siege trenches. Now drawn like the trenches: 1.5 px, the same red, 0.6 opacity.
