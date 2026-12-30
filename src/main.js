@@ -1,4 +1,5 @@
 // The app: holds the game, takes the player's clicks and hands them to the engine, then redraws.
+import { showTutorial } from './ui/tutorial.js';
 import { newGame, endTurn } from './game/flow.js';
 import * as E from './game/engine.js';
 import { entries, save, resetLog, rewind, getStage, log } from './game/logger.js';
@@ -82,7 +83,15 @@ const app = {
     this.choosing = this.reportOpen = false;
     save(this.state);
     this.refresh();
-    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.replay = n; groundReady().then(() => { if (this.replay === n) this.play(n); }); } }
+    // The computer's opening moves play out once the map is ready, and once the tutorial (if asked for) is closed.
+    const opening = () => { this.tutorialOpen = false; this.refresh(); if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.replay = n; groundReady().then(() => { if (this.replay === n) this.play(n); }); } } };
+    if (this.tutorial) {
+      // The map shows the battle as it starts (before the computer's opening moves) while the tutorial is open.
+      this.tutorial = false; this.tutorialOpen = true;
+      document.querySelectorAll('dialog.offer[open]').forEach(d => d.close());
+      if (this.autoStart >= 0 && this.autoPlay) { this.replay = this.autoStart; this.refresh(); }
+      groundReady().then(() => { document.querySelectorAll('.spotlight, #fx-layer .fxp, #stage-card').forEach(n => n.remove()); showTutorial(side, () => { this.replay = null; opening(); }); });
+    } else opening();
   },
 
   // Runs one action. On success it can be taken back, unless it drew cards (they have been seen).

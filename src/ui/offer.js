@@ -10,7 +10,7 @@ let box, picks = [], shownFor = '';
 
 export function showOffer(app) {
   const s = app.state, offer = s.offer;
-  const due = s.me === 'F' && offer?.length && app.replay === null && !s.over && !app.choosing;
+  const due = s.me === 'F' && offer?.length && app.replay === null && !s.over && !app.choosing && !app.tutorialOpen; // not over the tutorial
   if (!due) { if (box?.open) box.close(); shownFor = ''; return; }
   // Another pop-up first (the turn's results): the choice comes up when it closes.
   const other = [...document.querySelectorAll('dialog[open]')].find(d => d !== box);

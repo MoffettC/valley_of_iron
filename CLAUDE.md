@@ -67,6 +67,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Ground picture and effect bursts (PixiJS + GSAP, vendor/): one world layer behind the map window | src/ui/pixi-map.js |
 | The far country round the valley (zoomed out) | src/ui/far.js |
 | Title screen (and preloading: src/ui/preload.js) | src/ui/title.js |
+| The optional tutorial at the start of a battle | src/ui/tutorial.js |
 | Animations: card flights, playback effects (GSAP + PixiJS) | src/ui/anim.js (called from fx.js and main.js) |
 | Playback bar | src/ui/panel.js renderBanner |
 | Contour rings (height field), off the main thread | src/ui/relief.js, src/ui/relief-worker.js |

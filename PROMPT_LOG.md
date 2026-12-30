@@ -1538,3 +1538,11 @@ does the ai for both sides understand card combos?"
 ## 2026-12-30 12:01 · about 25 min (Counter-battery made worth playing)
 
 "can we improve the counter-battery card?"
+
+## 2026-12-30 12:07 · about 25 min (stage card moved clear of the animations; an optional tutorial; cards answer)
+
+"can we move the turn ui popup and the animated popups apart? they seem to overlap
+
+when starting the french game, the viet side immediately starts, instead can we have a tutorial (optional), showing what is about to happen and how to play basics
+
+what happens when both sides run out of cards? do they recycle or do they have no more cards to play"

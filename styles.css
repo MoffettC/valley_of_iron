@@ -1221,11 +1221,11 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .fxp.caption.side-V{border-color:#ff8a6a99}.fxp.caption.side-F{border-color:#7fb2e599}
 .fxp.caption img{width:56px;height:36px;object-fit:cover;border-radius:3px;flex:none;border:1px solid #fff6}
 /* The card naming each stage of a turn playing out (panel.js stageCard), at the top of the map; it fades by itself. */
-#stage-card{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 22px;background:#15140fee;border:2px solid var(--hi);border-radius:6px;box-shadow:0 8px 24px #000b;animation:stage-card 2.2s ease forwards;opacity:0}
+#stage-card{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:auto;bottom:96px;transform:none;align-items:flex-start;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 22px;background:#15140fee;border:2px solid var(--hi);border-radius:6px;box-shadow:0 8px 24px #000b;animation:stage-card 2.2s ease forwards;opacity:0}
 #stage-card b{font:700 22px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:var(--ink)}
 #stage-card small{font:600 12px 'Barlow Condensed',sans-serif;opacity:.65;letter-spacing:.05em}
 #stage-card.stage-battle{border-color:#e0b14a}#stage-card.stage-them{border-color:var(--v)}#stage-card.stage-start{border-color:#cbbf94}#stage-card.stage-you{border-color:var(--f)}
-@keyframes stage-card{0%{opacity:0;transform:translate(-50%,-10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+@keyframes stage-card{0%{opacity:0;transform:translateX(-14px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#stage-card{animation-duration:2.2s;animation-timing-function:steps(1)}}
 /* A position dug in this turn (board.js, actions.js; owner 2026-12-29 23:15): the new Works segment glows, a tag says so. */
 .trench.dug .tr{box-shadow:0 0 0 1px #9fd08a99}
@@ -1243,3 +1243,13 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .menu-replay .turns button{padding:3px 0}
 .menu-replay .speeds{display:flex;align-items:center;gap:4px}
 .menu-replay .speeds button.on{background:var(--hi);color:#1b1a12}
+/* The tutorial (tutorial.js): a card in the middle of the screen, and a glow on what it talks about. */
+#tutorial{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0008;padding:16px}
+.tut-card{max-width:520px;background:#1a1914f5;border:2px solid var(--hi);border-radius:8px;padding:18px 22px;box-shadow:0 14px 40px #000c;display:grid;gap:10px}
+.tut-card h2{margin:0;font:400 26px 'Saira Stencil One',serif;letter-spacing:.04em;color:var(--ink)}
+.tut-card p{margin:0;line-height:1.5;color:var(--ink)}
+.tut-step{opacity:.65;letter-spacing:.06em;text-transform:uppercase;font:600 12px 'Barlow Condensed',sans-serif}
+.tut-buttons{display:flex;gap:8px;align-items:center}.tut-buttons span{flex:1}
+.tut-buttons .primary{background:var(--hi);color:#1b1a12;border-color:var(--hi)}
+.tut-spot{position:relative;z-index:41;box-shadow:0 0 0 3px var(--hi),0 0 24px var(--hi)!important;border-radius:6px}
+.tut-opt{display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;opacity:.9}

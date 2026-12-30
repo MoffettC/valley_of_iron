@@ -1,3 +1,4 @@
+import { tutorialWanted } from './tutorial.js';
 // The title screen: shown when the page opens, and from Game ▸ New game. Pick a side and the computer's level.
 import { LEVELS } from '../data/rules.js';
 import { preload } from './preload.js';
@@ -22,6 +23,7 @@ export function showTitle(app) {
         <select id="title-level">${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}"${k === app.level ? ' selected' : ''}>${l.name}</option>`).join('')}</select>
         <small>Regular lets some chances go by, as a person would. Veteran takes nearly every one it sees.</small>
       </div>
+      <label class="tut-opt" for="title-tutorial"><input type="checkbox" id="title-tutorial"${tutorialWanted() ? ' checked' : ''}> Show me how to play first</label>
       <div class="loading" role="progressbar" aria-label="Getting the valley ready" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="bar"><i></i></div><small>Getting the valley ready…</small>
       </div>
@@ -33,7 +35,7 @@ export function showTitle(app) {
   box.hidden = false;
   document.body.classList.add('at-title');
   box.querySelector('#title-level').onchange = e => app.setLevel(e.target.value);
-  box.querySelectorAll('[data-side]').forEach(b => { b.onclick = () => { hideTitle(); app.newGame(b.dataset.side); }; });
+  box.querySelectorAll('[data-side]').forEach(b => { b.onclick = () => { app.tutorial = box.querySelector('#title-tutorial')?.checked; hideTitle(); app.newGame(b.dataset.side); }; });
   box.querySelector('[data-rules]').onclick = () => { const r = document.getElementById('rulesbox'); r.showModal(); r.scrollTop = 0; };
   const back = box.querySelector('[data-back]');
   if (back) back.onclick = hideTitle;
