@@ -62,7 +62,7 @@ export const RULES = {
   // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
   // back, and whether defensive fire hits a 0 Assault card.
   // Owner 2026-12-28 08:21: retakes cost 1 Ammo from another strongpoint, free from inside the same one; no defensive fire on a 0 feint.
-  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
+  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, aiCombos: true, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // ----- Taking ground back (owner, 2026-12-28 20:29) -----

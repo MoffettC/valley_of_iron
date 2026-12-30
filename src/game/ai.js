@@ -4,7 +4,7 @@
 // against how the other side has actually chosen so far.
 import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
-import { DIST, neighbours } from '../data/strongpoints.js';
+import { DIST, neighbours, POINTS } from '../data/strongpoints.js';
 import * as E from './engine.js';
 import { dryRun } from './logger.js';
 
@@ -57,6 +57,25 @@ export function equilibrium(boost) {
   }
   return (eqCache[key] = { V: norm(cv), F: norm(cf) });
 }
+// The order game's worth to the Viet Minh with these boosts in play, both sides at the equilibrium.
+export function gameValue(boost) {
+  const eq = equilibrium(boost);
+  let v = 0;
+  for (const a of V_KEYS) for (const b of F_KEYS) v += eq.V[a] * eq.F[b] * payoff(a, b, boost);
+  return v;
+}
+// Combos (owner, 2026-12-30 11:53; RULES.aiCombos, on): which order boost card in hand gains this side the most in
+// the order game, against the boost the other side has face up; null if none gains at least `min`.
+function bestBoost(s, side, ids, min = 0.5) {
+  if (RULES.aiCombos === false) return ids[0] && R() < 0.75 ? ids[0] : null;
+  const base = { ...s.mods.boost }, sign = side === 'V' ? 1 : -1;
+  const now = sign * gameValue(base);
+  const scored = ids.map(id => ({ id, gain: sign * gameValue({ ...base, [side]: CARDS[id].boost }) - now })).sort((x, y) => y.gain - x.gain);
+  return scored[0] && scored[0].gain >= min ? scored[0].id : null;
+}
+// Air cards still to come from the French: those in their deck and hand, not yet played this battle.
+const airLeft = s => ['napalm', 'b26', 'guns105', 'bearcat'].filter(id => CARDS[id].air).reduce((n, id) => n + Math.max(0, (CARDS[id].count ?? 1) - s.discard.F.filter(x => x === id).length), 0);
+
 // After each main assault, both sides learn how each of their orders would have done against what was actually chosen.
 export function learn(s) {
   // What the French saw this turn once the cards turned over (RULES.aiLearn).
@@ -192,7 +211,7 @@ export function planV(s, k) {
   const arrive = focus.filter(f => E.canArrive(s, f)).concat(open.filter(f => E.canArrive(s, f)).sort((a, b) => score(b) - score(a)));
   const keep = Math.min(s.supply, 3 + Math.floor(s.supply * 0.2)); // for the Assault cards
   const spend = () => s.supply - keep;
-  for (const id of ['wavedoc', 'nightinf']) if (hand().includes(id) && spend() >= 1 && R() < 0.75) { play(id); break; }
+  { const id = spend() >= 1 && bestBoost(s, 'V', ['wavedoc', 'nightinf'].filter(x => hand().includes(x))); if (id) play(id); }
   // Unit cards, then reinforcements from the hills.
   for (const id of [...hand()]) {
     const c = CARDS[id];
@@ -200,20 +219,34 @@ export function planV(s, k) {
     const f = arrive.find(x => room(s, x) >= (c.units || 1));
     if (f) play(id, E.target(s, f).id);
   }
-  // Artillery on the focus.
-  for (const id of [...hand()]) {
+  // Artillery on the focus. Combos (RULES.aiCombos): the Works come down first (Mountain guns), then the guns that
+  // kill (Katyusha on two or more defenders, then the Barrage); a Barrage goes for the defenders when that kills the
+  // last of them with attackers at the wire (the position is taken at once), else for the Works if 2 or more are left.
+  const artOrder = { mountain: 0, katyusha: 1, barrage: 2 };
+  const arts = [...hand()].filter(id => CARDS[id].artillery);
+  if (RULES.aiCombos !== false) arts.sort((a, b) => (artOrder[a] ?? 3) - (artOrder[b] ?? 3));
+  for (const id of arts) {
     const c = CARDS[id];
-    if (!c.artillery || c.cost > spend()) continue;
+    if (!hand().includes(id) || c.cost > spend()) continue;
     const t = E.target(s, focus[0]);
     if (!t) continue;
-    if (id === 'barrage') play(id, t.id, t.works >= 2 || !t.F.length ? 'works' : 'damage');
-    else if (id === 'katyusha' && t.F.length >= 2) play(id, t.id);
+    const hp = t.F.reduce((n, u) => n + u.hp, 0), killAll = RULES.aiCombos !== false && t.F.length && hp <= 2 && E.vUnits(s, focus[0]).length;
+    if (id === 'barrage') play(id, t.id, killAll ? 'damage' : t.works >= 2 || !t.F.length ? 'works' : 'damage');
+    else if (id === 'katyusha' && (t.F.length >= 2 || (RULES.aiCombos !== false && t.F.length && t.F.every(u => u.hp <= 1)))) play(id, t.id);
     else if (id === 'mountain' && t.works > 0) play(id, t.id);
   }
   if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= 2); if (f) play('zigzag', E.target(s, f).id); }
   if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0])) play('commissar', E.target(s, focus[0]).id);
-  if (hand().includes('flak') && spend() >= 1 && R() < 0.5) play('flak');
-  if (hand().includes('hidden') && spend() >= 1 && R() < 0.4) play('hidden');
+  // Flak when French air can hurt: Ammo for it, air cards still to come, and a big stack where it would land (napalm
+  // kills a stack of weak units). Hidden batteries when Counter-battery is likely: Siege 2 or more and it is unplayed.
+  if (RULES.aiCombos === false) {
+    if (hand().includes('flak') && spend() >= 1 && R() < 0.5) play('flak');
+    if (hand().includes('hidden') && spend() >= 1 && R() < 0.4) play('hidden');
+  } else {
+    const stack = Math.max(0, ...focus.map(f => E.vUnits(s, f).length));
+    if (hand().includes('flak') && spend() >= 1 && s.ammo >= 1 && airLeft(s) && stack >= 3) play('flak');
+    if (hand().includes('hidden') && spend() >= 1 && s.siege >= 2 && !s.hidden && !s.discard.F.includes('counterbty')) play('hidden');
+  }
   // Saps where the Works are.
   for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
   let guard = 0;
@@ -253,6 +286,8 @@ export function planV(s, k) {
     }
   }
   // Cards with no use now are turned into supply, keeping a hand for later.
+  // Supply dumps when supply would be left over after the Assault cards (it keeps up to 4 into next turn).
+  if (RULES.aiCombos !== false && hand().includes('dumps') && s.supply - keep >= 2) play('dumps');
   // (Stops if the card cannot be played, e.g. the game ended mid-plan when a position was taken at once.)
   while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); if (E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace'))) break; }
 }
@@ -543,7 +578,7 @@ export function planF(s, k) {
   const worst = wise(k) ? ranked : [...ranked].sort(() => R() - 0.5);
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
   const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
-  for (const id of ['oncall', 'dugouts', 'plan']) if (hand().includes(id) && s.commit.effort && keep() >= 1 && R() < 0.75) { play(id); break; }
+  { const id = s.commit.effort && keep() >= 1 && bestBoost(s, 'F', ['oncall', 'dugouts', 'plan'].filter(x => hand().includes(x))); if (id) play(id); }
   // Hopeless garrisons fall back for free rather than die.
   if (wise(k)) for (const f of open) {
     const t = E.target(s, f);
@@ -764,13 +799,16 @@ export function planF(s, k) {
     // Napalm where it kills the most (owner, 2026-12-30 08:53: the player napalms the biggest stack of weak units, wherever
     // it is, for 4 to 6 kills): a wise commander picks the front with the most attackers it would kill outright.
     if (id === 'napalm') {
-      const n = 2 + (RULES.cardDmg?.napalm || 0), killsAt = x => E.vUnits(s, x).filter(u => u.hp <= n).length;
+      const n = 2 + (RULES.cardDmg?.napalm || 0) - (RULES.aiCombos !== false ? E.airCut(s) : 0), killsAt = x => E.vUnits(s, x).filter(u => u.hp <= n).length; // less under flak
       const best = wise(k) ? [...worst, ...E.activeFronts(s)].filter(x => E.target(s, x)).sort((x, y) => killsAt(y) - killsAt(x))[0] : f;
       if (best && (wise(k) ? killsAt(best) >= 3 : E.vUnits(s, best).length >= 3)) play(id, E.target(s, best).id);
     }
     else if (['b26', 'guns105'].includes(id) && E.vUnits(s, f).length) play(id, E.target(s, f).id);
-    else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
-    else if (id === 'counterbty' && s.siege >= 2) play(id);
+    else if (id === 'bearcat') { // where the saps went deepest and attackers stand to be strafed
+      const g = RULES.aiCombos !== false ? [...worst].filter(x => E.target(s, x) && E.target(s, x).works < RULES.worksMax && E.vUnits(s, x).length).sort((a, b) => E.target(s, a).works - E.target(s, b).works)[0] : f;
+      if (g && E.target(s, g).works < RULES.worksMax) play(id, E.target(s, g).id);
+    }
+    else if (id === 'counterbty' && s.siege >= 2 && !(RULES.aiCombos !== false && s.hidden)) play(id); // not into Hidden batteries, which they showed
   }
   // Minefields (owner, 2026-12-29 16:45; only on positions not under attack, 17:00): laid ahead of the attack, on the
   // next position in line behind a front under attack, or on the front position of a quiet front with units at it.
@@ -805,9 +843,20 @@ export function planF(s, k) {
       { ai: 'F', decoy: { at: f ? E.target(s, f).id : null, sway: f ? sway(f) : null, p, ...D, played: go } });
     if (go && play('decoy', E.target(s, f).id)) D.played++;
   }
-  if (hand().includes('hold') && worst[0] && keep() >= 1) play('hold', E.target(s, worst[0]).id);
-  if (hand().includes('feign') && s.commit.effort && keep() >= 1) play('feign', E.target(s, s.commit.effort).id);
-  if (hand().includes('wire') && worst[0] && keep() >= 1) play('wire', E.target(s, worst[0]).id);
+  // Combos (RULES.aiCombos): Hold at all costs where +2 Defence tips the fight (their edge 0 to 2), else the worst
+  // front; Feigned withdrawal where the Defence should win (the 3 extra damage only comes then), the main assault first;
+  // Barbed wire where it covers the most threatened positions of one strongpoint.
+  const C = RULES.aiCombos !== false, edge = f => atk0(s, f) - def0(s, f);
+  if (hand().includes('hold') && worst[0] && keep() >= 1) { const f = C ? worst.find(x => edge(x) >= 0 && edge(x) <= 2) || worst[0] : worst[0]; play('hold', E.target(s, f).id); }
+  if (hand().includes('feign') && s.commit.effort && keep() >= 1) {
+    const f = C ? [s.commit.effort, ...worst].find(x => E.target(s, x) && E.vUnits(s, x).length && edge(x) < -1) : s.commit.effort;
+    if (f) play('feign', E.target(s, f).id);
+  }
+  if (hand().includes('wire') && worst[0] && keep() >= 1) {
+    const cover = id => { const g = POINTS.find(p => p.id === id)?.group; return s.points.filter(q => q.owner === 'F' && POINTS.find(p => p.id === q.id)?.group === g && q.works < RULES.worksMax && worst.some(f => E.target(s, f)?.id === q.id || E.marked(s).includes(f) && E.target(s, f)?.id === q.id)).length; };
+    const f = C ? [...worst].filter(x => E.target(s, x)).sort((a, b) => cover(E.target(s, b).id) - cover(E.target(s, a).id) || danger(s, b) - danger(s, a))[0] : worst[0];
+    if (f) play('wire', E.target(s, f).id);
+  }
   if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - 1)); if (p) play('medevac', p.id); }
   // Dig where the threat is.
   // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
