@@ -1546,3 +1546,7 @@ does the ai for both sides understand card combos?"
 when starting the french game, the viet side immediately starts, instead can we have a tutorial (optional), showing what is about to happen and how to play basics
 
 what happens when both sides run out of cards? do they recycle or do they have no more cards to play"
+
+## 2026-12-30 12:18 · about 10 min (test only: French unit cards played once)
+
+"what happens if french unit cards never return from discard, how does that affect balance"

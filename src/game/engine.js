@@ -165,7 +165,9 @@ export function newState(me, opts = {}) {
 function draw(s, side, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side].filter(id => CARDS[id].count)); s.discard[side] = []; } // cards not in the deck (Force the pace) are not reshuffled
+    // Cards not in the deck (Force the pace) are not reshuffled. RULES.unitsOnceF (test 2026-12-30): French unit cards
+    // played do not come back either (each reinforcement arrives once).
+    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side].filter(id => CARDS[id].count && !(RULES.unitsOnceF && side === 'F' && CARDS[id].unit))); s.discard[side] = []; s.reshuffles = (s.reshuffles || 0) + (side === 'F' ? 1 : 0); if (side === 'F' && !s.firstReshuffle) s.firstReshuffle = s.turn; }
     if (!s.decks[side].length) break;
     out.push(s.decks[side].shift());
   }
