@@ -160,8 +160,11 @@ function renderHud(app) {
   }
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
-  const playback = button(app.autoPlay ? '🎬 Playback on' : '🎬 Playback off', () => app.setAutoPlay(!app.autoPlay));
-  playback.title = app.autoPlay ? 'Each turn plays out on the map before its results. Click to go straight to the results.' : 'Turns go straight to their results. Click to watch each turn play out first.';
+  // While a turn is playing out this button opens the playback bar (speed, step, skip); otherwise it switches playback.
+  const live = app.replay !== null && !app.barOpen;
+  const playback = live ? button('🎬 Playback ▾', () => app.openBar()) : button(app.autoPlay ? '🎬 Playback on' : '🎬 Playback off', () => app.setAutoPlay(!app.autoPlay));
+  playback.title = live ? 'Show the playback controls: speed, step back and forth, skip (Esc skips, Space pauses)'
+    : app.autoPlay ? 'Each turn plays out on the map before its results. Click to go straight to the results.' : 'Turns go straight to their results. Click to watch each turn play out first.';
   playback.setAttribute('aria-pressed', String(app.autoPlay));
   const effort = ordersButton(app);
   actions.append(...(effort ? [group(effort)] : []), group(replayPop(app), playback), group(gameMenu(app, newGame)));
@@ -248,39 +251,64 @@ function speedRow(app) {
   return row;
 }
 
-const STEPS = ['Supply', 'Draw', 'Plan', 'Commit', 'Reveal', 'Combat', 'End'];
+// The playback in plain stages, in the order they play (owner, 2026-12-29 22:55): the battle of the turn just ended,
+// the next turn starting, the other side's moves, then back to you. Each log entry falls in one stage.
+const NAME = { F: 'French', V: 'Viet Minh' };
+const stageOf = (x, me) => x.phase === 'Reveal' || x.phase === 'Combat' ? 'battle'
+  : ['Plan', 'Commit', 'Draw'].includes(x.phase) && x.data.side ? (x.data.side === me ? 'you' : 'them') : 'start';
+const stageName = (k, me, turn) => ({ battle: `⚔ Battle · turn ${turn}`, start: `Turn ${turn} begins`, them: `${NAME[me === 'F' ? 'V' : 'F']} moves`, you: 'Your moves' })[k];
+// The stages this playback goes through: [{ k, turn, first, last }], next to each other ones merged.
+function stagesOf(app) {
+  const me = app.state.me, from = app.from ?? app.replay, to = app.end ?? entries.length - 1, out = [];
+  for (let i = from; i <= to; i++) {
+    const x = entries[i];
+    if (!x || x.data.debug) continue;
+    const k = stageOf(x, me), last = out.at(-1);
+    if (last && last.k === k && last.turn === x.turn) last.last = i; else out.push({ k, turn: x.turn, first: i, last: i });
+  }
+  return out;
+}
 const KIND = [[/destroyed/, 'dead'], [/falls|retake/, 'fall'], [/Attack \d+ against/, 'fight'], [/dig|sap/, 'dig'], [/Reveal/, 'hid']];
 // The playback bar (2026-12-29 22:05, streamlined): one strip with the controls, the turn's steps as a timeline of
 // dots you can click, and the speed; under it one line saying what is happening now.
 const DOT = [[/destroyed/, 'dead'], [/falls|fell|retake|Captured|Retaken/i, 'fall'], [/Attack \d+ against|assault/i, 'fight'], [/dig|sap/i, 'dig'],
   [/air drop|Air drop|B-26|Napalm|Bearcat|strafing/i, 'air'], [/barrage|Katyusha|shell|guns/i, 'shell'], [/Reveal/, 'hid']];
 const dotKind = e => DOT.find(([t]) => t.test(e.text))?.[1] || 'info';
+// The card that names a new stage of the playback, at the top of the map; it goes by itself.
+function stageCard(text, kind, i, n) {
+  let card = document.getElementById('stage-card');
+  if (!card) { card = el('div', ''); card.id = 'stage-card'; card.setAttribute('role', 'status'); document.body.append(card); }
+  card.className = `stage-${kind}`;
+  card.replaceChildren(el('b', '', text), el('small', '', `${i + 1} of ${n} · then your turn`));
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+}
 function renderBanner(app) {
   const banner = document.getElementById('banner');
   banner.hidden = app.replay === null;
   document.body.classList.toggle('replaying', !banner.hidden);
   if (banner.hidden) return;
-  // While a turn plays out by itself (the computer's moves and the fights), only a small chip shows, with Skip and a
-  // button to open the full bar; the full bar is for the Replay menu, or when opened (owner, 2026-12-29 22:33).
+  // While a turn plays out by itself the bar stays out of the way altogether (owner, 2026-12-29 22:57): the map says
+  // what is happening (a card at each new stage, a caption at each step), and the header's playback button opens the
+  // bar for speed, stepping or skipping. Esc skips, Space pauses.
   if (!app.barOpen) {
-    const open = button('▴ Playback', () => app.openBar());
-    open.title = 'Show the playback bar: step back and forth, speed, timeline';
-    const skip = Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' });
-    const e0 = entries[app.replay];
-    banner.className = 'pb chip';
-    banner.style.borderColor = '';
-    const go = button(app.timer ? '⏸' : '▶', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null)));
-    go.title = app.timer ? 'Pause' : 'Play'; go.setAttribute('aria-label', go.title); go.className = 'pb-go';
-    banner.replaceChildren(Object.assign(document.createElement('span'), { className: 'pb-what', textContent: `Turn ${e0?.turn ?? ''} playing out…` }), go, open, skip);
+    const st = stagesOf(app), at = st.find(x => app.replay >= x.first && app.replay <= x.last);
+    const key = at ? `${at.k}${at.turn}` : null;
+    if (key && key !== app.stageShown) { app.stageShown = key; stageCard(stageName(at.k, app.state.me, at.turn || 1), at.k, st.indexOf(at), st.length); }
+    banner.hidden = true;
     return;
   }
   const e = entries[app.replay];
   const side = e.data.side === 'V' || /Viet/.test(e.text.slice(0, 12)) ? 'V' : 'F';
   const colour = side === 'V' ? 'var(--v)' : 'var(--f)';
-  // The phase, as small chips: done, now, to come.
-  const now = STEPS.indexOf(e.phase);
+  // The stages, as chips in the order they play: done, now, to come, and last your own turn. A chip jumps there.
+  const me = app.state.me, stages = stagesOf(app);
+  const now = stages.findIndex(x => app.replay >= x.first && app.replay <= x.last);
   const steps = el('ol', 'pb-steps');
-  steps.append(...STEPS.map((name, i) => el('li', i === now ? 'on' : i < now ? 'done' : '', name)));
+  steps.append(...stages.map((x, i) => {
+    const li = el('li', `${x.k}${i === now ? ' on' : i < now ? ' done' : ''}`);
+    li.append(Object.assign(button(stageName(x.k, me, x.turn || 1), () => app.jump(x.first)), { title: 'Jump to the start of this stage' }));
+    return li;
+  }), el('li', 'mine', 'Your turn'));
   // Controls.
   const playing = !!app.timer;
   const ctl = el('div', 'pb-ctl');
@@ -291,10 +319,13 @@ function renderBanner(app) {
   ctl.append(back, go, next);
   // The timeline: one dot for each step of this turn, coloured by what happened.
   const line = el('div', 'pb-line');
-  const these = entries.map((x, i) => [x, i]).filter(([x]) => x.turn === e.turn && !x.data.debug);
+  // Only the steps this playback plays, with a gap between stages.
+  const lo = stages[0]?.first ?? app.replay, hi = stages.at(-1)?.last ?? app.replay;
+  const these = entries.map((x, i) => [x, i]).filter(([x, i]) => i >= lo && i <= hi && !x.data.debug);
   line.append(...these.map(([x, i]) => {
     const dot = button('', () => app.jump(i));
-    dot.className = `dot ${dotKind(x)}${i === app.replay ? ' now' : i < app.replay ? ' past' : ''}`;
+    if (stages.some(st => st.first === i && st !== stages[0])) dot.classList.add('gap');
+    dot.className = `dot ${dotKind(x)}${i === app.replay ? ' now' : i < app.replay ? ' past' : ''}${dot.classList.contains('gap') ? ' gap' : ''}`;
     dot.title = x.text.slice(0, 140);
     dot.setAttribute('aria-label', `Step ${i + 1}: ${x.text.slice(0, 80)}`);
     return dot;
@@ -308,7 +339,8 @@ function renderBanner(app) {
   const cap = el('div', 'pb-cap');
   const icon = el('span', 'icon');
   icon.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="${colour}"><path d="${ICON[KIND.find(([t]) => t.test(e.text))?.[1] || 'info'] || ICON.info}"/></svg>`;
-  cap.append(icon, el('div', 'now', e.text), el('small', '', `Turn ${e.turn} · ${these.findIndex(([, i]) => i === app.replay) + 1}/${these.length}`));
+  const stage = stages[now];
+  cap.append(icon, el('div', 'now', e.text), el('small', '', `${stage ? stageName(stage.k, me, stage.turn || 1) : `Turn ${e.turn}`} · step ${these.findIndex(([, i]) => i === app.replay) + 1} of ${these.length}`));
   // Folds the bar back to the small chip (it keeps playing).
   const fold = button('▾', () => { app.barOpen = false; app.refresh(); });
   fold.className = 'pb-fold';

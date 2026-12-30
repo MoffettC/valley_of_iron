@@ -251,7 +251,7 @@ body{padding-bottom:190px}
 .place.wire{left:1.5%;top:42%;color:#a9cdee;max-width:90px}
 
 /* Background detail: kept faint so the strongpoints stay in front. */
-.siege{stroke:#d9765c;stroke-width:1px;opacity:.4;stroke-linejoin:round}
+.siege{stroke:#d9765c;stroke-width:.6px;opacity:.4;stroke-linejoin:round}
 .comms{stroke:#8fbbe6;stroke-width:1.5px;opacity:.28;stroke-linejoin:round}
 .paddy{stroke:#9fbf78;stroke-width:1px;opacity:.28}
 .barbed{stroke:#8fbbe6;stroke-width:8px;stroke-dasharray:1.5 9;opacity:.2}
@@ -940,7 +940,7 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .effort-window .pick small.gain{color:#9fd08a}
 .effort-window .pick small.loss{color:#ff9a7a}
 .effort-window .pick small.even{opacity:.65}
-.terrain .inner-siege{stroke-width:2.6px;opacity:.62}
+.terrain .inner-siege{stroke-width:1.6px;opacity:.55}
 
 /* Rebuild (2026-12-27): commitments, the victory track, the action panel's value pickers. */
 .act-panel{max-height:calc(100% - 300px)}
@@ -1124,9 +1124,16 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 #banner.pb button{margin:0}
 .pb-row{display:flex;align-items:center;gap:10px;min-width:0}
 .pb-steps{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex:none}
-.pb-steps li{font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.04em;padding:1px 5px;border-radius:3px;opacity:.35;white-space:nowrap}
-.pb-steps li.done{opacity:.6}
-.pb-steps li.on{opacity:1;background:var(--hi);color:#1b1a12}
+.pb-steps{align-items:center;gap:0}
+.pb-steps li{font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.03em;white-space:nowrap;opacity:.45;display:flex;align-items:center}
+.pb-steps li+li::before{content:'→';margin:0 4px;opacity:.6}
+.pb-steps li button{font:inherit;padding:2px 7px;border-radius:3px;background:none;border:1px solid #ffffff30;color:inherit;min-width:0;height:auto}
+.pb-steps li.done{opacity:.7}
+.pb-steps li.on{opacity:1}
+.pb-steps li.on button{background:var(--hi);color:#1b1a12;border-color:var(--hi)}
+.pb-steps li.them button{border-color:color-mix(in srgb,var(--enemy,#d9765c) 60%,transparent)}
+.pb-steps li.mine{padding:2px 7px;border:1px dashed #ffffff50;border-radius:3px;opacity:.55}
+.pb-line .dot.gap{margin-left:9px}
 .pb-ctl{display:flex;gap:3px;flex:none}
 .pb-ctl button{min-width:34px;height:30px;padding:0 8px;font-size:15px;line-height:1}
 .pb-ctl .pb-go{min-width:44px;font-size:17px;background:var(--hi);color:#1b1a12}
@@ -1209,3 +1216,14 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .spot-stage>.spot-target{flex-basis:100%;text-align:center;margin-top:6px;font-size:15px}
 .spotlight:has(.spot-versus){max-width:min(760px,70vw)}
 .spot-stage>.spot-versus{flex-basis:100%;margin-top:8px;justify-content:center}
+/* What a step is doing, in words, over the strongpoint (anim.js caption). */
+.fxp.caption{display:flex;align-items:center;gap:8px;max-width:min(520px,80vw);padding:6px 12px;border-radius:6px;background:#15140fe6;border:1px solid #cbbf9455;box-shadow:0 6px 18px #000a;font:600 15px/1.3 'Barlow Condensed',sans-serif;color:var(--ink)}
+.fxp.caption.side-V{border-color:#ff8a6a99}.fxp.caption.side-F{border-color:#7fb2e599}
+.fxp.caption img{width:56px;height:36px;object-fit:cover;border-radius:3px;flex:none;border:1px solid #fff6}
+/* The card naming each stage of a turn playing out (panel.js stageCard), at the top of the map; it fades by itself. */
+#stage-card{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 22px;background:#15140fee;border:2px solid var(--hi);border-radius:6px;box-shadow:0 8px 24px #000b;animation:stage-card 2.2s ease forwards;opacity:0}
+#stage-card b{font:700 22px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:var(--ink)}
+#stage-card small{font:600 12px 'Barlow Condensed',sans-serif;opacity:.65;letter-spacing:.05em}
+#stage-card.stage-battle{border-color:#e0b14a}#stage-card.stage-them{border-color:var(--v)}#stage-card.stage-start{border-color:#cbbf94}#stage-card.stage-you{border-color:var(--f)}
+@keyframes stage-card{0%{opacity:0;transform:translate(-50%,-10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stage-card{animation-duration:2.2s;animation-timing-function:steps(1)}}

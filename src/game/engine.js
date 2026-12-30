@@ -418,6 +418,13 @@ export function march(s, from, index, to) {
   const a = point(s, from), b = point(s, to), cost = marchCost(s, from, to);
   const [u] = a.F.splice(index, 1);
   u.moved = s.turn;
+  // Test lever (owner, 2026-12-29 22:53): a unit that falls back out of a fight (from a position under attack) gets
+  // RULES.fallBackHeal HP back, up to its full HP. 0 = off.
+  if (RULES.fallBackHeal && fallBack(s, from, to) && underAttack(s, from) && u.hp < UNITS[u.type].hp) {
+    const was = u.hp;
+    u.hp = Math.min(UNITS[u.type].hp, u.hp + RULES.fallBackHeal);
+    log(s, 'Plan', `${UNITS[u.type].name} pulls out of the fight at ${POINTS[from]?.name || from} and recovers ${u.hp - was} HP.`, { debug: true, heal: u.hp - was });
+  }
   // A position emptied by the French this turn: if it falls, it was given up, not taken.
   if (!a.F.length) s.mods.left[from] = fallBack(s, from, to) ? 'fell back' : 'marched away';
   s.ammo -= cost;
@@ -600,6 +607,13 @@ export function counter(s, from, index, to) {
   const a = point(s, from), f = point(s, to).front;
   const [u] = a.F.splice(index, 1);
   u.moved = s.turn;
+  // Test lever (owner, 2026-12-29 22:53): a unit that falls back out of a fight (from a position under attack) gets
+  // RULES.fallBackHeal HP back, up to its full HP. 0 = off.
+  if (RULES.fallBackHeal && fallBack(s, from, to) && underAttack(s, from) && u.hp < UNITS[u.type].hp) {
+    const was = u.hp;
+    u.hp = Math.min(UNITS[u.type].hp, u.hp + RULES.fallBackHeal);
+    log(s, 'Plan', `${UNITS[u.type].name} pulls out of the fight at ${POINTS[from]?.name || from} and recovers ${u.hp - was} HP.`, { debug: true, heal: u.hp - was });
+  }
   if (!a.F.length) s.mods.left[from] = 'moved up to counter-attack';
   let plan = s.mods.counter[f];
   if (!plan) { plan = s.mods.counter[f] = { to, units: [] }; s.ammo -= marchCost(s, from, to); }

@@ -73,7 +73,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Paintings | src/art/*.webp (the .jpg originals are kept) |
 | Viet Minh approach trenches (how far dug: board.js trenchProgress) | src/ui/follow.js |
 | Right-hand panel / main-effort window / turn results | src/ui/actions.js / orders.js / results.js |
-| Header, hand, log, playback | src/ui/panel.js |
+| Header, hand, log, playback (stages, stage card, bar) | src/ui/panel.js |
 | The app (clicks, undo, replay) | src/main.js |
 | Rough simulator of the draft (before the build) | tools/rebuild-sim |
 

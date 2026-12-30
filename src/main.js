@@ -198,6 +198,8 @@ const app = {
   pause() { clearTimeout(this.timer); this.timer = null; },
   play(n, end = null) {
     this.pause();
+    // Where this playback started, so the bar shows only what it plays (resuming keeps the start).
+    if (this.from == null || this.replay === null || n < this.from) this.from = n;
     this.replay = n;
     this.end = end;
     const tick = () => {
@@ -228,7 +230,7 @@ const app = {
   // Straight to one step of the playback (the playback bar's timeline).
   jump(n) { this.pause(); this.replay = Math.max(0, Math.min(entries.length - 1, n)); this.refresh(); },
   showEntry(n) {
-    if (n === null) this.barOpen = false;
+    if (n === null) { this.barOpen = false; this.from = null; this.stageShown = null; }
     this.pause();
     this.moving = null;
     this.replay = n;
@@ -243,6 +245,11 @@ const app = {
 addEventListener('keydown', e => {
   if (!app.state) return;
   if (e.key === 'Escape') { if (app.moving) { app.moving = null; app.refresh(); } else if (app.selected !== null) app.select(app.selected); else if (app.picked) app.pick(null); }
+  // While a turn plays out: Esc skips to the end, Space pauses and plays on.
+  if (app.replay !== null && !e.target.closest?.('input,select,textarea')) {
+    if (e.key === 'Escape') { e.preventDefault(); return app.skip(); }
+    if (e.key === ' ') { e.preventDefault(); if (app.timer) { app.pause(); app.refresh(); } else app.play(app.replay, app.end ?? null); return; }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); app.undo(); }
 });
 

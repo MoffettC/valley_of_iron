@@ -333,11 +333,35 @@ function others(entry) {
   return true;
 }
 
+// Every animated step also says in words what is happening (owner, 2026-12-29 22:53), just above the strongpoint (or
+// at the top of the map), unless the card in the middle already says it. A card the words name is shown with them.
+const short = text => {
+  const first = text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s/)[0];
+  return first.length > 96 ? `${first.slice(0, 93).replace(/\s+\S*$/, '')}…` : first;
+};
+const named = text => {
+  let best = null;
+  for (const [id, c] of Object.entries(CARDS)) if (c.count !== 0 && text.includes(c.name) && (!best || c.name.length > CARDS[best].name.length)) best = id;
+  return best;
+};
+function caption(lane, entry, side) {
+  const id = entry.data?.card || named(entry.text);
+  const r = lane?.getBoundingClientRect();
+  const port = document.querySelector('.viewport')?.getBoundingClientRect() || { left: 0, top: 80, width: innerWidth };
+  const x = r && onScreen(lane) ? r.left + r.width / 2 : port.left + port.width / 2;
+  const y = r && onScreen(lane) ? Math.max(port.top + 40, r.top - 64) : port.top + 70;
+  const art = id && CARDS[id]?.art ? `<img src="src/art/${CARDS[id].art}.webp" alt="">` : '';
+  const el = piece(`caption side-${side || 'n'}${art ? ' with-card' : ''}`, `${art}<span>${short(entry.text)}</span>`, { left: `${x}px`, top: `${y}px` });
+  timeline({ done: gone(el) })
+    .fromTo(el, { xPercent: -50, yPercent: -100, y: 12, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' })
+    .to(el, { opacity: 0, y: -10, duration: 0.3 }, '+=1.3');
+}
+
 // Plays the animation for one log entry over its strongpoint. Returns true if it drew something.
 export function playEntry(entry, lane) {
   if (!ok) return false;
   const { fx, side, fight: f, n, unit, card } = entry.data || {};
-  if (fx === 'drop') { drop(); return true; }
+  if (fx === 'drop') { drop(); caption(null, entry, side); return true; }
   if (!lane || (!fx && !card)) return others(entry);
   // A card the computer played (or yours, in playback) comes in from its side's edge of the screen.
   // When the card is shown big in the middle (spotlight.js), that card swings in instead.
@@ -356,6 +380,12 @@ export function playEntry(entry, lane) {
     case 'hit': lunge(lane, side === 'F' ? 'V' : 'F'); burst(lane, 'hit', side); shake(4); break;
     case 'warn': { const p = centre(lane.getBoundingClientRect()); pop(p.x, p.y, '⚠', 'warn'); break; }
     default: if (!card) return others(entry);
+  }
+  if (!document.querySelector('.spotlight')) {
+    caption(lane, entry, side);
+    // A step that comes from a card named in its words, with no card of its own: that card flies in too.
+    const id = !card && entry.phase === 'Plan' ? named(entry.text) : null;
+    if (id) flyCard({ to: lane, id, side: CARDS[id].side });
   }
   if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top - 26, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
   return true;

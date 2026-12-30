@@ -1460,3 +1460,17 @@ the animations itself are okay but on initial start they seem to lag"
 the fight text should be below the animation (and for any other animations, either below or on top)"
 
 "make the sap and trench marks the same on the map"
+
+## 2026-12-29 22:53–22:57 · about 25 min (feint answered; fall-back heal tested, not applied; a caption on every playback step; thinner siege lines; playback in stages; the bar hidden during playback)
+
+"if the viet uses feint does the attack/defense step still happen?
+
+if falling back from combat gives french units +1 hp how does that change game?
+
+every step by step during turn has an animation, for ones that dont show cards it should still show some text to say what is happening (if it has a card related to it, try and show it and animation)"
+
+"lets make siege/sap lines thinner
+
+lets simplify playback for clarity, right now theres a step that player has actions, then end turn and a series of ai actions (enemy/neutral game ones). can you make it more clear? the player step seems to be in the middle"
+
+"ideally during play of enemy/netural actions we hide the playbar (open if user selects it in the menu to configure it, ie speed/skip) otherwise everything in the playback should be very clear what is happening. the player shouldnt really need the bar visible"
