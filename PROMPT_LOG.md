@@ -1673,3 +1673,8 @@ Rough-air bob and wing rock, a lift as the bombs leave, then a banking climb.
 > have some soldiers dying/blowing up chunks
 
 Calmer bob and wing rock, steadiest during the drop. Extra men under the stick; those closest to a burst come apart into pieces (no blood). Fixed a preview bug where soldier depth was not set when deaths were decided.
+
+## 2026-12-30 14:39 · about 6 min (preview: Bearcat updated to match the B-26, shown together)
+> okay this looks good, apply these relevant updates to the bearcat and show me both previewed together
+
+Bearcat preview: zoomed out, higher dive, ground with depth, rounds and riflemen spread across it, rough-air movement, a few men blown apart. One artifact now shows both scenes. Neither change is in the game yet.
