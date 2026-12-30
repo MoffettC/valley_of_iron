@@ -1683,3 +1683,13 @@ Bearcat preview: zoomed out, higher dive, ground with depth, rounds and riflemen
 > no i like the slightly smaller fighter, can you also adjust fighter path still a little to close to ground, make it more realistic to what a strafing path/pattern would be
 
 Fighter back to its smaller size. Now enters from height, holds a steady shallow dive while firing, pulls out well above the ground and breaks away in a banking climb. Not yet in the game.
+
+## 2026-12-30 14:45 · about 2 min (plan: scene variations; no code change)
+> okay these look good as initial setting animations. lets add some more dynamic features:
+> can animations have varying foregrounds based on trench/dig level and different strongpoints?
+> can the number of troops vary depending on how many enemy troop units there are
+> can we also have varying levels of damage to the troops (4dmg can kill 4 units or just kill 1 dmg 1, etc.)
+> can we also show different troop types depending on card type in the strongpoint
+> show a list of variations of animations
+
+Listed the variations (ground by Works and strongpoint, squads by unit and HP, damage from the engine's hit list, troop types, scenes per card) for approval.
