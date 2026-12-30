@@ -1735,3 +1735,8 @@ The whole map now slopes from high on the left to low on the right. Earthworks a
 > also if a dig level starts higher and then goes lower, it will need a variation showing all the damaged or destroyed higher level dig elements
 
 Viet Minh soldiers now stand down inside the saps, hidden up to the chest by the bank in front. Hill redoubt simplified to one widely spaced trench per building stage (1, 2 and 4). New "Was dug to" setting: anything built above the current level is shown wrecked (caved trenches, broken bunkers and gun pits, flattened wire, fallen flag). Fixed marks piling up at the bottom of the Bearcat scene. Preview only. For the game, the engine will need to remember each position's highest dig level.
+
+## 2026-12-30 15:27 · about 1 min (preview: trench width variations)
+> can we narrow the width of the trenches? and give me variations of what that lookslike
+
+Added a "Trench width" setting to the preview: A as before, B 75%, C 55%, D 40%. It narrows the cut and the spoil banks on both sides' trenches. Sent a side-by-side image. Preview only; no width chosen yet.
