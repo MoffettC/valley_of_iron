@@ -1752,3 +1752,8 @@ Width C (55%) is now the default. Added three French trench shapes (sharp zigzag
 > also for bearcat/b26 animation lets revert to previous one, keep these new animations on hold from game
 
 Preview: trench shape 2, second line moved further back, smaller bunkers with one on each line. Game: the painted Bearcat scene is switched off, so Bearcat and B-26 both use the earlier strike panel. The scene files stay in src/ui/scenes for later.
+
+## 2026-12-30 15:38 · about 1 min (opened the preview)
+> show artifact with new french trenches and configs so i can test different variations
+
+Opened the air strike preview with the trench settings. No changes.
