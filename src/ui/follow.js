@@ -285,6 +285,12 @@ const OWN = { 'main-river': 'river', 'main-wire': 'mainWire', 'isa-wire': 'isaWi
 
 export function follow(map, ground) {
   if (!map.offsetWidth) return;
+  // Nothing to bend again if no strongpoint moved or changed size and no trench was dug further (most refreshes:
+  // selecting or playing a card). Bending rewrote ~250 paths and labels each time and made the ground be copied again.
+  const key = JSON.stringify([map.offsetWidth, map.offsetHeight, ground, dug,
+    [...map.querySelectorAll(':scope > [data-point]')].map(l => `${l.offsetLeft},${l.offsetTop},${l.offsetWidth},${l.offsetHeight},${l.style.getPropertyValue('--dx')},${l.style.getPropertyValue('--dy')}`)]);
+  if (key === map.bentFor) return;
+  map.bentFor = key;
   const warp = warper(map, ground), w = map.offsetWidth, h = map.offsetHeight, pull = puller(map), own = isabelle(map);
   const land = landmarks(map);
   for (const path of map.querySelectorAll('.terrain path')) {

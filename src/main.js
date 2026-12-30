@@ -10,6 +10,7 @@ import { showTip, hideTip } from './ui/tooltip.js';
 import './ui/hovercards.js';
 import { showTitle, hideTitle } from './ui/title.js';
 import { flyCard, setSpeed } from './ui/anim.js';
+import { groundReady } from './ui/pixi-map.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
@@ -50,6 +51,8 @@ const app = {
     if (this.timer) this.play(this.replay, this.end ?? null);
     else this.refresh();
   },
+  pbSmall: (() => { try { return localStorage.getItem('pb-small') === '1'; } catch { return false; } })(),
+  setPbSmall(on) { this.pbSmall = on; try { localStorage.setItem('pb-small', on ? '1' : '0'); } catch { /* not kept */ } this.refresh(); },
   setLevel(name) {
     this.level = name;
     try { localStorage.setItem('level', name); } catch { /* not kept */ }
@@ -80,7 +83,7 @@ const app = {
     this.choosing = this.reportOpen = false;
     save(this.state);
     this.refresh();
-    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.play(n); } }
+    if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.replay = n; groundReady().then(() => { if (this.replay === n) this.play(n); }); } }
   },
 
   // Runs one action. On success it can be taken back, unless it drew cards (they have been seen).
@@ -201,6 +204,9 @@ const app = {
     const tick = () => {
       if (end !== null && this.replay >= end) { this.pause(); return this.refresh(); }
       if (this.replay >= entries.length - 1) return this.showEntry(null);
+      // Once nothing is left to watch (only the bookkeeping of the new turn: supply, draws), the bar goes away at once
+      // instead of stepping through it (owner, 2026-12-29 22:20).
+      if (end === null && entries.slice(this.replay + 1).every(x => x.data.debug || !(x.data.fx || x.data.card || x.data.fight || x.data.point || x.phase === 'Combat' || x.phase === 'Reveal'))) return this.showEntry(null);
       this.replay += 1;
       while (entries[this.replay]?.data.debug && this.replay < entries.length - 1) this.replay += 1;
       this.refresh();

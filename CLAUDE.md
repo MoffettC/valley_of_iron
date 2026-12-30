@@ -69,6 +69,8 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Title screen (and preloading: src/ui/preload.js) | src/ui/title.js |
 | Animations: card flights, playback effects (GSAP + PixiJS) | src/ui/anim.js (called from fx.js and main.js) |
 | Playback bar | src/ui/panel.js renderBanner |
+| Contour rings (height field), off the main thread | src/ui/relief.js, src/ui/relief-worker.js |
+| Paintings | src/art/*.webp (the .jpg originals are kept) |
 | Viet Minh approach trenches (how far dug: board.js trenchProgress) | src/ui/follow.js |
 | Right-hand panel / main-effort window / turn results | src/ui/actions.js / orders.js / results.js |
 | Header, hand, log, playback | src/ui/panel.js |

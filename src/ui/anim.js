@@ -75,7 +75,7 @@ const KIND_HIT = { unit: 'assault', support: 'shell', tactics: 'card', logistics
 // A little card, for cards that come from no hand on screen (the computer's, in playback).
 const mini = id => {
   const c = CARDS[id];
-  return c ? `<div class="mini ${c.side === 'V' ? 'v' : 'f'}">${c.art ? `<img src="src/art/${c.art}.jpg" alt="">` : ''}<b>${c.name}</b></div>` : '';
+  return c ? `<div class="mini ${c.side === 'V' ? 'v' : 'f'}">${c.art ? `<img src="src/art/${c.art}.webp" alt="">` : ''}<b>${c.name}</b></div>` : '';
 };
 
 // A card flies from `from` (a rect on screen) along a curve to `to` (an element), turning and shrinking, then lands.
@@ -271,4 +271,17 @@ export function playEntry(entry, lane) {
   }
   if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height * 0.35, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
   return true;
+}
+
+// Runs one of each kind of animation off screen, so GSAP and the browser have everything ready (title screen).
+export function warmUp() {
+  if (!ok) return Promise.resolve();
+  return new Promise(done => {
+    const el = piece('pop', '0', { left: '-200px', top: '-200px' });
+    const ring = piece('ring', '', { left: '-200px', top: '-200px', width: '40px', height: '40px' });
+    gsap.timeline({ onComplete: () => { el.remove(); ring.remove(); done(); } })
+      .to(el, { motionPath: { path: [{ x: 0, y: 0 }, { x: 20, y: -20 }, { x: 40, y: 0 }], curviness: 1.4 }, duration: 0.05 })
+      .to(ring, { scale: 1.2, opacity: 0, duration: 0.05, ease: 'shake' })
+      .to(el, globalThis.Physics2DPlugin ? { physics2D: { velocity: 10, angle: -90, gravity: 100 }, duration: 0.05 } : { x: 1, duration: 0.05 });
+  });
 }

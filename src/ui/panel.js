@@ -295,10 +295,16 @@ function renderBanner(app) {
   const icon = el('span', 'icon');
   icon.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="${colour}"><path d="${ICON[KIND.find(([t]) => t.test(e.text))?.[1] || 'info'] || ICON.info}"/></svg>`;
   cap.append(icon, el('div', 'now', e.text), el('small', '', `Turn ${e.turn} · ${these.findIndex(([, i]) => i === app.replay) + 1}/${these.length}`));
+  // The bar can be folded down to a small strip that keeps playing (owner, 2026-12-29 22:20).
+  const fold = button(app.pbSmall ? '▴' : '▾', () => app.setPbSmall(!app.pbSmall));
+  fold.className = 'pb-fold';
+  fold.title = app.pbSmall ? 'Show the playback bar' : 'Fold the playback bar away (it keeps playing)';
+  fold.setAttribute('aria-label', fold.title);
+  row.append(fold);
   const body = el('div', 'body');
   body.append(row, cap);
   banner.style.borderColor = colour;
-  banner.className = `pb side-${side}`;
+  banner.className = `pb side-${side}${app.pbSmall ? ' small' : ''}`;
   banner.replaceChildren(body);
   // Keep the step that is playing in view on the timeline.
   const at = line.querySelector('.now');

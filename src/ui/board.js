@@ -109,7 +109,7 @@ function lane(app, p, live) {
     <div class="top"><div class="slots">${p.V.map((u, i) => unit(app, u, 'V', i, p, live)).reverse().join('')}</div></div>
     <div class="mid">
       ${commitMarks(s, p, live)}
-      <img class="pointart" src="src/art/point_${g}.jpg" alt="" loading="eager">
+      <img class="pointart" src="src/art/point_${g}.webp" alt="" loading="eager">
       <h2>${EMBLEM[g]}${info(p.id).name} <small class="posn" title="Numbered positions">${split ? `part of ${GROUP_NAMES[g]}` : POSITIONS[g]}</small></h2>
       <div class="role">${live ? role(s, p) : ''}</div>
       <div class="trench" data-works>
@@ -155,7 +155,9 @@ let board, currentApp;
 function paint(el, { className, html, onclick, onmouseover, onmouseleave }) {
   el.querySelectorAll(':scope > .fx').forEach(n => n.remove());
   if (el.drawn !== html) el.innerHTML = el.drawn = html;
-  Object.assign(el, { className, onclick, onmouseover, onmouseleave });
+  // Only what changed is written (2026-12-29 22:18): an unchanged class is left alone.
+  if (el.className !== className) el.className = className;
+  Object.assign(el, { onclick, onmouseover, onmouseleave });
 }
 
 const emblem = d => `<svg class="emblem" viewBox="0 0 32 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -213,7 +215,9 @@ export function renderBoard(app) {
   }
   currentApp = app;
   const map = board, s = app.state;
-  map.className = 'map clear';
+  // Its classes are only added to (2026-12-29 22:18): setting the whole class each refresh also dropped 'baked', so the
+  // hidden SVG ground was drawn again under the ground picture after every click.
+  map.classList.add('map', 'clear');
   map.querySelectorAll('.fx-drop').forEach(n => n.remove());
   POINTS.forEach(i => paint(map.querySelector(`:scope > [data-point="${i.id}"]`), lane(app, points.find(p => p.id === i.id), live)));
   setTrenches(trenchProgress(points, s));

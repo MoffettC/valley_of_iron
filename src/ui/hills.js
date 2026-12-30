@@ -1,4 +1,4 @@
-import { relief, warmRelief } from './relief.js';
+import { relief, warmRelief, ringsLater } from './relief.js';
 import { shift } from './follow.js';
 import { groundOf } from './arrange.js';
 
@@ -63,6 +63,14 @@ function beneath(map, drawn) {
   }
 }
 
+// The cards' pieces of the sheet are cut in a quiet moment, not while a click is being answered (2026-12-29 22:18): for an
+// instant a card that moved shows its old piece.
+let pending = 0;
+function soon(map, drawn) {
+  if (pending) (window.cancelIdleCallback || clearTimeout)(pending);
+  pending = (window.requestIdleCallback || setTimeout)(() => { pending = 0; beneath(map, drawn); }, { timeout: 1000 });
+}
+
 // Set up once for a map; its own listeners keep it in step after that.
 export function hills(map) {
   if (map.hasHills) return;
@@ -99,7 +107,8 @@ export function hills(map) {
       // Show the last lines stretched for now, and work out new ones when the game is not busy.
       drawn = sheets[0];
       clearTimeout(settle);
-      settle = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { work(); draw(); }, { timeout: 2000 }), 600);
+      // The rings are worked out in the background worker, then drawn (2026-12-29 22:18).
+      settle = setTimeout(() => ringsLater(summits).then(() => { work(); draw(); }), 300);
     }
     drawn ||= work();
     // Nothing moved since the last drawing (most refreshes: selecting or playing a card): keep it. Redrawing replaced
@@ -110,7 +119,7 @@ export function hills(map) {
     const lanesKey = [...map.querySelectorAll(':scope > [data-point]')].map(l => `${l.offsetLeft},${l.offsetTop},${l.offsetWidth},${l.offsetHeight}`).join(' ');
     const key = JSON.stringify([w, h, sheets.indexOf(drawn), drawn.w, summits.map(v => v.map(n => Math.round(n * 10)))]);
     if (key === map.hillsKey && sheet.childNodes.length) {
-      if (lanesKey !== map.lanesKey) { map.lanesKey = lanesKey; beneath(map, drawn); }
+      if (lanesKey !== map.lanesKey) { map.lanesKey = lanesKey; soon(map, drawn); }
       return;
     }
     map.hillsKey = key;
@@ -129,7 +138,7 @@ export function hills(map) {
       map.linesFor = drawn;
     }
     sheet.replaceChildren(defs, ...glow, lines);
-    beneath(map, drawn);
+    soon(map, drawn);
   };
   draw();
   let queued = 0;

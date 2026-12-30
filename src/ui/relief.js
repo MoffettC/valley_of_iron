@@ -124,8 +124,9 @@ let last = {};
 // The rings at every height depend only on where the hills are, not on the map's size, so they are kept apart from the
 // paths (which are in the map's pixels) and can be worked out ahead, on the title screen (preload.js; 2026-12-29 21:54).
 let worked = {};
-function ringsFor(extra) {
-  const key = JSON.stringify(extra.map(e => e.map(n => Math.round(n * 10))));
+const keyOf = extra => JSON.stringify(extra.map(e => e.map(n => Math.round(n * 10))));
+export function ringsFor(extra) {
+  const key = keyOf(extra);
   if (worked.key === key) return worked.levels;
   const height = field(extra);
   const levels = [];
@@ -136,7 +137,35 @@ function ringsFor(extra) {
   worked = { key, levels };
   return levels;
 }
-export const warmRelief = extra => { ringsFor(extra); };
+// The same work in a background worker (relief-worker.js; 2026-12-29 22:18), so the page never waits for it. Falls back
+// to doing it here if workers are not available. Resolves when the rings for `extra` are ready.
+let worker = null, asked = new Map();
+export function ringsLater(extra) {
+  const key = keyOf(extra);
+  if (worked.key === key) return Promise.resolve();
+  if (asked.has(key)) return asked.get(key);
+  if (worker === null) {
+    try {
+      worker = new Worker(new URL('./relief-worker.js', import.meta.url), { type: 'module' });
+    } catch { worker = false; }
+  }
+  if (!worker) { ringsFor(extra); return Promise.resolve(); }
+  const job = new Promise(done => {
+    const hear = e => {
+      if (e.data.key !== key) return;
+      worker.removeEventListener('message', hear);
+      asked.delete(key);
+      worked = { key, levels: e.data.levels };
+      done();
+    };
+    worker.addEventListener('message', hear);
+    worker.addEventListener('error', () => { worker = false; ringsFor(extra); done(); }, { once: true });
+    worker.postMessage({ key, extra });
+  });
+  asked.set(key, job);
+  return job;
+}
+export const warmRelief = extra => ringsLater(extra);
 
 // The contour paths for a map of this size: main lines (every fourth one an index line) and the finer ones between.
 export function relief(w, h, extra) {

@@ -1429,3 +1429,14 @@ also lets overhaul the playback, streamline  playback bar for clarity and rehaul
 ## 2026-12-29 22:05 · about 45 min (card flights, rebuilt playback animations, streamlined playback bar; GSAP 3.13 with plugins)
 
 "yes this all looks good, is there any other suggested things to add for animations or performance?"
+
+## 2026-12-29 22:18–22:20 · about 50 min (strongpoints redrawn only when changed; contours in a worker; WebP paintings; map-picture cache tried and dropped; playback bar ends early and folds; first animations warmed up)
+
+"1. Strongpoint redraws: only redraw the strongpoints that actually changed. Restyling them is most of the 100–250 ms still left when you play a card.
+2. Contours off the main thread: work out the contour lines in a background worker, so the first zoom into a new range never pauses the game.
+3. Lighter images: convert the paintings to WebP at the size they're shown. That would take them from about 2.7 MB to about 1 MB and make loading faster.
+4. Cache the map picture: save the copied map in the browser's storage, so it isn't rebuilt every time you open the game."
+
+"after the ai turn is over hide or minimize the playback bar
+
+the animations itself are okay but on initial start they seem to lag"

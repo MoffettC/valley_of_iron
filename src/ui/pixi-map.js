@@ -271,7 +271,9 @@ async function bake(map) {
     // The ring picture covers the whole far country, so the contours (one height field) run on unbroken.
     const ring = { x: Math.round(FAR.x0 / 100 * W), y: Math.round(FAR.y0 / 100 * H), w: Math.round((FAR.x1 - FAR.x0) / 100 * W), h: Math.round((FAR.y1 - FAR.y0) / 100 * H) };
     const Ri = Math.min(2, (devicePixelRatio || 1) * 1.25, Math.sqrt(30e6 / (W * H)));
-    const Ro = Math.min(0.85, Math.sqrt(22e6 / (ring.w * ring.h)));
+    // The ring (the far country) is backdrop, drawn at modest sharpness: half the pixels it had, so it is made and
+    // sent to the graphics card in about half the time (2026-12-29 22:18).
+    const Ro = Math.min(0.85, Math.sqrt(12e6 / (ring.w * ring.h)));
     const campSvg = compose(map, camp, null, Ri), shapes = stats.shapes;
     const ringSvg = compose(map, ring, camp, Ro);
     map.classList.add('baked');
@@ -308,9 +310,15 @@ function later(map, wait = 400) {
   timers.set(map, setTimeout(() => idle(() => { if (map.isConnected && dirty.has(map)) { dirty.delete(map); bake(map); } }, 2000), wait));
 }
 
+// The first picture of a map is made at once (not in a quiet moment), and the opening playback waits for it
+// (groundReady), so the animations do not stutter while it is made (2026-12-29 22:20).
+let firstReady = Promise.resolve(), markReady = null;
+export const groundReady = (most = 3000) => Promise.race([firstReady, new Promise(r => setTimeout(r, most))]);
 export function paint(map) {
   if (!ok || !map || map.dataset.pixi) return;
   map.dataset.pixi = '1';
+  firstReady = new Promise(r => { markReady = r; });
+  setTimeout(() => { dirty.delete(map); bake(map).finally(() => markReady?.()); }, 60);
   dirty.add(map);
   // Only a change to the ground itself, or to the map's size, calls for a new copy.
   new MutationObserver(list => {
@@ -331,22 +339,41 @@ export function paint(map) {
     }
   }).observe(map);
   map.addEventListener('moved', () => later(map));
-  later(map, 60);
 }
 // A new zoom band changes how the ground looks (finer detail) without changing its shapes.
 export const repaint = map => { if (ok && map?.dataset.pixi) { dirty.add(map); stats.why = 'zoom band'; later(map); } };
 
 // ---- Effects: short bursts drawn by PixiJS over the map, moved by GSAP. ----
-let fx = null;
+let fx = null, fxApp = null;
+// The effects canvas is made once, ahead of time if possible (warmPixi, on the title screen), and moved into whichever
+// map window is showing: the first burst of a game used to wait for it to be made (2026-12-29 22:20).
+async function fxAppReady() {
+  if (fxApp) return fxApp;
+  fxApp = (async () => {
+    const app = new PIXI.Application();
+    await app.init({ width: 8, height: 8, backgroundAlpha: 0, autoStart: false, antialias: true, resolution: devicePixelRatio || 1, autoDensity: true });
+    app.canvas.className = 'fx-layer';
+    app.canvas.setAttribute('aria-hidden', 'true');
+    return app;
+  })();
+  return fxApp;
+}
 async function layer(wrap) {
   if (fx?.wrap === wrap) return fx;
-  const app = new PIXI.Application();
-  await app.init({ width: 8, height: 8, backgroundAlpha: 0, autoStart: false, antialias: true, resolution: devicePixelRatio || 1, autoDensity: true });
-  app.canvas.className = 'fx-layer';
-  app.canvas.setAttribute('aria-hidden', 'true');
+  const app = await fxAppReady();
   wrap.append(app.canvas);
-  fx = { wrap, app, live: 0 };
+  fx = { wrap, app, live: fx?.live || 0 };
   return fx;
+}
+// Makes the effects canvas and draws one of each shape off screen, so the graphics card has its programs ready.
+export async function warmPixi() {
+  if (!ok) return;
+  const app = await fxAppReady();
+  const g = new PIXI.Graphics().circle(0, 0, 4).fill(0xffffff).circle(10, 0, 4).fill({ color: 0xffffff, alpha: 0.4 });
+  app.stage.addChild(g);
+  app.render();
+  g.destroy();
+  app.render();
 }
 const COLOURS = { V: 0xff9c86, F: 0xa9cdee, fire: 0xffd27a, smoke: 0x9a9a88 };
 const RECIPE = {

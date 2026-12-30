@@ -3,7 +3,7 @@ export const ICON={fall:'M5 21V3h13l-3 4 3 4H7v10z',dead:'M5 3l7 7 7-7 2 2-7 7 7
 
 // Pictures are the paintings in src/art, by art name (cards and units both carry one).
 export function pic(art, side, label = '') {
-  if (art) return `<img class="art" src="src/art/${art}.jpg" alt="${label}">`;
+  if (art) return `<img class="art" src="src/art/${art}.webp" alt="${label}">`;
   return `<svg class="art" viewBox="0 0 64 40" role="img" aria-label="Face-down card" style="color:${side === 'F' ? '#27425f' : '#6e2a1b'}" fill="currentColor">`
     + '<path d="M0 34q16-6 32-2t32-3v11H0z" opacity=".25"/><text x="32" y="30" text-anchor="middle" font-size="28">?</text></svg>';
 }
