@@ -1771,3 +1771,12 @@ Both planes now move in depth: they change size with distance, turn their nose a
 > also can we add another config, 'length of fight' and the more turns viet/french have been fighting we can add more smoke/fires/craters/bodies (up to a limit? maybe 6 levels?)
 
 Flight path A kept. French rear area added bottom left: foxholes, then a mortar pit and stores, then a gun, growing with dig level. New "Length of fight" setting, 0 to 5: craters, bodies, fires and drifting smoke build up to a fixed limit. Preview only.
+
+## 2026-12-30 15:52 · about 2 min (preview: hill rear area, smaller fires, more smoke)
+> 'I'd count each turn where both sides have units there, and have each level stand for two turns' this is good enough
+>
+> show in hill redoubt too
+>
+> lets update the fires to be a bit more realistic(smaller?) and add more smoke to higher levels
+
+Noted the fight-length rule in PROJECT_NOTES. The French rear area now shows in the hill redoubt too. Fires are smaller, ragged flames with embers. Higher fight levels have more and bigger smoke columns, plus a drifting haze from level 3. Preview only.

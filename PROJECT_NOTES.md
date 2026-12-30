@@ -1422,6 +1422,10 @@ All in src/ui/anim.js (+ `.fxp` styles in styles.css); no new files, same GSAP/P
 Playing a card now flies it to a top-centre panel (art, themed scene per card kind, name, effect, target) for about 2 s, then the effect lands on the map. Non-blocking: game state updates at once. Click or Esc rushes it. Falls back to the old card flight with reduced motion or when Game > Replay > "Animate my card plays" is off. Code: strikePlay in src/ui/anim.js; CSS `.fxp.strike` in styles.css.
 Enemy card plays use the same strike panel (strikePlay with onHit); the step's effects run when the strike lands, and a rushed or interrupted panel still fires them.
 
+## Length of fight in card scenes (decided 2026-12-30, not built in the engine yet)
+Per position, count each turn on which both sides have units there. Scene level = turns // 2, capped at 5
+(craters, bodies, fires, smoke build up with it).
+
 ## Painted card scenes (src/ui/scenes/, 2026-12-30)
 **On hold (owner, 2026-12-30): not used by the game.** Bearcat is back on the simple strike panel. To re-enable,
 import the module in anim.js, add it to `SCENES` and call its `warm()` after load. New work stays in previews.
