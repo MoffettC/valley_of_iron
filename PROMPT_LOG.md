@@ -1659,3 +1659,6 @@ Cause: each bomb had a random speed change, some positive. Now only drag acts af
 > yes close, one more thing to note can you place soldiers more on the 3d ground plane? looks like the craters are placed more 3d so we should update the rest of the ground to be  like that, this aesthetic is good
 
 B-26 preview: the ground is now a surface seen at an angle; soldiers, craters, trenches, wire and stumps sit at different depths.
+
+## 2026-12-30 14:34 · about 1 min (B-26 preview: bigger bursts, more scatter)
+> also lets make the explosions bigger relative to the men, slightly more bomb dispersion
