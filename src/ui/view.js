@@ -114,12 +114,44 @@ const centre = () => {
 };
 
 // Dragging with the mouse moves the map. A short press is still an ordinary click.
+// 2026-12-29 17:23 (drag felt jittery, worst when fast):
+// - The mouse reports at uneven times (often 2 or 3 moves in one screen frame, then 1), so the map is eased towards the
+//   pointer each frame instead of jumping to its last report: even steps, a few milliseconds behind.
+// - Letting go with speed glides on and slows down.
+// - Panning no longer puts a class on <body> (that restyled all ~4,000 elements, ~100 ms, at the start and end of every
+//   drag) nor gives the ground will-change (that made the browser draw the whole map again as a new layer).
+// - Not even on the map window: cursor and user-select are inherited, so changing them restyled every element
+//   (~60 ms at each end of a drag). A small see-through cover over the window shows the grabbing hand instead.
+const EASE = 0.5, FRICTION = 0.9;
 function draggable() {
-  let from = null, moved = false, to = null;
-  // The mouse reports far more often than the screen redraws, so only the latest position is applied, once a frame.
-  const slide = () => { if (to) { port.scrollLeft = to.left; port.scrollTop = to.top; to = null; } };
+  const cover = make('div', 'pan-cover');
+  const panning = on => { if (on) { if (!cover.isConnected) wrap.append(cover); } else cover.remove(); };
+  let from = null, moved = false, aim = null, at = null, speed = { x: 0, y: 0 }, running = 0, gliding = false;
+  const frame = () => {
+    running = 0;
+    if (!at) return;
+    if (gliding) {
+      speed.x *= FRICTION; speed.y *= FRICTION;
+      if (Math.hypot(speed.x, speed.y) < 0.4) return halt();
+      at.left += speed.x; at.top += speed.y;
+    } else if (aim) {
+      const dx = (aim.left - at.left) * EASE, dy = (aim.top - at.top) * EASE;
+      speed = { x: dx, y: dy };
+      at.left += dx; at.top += dy;
+      if (!from && Math.hypot(aim.left - at.left, aim.top - at.top) < 0.5) at = { ...aim };
+    }
+    port.scrollLeft = at.left;
+    port.scrollTop = at.top;
+    // Stuck against an edge: the glide is over.
+    if (gliding && Math.abs(port.scrollLeft - at.left) > 2 && Math.abs(port.scrollTop - at.top) > 2) return halt();
+    if (from || gliding || (aim && Math.hypot(aim.left - at.left, aim.top - at.top) >= 0.5)) running = requestAnimationFrame(frame);
+    else halt();
+  };
+  const go = () => { running ||= requestAnimationFrame(frame); };
+  const halt = () => { cancelAnimationFrame(running); running = 0; gliding = false; aim = at = null; panning(false); };
   port.addEventListener('pointerdown', e => {
     commit();
+    halt();
     moved = false;
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,input,select,a')) return;
     // The browser's own scroll bars are not the map.
@@ -134,20 +166,32 @@ function draggable() {
     if (!moved && Math.hypot(dx, dy) < 6) return;
     if (!moved) {
       moved = true;
-      document.body.classList.add('panning');
+      panning(true);
       hideTip();
       // Keeps the drag going if the pointer leaves the window.
       port.setPointerCapture?.(e.pointerId);
+      at = { left: port.scrollLeft, top: port.scrollTop };
     }
-    if (!to) requestAnimationFrame(slide);
-    to = { left: from.left - dx, top: from.top - dy };
+    aim = { left: from.left - dx, top: from.top - dy };
+    go();
   });
-  const stop = () => { slide(); from = null; document.body.classList.remove('panning'); };
+  const stop = () => {
+    if (!from) return;
+    from = null;
+    // A quick flick carries on; a slow release just settles where the pointer is.
+    if (!moved || !at) return panning(false);
+    gliding = Math.hypot(speed.x, speed.y) > 6 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    go();
+  };
   addEventListener('pointerup', stop);
   addEventListener('pointercancel', stop);
+  // Any wheel stops a glide.
+  port.addEventListener('wheel', () => { if (gliding) halt(); }, { passive: true });
   // Letting go after a drag must not play a card on whatever is underneath.
   port.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   port.addEventListener('dragstart', e => e.preventDefault());
+  // No text selection when a drag starts on the map (in place of user-select:none while panning).
+  port.addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('button,input,select,a,textarea')) e.preventDefault(); });
 }
 
 function build(board) {

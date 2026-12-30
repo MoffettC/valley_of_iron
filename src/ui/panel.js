@@ -2,6 +2,7 @@
 import { CARDS, KINDS } from '../data/cards.js';
 import { RULES, UNITS, TURNS, TRACK, SIEGE_TURNS, LEVELS, SIEGE } from '../data/rules.js';
 import { FLAVOUR } from '../data/flavour.js';
+import { CARD_LINES, formation } from '../data/history.js';
 import * as E from '../game/engine.js';
 import { entries } from '../game/logger.js';
 import { hideTip, showTip, emphasize, cardView } from './tooltip.js';
@@ -203,7 +204,9 @@ function renderHand(app) {
       + `<span class="rule">${emphasize(c.text)}</span>`
       + `<span class="or"><b>Or:</b> +${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}</span>`
       + deckLine(s, me, id)
-      + (FLAVOUR[id] || FLAVOUR[c.art] ? `<i class="quote">${FLAVOUR[id] || FLAVOUR[c.art]}</i>` : '');
+      // The historical unit this card brings next (history.js ROSTER), then a line of history.
+      + (c.unit && formation(c.unit, s.names?.[c.unit] || 0) ? `<span class="next-unit">Next to arrive: ${formation(c.unit, s.names?.[c.unit] || 0)}</span>` : '')
+      + (CARD_LINES[id] || FLAVOUR[id] || FLAVOUR[c.art] ? `<i class="quote">${CARD_LINES[id] || FLAVOUR[id] || FLAVOUR[c.art]}</i>` : '');
     card.onclick = () => app.select(i);
     card.onmouseenter = e => showTip(cardView(id), e);
     card.onmouseleave = hideTip;

@@ -2,6 +2,7 @@
 import { CARDS, KINDS } from '../data/cards.js';
 import { UNITS, RULES, SIEGE } from '../data/rules.js';
 import { FLAVOUR } from '../data/flavour.js';
+import { CARD_LINES } from '../data/history.js';
 import { pic } from './art.js';
 
 // Makes the numbers and triggers in a rule stand out.
@@ -12,7 +13,7 @@ export const emphasize = text => text
 const money = side => (side === 'F' ? 'Ammo' : 'supply');
 export function cardText(id) {
   const c = CARDS[id];
-  const quote = FLAVOUR[id] || FLAVOUR[c.art];
+  const quote = CARD_LINES[id] || FLAVOUR[id] || FLAVOUR[c.art];
   const u = c.unit && UNITS[c.unit];
   return `<h4>${c.name}</h4><div class="meta">${KINDS[c.kind]} · ${c.side === 'F' ? 'French' : 'Viet Minh'} · cost ${c.cost} ${money(c.side)}</div>`
     + (u ? `<div class="stats"><span>⚔ <b>${u.str}</b> Attack</span><span>♥ <b>${u.hp}</b> HP</span>${c.units ? `<span>× ${c.units}</span>` : ''}</div>` : '')
@@ -27,7 +28,7 @@ export const cardView = id => `<div class="bigart">${pic(CARDS[id].art, CARDS[id
 export function unitText(u) {
   const t = UNITS[u.type];
   return `<div class="bigart">${pic(t.art, t.side, t.name)}</div><div class="info"><h4>${t.name}</h4>`
-    + `<div class="meta">${t.side === 'F' ? 'French' : 'Viet Minh'} unit</div>`
+    + `<div class="meta">${u.name ? `${u.name} · ` : ''}${t.side === 'F' ? 'French' : 'Viet Minh'} unit</div>`
     + `<div class="stats"><span>⚔ <b>${t.str}</b> Attack</span><span>♥ <b>${u.hp}/${t.hp}</b> HP</span></div>`
     + `<div class="rule">Attack adds to its side's sum in every fight, attacking or defending. Damage goes to the front unit first; whatever it cannot take carries on to the next unit, in fights and from cards alike.${t.side === 'F' ? ` In a fight, every French unit defending also does ${RULES.fire} damage to the attackers (defensive fire).` : ''}</div>`
     + (t.note ? `<div class="rule">${t.note}</div>` : '')

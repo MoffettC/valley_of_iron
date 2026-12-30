@@ -5,6 +5,7 @@ import { POINTS, DIST, neighbours, groupOf, LINKS, CROSS, RING, MORE } from '../
 import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
+import { GARRISON_NAMES, formation } from '../data/history.js';
 
 let R = Math.random;
 export const setRandom = f => { R = f; };
@@ -118,7 +119,13 @@ export function deckCount(s, side, id) {
 export const marked = s => [...new Set([...Object.keys(s.commit.assault), ...s.mods.dummy])];
 
 // ---------- setting up ----------
-const newUnit = (s, type) => ({ type, hp: UNITS[type].hp, uid: ++s.uid, moved: 0 });
+// name: the historical formation, for show only (2026-12-29 17:25): the first garrisons by position, later arrivals
+// in order from history.js ROSTER.
+const newUnit = (s, type, name) => {
+  s.names ||= {};
+  if (!name) { name = formation(type, s.names[type] || 0); s.names[type] = (s.names[type] || 0) + 1; }
+  return { type, hp: UNITS[type].hp, uid: ++s.uid, moved: 0, name };
+};
 const GARRISON = {
   gabrielle: ['colonial', 'colonial'], annemarie: ['colonial'], beatrice: ['legion', 'colonial'], huguette: ['colonial'], huguette1: ['legion'],
   dominique: ['colonial'], dominique1: ['colonial'], dominique3: ['legion'], eliane1: ['colonial'], eliane: ['para'], eliane4: ['colonial'],
@@ -136,7 +143,7 @@ export function newState(me, opts = {}) {
     commit: blankCommit(), mods: blankMods(), lostNow: [], fought: {}, fights: [], orders: [], kills: { F: 0, V: 0 }, vKills: 0, moves: [],
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
-  for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map(t => newUnit(s, t));
+  for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map((t, i) => newUnit(s, t, GARRISON_NAMES[id]?.[i]));
   // The command post is the best-built ground in the camp.
   for (const id of FRONTS.claudine.pos) point(s, id).works = RULES.worksClaudine;
   // The opening: one outpost, picked at random, has three Viet Minh units at its wire and its Works start at 1.

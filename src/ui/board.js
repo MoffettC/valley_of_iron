@@ -1,5 +1,6 @@
 // The map: one card per position. Viet Minh units on top, the position in the middle, French units below.
 import { POINTS, GROUP_NAMES, POSITIONS, STORIES, CUT_OFF, groupOf } from '../data/strongpoints.js';
+import { POINT_STORIES } from '../data/history.js';
 import { UNITS, FRONTS, RULES, TURNS, SIEGE, ORDERS } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import * as E from '../game/engine.js';
@@ -129,7 +130,7 @@ function lane(app, p, live) {
     if (tile) return showTip(unitText(p[tile.dataset.unit][Number(tile.dataset.index)]), e);
     if (card) return showTip(cardView(card), e);
     if (e.target.closest('[data-works]')) return showTip(worksText(s, p), e);
-    showTip(`<h4>${info(p.id).name}</h4>${live ? `<div class="meta">${pointNote(s, p)}</div>` : ''}<div class="story">${STORIES[g]}</div>`, e);
+    showTip(`<h4>${info(p.id).name}</h4>${live ? `<div class="meta">${pointNote(s, p)}</div>` : ''}<div class="story">${POINT_STORIES[p.id] || STORIES[g]}</div>`, e);
   };
   node.onmouseleave = hideTip;
   return node;

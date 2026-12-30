@@ -5,6 +5,7 @@ import { entries, save, resetLog, rewind, getStage, log } from './game/logger.js
 import { LEVELS, RULES, TRACK, VERSION } from './data/rules.js';
 import { CARDS } from './data/cards.js';
 import { POINTS, STORIES, groupOf } from './data/strongpoints.js';
+import { POINT_STORIES } from './data/history.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import './ui/hovercards.js';
 import { renderPanels } from './ui/panel.js';
@@ -216,7 +217,7 @@ const app = {
     if (n === null && this.afterPlay) { const then = this.afterPlay; this.afterPlay = null; then(); }
   },
 
-  hoverPoint(id, event) { showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${STORIES[groupOf(id)]}</div>`, event); },
+  hoverPoint(id, event) { showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${POINT_STORIES[id] || STORIES[groupOf(id)]}</div>`, event); },
   refresh() { hideTip(); renderPanels(this); showOffer(this); },
 };
 

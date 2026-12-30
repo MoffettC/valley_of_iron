@@ -417,7 +417,7 @@ div.deco.note.title{border:1px solid currentColor;outline:1px solid currentColor
 .mapbar span{opacity:.65;margin-left:8px}
 .viewport{overflow:auto;height:calc(100vh - 330px);min-height:420px;border:1px solid #cbbf9455;cursor:grab;background:#2c3123}
 .hand-hidden .viewport,.replaying .viewport{height:calc(100vh - 150px)}
-.panning,.panning .viewport{cursor:grabbing!important;user-select:none}
+.pan-cover{position:absolute;inset:0;z-index:7;cursor:grabbing}
 .viewport .map{width:max-content;min-width:calc(100% + 360px);min-height:100%;box-sizing:border-box;margin:0;border:0;justify-content:center;
   grid-template-columns:repeat(6,calc((var(--lane) - var(--gap)) / 2));gap:110px var(--gap);padding:70px 190px 120px}
 .viewport .lane>*{zoom:var(--card)}
@@ -561,9 +561,7 @@ button.gamble{font-size:13px;padding:2px 8px;margin-top:4px}
 .spotted{font-size:12px;color:var(--hi);border:1px dashed currentColor;padding:2px 5px;text-align:center}
 
 /* While the map is dragged nothing on it needs to react to the pointer. */
-.panning .ground{pointer-events:none;will-change:transform}
 /* Nothing animates while the map is being dragged, so every frame goes to moving it. */
-.panning .sky,.panning .sky::before,.panning .lane.warn::after{animation-play-state:paused}
 .viewport{overscroll-behavior:contain;overflow-anchor:none}
 
 /* Battle wear on the ground, under the strongpoint cards. */
@@ -1081,3 +1079,4 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .map.baked>svg.hills text{visibility:visible}
 .mapwrap{position:relative}
 .mapwrap>canvas.fx-layer{position:absolute;pointer-events:none;z-index:6}
+#hand .c .next-unit{display:block;font-size:11px;font-weight:600;color:#5b4a2a;margin:3px 6px 0}
