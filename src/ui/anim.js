@@ -406,11 +406,13 @@ function sceneOf(kind, box, tl, t0) {
 }
 
 // Returns true if it took over the flight (otherwise the caller flies the card the plain way).
-export function strikePlay({ from, html, to, id, side }) {
+let liveHit = null;
+export function strikePlay({ from, html, to, id, side, onHit }) {
   const c = CARDS[id];
   if (!ok || calm() || !c || !to || !strikeOn()) return false;
   const lane = to.closest?.('.lane'), tr = to.getBoundingClientRect();
   if (!tr.width) return false;
+  if (liveHit) { const h = liveHit; liveHit = null; h(); }
   if (live) live.progress(1);
   const kind = SCENE[id] || (c.kind === 'unit' ? 'march' : 'seal');
   const place = lane ? POINTS.find(p => p.id === lane.dataset.point)?.name : '';
@@ -419,10 +421,12 @@ export function strikePlay({ from, html, to, id, side }) {
   const panel = piece(`strike side-${side}`, `<div class="strike-art">${c.art ? `<img src="src/art/${c.art}.webp" alt="">` : ''}<div class="strike-scene"></div></div>`
     + `<div class="strike-text"><b>${c.name}</b><span>${c.text}</span>${place ? `<small>▼ ${place}</small>` : ''}</div>`, { left: `${cx}px`, top: `${panelTop}px` });
   const box = panel.querySelector('.strike-scene'), img = panel.querySelector('img');
-  const a = from ? centre(from) : { x: cx, y: innerHeight + 100 }, w = from?.width || 150;
+  const a = from ? centre(from) : { x: cx, y: side === 'V' ? -120 : innerHeight + 100 }, w = from?.width || 150;
   const ghost = piece('fly', html || mini(id), { left: `${a.x}px`, top: `${a.y}px`, width: `${w}px` });
-  const tl = timeline({ done: () => { gone([panel, ghost])(); if (live === tl) live = null; } });
-  live = tl;
+  let hit = false;
+  const fire = () => { if (hit) return; hit = true; if (liveHit === fire) liveHit = null; if (onHit) onHit(); else { land(to, c, side); if (lane) flourish(id, lane, side); } };
+  const tl = timeline({ done: () => { fire(); gone([panel, ghost])(); if (live === tl) live = null; } });
+  live = tl; liveHit = fire;
   gsap.set(panel, { xPercent: -50, opacity: 0 });
   // 1 the card lifts out of the hand and flies to the top centre
   tl.set(ghost, { xPercent: -50, yPercent: -50 })
@@ -441,7 +445,7 @@ export function strikePlay({ from, html, to, id, side }) {
     bolt(a2, b2, side === 'V' ? '#ff8a6a' : '#9fcaf2'); sparks(a2.x, a2.y, '#fff1c2', 8, 160, 380, [20, 160]);
   }, hitAt)
     .to(panel, { filter: 'brightness(1.6)', duration: 0.08, yoyo: true, repeat: 1 }, hitAt)
-    .add(() => { land(to, c, side); if (lane) flourish(id, lane, side); }, hitAt + 0.16)
+    .add(fire, hitAt + 0.16)
     .to(panel, { opacity: 0, y: -16, duration: 0.25 }, hitAt + 0.3);
   return true;
 }
@@ -651,7 +655,16 @@ export function playEntry(entry, lane) {
   const shown = document.querySelector('.spotlight');
   if (shown && !calm()) gsap.fromTo(shown.querySelector('.spot-stage') || shown, { y: side === 'V' ? -260 : 260, rotation: side === 'V' ? -10 : 10, scale: 0.6, opacity: 0 },
     { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.5 / speed, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
-  else if (card && entry.phase === 'Plan') flyCard({ to: lane, id: card, side: side || CARDS[card]?.side });
+  else if (card && entry.phase === 'Plan') {
+    const sd = side || CARDS[card]?.side;
+    if (strikePlay({ to: lane, id: card, side: sd, onHit: () => effects(entry, lane) })) return true;
+    flyCard({ to: lane, id: card, side: sd });
+  }
+  return effects(entry, lane);
+}
+
+function effects(entry, lane) {
+  const { fx, side, fight: f, n, unit, card } = entry.data || {};
   switch (fx) {
     case 'shell': shells(lane, side === 'F' || entry.data.guns ? 'F' : 'V', card === 'barrage' ? 5 : card === 'guns105' ? 4 : 3); break;
     case 'fire': tracers(lane); burst(lane, 'fire', side); break;

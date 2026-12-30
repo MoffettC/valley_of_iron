@@ -1607,3 +1607,8 @@ fo ranimations can you make the specific combat sequence more detailed between a
 > for card actions from the player can you add 2 second animations when the player plays them? maybe a animation panel in top center or something, research several ideas
 
 Answer to the direction question: "1 + 5 combined (Recommended)". Built the strike panel (card lifts to top centre, themed 2 s scene, effect hits the target). Click or Esc rushes it; Game > Replay has "Animate my card plays".
+
+## 2026-12-30 13:16
+> these animations are a good start, can you also apply them to the enemy side cards when they play
+
+Enemy (and replayed) card plays now use the strike panel, coming in from the top; the card's effect fires when the strike lands.

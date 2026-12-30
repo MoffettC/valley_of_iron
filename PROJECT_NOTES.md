@@ -1420,3 +1420,4 @@ All in src/ui/anim.js (+ `.fxp` styles in styles.css); no new files, same GSAP/P
 
 ### v0.10 card-play strike panel
 Playing a card now flies it to a top-centre panel (art, themed scene per card kind, name, effect, target) for about 2 s, then the effect lands on the map. Non-blocking: game state updates at once. Click or Esc rushes it. Falls back to the old card flight with reduced motion or when Game > Replay > "Animate my card plays" is off. Code: strikePlay in src/ui/anim.js; CSS `.fxp.strike` in styles.css.
+Enemy card plays use the same strike panel (strikePlay with onHit); the step's effects run when the strike lands, and a rushed or interrupted panel still fires them.
