@@ -1693,3 +1693,8 @@ Fighter back to its smaller size. Now enters from height, holds a steady shallow
 > show a list of variations of animations
 
 Listed the variations (ground by Works and strongpoint, squads by unit and HP, damage from the engine's hit list, troop types, scenes per card) for approval.
+
+## 2026-12-30 14:46 · about 5 min (preview: squads, damage and troop types)
+> lets do 3 per hp, and start at step 1
+
+Air strike preview: one squad per enemy unit, 3 men per HP, losses follow the damage (front unit first, rest carries on). Regional, main-force, sapper and heavy weapons look and act differently. Buttons for enemy mix and damage. Not yet in the game. Next: Works levels, strongpoint settings, other cards.
