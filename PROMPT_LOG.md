@@ -1534,3 +1534,7 @@ does the ai for both sides understand card combos?"
 ## 2026-12-30 11:53 · about 35 min (card combos for both computers; retested; Reserve cards left as they are)
 
 "yes fix what computer misses, as well search for any other card combos to have it learn and then retest. lets not change reserve card issue for now"
+
+## 2026-12-30 12:01 · about 25 min (Counter-battery made worth playing)
+
+"can we improve the counter-battery card?"

@@ -187,7 +187,7 @@ export function startTurn(s) {
   const drop = dropNext(s);
   s.dropCut = 0;
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
-  s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0);
+  s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0) - (s.cbSupply === s.turn ? RULES.cbSupplyCut || 2 : 0); // counter-battery 'supply'
   // Force the pace is good on turn 1 only: an unplayed card goes once turn 1 is over.
   if (s.turn > 1 && s.hands.V.includes('forcepace')) s.hands.V.splice(s.hands.V.indexOf('forcepace'), 1);
   s.kept = 0;
@@ -263,6 +263,8 @@ export function canPlay(s, side, id, at) {
   if (c.cost > funds(s, side)) return `Needs ${c.cost} ${money(side)}.`;
   if (c.boost && s.mods.boost[side]) return 'Only one order boost a turn.';
   if (id === 'forcepace' && (s.turn !== 1 || s.loan)) return 'Only on turn 1.';
+  // Counter-battery in 'silence' mode (RULES.cbMode, test 2026-12-30): the Viet Minh guns are silenced for their next turn.
+  if (c.artillery && s.silenced === s.turn) return 'Your guns are silenced this turn: French counter-battery fire.';
   if (!c.target) return '';
   const p = at && point(s, at);
   if (!p) return 'Pick a position on the map.';
@@ -330,7 +332,16 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
     case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
     case 'counterbty':
-      if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); } else { s.cbUntil = s.turn + 1; say('The Siege level counts 1 lower this turn and next.'); }
+      // RULES.cbMode (test 2026-12-30): 'siege' (the Siege counts 1 lower this turn and next), 'perm' (the Siege drops by
+      // 1 for good: guns destroyed), 'silence' ('siege' and the Viet Minh cannot play artillery cards on their next turn).
+      if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); }
+      else if (RULES.cbMode === 'supply') { s.cbUntil = s.turn + 1; s.cbSupply = s.turn + 1; say(`The Siege level counts 1 lower this turn and next, and their shell dumps burn: −${RULES.cbSupplyCut || 2} Viet Minh supply next turn.`); }
+      else if (RULES.cbMode === 'guns') { // the guns themselves: damage to the Heavy weapons companies, the nearest first
+        s.cbUntil = s.turn + 1; let n = RULES.cbDamage || 3; const hw = FRONT_IDS.flatMap(f => vUnits(s, f).filter(u => u.type === 'heavy').map(u => [f, u]));
+        let dead = 0; for (const [f, u] of hw) { if (n <= 0) break; const d = Math.min(n, u.hp); n -= d; const before = vUnits(s, f).length; hurt(s, [u], d, 'V', target(s, f)?.id); if (vUnits(s, f).length < before) dead++; }
+        say(`The Siege level counts 1 lower this turn and next, and the counter-battery fire finds their heavy weapons: ${dead} destroyed.`); }
+      else if (RULES.cbMode === 'perm' || RULES.cbMode === 'both') { if (RULES.cbMode === 'both') s.silenced = s.turn + 1; s.siege = Math.max(0, s.siege - 1); say(`Viet Minh guns destroyed: the Siege level drops to ${s.siege}${RULES.cbMode === 'both' ? ', and the rest are silenced for their next turn (no artillery cards)' : ''}.`); }
+      else { s.cbUntil = s.turn + 1; if (RULES.cbMode === 'silence') s.silenced = s.turn + 1; say(`The Siege level counts 1 lower this turn and next${RULES.cbMode === 'silence' ? ', and the Viet Minh guns are silenced for their next turn (no artillery cards)' : ''}.`); }
       break;
     case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); break; }
     case 'bigeard': {

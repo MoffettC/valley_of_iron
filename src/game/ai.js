@@ -572,6 +572,9 @@ export function planF(s, k) {
   const hand = () => s.hands.F;
   const play = (id, at) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'F', i, at); };
   if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
+  // Counter-battery (RULES.aiCB, test): fired first while any Ammo is left, when the Siege counts (perm/siege modes) or
+  // their guns can be silenced (silence mode); never into Hidden batteries the Viet Minh showed.
+  if (RULES.aiCB && hand().includes('counterbty') && s.ammo >= 1 && !s.hidden && (RULES.cbMode === 'silence' || s.siege >= 2 || (RULES.cbMode === 'guns' && FRONT_IDS.some(f => E.vUnits(s, f).some(u => u.type === 'heavy'))))) play('counterbty');
   if (hand().includes('flight') && hand().length <= 3 && s.ammo >= 3) play('flight');
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));

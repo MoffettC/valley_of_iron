@@ -15,7 +15,7 @@ const LIST = [
   F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front.', { target: 'front', air: true, art: 'napalm', count: 1 }),
   F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', air: true, art: 'b26', count: 1 }),
   F('guns105', 'support', '105mm fire', 1, '3 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', art: 'bty105', count: 1 }),
-  F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next.', { art: 'counterbty', count: 1 }),
+  F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next, and 3 damage to their Heavy weapons companies (the guns), one after another.', { art: 'counterbty', count: 1 }),
   F('bearcat', 'support', 'Bearcat strafing', 1, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first).', { target: 'pos', air: true, art: 'strafe', count: 1 }),
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
