@@ -1028,7 +1028,8 @@ function end(s) {
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
   if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };
-  if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > 0 ? 'V' : 'F', how: 'end', turn: s.turn };
+  // TRACK.line (test, 2026-12-29): the line the marker must be past for the Viet Minh to win after the last turn (0 today).
+  if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > (TRACK.line || 0) ? 'V' : 'F', how: 'end', turn: s.turn };
   const held = side => s.points.filter(p => p.owner === side).map(p => p.id);
   note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
     { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });

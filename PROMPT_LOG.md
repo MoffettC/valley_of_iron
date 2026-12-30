@@ -1329,3 +1329,9 @@ begin testing these:
 ## 2026-12-29 15:50 · about 25 min (new scoring applied; track drawn with the start in the middle)
 
 "lets do option 1"
+
+## 2026-12-29 15:59 · about 20 min (what a longer track looks like; list of open issues)
+
+"can i see what 'Make the track longer. Start at 0 and move the Viet Minh's outright win from 12 to about 25. The track then plays like today's, but the end-of-battle rule (whichever side of the middle the marker is on) has to move with it, so this needs a balance retest.' looks like?
+
+can you list pending or unresolved issues?"

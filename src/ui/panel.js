@@ -47,10 +47,12 @@ function trackBlock(s) {
   const hi = TRACK.win, lo = TRACK.start - (TRACK.win - TRACK.start), at = Math.max(lo, Math.min(hi, s.track));
   const pct = v => ((v - lo) / (hi - lo)) * 100;
   const bar = el('div', 'trackbar');
-  bar.innerHTML = `<i class="side f" style="width:${pct(0)}%"></i><i class="side v"></i><i class="start" style="left:${pct(TRACK.start)}%"></i><b class="mark" style="left:${pct(at)}%"></b>`;
+  const line = TRACK.line || 0;
+  bar.innerHTML = `<i class="side f" style="width:${pct(line)}%"></i><i class="side v"></i><i class="start" style="left:${pct(TRACK.start)}%"></i><b class="mark" style="left:${pct(at)}%"></b>`;
   const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner or Isabelle position ${TRACK.inner}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
-  const rule = `The marker starts in the middle of the bar, ${-TRACK.start} spaces short of the line where blue meets red. The Viet Minh win at once if it reaches the right end (${TRACK.win - TRACK.start} spaces from the start) or if both Claudine positions fall. After turn ${TURNS}, whoever's colour the marker is on wins (exactly on the line: French).`;
-  const lead = s.track < 0 ? `French ahead by ${-s.track}` : s.track > 0 ? `Viet Minh ahead by ${s.track}` : 'Level (French hold the line)';
+  const rule = `The marker starts in the middle of the bar, ${(TRACK.line || 0) - TRACK.start} spaces short of the line where blue meets red. The Viet Minh win at once if it reaches the right end (${TRACK.win - TRACK.start} spaces from the start) or if both Claudine positions fall. After turn ${TURNS}, whoever's colour the marker is on wins (exactly on the line: French).`;
+  const d = s.track - line;
+  const lead = d < 0 ? `French ahead by ${-d}` : d > 0 ? `Viet Minh ahead by ${d}` : 'Level (French hold the line)';
   const box = block('goal', 'Victory track', el('div', 'goal-line', lead), bar,
     el('div', 'goal-line alt', `Red: the Viet Minh lead · right end: they win at once`));
   box.title = `${rule}\n\n${scoring}`;
