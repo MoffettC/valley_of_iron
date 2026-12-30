@@ -1072,9 +1072,15 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .sizer{position:relative;min-width:100%;min-height:100%}
 .sizer>.ground{position:absolute;left:0;top:0;transform-origin:0 0;min-width:0;min-height:0}
 @media(max-width:760px){.sizer{width:auto!important;height:auto!important}.sizer>.ground{position:static}}
-/* The still ground (hills, terrain, woods, drawn marks) as one picture drawn by PixiJS (pixi-map.js). */
-.map.baked{isolation:isolate}
-.map>canvas.ground-picture{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+/* The ground drawn by PixiJS on one canvas behind the map window (pixi-map.js, 2026-12-29 21:15). */
+.mapwrap>canvas.world-layer{position:absolute;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#4a5036 0,#343a29 70%,#2c3123)}
+.mapwrap.world>.viewport{position:relative;z-index:1;background:transparent}
+/* The far country's names (far.js). */
+.place.far{width:max-content;max-width:640px;line-height:1.25}
+.place.far.note,.place.far.unit{text-transform:none;letter-spacing:.02em;font-size:38px;opacity:.6}
+.place.far.unit{font-weight:700;font-size:44px}
+.place.far.region{font-size:64px;letter-spacing:.3em;opacity:.4;max-width:none}
+@media(max-width:760px){.place.far{display:none}}
 .map.baked>:is(svg.hills,svg.terrain,svg.wood,svg.deco,.lod){visibility:hidden}
 .map.baked>svg.hills text{visibility:visible}
 .mapwrap{position:relative}

@@ -1,12 +1,13 @@
 import { arrange, place } from './arrange.js';
 import { hideTip } from './tooltip.js';
-import { paint, repaint } from './pixi-map.js';
+import { paint, repaint, syncWorld } from './pixi-map.js';
 // The window onto the map: the wheel zooms, dragging moves around.
 // Sizes are kept as the true card scale; the player sees them relative to the default view, BASE, shown as 100%.
 // The drawing is still measured against a scale of .65 (--k in styles.css), whatever BASE is.
 // BASE was 32.5 until 2026-12-27; the old 60% view (19.5) is now 100%. Zoom runs 67% to 130%; strongpoints are
 // compact below 80% and full cards from 80%; finer ground detail comes in at 105% and 120%.
-const MIN = 13, MAX = 25.35, BASE = 19.5, STEP = 10;
+// MIN: 20% since 2026-12-29 21:15 (was 67%); below 80% the map is laid out once and only scaled.
+const MIN = 3.9, MAX = 25.35, BASE = 19.5, STEP = 10;
 const FULL = 15.6, NEAR = 20.475, CLOSE = 23.4;
 const label = s => Math.round(s / BASE * 100);
 const scale = l => l * BASE / 100;
@@ -34,6 +35,18 @@ function apply() {
   g.style.transform = Math.abs(f - 1) < 1e-4 ? '' : `scale(${f})`;
   sizer.style.width = `${natural.w * f}px`;
   sizer.style.height = `${natural.h * f}px`;
+  // Zoomed far out the whole country can be smaller than the window: it sits in the middle.
+  g.style.left = `${Math.max(0, (port.clientWidth - natural.w * f) / 2)}px`;
+  g.style.top = `${Math.max(0, (port.clientHeight - natural.h * f) / 2)}px`;
+  syncWorld();
+}
+
+// Room round the camp map for the country around it (far.js): 1.3 map widths each side and half a map height above
+// and below, so at 20% the whole valley and its hills fit the window.
+function pad() {
+  const g = ground(), map = g?.firstElementChild;
+  if (!map || narrow()) { if (g) g.style.padding = ''; return; }
+  g.style.padding = `${Math.round(map.offsetHeight * 0.5)}px ${Math.round(map.offsetWidth * 1.32)}px`;
 }
 
 // Lays the map out again for the band the zoom is in: only when the band changes.
@@ -48,6 +61,7 @@ function layout() {
   // Zoomed out, the strongpoints shrink to their essentials rather than to unreadable type.
   wrap.classList.toggle('compact', laid < FULL - 0.01);
   const g = ground();
+  pad();
   if (g) { g.style.transform = ''; natural = { w: g.offsetWidth, h: g.offsetHeight }; }
   const map = port.querySelector('.map');
   map?.dispatchEvent(new Event('moved'));
@@ -71,6 +85,7 @@ function resize(next, at, settle = true) {
     port.scrollLeft = x * port.scrollWidth - ax;
     port.scrollTop = y * port.scrollHeight - ay;
   }
+  syncWorld();
 }
 
 // While the wheel or slider is moving, the picture is only scaled, which is cheap.
@@ -142,6 +157,7 @@ function draggable() {
     }
     port.scrollLeft = at.left;
     port.scrollTop = at.top;
+    syncWorld(); // the world layer moves in the same frame as the map
     // Stuck against an edge: the glide is over.
     if (gliding && Math.abs(port.scrollLeft - at.left) > 2 && Math.abs(port.scrollTop - at.top) > 2) return halt();
     if (from || gliding || (aim && Math.hypot(aim.left - at.left, aim.top - at.top) >= 0.5)) running = requestAnimationFrame(frame);
@@ -238,6 +254,8 @@ export function show(map, overlay, sky) {
     natural = null;
     // The map grows when a strongpoint is dragged past its edge: the scroll area follows.
     new ResizeObserver(() => { natural = null; apply(); }).observe(ground);
+    // ...and so does the country round it.
+    new ResizeObserver(() => pad()).observe(map);
     paint(map);
   }
   // The header is rebuilt on every refresh, so the zoom controls are put back into it each time.

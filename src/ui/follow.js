@@ -74,7 +74,7 @@ function part(map) {
       w: r.width / scale + gap, h: r.height / scale + gap, dx: 0, dy: 0 };
   };
   const fixed = [...map.querySelectorAll(':scope > [data-point], .hills text, .legend')].map(n => box(n, GAP)).filter(Boolean);
-  const loose = [...map.querySelectorAll('div.deco, .axis, .place:not(.legend)')].map(n => box(n, GAP)).filter(Boolean);
+  const loose = [...map.querySelectorAll('div.deco, .axis, .place:not(.legend):not(.far)')].map(n => box(n, GAP)).filter(Boolean);
   for (let round = 0; round < 40; round++) {
     let moved = false;
     loose.forEach((a, i) => {
@@ -273,7 +273,7 @@ export function follow(map, ground) {
     path.setAttribute('d', path.classList.contains('strongline') ? draw(bent, pull) : bent);
   }
   // Symbols and labels keep their shape and are only shifted.
-  for (const node of map.querySelectorAll('.deco, .axis, .place:not(.legend)')) {
+  for (const node of map.querySelectorAll('.deco, .axis, .place:not(.legend):not(.far)')) {
     const x = node.style.left.endsWith('%') ? parseFloat(node.style.left) : node.offsetLeft / w * 100;
     const y = node.style.top.endsWith('%') ? parseFloat(node.style.top) : node.offsetTop / h * 100;
     if (Number.isNaN(x) || Number.isNaN(y)) continue;

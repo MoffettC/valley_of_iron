@@ -2,6 +2,7 @@
 // Simplified from the usual accounts of the siege; not to scale.
 import { lines, marks, outerMarks } from './decor.js';
 import { detail } from './detail.js';
+import { farNames } from './far.js';
 
 const svg = (cls, box, body, stretch = 'xMidYMid meet') => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${stretch}" aria-hidden="true">${body}</svg>`;
 
@@ -52,7 +53,7 @@ export const terrain = () => svg('terrain', '0 0 100 100', `
     <path class="strongline" d="M18 60c0-3 10-3 10 0s-10 3-10 0zM44 71.5c0-3 10-3 10 0s-10 3-10 0zM23.6 55.4c0-2.8 9.2-2.8 9.2 0s-9.2 2.8-9.2 0zM43.2 52.4c0-2.4 6-2.4 6 0s-6 2.4-6 0z"/>
     ${lines()}`, 'none')
   + detail()
-  + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks()
+  + WOODS + OUTER_WOODS + OUTER_NAMES + outerMarks() + farNames()
   + marks()
   + attack(26, '8%', '', 'Div. 308', '14–15 March')
   + attack(87, '11.5%', MIRROR, 'Div. 312', '13 March')

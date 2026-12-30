@@ -1395,3 +1395,7 @@ lets move map to pixiJS and see how the new zoom/drag and effects are"
 "especially when dragging fast across map"
 
 "also can all the strongpoints get flavor text upgrades (many are duplicates, would prefer to have historical themes). unit cards/certain action cards can also re-add historical units and custom flavor text referencing history as well"
+
+## 2026-12-29 21:15 · about 55 min (zoom out to 20%; the country round the valley drawn out to the edge; one PixiJS world layer)
+
+"can we extend zoom back to 20%?, keep extending map historically as necessary"
