@@ -1654,3 +1654,8 @@ B-26 preview only: bombs scatter along the track, nearer and farther, in timing 
 > some of the bombs seem to fly ahead of plane, check the realism/physics, zoom out a bit more, its okay if soldiers are hard to read
 
 Cause: each bomb had a random speed change, some positive. Now only drag acts after release, checked: no bomb gets ahead of its bay.
+
+## 2026-12-30 14:33 · about 4 min (B-26 preview: ground with depth)
+> yes close, one more thing to note can you place soldiers more on the 3d ground plane? looks like the craters are placed more 3d so we should update the rest of the ground to be  like that, this aesthetic is good
+
+B-26 preview: the ground is now a surface seen at an angle; soldiers, craters, trenches, wire and stumps sit at different depths.
