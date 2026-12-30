@@ -1550,3 +1550,7 @@ what happens when both sides run out of cards? do they recycle or do they have n
 ## 2026-12-30 12:18 · about 10 min (test only: French unit cards played once)
 
 "what happens if french unit cards never return from discard, how does that affect balance"
+
+## 2026-12-30 12:20 · about 10 min (French unit cards played once, on; units left in the header)
+
+"lets turn this setting on, 'Unit cards played once' and at the top in the header show how many unit cards are left to play (in hand or in deck) out of total possible, since its limited for french."

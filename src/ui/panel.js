@@ -35,7 +35,18 @@ function supplyBlock(s) {
   if (s.dropCut) why.append(tag(`−${s.dropCut} shot down`, 'bad', `The Viet Minh played Shoot down: the next drop brings ${s.dropCut} less.`));
   const next = el('div', 'next', 'Next air drop ');
   next.append(el('b', '', `${E.dropNext(s)}`));
-  const box = block('ammo', 'Ammo', num(`${s.ammo}`, `/${RULES.ammoCap}`), next, why);
+  // Unit cards left (owner, 2026-12-30 12:20): with RULES.unitsOnceF a French unit card played is gone for good, so the
+  // header counts those still to come, in hand or in the deck, out of all there are.
+  const units = [];
+  if (RULES.unitsOnceF) {
+    const all = Object.values(CARDS).filter(c => c.side === 'F' && c.unit && c.count).reduce((n, c) => n + c.count, 0);
+    const left = [...s.hands.F, ...s.decks.F].filter(id => CARDS[id]?.unit).length;
+    const u = el('div', `next units${left <= 2 ? ' low' : ''}`, 'Unit cards left ');
+    u.append(el('b', '', `${left}`), el('small', '', `/${all}`));
+    u.title = `French unit cards still to come: ${left} of ${all} (${s.hands.F.filter(id => CARDS[id]?.unit).length} in your hand, the rest in the deck). A unit card played is gone for good: each reinforcement arrives once.`;
+    units.push(u);
+  }
+  const box = block('ammo', 'Ammo', num(`${s.ammo}`, `/${RULES.ammoCap}`), next, ...units, why);
   // Hover card: where Ammo comes from, what limits it and what it pays for (owner, 2026-12-29 14:58).
   const parts = [`${RULES.drop} air drop`, E.fHolds(s, 'huguette') ? `+${RULES.airstrip} airstrip` : 'no airstrip (Huguette 6 lost)', s.siege >= SIEGE.drop ? '−1 Siege level 5' : '', s.dropCut ? `−${s.dropCut} shot down` : ''].filter(Boolean);
   box.title = `Ammo: ${s.ammo} of at most ${RULES.ammoCap}; whatever would take it past ${RULES.ammoCap} is lost.\n\nNext air drop: ${E.dropNext(s)} (${parts.join(', ')}).\n\nSpent on: Reserve cards (1 to 3, their value; the Mobile reserve ${RULES.mobileCost}), digging in (Works +1: ${RULES.digCost} where an Assault card is down this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), retakes and counter-attacks (1, free inside the same strongpoint), Dummy garrisons and other cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orAmmo} Ammo.`;

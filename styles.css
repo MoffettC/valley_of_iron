@@ -1253,3 +1253,4 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .tut-buttons .primary{background:var(--hi);color:#1b1a12;border-color:var(--hi)}
 .tut-spot{position:relative;z-index:41;box-shadow:0 0 0 3px var(--hi),0 0 24px var(--hi)!important;border-radius:6px}
 .tut-opt{display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;opacity:.9}
+.stat .units.low b{color:#e0805f}
