@@ -39,13 +39,17 @@ function scene(entry) {
       body: row(atk, 'by') + flight('march', 'across') + row(res, 'on') };
   }
   if (d.fight) {
+    // Short words (owner, 2026-12-29 22:38): the title names the fight, the sums count up in the middle (anim.js),
+    // and one line says what it cost each side.
     const x = d.fight;
-    const won = x.atk > x.def ? 'Attack wins' : x.def > x.atk ? 'Defence wins' : 'Equal';
-    return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'}${x.card === 0 ? ' · 🎭 FEINT' : x.card !== undefined ? ` · ⚔ real (+${x.card})` : ''} at ${where}: Attack ${x.atk} against Defence ${x.def} · ${won}`,
+    const won = x.atk > x.def ? `attack wins by ${x.atk - x.def}` : x.def > x.atk ? `defence holds by ${x.def - x.atk}` : 'even';
+    const kind = x.card === 0 ? ' · 🎭 feint' : x.card !== undefined ? ` · ⚔ real +${x.card}` : '';
+    const lost = (n, dead) => `${n ? `−${n} HP` : 'no loss'}${dead ? ` (${dead} lost)` : ''}`;
+    return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'} on ${where}${kind}`,
       body: row(x.V.slice(0, 4).map(t => unit(t, 'V', 'charging')).join('') + (x.V.length > 4 ? `<b class="spot-num">+${x.V.length - 4}</b>` : ''), 'by')
-        + flight('march', 'across')
-        + row(x.F.map(t => unit(t, 'F', 'under')).join('') + (x.toF ? `<b class="spot-num">−${x.toF}</b>` : ''), 'on')
-        + `<div class="spot-target">Defenders lose ${x.toF} HP${x.deadF ? ` (${x.deadF} destroyed)` : ''} · attackers lose ${x.toV} HP${x.deadV ? ` (${x.deadV} destroyed)` : ''}, ${x.fire} of it defensive fire</div>` };
+        + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span><small>${won}</small></div>`
+        + row(x.F.map(t => unit(t, 'F', 'under')).join(''), 'on')
+        + `<div class="spot-target">French ${lost(x.toF, x.deadF)} · Viet Minh ${lost((x.toV || 0) + (x.fire || 0), x.deadV)}</div>` };
   }
   if (d.fx === 'capture') return { side: d.side, title: entry.text, body: '' };
   return null;

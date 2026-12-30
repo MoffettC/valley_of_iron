@@ -5,6 +5,7 @@
 // laid out again. Speeds follow the playback speed; with reduced motion there is no shake and only short fades.
 import { burst } from './pixi-map.js';
 import { CARDS } from '../data/cards.js';
+import { FRONTS } from '../data/rules.js';
 
 const gsap = globalThis.gsap;
 export const ok = !!gsap;
@@ -164,6 +165,22 @@ function lunge(lane, side) {
 // The fight: Attack and Defence count up side by side, the winner grows and the losses fly off.
 function fight(lane, f) {
   const r = lane.getBoundingClientRect(), p = centre(r);
+  // With the fight shown in the middle (spotlight.js), its sums count up there (owner, 2026-12-29 22:38: the badge
+  // over the strongpoint sat off to the right); the losses still fly off the strongpoint.
+  const shown = document.querySelector('.spotlight .spot-versus');
+  if (shown) {
+    const atk = shown.querySelector('.atk'), def = shown.querySelector('.def'), n = { a: 0, d: 0 };
+    const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
+    const tl = timeline({})
+      .fromTo(shown, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' })
+      .to(n, { a: f.atk, d: f.def, duration: 0.6, ease: 'power1.out', onUpdate: () => { atk.textContent = Math.round(n.a); def.textContent = Math.round(n.d); } });
+    if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.4, duration: 0.18 }, '<');
+    if (f.toF) pop(p.x, r.bottom - r.height * 0.2, `−${f.toF}`, 'dmg side-F', 0.9);
+    if (f.toV || f.fire) pop(p.x, r.top + r.height * 0.18, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.0);
+    const big = Math.max(f.toF || 0, (f.toV || 0) + (f.fire || 0));
+    if (big) gsap.delayedCall(0.9 / speed, () => shake(Math.min(10, 3 + big)));
+    return;
+  }
   const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${p.y}px` });
   const atk = el.querySelector('.atk'), def = el.querySelector('.def'), n = { a: 0, d: 0 };
   const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
@@ -245,12 +262,83 @@ function heal(lane) {
   for (let i = 0; i < 4; i++) pop(r.left + r.width * (0.2 + i * 0.2), r.bottom - r.height * 0.25, '✚', 'heal', i * 0.1);
 }
 
+// ---- Every other step gets something too (owner, 2026-12-29 22:36): commits, draws, the siege, and a fallback. ----
+const laneOf = id => document.querySelector(`.viewport [data-point="${id}"]`);
+const frontLane = name => {
+  const f = Object.values(FRONTS).find(x => x.name === name);
+  return f && (f.pos.map(laneOf).find(l => l && !l.classList.contains('fall')) || laneOf(f.pos.at(-1)));
+};
+const onScreen = el => { const r = el?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+const back = side => `<div class="mini back ${side === 'V' ? 'v' : 'f'}"><span>✠</span></div>`;
+// A face-down card from its side's edge of the screen to a strongpoint (or, with no strongpoint, into the camp).
+function faceDown(to, side, delay = 0, label = '') {
+  const t = to?.getBoundingClientRect();
+  const b = t ? centre(t) : { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+  const a = { x: side === 'V' ? innerWidth + 80 : -80, y: side === 'V' ? innerHeight * 0.2 : innerHeight * 0.75 };
+  const el = piece('fly', back(side), { left: `${a.x}px`, top: `${a.y}px`, width: '90px' });
+  const tl = timeline({ delay, done: gone(el) })
+    .set(el, { xPercent: -50, yPercent: -50, rotation: side === 'V' ? -20 : 20 })
+    .to(el, { motionPath: { path: [{ x: 0, y: 0 }, { x: (b.x - a.x) / 2, y: Math.min(0, b.y - a.y) - 140 }, { x: b.x - a.x, y: b.y - a.y }], curviness: 1.3 }, rotation: 0, duration: calm() ? 0.01 : 0.6, ease: 'power2.inOut' })
+    .add(() => { ring(b.x, b.y, COLOUR[side], 110); if (to) thump(to, 0.04); if (label) pop(b.x, b.y - 40, label, `side-${side}`); })
+    .to(el, { scale: 0.6, opacity: 0, duration: 0.3 });
+  return tl;
+}
+// A headline across the top of the map: for steps that happen everywhere at once.
+function headline(text, side, big = false) {
+  const port = document.querySelector('.viewport')?.getBoundingClientRect() || { left: 0, width: innerWidth, top: 80 };
+  const el = piece(`headline side-${side || 'n'}${big ? ' big' : ''}`, text, { left: `${port.left + port.width / 2}px`, top: `${port.top + 70}px` });
+  timeline({ done: gone(el) })
+    .fromTo(el, { xPercent: -50, yPercent: -50, y: -30, opacity: 0, scale: big ? 1.6 : 1.1 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' })
+    .to(el, { opacity: 0, y: -16, duration: 0.35 }, '+=1.1');
+  if (big) shake(5);
+}
+function others(entry) {
+  const d = entry.data || {}, text = entry.text;
+  const side = d.side || (/^The Viet Minh|Viet Minh/.test(text) ? 'V' : 'F');
+  if (entry.phase === 'Commit' && side === 'V') {
+    if (/hold back/.test(text)) { headline('The Viet Minh hold back: no assault this turn', 'V'); return true; }
+    const on = (text.match(/Assault cards on ([^.]+)\./)?.[1] || '').split(', ').filter(Boolean);
+    const main = text.match(/Main assault: ([^.]+)\./)?.[1];
+    on.forEach((name, i) => faceDown(frontLane(name), 'V', i * 0.18, name === main ? '⚑ Main' : ''));
+    headline(`${on.length} Assault card${on.length === 1 ? '' : 's'} committed${main ? ` · main assault: ${main}` : ''}`, 'V');
+    return true;
+  }
+  if (entry.phase === 'Commit' && side === 'F') {
+    const n = Number(text.match(/commit (\d+)/)?.[1] || 0);
+    for (let i = 0; i < n; i++) faceDown(laneOf('claudine'), 'F', i * 0.18);
+    headline(n ? `${n} Reserve card${n === 1 ? '' : 's'} placed, face down` : 'No Reserve cards', 'F');
+    return true;
+  }
+  if (entry.phase === 'Draw') {
+    const names = (text.match(/keep (.+)\./)?.[1] || '').split(' and ').filter(x => x && x !== 'nothing');
+    const ids = names.map(n => Object.keys(CARDS).find(id => CARDS[id].name === n)).filter(Boolean);
+    ids.forEach((id, i) => {
+      const el = piece('fly', mini(id), { left: `${innerWidth / 2 + (i - (ids.length - 1) / 2) * 170}px`, top: `${innerHeight + 120}px`, width: '150px' });
+      timeline({ delay: i * 0.15, done: gone(el) })
+        .set(el, { xPercent: -50, yPercent: -50 })
+        .to(el, { y: -innerHeight * 0.45, rotation: (i - 0.5) * 6, duration: 0.5, ease: 'back.out(1.4)' })
+        .to(el, { y: 0, opacity: 0, scale: 0.7, duration: 0.45, ease: 'power2.in' }, '+=0.6');
+    });
+    headline(ids.length ? `${side === 'F' ? 'The French' : 'The Viet Minh'} draw ${names.join(' and ')}` : 'Nothing drawn', side);
+    return true;
+  }
+  if (entry.phase === 'Supply' && /Siege level/.test(text)) {
+    headline(`💣 ${text.split(':')[0]}`, 'V', true);
+    const box = document.querySelector('#hud .sky-stat');
+    if (box && !calm()) gsap.fromTo(box, { scale: 1.12, filter: 'brightness(1.6)' }, { scale: 1, filter: 'brightness(1)', duration: 0.8 / speed, ease: 'elastic.out(1, 0.4)', clearProps: 'transform,filter' });
+    return true;
+  }
+  // Anything else: its first words as a headline, so no step passes without a sign.
+  headline(text.split(/[.:]/)[0].slice(0, 90), side);
+  return true;
+}
+
 // Plays the animation for one log entry over its strongpoint. Returns true if it drew something.
 export function playEntry(entry, lane) {
   if (!ok) return false;
   const { fx, side, fight: f, n, unit, card } = entry.data || {};
   if (fx === 'drop') { drop(); return true; }
-  if (!lane) return false;
+  if (!lane || (!fx && !card)) return others(entry);
   // A card the computer played (or yours, in playback) comes in from its side's edge of the screen.
   // When the card is shown big in the middle (spotlight.js), that card swings in instead.
   const shown = document.querySelector('.spotlight');
@@ -267,7 +355,7 @@ export function playEntry(entry, lane) {
     case 'heal': heal(lane); break;
     case 'hit': lunge(lane, side === 'F' ? 'V' : 'F'); burst(lane, 'hit', side); shake(4); break;
     case 'warn': { const p = centre(lane.getBoundingClientRect()); pop(p.x, p.y, '⚠', 'warn'); break; }
-    default: if (!card) return false;
+    default: if (!card) return others(entry);
   }
   if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height * 0.35, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
   return true;

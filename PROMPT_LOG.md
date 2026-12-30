@@ -1440,3 +1440,15 @@ also lets overhaul the playback, streamline  playback bar for clarity and rehaul
 "after the ai turn is over hide or minimize the playback bar
 
 the animations itself are okay but on initial start they seem to lag"
+
+## 2026-12-29 22:33–22:39 · about 45 min (playback bar only when opened; an animation for every step; fight text in the middle and shorter; thinner trenches, several per position, running on from taken ground)
+
+"why is the playback bar visible during player turn, it should be hidden, only show if user pops it up from replay button"
+
+"for every event during play by play view of enemy have an animation (show card or effect) of some kind"
+
+"adjust the text of the fight animation, its to the right, find a better spot and also revise text to make it more concise"
+
+"can enemy viet trench lines be thinner? also can they extend into inner points as viets take more ground"
+
+"also have multiple trenches dynamically approach"

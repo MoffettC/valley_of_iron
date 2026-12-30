@@ -185,19 +185,19 @@ function trenchProgress(points, s) {
   const at = Object.fromEntries(points.map(p => [p.id, p]));
   const start = p => (FRONTS.claudine.pos.includes(p.id) ? RULES.worksClaudine
     : POINTS.find(q => q.id === p.id).line === 'outer' && p.id !== 'isabelle' && p.id !== 'isabelle5' && RULES.outpostWorks !== undefined ? RULES.outpostWorks : RULES.worksStart);
-  const out = {};
+  const out = {}, fallen = points.filter(p => p.owner === 'V').map(p => p.id);
   for (const [f, front] of Object.entries(FRONTS)) {
     const list = front.pos.map(id => at[id]).filter(Boolean);
     const target = list.find(p => p.owner === 'F');
-    const fallen = list.some(p => p.owner === 'V');
+    const lostHere = list.some(p => p.owner === 'V');
     for (const p of list) {
       if (p.owner === 'V') { out[p.id] = 1; continue; }
       if (p !== target) { out[p.id] = 0; continue; }
       if (p.V?.length) out[p.id] = Math.min(1, 0.45 + 0.15 * Math.max(0, start(p) - p.works) + 0.04 * (s.turn || 0) + 0.03 * (s.siege || 0));
-      else out[p.id] = fallen || front.line === 'outer' || front.line === 'cut' ? 0.2 : 0;
+      else out[p.id] = lostHere || front.line === 'outer' || front.line === 'cut' ? 0.2 : 0;
     }
   }
-  return out;
+  return { progress: out, fallen };
 }
 
 export function renderBoard(app) {

@@ -51,8 +51,7 @@ const app = {
     if (this.timer) this.play(this.replay, this.end ?? null);
     else this.refresh();
   },
-  pbSmall: (() => { try { return localStorage.getItem('pb-small') === '1'; } catch { return false; } })(),
-  setPbSmall(on) { this.pbSmall = on; try { localStorage.setItem('pb-small', on ? '1' : '0'); } catch { /* not kept */ } this.refresh(); },
+  barOpen: false, // the full playback bar is showing (Replay menu, or opened from the chip)
   setLevel(name) {
     this.level = name;
     try { localStorage.setItem('level', name); } catch { /* not kept */ }
@@ -215,7 +214,9 @@ const app = {
     this.timer = setTimeout(tick, STEP_MS / this.speed);
     this.refresh();
   },
-  playTurn(first, last) { this.selected = this.moving = null; this.play(first, last); },
+  // A turn replayed from the Replay menu: the playback bar is shown (owner, 2026-12-29 22:33).
+  playTurn(first, last) { this.selected = this.moving = null; this.barOpen = true; this.play(first, last); },
+  openBar() { this.barOpen = true; this.refresh(); },
   step(by) {
     this.pause();
     let n = (this.replay ?? 0) + by;
@@ -227,6 +228,7 @@ const app = {
   // Straight to one step of the playback (the playback bar's timeline).
   jump(n) { this.pause(); this.replay = Math.max(0, Math.min(entries.length - 1, n)); this.refresh(); },
   showEntry(n) {
+    if (n === null) this.barOpen = false;
     this.pause();
     this.moving = null;
     this.replay = n;

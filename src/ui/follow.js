@@ -1,3 +1,4 @@
+import { neighbours } from '../data/strongpoints.js';
 // The drawn ground goes where the strongpoints are dragged. Everything on the map was first placed round the
 // stylesheet's positions, so each detail moves as its nearest strongpoints moved; far from all of them it stays put.
 // Hills are not bent this way: each moves whole with its own strongpoint (hills.js).
@@ -172,8 +173,8 @@ function wire(boxes, pad, w, h) {
 }
 // How far the Viet Minh approach trench to each position has been dug, 0 (none) to 1 (to the wire, with its side
 // branch), from the state of the battle (board.js trenchProgress; 2026-12-29 21:27). Unset: all dug, as before.
-let dug = null;
-export const setTrenches = progress => { dug = progress; };
+let dug = null; // { progress: { id: 0…1 }, fallen: [ids] }
+export const setTrenches = trenches => { dug = trenches; };
 
 function landmarks(map) {
   const w = map.offsetWidth, h = map.offsetHeight;
@@ -218,26 +219,54 @@ function landmarks(map) {
     return x > o.x - 20 && x < o.x + o.w + 20 && y > o.y - 20 && y < o.y + o.h + 20;
   }));
   const sieges = [];
-  // The outposts too (2026-12-29 21:27), dug towards from the hills beyond them, away from the main camp.
+  const progress = dug?.progress, fallen = new Set(dug?.fallen || []);
+  const done = id => (progress ? progress[id] || 0 : 1);
+  const partly = (a, b, f) => [a, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]];
+  const turn = ([x, y], deg) => { const r = deg * Math.PI / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
+  // Approach trenches dug from the hills towards each position's wire (2026-12-29 22:39: several to each, fanned out,
+  // each starting later and growing as the siege closes in; only the part dug so far is drawn). The outposts too.
+  const FAN = [[0, 1, 0], [-28, 0.85, 0.3], [26, 0.75, 0.55]]; // [angle off the straight line, reach, progress it starts at]
   const outposts = ['gabrielle', 'annemarie', 'beatrice'].flatMap(g => boxes[g] || []);
   for (const [list, centre, reach] of [[[...all, ...outposts], mid(all), 330], [isa, mid(isa), 260]]) {
     for (const b of list) {
+      if (fallen.has(b.id)) continue;
+      const p = done(b.id);
+      if (p <= 0) continue;
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       let dx = cx - centre[0], dy = cy - centre[1];
       const len = Math.hypot(dx, dy) || 1;
       dx /= len; dy /= len;
-      const t = Math.min(b.w / 2 / Math.abs(dx || 1e-6), b.h / 2 / Math.abs(dy || 1e-6));
-      const end = [cx + dx * (t + 26), cy + dy * (t + 26)], start = [end[0] + dx * reach, end[1] + dy * reach];
-      if (through(start, end, b)) continue;
-      // Dug from the hills towards the wire: only the part dug so far is drawn.
-      const done = dug ? dug[b.id] || 0 : 1;
-      if (done <= 0) continue;
-      sieges.push([start, [start[0] + (end[0] - start[0]) * done, start[1] + (end[1] - start[1]) * done]]);
-      // A side branch, once the trench is close: the parallel trench the assault forms up in.
-      if (done >= 0.7) {
-        const side = [end[0] + dx * reach * 0.45 - dy * 90, end[1] + dy * reach * 0.45 + dx * 90];
-        sieges.push([[end[0] + dx * reach * 0.45, end[1] + dy * reach * 0.45], side]);
-      }
+      FAN.forEach(([deg, far, from], i) => {
+        if (p <= from) return;
+        const [ux, uy] = turn([dx, dy], deg);
+        const t = Math.min(b.w / 2 / Math.abs(ux || 1e-6), b.h / 2 / Math.abs(uy || 1e-6));
+        const end = [cx + ux * (t + 26), cy + uy * (t + 26)], start = [end[0] + ux * reach * far, end[1] + uy * reach * far];
+        if (through(start, end, b)) return;
+        const f = Math.min(1, (p - from) / (1 - from));
+        sieges.push(partly(start, end, f));
+        // Once a trench is close, a side branch: the parallel trench the assault forms up in.
+        if (i === 0 && p >= 0.7) sieges.push([[end[0] + ux * reach * 0.45, end[1] + uy * reach * 0.45], [end[0] + ux * reach * 0.45 - uy * 90, end[1] + uy * reach * 0.45 + ux * 90]]);
+      });
+    }
+  }
+  // As the Viet Minh take ground, their trenches run on from the positions they hold towards the next ones still
+  // French: a short stub at once, dug further as the next position comes under threat.
+  const byId = Object.fromEntries(every.map(x => [x.id, x]));
+  for (const id of fallen) {
+    const a = byId[id];
+    if (!a) continue;
+    for (const n of neighbours(id)) {
+      const b = byId[n];
+      if (!b || fallen.has(n)) continue;
+      const ac = [a.x + a.w / 2, a.y + a.h / 2], bc = [b.x + b.w / 2, b.y + b.h / 2];
+      let dx = bc[0] - ac[0], dy = bc[1] - ac[1];
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len; dy /= len;
+      const ta = Math.min(a.w / 2 / Math.abs(dx || 1e-6), a.h / 2 / Math.abs(dy || 1e-6)) + 20;
+      const tb = Math.min(b.w / 2 / Math.abs(dx || 1e-6), b.h / 2 / Math.abs(dy || 1e-6)) + 26;
+      const start = [ac[0] + dx * ta, ac[1] + dy * ta], end = [bc[0] - dx * tb, bc[1] - dy * tb];
+      if (Math.hypot(end[0] - start[0], end[1] - start[1]) < 40) continue;
+      sieges.push(partly(start, end, Math.max(0.25, done(n))));
     }
   }
   const zig = ([a, b]) => {

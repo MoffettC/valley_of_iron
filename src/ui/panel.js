@@ -260,6 +260,18 @@ function renderBanner(app) {
   banner.hidden = app.replay === null;
   document.body.classList.toggle('replaying', !banner.hidden);
   if (banner.hidden) return;
+  // While a turn plays out by itself (the computer's moves and the fights), only a small chip shows, with Skip and a
+  // button to open the full bar; the full bar is for the Replay menu, or when opened (owner, 2026-12-29 22:33).
+  if (!app.barOpen) {
+    const open = button('▴ Playback', () => app.openBar());
+    open.title = 'Show the playback bar: step back and forth, speed, timeline';
+    const skip = Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' });
+    const e0 = entries[app.replay];
+    banner.className = 'pb chip';
+    banner.style.borderColor = '';
+    banner.replaceChildren(Object.assign(document.createElement('span'), { className: 'pb-what', textContent: `Turn ${e0?.turn ?? ''} playing out…` }), open, skip);
+    return;
+  }
   const e = entries[app.replay];
   const side = e.data.side === 'V' || /Viet/.test(e.text.slice(0, 12)) ? 'V' : 'F';
   const colour = side === 'V' ? 'var(--v)' : 'var(--f)';
@@ -295,16 +307,16 @@ function renderBanner(app) {
   const icon = el('span', 'icon');
   icon.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="${colour}"><path d="${ICON[KIND.find(([t]) => t.test(e.text))?.[1] || 'info'] || ICON.info}"/></svg>`;
   cap.append(icon, el('div', 'now', e.text), el('small', '', `Turn ${e.turn} · ${these.findIndex(([, i]) => i === app.replay) + 1}/${these.length}`));
-  // The bar can be folded down to a small strip that keeps playing (owner, 2026-12-29 22:20).
-  const fold = button(app.pbSmall ? '▴' : '▾', () => app.setPbSmall(!app.pbSmall));
+  // Folds the bar back to the small chip (it keeps playing).
+  const fold = button('▾', () => { app.barOpen = false; app.refresh(); });
   fold.className = 'pb-fold';
-  fold.title = app.pbSmall ? 'Show the playback bar' : 'Fold the playback bar away (it keeps playing)';
+  fold.title = 'Fold the playback bar away (it keeps playing)';
   fold.setAttribute('aria-label', fold.title);
   row.append(fold);
   const body = el('div', 'body');
   body.append(row, cap);
   banner.style.borderColor = colour;
-  banner.className = `pb side-${side}${app.pbSmall ? ' small' : ''}`;
+  banner.className = `pb side-${side}`;
   banner.replaceChildren(body);
   // Keep the step that is playing in view on the timeline.
   const at = line.querySelector('.now');
