@@ -1703,3 +1703,8 @@ Air strike preview: one squad per enemy unit, 3 men per HP, losses follow the da
 > lets continue to dig levels
 
 Air strike preview: the ground changes with Works 0 to 4 (open craters; foxholes and one wire; sandbagged trench stretches; continuous zigzag with two wire lines; double trenches, log bunkers, concertina). Viet Minh saps creep closer as Works drop. Buttons for the level. Not yet in the game. Next: strongpoint settings.
+
+## 2026-12-30 14:54 · about 10 min (preview: taller scene, three attack directions)
+> lets adjust how the dig levels are shown, can we do more variations? in the scene is the viet attacking right to left or front to back? we can also extend the scene taller so we have more foreground
+
+Told the user the earlier preview showed no clear direction. Panel art 122 → 170 px high with deeper ground. Three layouts to compare: attack right to left, towards the viewer, away from the viewer; each with dig levels 0 to 4, French defenders in the line, flag and saps. Slower camera pan in the right-to-left view. Not yet in the game.
