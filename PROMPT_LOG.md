@@ -1698,3 +1698,8 @@ Listed the variations (ground by Works and strongpoint, squads by unit and HP, d
 > lets do 3 per hp, and start at step 1
 
 Air strike preview: one squad per enemy unit, 3 men per HP, losses follow the damage (front unit first, rest carries on). Regional, main-force, sapper and heavy weapons look and act differently. Buttons for enemy mix and damage. Not yet in the game. Next: Works levels, strongpoint settings, other cards.
+
+## 2026-12-30 14:50 · about 4 min (preview: dig levels)
+> lets continue to dig levels
+
+Air strike preview: the ground changes with Works 0 to 4 (open craters; foxholes and one wire; sandbagged trench stretches; continuous zigzag with two wire lines; double trenches, log bunkers, concertina). Viet Minh saps creep closer as Works drop. Buttons for the level. Not yet in the game. Next: strongpoint settings.
