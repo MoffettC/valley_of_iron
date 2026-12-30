@@ -1578,3 +1578,13 @@ Recorded as the v0.10 roadmap in PROJECT_NOTES.md.
 ## 2026-12-30 12:29 · about 1 min (docs goal added)
 
 "also include continue updating docs for user/dev information"
+
+## 2026-12-30 12:34 · about 25 min (start 0, Works 3, Ammo 7; docs; v0.10 goals 2 and 3 begin)
+
+"lets implement this: start of 0 with Works 3 and starting Ammo 7
+
+then update docs for rules/etc
+
+are feints free for viet side?
+
+for 0.10 goals, lets start with 2 and 3"

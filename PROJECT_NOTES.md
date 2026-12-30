@@ -1387,3 +1387,7 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 5. **Docs, for players and developers.** Keep the rules doc (player-facing; it still owes the mines and the 2026-12-29/30 rule changes), CLAUDE.md and PROJECT_NOTES.md (developer-facing) current with every change, so a new chat or a new player can pick the game up without rereading everything.
 
 Standing rules still apply: 60% player vs Regular wins 50–55% on either side, no fixed plan over 55%.
+
+### 2026-12-30 new start: track 0, Works 3 everywhere, Ammo 7
+Applied at the owner's request: `TRACK.start` 0 (was −3), `outpostWorks` 3 (was 2; so Works 3 at every position), `ammoStart` 7 (was 6). 800 paired games, 60% player vs Regular, French / Viet Minh: those three alone 51.3 / 47.1 (Viet Minh under target); track +1 49.1 / 50.3; Ammo 6 50.1 / 53.3; **`earlySupply` 1 (Viet Minh +1 supply on turns 1–3) 53.4 / 50.8, chosen, 1500 games 52.9 / 53.5**. Fixed plans (300 games a line, Viet Minh): always wave 32, bombard 47.3, infil 45, main assault Gabrielle 50.7, Anne-Marie 54, Béatrice 49.3, Isabelle 54; French always stand 40.3, cover 35.7, counter 40. None over 55%.
+Feints for the Viet Minh cost 0 Ammo/supply (`feintCost` 0), limited to `feintMax` 2 a turn; a feint no longer fights (`feintFight` false) and the French get `feintFire` 1 defensive fire per defender.

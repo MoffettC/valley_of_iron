@@ -44,7 +44,7 @@ export const FRONT_LINKS = (() => {
 
 export const RULES = {
   // French Ammo
-  ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
+  ammoStart: 7, ammoCap: 12, drop: 2, airstrip: 1,
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
   supplyBase: 11, supplyCap: 22,
   // Commitment
@@ -98,7 +98,7 @@ export const RULES = {
   aiMoodWide: true, // owner 2026-12-28 21:48
   // Livelier opening (test settings): quietFrom (first turn a quiet turn scores for the French), outpostWorks (starting
   // Works at Gabrielle, Anne-Marie and Béatrice; undefined = worksStart), earlySupply (extra Viet Minh supply on turns 1–3).
-  quietFrom: 1, outpostWorks: 2, earlySupply: 0,
+  quietFrom: 1, outpostWorks: 3, earlySupply: 1,
   // earlyLoan: true (a rule) or 'card' (a card in the Viet Minh opening hand): the Viet Minh may force the pace on turn 1 (+3 supply on turns 1–3, −2 on turns 4–8); the computer does when its
   // temperament is bolder than earlyLoanAt.
   earlyLoan: false, earlyLoanAt: 0.3, loanBack: 5, // loanBack: how many turns from turn 4 pay back 2 supply each
@@ -159,7 +159,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 export const VERSION = 'rules 2026-12-29 16:29: French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: -3, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: 0, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).
