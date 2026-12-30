@@ -40,7 +40,8 @@ let pending = 0, showing = null, shown = '';
 function place(tip, lane) {
   const big = tip.firstElementChild;
   big.style.zoom = 1;
-  big.style.zoom = Math.min(1.4, (innerHeight * 0.9) / big.offsetHeight);
+  // A little smaller than before (owner, 2026-12-29 17:21: was up to 1.4× and 90% of the window height).
+  big.style.zoom = Math.min(1.15, (innerHeight * 0.75) / big.offsetHeight);
   const w = tip.offsetWidth, h = tip.offsetHeight, at = lane.getBoundingClientRect();
   let left = (innerWidth - w) / 2;
   // In the middle, unless that would hide the position being pointed at: then just far enough to one side.
@@ -92,6 +93,15 @@ export function showTip(text, event) {
   tip.innerHTML = text;
   tip.classList.toggle('withart', text.startsWith('<div class="bigart">'));
   tip.hidden = false;
+  // A card in the hand shows its hover card in the middle of the screen (owner, 2026-12-29 17:21), below the header.
+  const inHand = event.target?.closest?.('#hand .c');
+  if (inHand && !matchMedia('(max-width:760px)').matches) {
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const head = document.getElementById('hud')?.getBoundingClientRect().bottom || 0;
+    tip.style.left = `${Math.max(8, (innerWidth - w) / 2)}px`;
+    tip.style.top = `${Math.max(head + 8, (innerHeight - h) / 2)}px`;
+    return;
+  }
   tip.style.left = `${Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8))}px`;
   tip.style.top = `${Math.max(8, Math.min(event.clientY + 14, innerHeight - tip.offsetHeight - 8))}px`;
 }

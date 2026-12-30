@@ -1383,3 +1383,7 @@ do we have gsap installed and setup? if not can you setup
 do we have pixijs setup? if not can you setup
 
 lets move map to pixiJS and see how the new zoom/drag and effects are"
+
+## 2026-12-29 17:21 · about 10 min (strongpoint hover card smaller; hand card hover card in the middle of the screen)
+
+"okay feels much better, can you size down the hover cards for strongpoints a bit and put the hover cards of cards in hand center to screen"
