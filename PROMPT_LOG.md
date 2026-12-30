@@ -1640,3 +1640,8 @@ Enemy (and replayed) card plays now use the strike panel, coming in from the top
 > lets do A this initial animation looks good, i want others to resemble its style/level of realism
 
 Put the approved Bearcat scene (soldier animation A) into the strike panel, split into src/ui/scenes/. B-26 next, in the same style.
+
+## 2026-12-30 14:28 · about 2 min (B-26 preview: bombs scatter)
+> lets give more dispersion to the bombs
+
+B-26 preview only: bombs scatter along the track, nearer and farther, in timing and burst size; only riflemen close to a burst are killed.
