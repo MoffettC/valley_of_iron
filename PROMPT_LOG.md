@@ -1720,3 +1720,8 @@ Kept the right-to-left layout. French side redrawn in three looks, each with dig
 > also do another pass of viet trenches, which need to look more 3d, and also may need 3 assets
 
 French positions and Viet Minh saps rebuilt as real 3D models made in code (sandbags, log bunkers, gun pits, craters, cut trenches, spoil banks, wire, flags, stepped hill), lit from one side with shadows, rendered once per setting (about 80 ms in the test browser). Preview only, not yet in the game.
+
+## 2026-12-30 15:12 · about 5 min (preview: sloping map, smooth 3D terrain, reworked hill redoubt)
+> yes lets continue to improve on how things look, especially viet side. the hill redoubt also needs more work, i think having the entire map slightly grade as a hill with left side highest to right lowest would be a better look
+
+The whole map now slopes from high on the left to low on the right. Earthworks are one smooth 3D terrain with sun and shadows: Viet Minh saps have winding walls, rounded spoil, revetment stakes, branch camouflage, covered stretches and mortar pits. Hill redoubt redone as a domed summit with stepped contour trenches, shell scars and stumps. Building the ground takes about 0.3 s per setting in the test browser (needs preparing ahead of time when it goes into the game). Preview only.
