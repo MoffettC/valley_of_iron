@@ -1,0 +1,1 @@
+GSAP 3.13.0 and its plugins (gsap.min.js, PixiPlugin, MotionPathPlugin, CustomEase, CustomWiggle, Physics2DPlugin, Flip): GreenSock standard no-charge license, free including commercial use. https://gsap.com/standard-license

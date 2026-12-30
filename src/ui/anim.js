@@ -1,0 +1,274 @@
+// Punchy animations (2026-12-29 22:05): a played card flies to where it is played and lands; playback events get
+// shells arcing in, screen shake, damage numbers, count-ups, flags, flips and planes. GSAP drives everything
+// (MotionPath for curved flights, CustomEase/CustomWiggle for landings and shakes); sparks and smoke are PixiJS
+// bursts (pixi-map.js). All of it is drawn on one fixed layer over the page (#fx-layer), so nothing on the map is
+// laid out again. Speeds follow the playback speed; with reduced motion there is no shake and only short fades.
+import { burst } from './pixi-map.js';
+import { CARDS } from '../data/cards.js';
+
+const gsap = globalThis.gsap;
+export const ok = !!gsap;
+if (ok) {
+  const plugins = ['MotionPathPlugin', 'CustomEase', 'CustomWiggle', 'Physics2DPlugin', 'Flip', 'PixiPlugin'].map(n => globalThis[n]).filter(Boolean);
+  gsap.registerPlugin(...plugins);
+  if (globalThis.CustomWiggle) globalThis.CustomWiggle.create('shake', { wiggles: 9, type: 'easeOut' });
+  if (globalThis.CustomEase) globalThis.CustomEase.create('land', 'M0,0 C0.18,0 0.3,1.18 0.52,1.08 0.7,0.98 0.82,1 1,1');
+}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let speed = 1;
+export const setSpeed = x => { speed = x || 1; };
+
+// The fixed layer everything is drawn on.
+let layer = null;
+function stage() {
+  if (!layer?.isConnected) {
+    layer = Object.assign(document.createElement('div'), { id: 'fx-layer' });
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+  }
+  return layer;
+}
+const piece = (cls, html = '', style = {}) => {
+  const el = Object.assign(document.createElement('div'), { className: `fxp ${cls}`, innerHTML: html });
+  Object.assign(el.style, style);
+  stage().append(el);
+  return el;
+};
+const centre = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+const timeline = vars => gsap.timeline({ ...vars, onComplete: () => vars?.done?.() }).timeScale(speed);
+const gone = els => () => [els].flat().forEach(e => e?.remove());
+
+// The map window shakes (its ground and the world layer shake with it).
+export function shake(strength = 6) {
+  if (!ok || calm()) return;
+  const wrap = document.querySelector('.mapwrap');
+  if (!wrap) return;
+  gsap.killTweensOf(wrap);
+  gsap.fromTo(wrap, { x: 0, y: 0 }, { x: strength, y: strength * 0.6, duration: 0.55 / speed, ease: 'shake', clearProps: 'transform' });
+}
+
+// A number or word that pops up and floats off.
+export function pop(x, y, html, cls = '', delay = 0) {
+  if (!ok) return;
+  const el = piece(`pop ${cls}`, html, { left: `${x}px`, top: `${y}px` });
+  timeline({ delay, done: gone(el) })
+    .fromTo(el, { scale: 0.2, opacity: 0, xPercent: -50, yPercent: -50 }, { scale: 1.25, opacity: 1, duration: 0.22, ease: 'back.out(3)' })
+    .to(el, { scale: 1, duration: 0.15 })
+    .to(el, { y: -46, opacity: 0, duration: calm() ? 0.3 : 0.8, ease: 'power2.in' }, '+=0.35');
+}
+
+// A ring of light that spreads from a point.
+function ring(x, y, colour, size = 160) {
+  const el = piece('ring', '', { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px`, borderColor: colour });
+  timeline({ done: gone(el) }).fromTo(el, { scale: 0.1, opacity: 1, xPercent: -50, yPercent: -50 }, { scale: 1, opacity: 0, duration: 0.6, ease: 'power2.out' });
+}
+
+// The card's landing: the strongpoint card squashes and springs back.
+function thump(lane, amount = 0.05) {
+  if (!lane || calm()) return;
+  gsap.fromTo(lane, { scaleX: 1 + amount, scaleY: 1 - amount }, { scaleX: 1, scaleY: 1, duration: 0.7 / speed, ease: 'elastic.out(1.1, 0.35)', clearProps: 'transform' });
+}
+
+const COLOUR = { F: '#7fb2e5', V: '#ff8a6a' };
+const KIND_HIT = { unit: 'assault', support: 'shell', tactics: 'card', logistics: 'card' };
+
+// A little card, for cards that come from no hand on screen (the computer's, in playback).
+const mini = id => {
+  const c = CARDS[id];
+  return c ? `<div class="mini ${c.side === 'V' ? 'v' : 'f'}">${c.art ? `<img src="src/art/${c.art}.jpg" alt="">` : ''}<b>${c.name}</b></div>` : '';
+};
+
+// A card flies from `from` (a rect on screen) along a curve to `to` (an element), turning and shrinking, then lands.
+// html: what the flying card looks like (a copy of the hand card, or a little card).
+export function flyCard({ from, html, to, id, side }) {
+  if (!ok || !to) return;
+  const target = to.getBoundingClientRect();
+  if (!target.width) return;
+  const a = from ? centre(from) : { x: innerWidth / 2, y: side === 'V' ? -120 : innerHeight + 120 };
+  const b = centre(target);
+  const w = from?.width || 150;
+  const el = piece('fly', html || mini(id), { left: `${a.x}px`, top: `${a.y}px`, width: `${w}px` });
+  const c = CARDS[id] || {};
+  if (calm()) {
+    timeline({ done: gone(el) }).fromTo(el, { xPercent: -50, yPercent: -50, opacity: 1 }, { opacity: 0, duration: 0.3 });
+    return land(to, c, side);
+  }
+  // The curve bows up and towards the middle of the screen.
+  const mid = { x: (a.x + b.x) / 2 + (b.x < a.x ? -80 : 80), y: Math.min(a.y, b.y) - 160 };
+  timeline({ done: gone(el) })
+    .set(el, { xPercent: -50, yPercent: -50, transformOrigin: '50% 50%' })
+    .to(el, { y: -30, scale: 1.08, rotation: -4, duration: 0.14, ease: 'power2.out' })
+    .to(el, {
+      motionPath: { path: [{ x: 0, y: -30 }, { x: mid.x - a.x, y: mid.y - a.y }, { x: b.x - a.x, y: b.y - a.y }], curviness: 1.4 },
+      scale: Math.min(0.5, 120 / w), rotation: b.x < a.x ? -14 : 14, duration: 0.55, ease: 'power2.in',
+    })
+    .add(() => land(to, c, side))
+    .to(el, { scale: Math.min(0.75, 180 / w), opacity: 0, rotation: 0, duration: 0.25, ease: 'power1.out' });
+}
+function land(to, c, side) {
+  const r = to.getBoundingClientRect(), p = centre(r);
+  ring(p.x, p.y, COLOUR[side] || '#e8b84a', Math.max(140, r.width * 1.2));
+  thump(to.closest?.('.lane') || to, 0.06);
+  const lane = to.closest?.('.lane');
+  if (lane) burst(lane, c.air ? 'fire' : KIND_HIT[c.kind] || 'hit', side);
+  if (c.kind === 'unit') pop(p.x, r.top + 30, '＋ unit', `side-${side}`, 0.05);
+  if (c.air || c.artillery) shake(c.air ? 4 : 6);
+}
+
+// Shells arcing in from the hills (Viet Minh) or from the guns by the command post (French).
+function shells(lane, side, count = 3) {
+  const r = lane.getBoundingClientRect(), p = centre(r);
+  const guns = side === 'F' ? document.querySelector('.viewport [data-point="claudine"]')?.getBoundingClientRect() : null;
+  for (let i = 0; i < count; i++) {
+    const start = guns ? centre(guns) : { x: p.x + 380 + i * 40, y: p.y - 520 };
+    const end = { x: p.x + (i - (count - 1) / 2) * r.width * 0.28, y: p.y + (i % 2 ? 1 : -1) * r.height * 0.12 };
+    const el = piece('shell');
+    const peak = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 220 };
+    timeline({ delay: i * 0.16, done: gone(el) })
+      .set(el, { left: start.x, top: start.y, xPercent: -50, yPercent: -50 })
+      .to(el, { motionPath: { path: [{ x: 0, y: 0 }, { x: peak.x - start.x, y: peak.y - start.y }, { x: end.x - start.x, y: end.y - start.y }], curviness: 1.2, autoRotate: true }, duration: 0.6, ease: 'power1.in' })
+      .add(() => { boom(end.x, end.y); if (i === count - 1) shake(7); })
+      .to(el, { opacity: 0, duration: 0.05 });
+  }
+}
+// One explosion: a flash, a ring and flying debris.
+function boom(x, y) {
+  const flash = piece('flash', '', { left: `${x}px`, top: `${y}px` });
+  timeline({ done: gone(flash) }).fromTo(flash, { scale: 0.2, opacity: 1, xPercent: -50, yPercent: -50 }, { scale: 1.6, opacity: 0, duration: 0.45, ease: 'power2.out' });
+  if (calm() || !globalThis.Physics2DPlugin) return;
+  for (let i = 0; i < 7; i++) {
+    const bit = piece('debris', '', { left: `${x}px`, top: `${y}px` });
+    timeline({ done: gone(bit) }).to(bit, { physics2D: { velocity: 180 + Math.random() * 220, angle: -160 + Math.random() * 140, gravity: 900 }, rotation: Math.random() * 720, opacity: 0, duration: 0.9, ease: 'none' });
+  }
+}
+
+// Tracers from the defenders up into the attackers.
+function tracers(lane, colour = '#ffe7a0') {
+  const r = lane.getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const x = r.left + r.width * (0.12 + Math.random() * 0.76), y = r.top + r.height * (0.7 + Math.random() * 0.2);
+    const el = piece('tracer', '', { left: `${x}px`, top: `${y}px`, background: `linear-gradient(${colour}, transparent)` });
+    timeline({ delay: (i % 5) * 0.07, done: gone(el) }).fromTo(el, { y: 0, opacity: 1, scaleY: 0.4 }, { y: -r.height * 0.55, scaleY: 1, opacity: 0, duration: 0.35, ease: 'power1.in' });
+  }
+}
+
+// The attackers' stack lunges at the defenders.
+function lunge(lane, side) {
+  const top = lane.querySelector('.top');
+  if (top && !calm()) gsap.fromTo(top, { y: 0 }, { y: lane.offsetHeight * 0.06, duration: 0.12 / speed, yoyo: true, repeat: 3, ease: 'power2.inOut', clearProps: 'transform' });
+  const r = lane.getBoundingClientRect();
+  const wash = piece('wash', '', { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, background: side === 'F' ? '#46709c' : '#b4492f' });
+  timeline({ done: gone(wash) }).fromTo(wash, { opacity: 0.5 }, { opacity: 0, duration: 0.6, ease: 'power2.out' });
+}
+
+// The fight: Attack and Defence count up side by side, the winner grows and the losses fly off.
+function fight(lane, f) {
+  const r = lane.getBoundingClientRect(), p = centre(r);
+  const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${p.y}px` });
+  const atk = el.querySelector('.atk'), def = el.querySelector('.def'), n = { a: 0, d: 0 };
+  const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
+  const tl = timeline({ done: gone(el) })
+    .fromTo(el, { xPercent: -50, yPercent: -50, scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' })
+    .to(n, { a: f.atk, d: f.def, duration: 0.6, ease: 'power1.out', onUpdate: () => { atk.textContent = Math.round(n.a); def.textContent = Math.round(n.d); } });
+  if (won) tl.to(won, { scale: 1.45, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.35, duration: 0.18 }, '<');
+  tl.to(el, { opacity: 0, y: -20, duration: 0.3 }, '+=0.45');
+  const big = Math.max(f.toF || 0, f.toV || 0);
+  if (f.toF) pop(p.x, r.bottom - r.height * 0.2, `−${f.toF}`, 'dmg side-F', 1.0);
+  if (f.toV || f.fire) pop(p.x, r.top + r.height * 0.18, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.1);
+  if (big) gsap.delayedCall(1.0 / speed, () => shake(Math.min(10, 3 + big)));
+}
+
+// A position changes hands: the flag drops in, a stamp slams down, dust, and the card flips to its new colours.
+function capture(lane, side) {
+  const r = lane.getBoundingClientRect(), p = centre(r);
+  if (!calm()) gsap.fromTo(lane, { rotationY: 90, transformPerspective: 900 }, { rotationY: 0, duration: 0.7 / speed, ease: 'back.out(1.6)', clearProps: 'transform' });
+  const flag = piece(`flag side-${side}`, '⚑', { left: `${p.x}px`, top: `${r.top}px` });
+  timeline({ done: gone(flag) })
+    .fromTo(flag, { xPercent: -50, yPercent: -100, y: -160, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'bounce.out' })
+    .to(flag, { opacity: 0, duration: 0.4 }, '+=0.9');
+  const stamp = piece(`stamp side-${side}`, side === 'V' ? 'Captured' : 'Retaken', { left: `${p.x}px`, top: `${p.y}px` });
+  timeline({ delay: 0.3, done: gone(stamp) })
+    .fromTo(stamp, { xPercent: -50, yPercent: -50, scale: 2.6, rotation: -16, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: 0.28, ease: 'power4.in' })
+    .add(() => shake(9))
+    .to(stamp, { opacity: 0, scale: 1.1, duration: 0.4 }, '+=0.9');
+  ring(p.x, p.y, COLOUR[side], r.width * 1.6);
+}
+
+// An air drop: a transport crosses the window and the parachutes drift down, swaying.
+function drop() {
+  const port = document.querySelector('.viewport')?.getBoundingClientRect();
+  if (!port) return;
+  const y = port.top + port.height * 0.18;
+  const plane = piece('plane', '✈', { left: `${port.left - 60}px`, top: `${y}px` });
+  timeline({ done: gone(plane) }).to(plane, { x: port.width + 120, duration: 1.4, ease: 'none' });
+  for (let i = 0; i < 7; i++) {
+    const x = port.left + port.width * (0.2 + i * 0.1);
+    const chute = piece('chute', '🪂', { left: `${x}px`, top: `${y}px` });
+    const tl = timeline({ delay: 0.15 + i * 0.13, done: gone(chute) })
+      .fromTo(chute, { y: 0, opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2 })
+      .to(chute, { y: port.height * (0.35 + Math.random() * 0.2), duration: 1.3, ease: 'sine.in' }, '<')
+      .to(chute, { opacity: 0, duration: 0.3 });
+    if (!calm()) tl.to(chute, { x: 18, rotation: 8, duration: 0.4, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0.2);
+  }
+}
+
+// A sap dug towards the wire: a zigzag drawn in, with puffs of earth.
+function dig(lane, side) {
+  const r = lane.getBoundingClientRect();
+  const w = r.width * 0.8, y = side === 'F' ? r.bottom - 14 : r.top + 18;
+  const el = piece('sap', `<svg width="${w}" height="16" viewBox="0 0 ${w} 16"><path d="${Array.from({ length: 9 }, (_, i) => `${i ? 'L' : 'M'}${(i * w / 8).toFixed(1)} ${i % 2 ? 2 : 14}`).join('')}" pathLength="1"/></svg>`,
+    { left: `${r.left + r.width * 0.1}px`, top: `${y}px` });
+  const path = el.querySelector('path');
+  timeline({ done: gone(el) })
+    .fromTo(path, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.7, ease: 'power1.inOut' })
+    .to(el, { opacity: 0, duration: 0.4 }, '+=0.6');
+  for (let i = 0; i < 4; i++) {
+    const puff = piece('puff', '', { left: `${r.left + r.width * (0.15 + i * 0.22)}px`, top: `${y}px` });
+    timeline({ delay: 0.12 + i * 0.15, done: gone(puff) }).fromTo(puff, { scale: 0.2, opacity: 0.8, xPercent: -50, yPercent: -50 }, { scale: 1.4, y: -14, opacity: 0, duration: 0.6, ease: 'power1.out' });
+  }
+}
+
+// Units on the move: chevrons sweep across.
+function march(lane, side) {
+  const r = lane.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const el = piece(`chev side-${side}`, '➤', { left: `${r.left}px`, top: `${r.top + r.height * 0.45}px` });
+    timeline({ delay: i * 0.1, done: gone(el) })
+      .fromTo(el, { x: -20, opacity: 0, yPercent: -50 }, { x: r.width * 0.5, opacity: 1, duration: 0.35, ease: 'power1.out' })
+      .to(el, { x: r.width + 20, opacity: 0, duration: 0.35, ease: 'power1.in' });
+  }
+}
+
+// Healing: green crosses rise.
+function heal(lane) {
+  const r = lane.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) pop(r.left + r.width * (0.2 + i * 0.2), r.bottom - r.height * 0.25, '✚', 'heal', i * 0.1);
+}
+
+// Plays the animation for one log entry over its strongpoint. Returns true if it drew something.
+export function playEntry(entry, lane) {
+  if (!ok) return false;
+  const { fx, side, fight: f, n, unit, card } = entry.data || {};
+  if (fx === 'drop') { drop(); return true; }
+  if (!lane) return false;
+  // A card the computer played (or yours, in playback) comes in from its side's edge of the screen.
+  // When the card is shown big in the middle (spotlight.js), that card swings in instead.
+  const shown = document.querySelector('.spotlight');
+  if (shown && !calm()) gsap.fromTo(shown.querySelector('.spot-stage') || shown, { y: side === 'V' ? -260 : 260, rotation: side === 'V' ? -10 : 10, scale: 0.6, opacity: 0 },
+    { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.5 / speed, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
+  else if (card && entry.phase === 'Plan') flyCard({ to: lane, id: card, side: side || CARDS[card]?.side });
+  switch (fx) {
+    case 'shell': shells(lane, side === 'F' || entry.data.guns ? 'F' : 'V', 3); break;
+    case 'fire': tracers(lane); burst(lane, 'fire', side); break;
+    case 'assault': lunge(lane, side); burst(lane, 'assault', side); if (f) fight(lane, f); break;
+    case 'capture': capture(lane, side || 'V'); burst(lane, 'capture', side); break;
+    case 'dig': dig(lane, side); break;
+    case 'march': march(lane, side); break;
+    case 'heal': heal(lane); break;
+    case 'hit': lunge(lane, side === 'F' ? 'V' : 'F'); burst(lane, 'hit', side); shake(4); break;
+    case 'warn': { const p = centre(lane.getBoundingClientRect()); pop(p.x, p.y, '⚠', 'warn'); break; }
+    default: if (!card) return false;
+  }
+  if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height * 0.35, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
+  return true;
+}

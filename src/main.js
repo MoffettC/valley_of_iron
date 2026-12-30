@@ -9,6 +9,7 @@ import { POINT_STORIES } from './data/history.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import './ui/hovercards.js';
 import { showTitle, hideTitle } from './ui/title.js';
+import { flyCard, setSpeed } from './ui/anim.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
@@ -44,6 +45,7 @@ const app = {
   },
   setSpeed(x) {
     this.speed = x;
+    setSpeed(x);
     try { localStorage.setItem('speed', String(x)); } catch { /* not kept */ }
     if (this.timer) this.play(this.replay, this.end ?? null);
     else this.refresh();
@@ -116,13 +118,15 @@ const app = {
   playNow() {
     const i = this.selected;
     if (i === null) return;
-    if (!this.run(s => E.playCard(s, s.me, i, null))) this.selected = null;
+    const shot = handShot(i), id = this.state.hands[this.state.me][i];
+    if (!this.run(s => E.playCard(s, s.me, i, null))) { this.selected = null; this.refresh(); flyTo(shot, id, this.state.me, null); return; }
     this.refresh();
   },
   playOr() {
     const i = this.selected;
     if (i === null) return;
-    if (!this.run(s => E.playOr(s, s.me, i))) this.selected = null;
+    const shot = handShot(i), id = this.state.hands[this.state.me][i];
+    if (!this.run(s => E.playOr(s, s.me, i))) { this.selected = null; this.refresh(); flyTo(shot, id, this.state.me, null, true); return; }
     this.refresh();
   },
   // Puts down whatever is picked: a card, a unit waiting to march, a position.
@@ -158,9 +162,12 @@ const app = {
     if (this.selected !== null) {
       const i = this.selected, card = CARDS[s.hands[s.me][i]];
       if (!card.target) return this.pick(id);
+      const shot = handShot(i), cardId = s.hands[s.me][i];
       const error = this.run(st => E.playCard(st, st.me, i, id, this.choice || card.choice?.[0] || null));
       if (!error) { this.selected = null; this.choice = null; }
-      return this.refresh();
+      this.refresh();
+      if (!error) flyTo(shot, cardId, s.me, id);
+      return;
     }
     this.pick(this.picked === id ? null : id);
   },
@@ -211,6 +218,8 @@ const app = {
     this.refresh();
   },
   skip() { this.showEntry(null); },
+  // Straight to one step of the playback (the playback bar's timeline).
+  jump(n) { this.pause(); this.replay = Math.max(0, Math.min(entries.length - 1, n)); this.refresh(); },
   showEntry(n) {
     this.pause();
     this.moving = null;
@@ -250,6 +259,18 @@ document.addEventListener('layout', () => app.refresh());
 // Any script error goes into the game log too, with where it happened.
 addEventListener('error', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.message} at ${e.filename?.split('/').pop()}:${e.lineno}`, { debug: true, stack: e.error?.stack }); save(app.state); } });
 addEventListener('unhandledrejection', e => { if (app.state) { log(app.state, 'Error', `Script error: ${e.reason?.message || e.reason}`, { debug: true, stack: e.reason?.stack }); save(app.state); } });
+// A played card flies from where it sat in the hand to where it was played (2026-12-29 22:05, anim.js).
+// The hand card is copied before the hand is drawn again without it.
+function handShot(i) {
+  const el = document.querySelectorAll('#hand .c')[i];
+  return el ? { from: el.getBoundingClientRect(), html: el.outerHTML } : null;
+}
+function flyTo(shot, id, side, at, asOr = false) {
+  const to = at ? document.querySelector(`.viewport [data-point="${at}"]`)
+    : document.querySelector(asOr || CARDS[id]?.kind === 'logistics' ? '#hud .ammo' : '#hud .goal') || document.querySelector('#hud');
+  flyCard({ from: shot?.from, html: shot?.html, to, id, side });
+}
+setSpeed(app.speed);
 window.app = app;
 // The game opens on its title screen (2026-12-29 21:27: it used to start a French game, and the computer's opening
 // moves, at once). The board is drawn behind it only once a side is picked.

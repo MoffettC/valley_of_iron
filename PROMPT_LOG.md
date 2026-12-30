@@ -1425,3 +1425,7 @@ lets add animations to when user plays a card
 also lets overhaul the playback, streamline  playback bar for clarity and rehaul all animations to be more dynamic, more exciting, more punchy, search for animation libraries if it helps or other outside resources if needed"
 
 "on game load or in menu, can we preload assets/cache things to make the game go faster? if needed have a progress bar before game starts"
+
+## 2026-12-29 22:05 · about 45 min (card flights, rebuilt playback animations, streamlined playback bar; GSAP 3.13 with plugins)
+
+"yes this all looks good, is there any other suggested things to add for animations or performance?"

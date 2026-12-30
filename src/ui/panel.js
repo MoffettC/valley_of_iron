@@ -250,28 +250,59 @@ function speedRow(app) {
 
 const STEPS = ['Supply', 'Draw', 'Plan', 'Commit', 'Reveal', 'Combat', 'End'];
 const KIND = [[/destroyed/, 'dead'], [/falls|retake/, 'fall'], [/Attack \d+ against/, 'fight'], [/dig|sap/, 'dig'], [/Reveal/, 'hid']];
+// The playback bar (2026-12-29 22:05, streamlined): one strip with the controls, the turn's steps as a timeline of
+// dots you can click, and the speed; under it one line saying what is happening now.
+const DOT = [[/destroyed/, 'dead'], [/falls|fell|retake|Captured|Retaken/i, 'fall'], [/Attack \d+ against|assault/i, 'fight'], [/dig|sap/i, 'dig'],
+  [/air drop|Air drop|B-26|Napalm|Bearcat|strafing/i, 'air'], [/barrage|Katyusha|shell|guns/i, 'shell'], [/Reveal/, 'hid']];
+const dotKind = e => DOT.find(([t]) => t.test(e.text))?.[1] || 'info';
 function renderBanner(app) {
   const banner = document.getElementById('banner');
   banner.hidden = app.replay === null;
   document.body.classList.toggle('replaying', !banner.hidden);
   if (banner.hidden) return;
   const e = entries[app.replay];
-  const colour = e.data.side === 'V' || /Viet/.test(e.text.slice(0, 12)) ? 'var(--v)' : 'var(--f)';
-  const icon = el('div', 'icon');
-  icon.innerHTML = `<svg viewBox="0 0 24 24" width="56" height="56" fill="${colour}"><path d="${ICON[KIND.find(([t]) => t.test(e.text))?.[1] || 'info']}"/></svg>`;
-  const body = el('div', 'body');
-  const tracker = el('ol', 'stages');
+  const side = e.data.side === 'V' || /Viet/.test(e.text.slice(0, 12)) ? 'V' : 'F';
+  const colour = side === 'V' ? 'var(--v)' : 'var(--f)';
+  // The phase, as small chips: done, now, to come.
   const now = STEPS.indexOf(e.phase);
-  tracker.append(...STEPS.map((name, i) => el('li', i === now ? 'on' : i < now ? 'done' : '', `${i < now ? '✓' : i + 1} ${name}`)));
-  body.append(tracker, el('small', '', `Turn ${e.turn} · step ${e.n + 1}/${entries.length}`), el('div', 'now', e.text),
-    button('◀ Back', () => app.step(-1)),
-    button(app.timer ? 'Pause' : 'Play', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null))),
-    button('Next ▶', () => app.step(1)),
-    Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' }),
-    speedRow(app),
-    ...(app.afterPlay ? [Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'skip', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on with "Turn playback" in the header.' })] : []));
+  const steps = el('ol', 'pb-steps');
+  steps.append(...STEPS.map((name, i) => el('li', i === now ? 'on' : i < now ? 'done' : '', name)));
+  // Controls.
+  const playing = !!app.timer;
+  const ctl = el('div', 'pb-ctl');
+  const back = button('⏮', () => app.step(-1)), go = button(playing ? '⏸' : '▶', () => (playing ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null))), next = button('⏭', () => app.step(1));
+  back.title = 'Back a step'; go.title = playing ? 'Pause' : 'Play'; next.title = 'Next step';
+  back.setAttribute('aria-label', 'Back a step'); go.setAttribute('aria-label', playing ? 'Pause' : 'Play'); next.setAttribute('aria-label', 'Next step');
+  go.className = 'pb-go';
+  ctl.append(back, go, next);
+  // The timeline: one dot for each step of this turn, coloured by what happened.
+  const line = el('div', 'pb-line');
+  const these = entries.map((x, i) => [x, i]).filter(([x]) => x.turn === e.turn && !x.data.debug);
+  line.append(...these.map(([x, i]) => {
+    const dot = button('', () => app.jump(i));
+    dot.className = `dot ${dotKind(x)}${i === app.replay ? ' now' : i < app.replay ? ' past' : ''}`;
+    dot.title = x.text.slice(0, 140);
+    dot.setAttribute('aria-label', `Step ${i + 1}: ${x.text.slice(0, 80)}`);
+    return dot;
+  }));
+  const speed = speedRow(app);
+  const skip = Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' });
+  const row = el('div', 'pb-row');
+  row.append(steps, ctl, line, speed, skip);
+  if (app.afterPlay) row.append(Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'always', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on with "Playback" in the header.' }));
+  // What is happening now.
+  const cap = el('div', 'pb-cap');
+  const icon = el('span', 'icon');
+  icon.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="${colour}"><path d="${ICON[KIND.find(([t]) => t.test(e.text))?.[1] || 'info'] || ICON.info}"/></svg>`;
+  cap.append(icon, el('div', 'now', e.text), el('small', '', `Turn ${e.turn} · ${these.findIndex(([, i]) => i === app.replay) + 1}/${these.length}`));
+  const body = el('div', 'body');
+  body.append(row, cap);
   banner.style.borderColor = colour;
-  banner.replaceChildren(icon, body);
+  banner.className = `pb side-${side}`;
+  banner.replaceChildren(body);
+  // Keep the step that is playing in view on the timeline.
+  const at = line.querySelector('.now');
+  if (at) requestAnimationFrame(() => { line.scrollLeft = at.offsetLeft - line.clientWidth / 2; });
 }
 
 export function renderPanels(app) {
