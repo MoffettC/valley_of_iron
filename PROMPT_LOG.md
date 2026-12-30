@@ -1713,3 +1713,10 @@ Told the user the earlier preview showed no clear direction. Panel art 122 → 1
 > this new layout looks good, but we need to redo french trenches as well as have different variations of how french dig levels will show. the viet side will actually not depend on the dig levels, but be based on how long the viets have been attacking a point so this will be a separate config
 
 Kept the right-to-left layout. French side redrawn in three looks, each with dig levels 0 to 4: A trench line, B bunkers and gun pits, C stepped hill redoubt. Viet Minh works are now their own setting, siege 0 to 4 (just arrived, scrapes, saps, closing in, at the wire). Preview only, not yet in the game.
+
+## 2026-12-30 15:06 · about 4 min (preview: 3D earthworks for both sides)
+> lets do another pass of the french dig levels, may need to create 3d assets since it looks flat,
+>
+> also do another pass of viet trenches, which need to look more 3d, and also may need 3 assets
+
+French positions and Viet Minh saps rebuilt as real 3D models made in code (sandbags, log bunkers, gun pits, craters, cut trenches, spoil banks, wire, flags, stepped hill), lit from one side with shadows, rendered once per setting (about 80 ms in the test browser). Preview only, not yet in the game.
