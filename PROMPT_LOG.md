@@ -1762,3 +1762,12 @@ Opened the air strike preview with the trench settings. No changes.
 > okay this looks good enough for now. lets update the b26/bearcat flight path/physics because the map is now 3d ish but the planes still fly 2d
 
 Both planes now move in depth: they change size with distance, turn their nose along the ground track and cast a shadow that follows them over the ground. Bombs travel in depth from the bay to their mark with a shadow under each. "Flight path" setting: A sweeps toward you, B pulls away, or the old flat pass. Preview only.
+
+## 2026-12-30 15:48 · about 3 min (preview: French rear area, length of fight)
+> i think A is okay for now
+>
+> can we look at bottom left of screen? it looks empty even though french defenses could extend there?
+>
+> also can we add another config, 'length of fight' and the more turns viet/french have been fighting we can add more smoke/fires/craters/bodies (up to a limit? maybe 6 levels?)
+
+Flight path A kept. French rear area added bottom left: foxholes, then a mortar pit and stores, then a gun, growing with dig level. New "Length of fight" setting, 0 to 5: craters, bodies, fires and drifting smoke build up to a fixed limit. Preview only.
