@@ -1780,3 +1780,10 @@ Flight path A kept. French rear area added bottom left: foxholes, then a mortar 
 > lets update the fires to be a bit more realistic(smaller?) and add more smoke to higher levels
 
 Noted the fight-length rule in PROJECT_NOTES. The French rear area now shows in the hill redoubt too. Fires are smaller, ragged flames with embers. Higher fight levels have more and bigger smoke columns, plus a drifting haze from level 3. Preview only.
+
+## 2026-12-30 15:55 · about 3 min (preview: more bodies and haze, bottom left filled)
+> for level 4 an 5 add a lot more bodies as well, 5 should have even more smoke (even the sky is hazy)
+>
+> also can u look at the screenshots, there seems to be an empty area still at bottom left where french trenches cut off, especially visible in hill redoubt
+
+Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (lighter haze at 4). The ground now extends below the view: French trenches run off the bottom, two near-edge trenches fill the bottom left, and the hill terraces wrap round to the left edge. Preview only.
