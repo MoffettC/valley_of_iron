@@ -301,9 +301,11 @@ async function bake(map) {
 // sources changed. The map sends 'moved' on every refresh, so most calls find nothing to do.
 const timers = new WeakMap(), dirty = new WeakSet();
 const KEEP = 'svg.hills, svg.terrain, .lod, svg.wood, svg.deco, svg.bit-defs';
-function later(map, wait = 160) {
+// The copy itself takes a moment, so it waits for a quiet spell (no clicks being answered) to do it (2026-12-29 21:51).
+const idle = (f, timeout) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout }) : setTimeout(f, 0));
+function later(map, wait = 400) {
   clearTimeout(timers.get(map));
-  timers.set(map, setTimeout(() => { if (map.isConnected && dirty.has(map)) { dirty.delete(map); bake(map); } }, wait));
+  timers.set(map, setTimeout(() => idle(() => { if (map.isConnected && dirty.has(map)) { dirty.delete(map); bake(map); } }, 2000), wait));
 }
 
 export function paint(map) {
@@ -320,7 +322,12 @@ export function paint(map) {
     if (now !== size) {
       // The pictures are stretched to the new size (sync) until the new copy is ready.
       syncWorld();
-      stats.why = `size ${size} → ${now}`; size = now; dirty.add(map); later(map);
+      // A small change (a card grew by a unit) is only stretched; a real change in size is copied again.
+      const [ow, oh] = size.split('x').map(Number), w = worlds.get(map);
+      const base = w?.W0 ? [w.W0, w.H0] : [ow, oh];
+      const big = !base[0] || Math.abs(map.offsetWidth / base[0] - 1) > 0.04 || Math.abs(map.offsetHeight / base[1] - 1) > 0.04;
+      if (big) { stats.why = `size ${size} → ${now}`; dirty.add(map); later(map); }
+      size = now;
     }
   }).observe(map);
   map.addEventListener('moved', () => later(map));

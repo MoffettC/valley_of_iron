@@ -1276,3 +1276,12 @@ Strongpoint hover card smaller: the big copy is scaled up to 1.15× and 75% of t
 - One "Eastern heights": the far-country copy removed (far.js); the near one stays.
 - Muong Phang (Giap's headquarters) moved from beside Béatrice to the far east, at the end of the track, "about 15 km east →" (far.js; removed from decor.js).
 - The other trench width: the battle-scar "sap" marks (scars.js), drawn when sap steps are dug, were 3 px wide at 0.8 opacity in a darker red, next to 1.5 px siege trenches. Now drawn like the trenches: 1.5 px, the same red, 0.6 opacity.
+
+## Selecting and playing a card made faster; preloading (2026-12-29 21:51–21:54)
+Traced (Chrome trace and CPU profile, headless) selecting a card and playing it on a position. Found:
+- Every refresh sent 'moved', and the hills redrew everything: the whole contour sheet (now the size of the far country), the names, and a contour picture for every card (--contours data URIs), which restyled all cards and made the ground picture be copied again (~1 s with the far country). hills.js now redoes each part only when what it depends on changed: names when their spots move, the sheet only for new contours (the same lines stretch when the map only changed size), each card's piece only if that card moved 6 px or more, and only from the contours that lie on the map (not the far country).
+- The ground picture is copied again only for a real change in the map's size (over 4%; smaller changes are stretched) and only in a quiet moment (requestIdleCallback, at most 2 s late), not in the middle of answering a click.
+- Result (headless): selecting a card ~120 → ~50 ms of main-thread work; playing a card ~600–1,300 ms → ~100–250 ms (the rest is restyling the redrawn cards).
+- Tried and dropped: holding the map's size (min-height/min-width) so cards growing would not change it; the map's own min-size rules depend on the ground's, so it grew without end.
+
+**Preloading** (new src/ui/preload.js, title screen): while the title shows, the paintings (49) are fetched and decoded, the fonts loaded, and the valley's contour rings worked out (relief.js now keeps the rings, which depend only on where the hills are, apart from the paths, which depend on the map's size; hills.js warmHills). A progress bar shows it; the side buttons open when it is done (or after 6 s at most). Headless: ~0.5 s.

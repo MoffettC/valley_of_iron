@@ -121,16 +121,28 @@ function path(rings, w, h) {
 const BASE = 0.1, GAP = 0.12;
 let last = {};
 
+// The rings at every height depend only on where the hills are, not on the map's size, so they are kept apart from the
+// paths (which are in the map's pixels) and can be worked out ahead, on the title screen (preload.js; 2026-12-29 21:54).
+let worked = {};
+function ringsFor(extra) {
+  const key = JSON.stringify(extra.map(e => e.map(n => Math.round(n * 10))));
+  if (worked.key === key) return worked.levels;
+  const height = field(extra);
+  const levels = [];
+  for (let k = 0, level = BASE; level < 1.45; k++, level = BASE + k * GAP / 2) {
+    const rings = loops(height, level);
+    if (rings.length) levels.push({ kind: k % 2 ? 'minor' : k % 8 === 0 ? 'index' : 'main', rings });
+  }
+  worked = { key, levels };
+  return levels;
+}
+export const warmRelief = extra => { ringsFor(extra); };
+
 // The contour paths for a map of this size: main lines (every fourth one an index line) and the finer ones between.
 export function relief(w, h, extra) {
   const key = JSON.stringify([w, h, extra.map(e => e.map(n => Math.round(n * 10)))]);
   if (last.key === key) return last.lines;
-  const height = field(extra);
-  const lines = [];
-  for (let k = 0, level = BASE; level < 1.45; k++, level = BASE + k * GAP / 2) {
-    const rings = loops(height, level);
-    if (rings.length) lines.push({ kind: k % 2 ? 'minor' : k % 8 === 0 ? 'index' : 'main', d: path(rings, w, h) });
-  }
+  const lines = ringsFor(extra).map(({ kind, rings }) => ({ kind, d: path(rings, w, h) }));
   last = { key, lines };
   return lines;
 }

@@ -1,5 +1,6 @@
 // The title screen: shown when the page opens, and from Game ▸ New game. Pick a side and the computer's level.
 import { LEVELS } from '../data/rules.js';
+import { preload } from './preload.js';
 
 const SIDES = [
   { side: 'F', name: 'The French', line: 'Hold the valley', blurb: 'Fifteen thousand men in strongpoints on a valley floor, supplied by air. Hold the line, keep the airstrip working as long as you can, and make every hill cost them.' },
@@ -21,6 +22,9 @@ export function showTitle(app) {
         <select id="title-level">${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}"${k === app.level ? ' selected' : ''}>${l.name}</option>`).join('')}</select>
         <small>Regular lets some chances go by, as a person would. Veteran takes nearly every one it sees.</small>
       </div>
+      <div class="loading" role="progressbar" aria-label="Getting the valley ready" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="bar"><i></i></div><small>Getting the valley ready…</small>
+      </div>
       <div class="more">
         <button type="button" data-rules>❓ Rules</button>
         ${app.state && !app.state.over ? '<button type="button" data-back>Back to the game</button>' : ''}
@@ -33,7 +37,24 @@ export function showTitle(app) {
   box.querySelector('[data-rules]').onclick = () => { const r = document.getElementById('rulesbox'); r.showModal(); r.scrollTop = 0; };
   const back = box.querySelector('[data-back]');
   if (back) back.onclick = hideTitle;
-  box.querySelector('[data-side]').focus();
+  // The game is got ready while the screen shows; the sides can be picked once it is (preload.js).
+  const sides = box.querySelectorAll('[data-side]'), bar = box.querySelector('.loading');
+  let finished = false;
+  sides.forEach(b => { b.disabled = true; });
+  preload((done, total, what) => {
+    const pct = Math.round(done / total * 100);
+    bar.setAttribute('aria-valuenow', pct);
+    bar.querySelector('i').style.width = `${pct}%`;
+    bar.querySelector('small').textContent = `Getting the valley ready… ${what} (${pct}%)`;
+  }).then(() => {
+    finished = true;
+    sides.forEach(b => { b.disabled = false; });
+    bar.classList.add('done');
+    bar.querySelector('small').textContent = 'Ready';
+    box.querySelector('[data-side]').focus();
+  });
+  // Never kept waiting long: after a few seconds the sides open anyway.
+  setTimeout(() => { if (!finished) sides.forEach(b => { b.disabled = false; }); }, 6000);
 }
 export function hideTitle() {
   if (box) box.hidden = true;

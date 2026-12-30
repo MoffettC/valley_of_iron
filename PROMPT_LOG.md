@@ -1415,3 +1415,13 @@ lets move map to pixiJS and see how the new zoom/drag and effects are"
 "is phase 1 label too far? eastern heights has 2 labels, check muong phang label position
 
 also still looks like viet trenches have varying widths sometimes"
+
+## 2026-12-29 21:51–21:54 · about 40 min (selecting and playing a card made faster; the game got ready on the title screen with a progress bar; plan for card animations and the playback overhaul)
+
+"can we go over performance improvements for when user selects card, plays card?
+
+lets add animations to when user plays a card
+
+also lets overhaul the playback, streamline  playback bar for clarity and rehaul all animations to be more dynamic, more exciting, more punchy, search for animation libraries if it helps or other outside resources if needed"
+
+"on game load or in menu, can we preload assets/cache things to make the game go faster? if needed have a progress bar before game starts"

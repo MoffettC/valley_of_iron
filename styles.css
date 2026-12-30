@@ -1111,3 +1111,9 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .title-card .options{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
 .title-card .options small{flex-basis:100%;opacity:.65}
 .title-card .more{display:flex;gap:10px;justify-content:center}
+.title-card .loading{display:grid;gap:6px;justify-items:center;transition:opacity .4s}
+.title-card .loading .bar{width:min(420px,80%);height:6px;border-radius:3px;background:#ffffff1c;overflow:hidden}
+.title-card .loading .bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .2s}
+.title-card .loading small{opacity:.7;font-variant-numeric:tabular-nums}
+.title-card .loading.done{opacity:.45}
+.title-card .side:disabled{opacity:.55;cursor:progress;transform:none}
