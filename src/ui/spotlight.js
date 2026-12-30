@@ -47,8 +47,10 @@ function scene(entry) {
     const lost = (n, dead) => `${n ? `−${n} HP` : 'no loss'}${dead ? ` (${dead} lost)` : ''}`;
     return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'} on ${where}${kind}`,
       body: row(x.V.slice(0, 4).map(t => unit(t, 'V', 'charging')).join('') + (x.V.length > 4 ? `<b class="spot-num">+${x.V.length - 4}</b>` : ''), 'by')
-        + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span><small>${won}</small></div>`
+        + flight('march', 'across')
         + row(x.F.map(t => unit(t, 'F', 'under')).join(''), 'on')
+        // The sums and the result go under the fight, never over it (owner, 2026-12-29 22:48).
+        + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span><small>${won}</small></div>`
         + `<div class="spot-target">French ${lost(x.toF, x.deadF)} · Viet Minh ${lost((x.toV || 0) + (x.fire || 0), x.deadV)}</div>` };
   }
   if (d.fx === 'capture') return { side: d.side, title: entry.text, body: '' };

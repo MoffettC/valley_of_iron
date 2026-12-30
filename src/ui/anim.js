@@ -112,7 +112,7 @@ function land(to, c, side) {
   thump(to.closest?.('.lane') || to, 0.06);
   const lane = to.closest?.('.lane');
   if (lane) burst(lane, c.air ? 'fire' : KIND_HIT[c.kind] || 'hit', side);
-  if (c.kind === 'unit') pop(p.x, r.top + 30, '＋ unit', `side-${side}`, 0.05);
+  if (c.kind === 'unit') pop(p.x, r.top - 24, '＋ unit', `side-${side}`, 0.05);
   if (c.air || c.artillery) shake(c.air ? 4 : 6);
 }
 
@@ -175,13 +175,13 @@ function fight(lane, f) {
       .fromTo(shown, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' })
       .to(n, { a: f.atk, d: f.def, duration: 0.6, ease: 'power1.out', onUpdate: () => { atk.textContent = Math.round(n.a); def.textContent = Math.round(n.d); } });
     if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.4, duration: 0.18 }, '<');
-    if (f.toF) pop(p.x, r.bottom - r.height * 0.2, `−${f.toF}`, 'dmg side-F', 0.9);
-    if (f.toV || f.fire) pop(p.x, r.top + r.height * 0.18, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.0);
+    if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, 'dmg side-F', 0.9); // under the strongpoint (2026-12-29 22:48)
+    if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.0); // on top of it
     const big = Math.max(f.toF || 0, (f.toV || 0) + (f.fire || 0));
     if (big) gsap.delayedCall(0.9 / speed, () => shake(Math.min(10, 3 + big)));
     return;
   }
-  const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${p.y}px` });
+  const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${r.top - 44}px` }); // on top of the strongpoint, not over it
   const atk = el.querySelector('.atk'), def = el.querySelector('.def'), n = { a: 0, d: 0 };
   const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
   const tl = timeline({ done: gone(el) })
@@ -190,8 +190,8 @@ function fight(lane, f) {
   if (won) tl.to(won, { scale: 1.45, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.35, duration: 0.18 }, '<');
   tl.to(el, { opacity: 0, y: -20, duration: 0.3 }, '+=0.45');
   const big = Math.max(f.toF || 0, f.toV || 0);
-  if (f.toF) pop(p.x, r.bottom - r.height * 0.2, `−${f.toF}`, 'dmg side-F', 1.0);
-  if (f.toV || f.fire) pop(p.x, r.top + r.height * 0.18, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.1);
+  if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, 'dmg side-F', 1.0);
+  if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.1);
   if (big) gsap.delayedCall(1.0 / speed, () => shake(Math.min(10, 3 + big)));
 }
 
@@ -357,7 +357,7 @@ export function playEntry(entry, lane) {
     case 'warn': { const p = centre(lane.getBoundingClientRect()); pop(p.x, p.y, '⚠', 'warn'); break; }
     default: if (!card) return others(entry);
   }
-  if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height * 0.35, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
+  if (n !== undefined && unit && !f) { const r = lane.getBoundingClientRect(); pop(r.left + r.width / 2, r.top - 26, `−${n}<small>${unit}</small>`, 'dmg', 0.5); }
   return true;
 }
 

@@ -269,7 +269,9 @@ function renderBanner(app) {
     const e0 = entries[app.replay];
     banner.className = 'pb chip';
     banner.style.borderColor = '';
-    banner.replaceChildren(Object.assign(document.createElement('span'), { className: 'pb-what', textContent: `Turn ${e0?.turn ?? ''} playing out…` }), open, skip);
+    const go = button(app.timer ? '⏸' : '▶', () => (app.timer ? (app.pause(), app.refresh()) : app.play(app.replay, app.end ?? null)));
+    go.title = app.timer ? 'Pause' : 'Play'; go.setAttribute('aria-label', go.title); go.className = 'pb-go';
+    banner.replaceChildren(Object.assign(document.createElement('span'), { className: 'pb-what', textContent: `Turn ${e0?.turn ?? ''} playing out…` }), go, open, skip);
     return;
   }
   const e = entries[app.replay];

@@ -1208,3 +1208,4 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .spot-stage{flex-wrap:wrap}
 .spot-stage>.spot-target{flex-basis:100%;text-align:center;margin-top:6px;font-size:15px}
 .spotlight:has(.spot-versus){max-width:min(760px,70vw)}
+.spot-stage>.spot-versus{flex-basis:100%;margin-top:8px;justify-content:center}

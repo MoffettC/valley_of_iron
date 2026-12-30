@@ -1452,3 +1452,11 @@ the animations itself are okay but on initial start they seem to lag"
 "can enemy viet trench lines be thinner? also can they extend into inner points as viets take more ground"
 
 "also have multiple trenches dynamically approach"
+
+## 2026-12-29 22:48 · about 15 min (playback stays minimized; fight sums under the fight; numbers above/below strongpoints; sap marks drawn like trenches)
+
+"i guess what i mean about the playback bar, during the player turn/steps it should be minimized
+
+the fight text should be below the animation (and for any other animations, either below or on top)"
+
+"make the sap and trench marks the same on the map"
