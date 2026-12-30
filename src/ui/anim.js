@@ -38,6 +38,46 @@ const piece = (cls, html = '', style = {}) => {
 const centre = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const timeline = vars => gsap.timeline({ ...vars, onComplete: () => vars?.done?.() }).timeScale(speed);
 const gone = els => () => [els].flat().forEach(e => e?.remove());
+// Performance budget (v0.10): extras (sparks, smoke, debris) are drawn only while the fx layer is not crowded, and the
+// number of pieces in each effect is scaled down when it is. The essentials (numbers, cards, stamps) are always drawn.
+const MAX_LIVE = 70;
+const room = n => stage().childElementCount + n <= MAX_LIVE;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// Sparks: short bright streaks thrown from a point (physics, no layout work: transforms only).
+function sparks(x, y, colour = '#ffd98a', n = 8, speedFrom = 220, speedTo = 520, spread = [-180, 0]) {
+  if (calm() || !globalThis.Physics2DPlugin) return;
+  n = Math.min(n, Math.max(0, MAX_LIVE - stage().childElementCount));
+  for (let i = 0; i < n; i++) {
+    const el = piece('spark', '', { left: `${x}px`, top: `${y}px`, background: colour, boxShadow: `0 0 8px ${colour}` });
+    timeline({ done: gone(el) }).to(el, { physics2D: { velocity: rand(speedFrom, speedTo), angle: rand(spread[0], spread[1]), gravity: 700 }, scaleX: 0.3, opacity: 0, duration: rand(0.35, 0.7), ease: 'power1.in' });
+  }
+}
+// Smoke: a soft dark puff that swells and drifts up.
+function smoke(x, y, size = 70, delay = 0) {
+  if (calm() || !room(1)) return;
+  const el = piece('smoke', '', { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` });
+  timeline({ delay, done: gone(el) }).fromTo(el, { scale: 0.3, opacity: 0.55, xPercent: -50, yPercent: -50 }, { scale: 1.5, y: -size * 0.7, opacity: 0, duration: 1.1, ease: 'power1.out' });
+}
+// A scorch mark that stays a moment where a shell landed, then fades.
+function scorch(x, y, size = 60) {
+  if (!room(1)) return;
+  const el = piece('scorch', '', { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size * 0.6}px` });
+  timeline({ done: gone(el) }).fromTo(el, { scale: 0.4, opacity: 0.8, xPercent: -50, yPercent: -50 }, { scale: 1, duration: 0.15 }).to(el, { opacity: 0, duration: 0.9 }, '+=0.7');
+}
+// The map jolts towards the blow and settles: a camera punch (one transform on the map window).
+function punch(strength = 1) {
+  if (!ok || calm()) return;
+  const wrap = document.querySelector('.mapwrap');
+  if (!wrap) return;
+  gsap.fromTo(wrap, { scale: 1 + 0.012 * strength, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.35 / speed, ease: 'power3.out', clearProps: 'transform', overwrite: 'auto' });
+}
+// A white flash over a strongpoint for an impact.
+function flashLane(lane, colour = '#fff', opacity = 0.55) {
+  const r = lane.getBoundingClientRect();
+  const el = piece('wash', '', { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, background: colour });
+  timeline({ done: gone(el) }).fromTo(el, { opacity }, { opacity: 0, duration: 0.28, ease: 'power2.out' });
+}
 
 // The map window shakes (its ground and the world layer shake with it).
 export function shake(strength = 6) {
@@ -128,7 +168,7 @@ function shells(lane, side, count = 3) {
     timeline({ delay: i * 0.16, done: gone(el) })
       .set(el, { left: start.x, top: start.y, xPercent: -50, yPercent: -50 })
       .to(el, { motionPath: { path: [{ x: 0, y: 0 }, { x: peak.x - start.x, y: peak.y - start.y }, { x: end.x - start.x, y: end.y - start.y }], curviness: 1.2, autoRotate: true }, duration: 0.6, ease: 'power1.in' })
-      .add(() => { boom(end.x, end.y); if (i === count - 1) shake(7); })
+      .add(() => { boom(end.x, end.y); scorch(end.x, end.y, 54); if (i === count - 1) { shake(5 + count); punch(count / 3); } })
       .to(el, { opacity: 0, duration: 0.05 });
   }
 }
@@ -136,8 +176,10 @@ function shells(lane, side, count = 3) {
 function boom(x, y) {
   const flash = piece('flash', '', { left: `${x}px`, top: `${y}px` });
   timeline({ done: gone(flash) }).fromTo(flash, { scale: 0.2, opacity: 1, xPercent: -50, yPercent: -50 }, { scale: 1.6, opacity: 0, duration: 0.45, ease: 'power2.out' });
+  smoke(x, y - 8, 64, 0.08);
+  sparks(x, y, '#ffd98a', 6, 260, 560);
   if (calm() || !globalThis.Physics2DPlugin) return;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < (room(7) ? 7 : 2); i++) {
     const bit = piece('debris', '', { left: `${x}px`, top: `${y}px` });
     timeline({ done: gone(bit) }).to(bit, { physics2D: { velocity: 180 + Math.random() * 220, angle: -160 + Math.random() * 140, gravity: 900 }, rotation: Math.random() * 720, opacity: 0, duration: 0.9, ease: 'none' });
   }
@@ -175,10 +217,11 @@ function fight(lane, f) {
       .fromTo(shown, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' })
       .to(n, { a: f.atk, d: f.def, duration: 0.6, ease: 'power1.out', onUpdate: () => { atk.textContent = Math.round(n.a); def.textContent = Math.round(n.d); } });
     if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.4, duration: 0.18 }, '<');
-    if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, 'dmg side-F', 0.9); // under the strongpoint (2026-12-29 22:48)
-    if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.0); // on top of it
+    clash(lane, f, 0.85);
+    if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, `dmg side-F${f.toF >= 4 ? ' big' : ''}`, 0.9); // under the strongpoint (2026-12-29 22:48)
+    if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, `dmg side-V${(f.toV || 0) + (f.fire || 0) >= 4 ? ' big' : ''}`, 1.0); // on top of it
     const big = Math.max(f.toF || 0, (f.toV || 0) + (f.fire || 0));
-    if (big) gsap.delayedCall(0.9 / speed, () => shake(Math.min(10, 3 + big)));
+    if (big) gsap.delayedCall(0.9 / speed, () => { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); });
     return;
   }
   const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${r.top - 44}px` }); // on top of the strongpoint, not over it
@@ -190,9 +233,25 @@ function fight(lane, f) {
   if (won) tl.to(won, { scale: 1.45, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.35, duration: 0.18 }, '<');
   tl.to(el, { opacity: 0, y: -20, duration: 0.3 }, '+=0.45');
   const big = Math.max(f.toF || 0, f.toV || 0);
-  if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, 'dmg side-F', 1.0);
-  if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 1.1);
-  if (big) gsap.delayedCall(1.0 / speed, () => shake(Math.min(10, 3 + big)));
+  clash(lane, f, 0.95);
+  if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, `dmg side-F${f.toF >= 4 ? ' big' : ''}`, 1.0);
+  if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, `dmg side-V${(f.toV || 0) + (f.fire || 0) >= 4 ? ' big' : ''}`, 1.1);
+  if (big) gsap.delayedCall(1.0 / speed, () => { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); });
+}
+// The clash when the sums are known: sparks fly from the middle of the front, in the winner's direction, and the loser's
+// stack flinches. `at` is when (seconds into the entry).
+function clash(lane, f, at) {
+  const r = lane.getBoundingClientRect(), p = centre(r);
+  gsap.delayedCall(at / speed, () => {
+    flashLane(lane, '#fff', Math.min(0.7, 0.3 + 0.08 * Math.max(f.toF || 0, f.toV || 0)));
+    sparks(p.x, p.y, '#fff1c2', 6 + Math.min(10, (f.toF || 0) + (f.toV || 0) * 2), 260, 620, [-170, -10]);
+    if (f.toF) sparks(p.x, r.bottom - 8, '#9fcaf2', 4, 140, 340, [-170, -10]);
+    if (f.toV) sparks(p.x, r.top + 8, '#ff8a6a', 4, 140, 340, [10, 170]);
+    if (!calm()) {
+      const hurt = f.toF ? lane.querySelector('.bottom, .def') : null;
+      if (hurt) gsap.fromTo(hurt, { x: -5 }, { x: 0, duration: 0.5 / speed, ease: 'shake', clearProps: 'transform' });
+    }
+  });
 }
 
 // A position changes hands: the flag drops in, a stamp slams down, dust, and the card flips to its new colours.
@@ -209,6 +268,7 @@ function capture(lane, side) {
     .add(() => shake(9))
     .to(stamp, { opacity: 0, scale: 1.1, duration: 0.4 }, '+=0.9');
   ring(p.x, p.y, COLOUR[side], r.width * 1.6);
+  gsap.delayedCall(0.3 / speed, () => { ring(p.x, p.y, '#fff', r.width * 1.1); sparks(p.x, p.y, COLOUR[side], 14, 220, 520, [-180, 0]); smoke(p.x, r.bottom - 6, 80); smoke(p.x - r.width * 0.25, r.bottom - 6, 60, 0.1); punch(2); flashLane(lane, COLOUR[side], 0.4); });
 }
 
 // An air drop: a transport crosses the window and the parachutes drift down, swaying.
@@ -357,6 +417,37 @@ function caption(lane, entry, side) {
     .to(el, { opacity: 0, y: -10, duration: 0.3 }, '+=1.3');
 }
 
+// Extra show for particular cards (v0.10): flames for napalm, a plane pass for the air raids, a rocket volley, a mine burst.
+function flourish(card, lane, side) {
+  const r = lane.getBoundingClientRect(), p = centre(r);
+  if (card === 'napalm') {
+    for (let i = 0; i < 9; i++) {
+      if (!room(1)) break;
+      const el = piece('flame', '🔥', { left: `${r.left + r.width * (0.05 + i * 0.11)}px`, top: `${r.bottom - 6}px` });
+      timeline({ delay: 0.25 + i * 0.07, done: gone(el) }).fromTo(el, { xPercent: -50, yPercent: -100, scale: 0.3, opacity: 0 }, { scale: rand(1, 1.5), y: -r.height * rand(0.3, 0.7), opacity: 1, duration: 0.35, ease: 'power2.out' }).to(el, { opacity: 0, y: '-=30', duration: 0.5 }, '+=0.35');
+    }
+    flashLane(lane, '#ff8a2a', 0.45); shake(8); punch(2);
+  } else if (card === 'b26' || card === 'bearcat') {
+    const y = r.top - 60, plane = piece('plane', '✈', { left: `${r.left - 80}px`, top: `${y}px` });
+    timeline({ done: gone(plane) }).to(plane, { x: r.width + 160, duration: 0.7 / (card === 'bearcat' ? 1.4 : 1), ease: 'none' });
+    const bombs = card === 'b26' ? 4 : 2;
+    for (let i = 0; i < bombs; i++) {
+      const x = r.left + r.width * (0.2 + i * (0.6 / Math.max(1, bombs - 1))), b = piece('bomb', '', { left: `${x}px`, top: `${y}px` });
+      timeline({ delay: 0.15 + i * 0.12, done: gone(b) }).to(b, { y: r.height * 0.55 + 60, duration: 0.3, ease: 'power2.in' }).add(() => { boom(x, r.top + r.height * 0.55); }).to(b, { opacity: 0, duration: 0.05 });
+    }
+    gsap.delayedCall(0.6 / speed, () => { shake(9); punch(2); });
+  } else if (card === 'katyusha') {
+    for (let i = 0; i < 6; i++) {
+      const x = r.left + r.width * (0.1 + i * 0.16), el = piece('rocket', '', { left: `${x + 120}px`, top: `${r.top - 380}px` });
+      timeline({ delay: i * 0.08, done: gone(el) }).to(el, { x: -120, y: 380 + r.height * 0.4, duration: 0.5, ease: 'power1.in' }).add(() => boom(x, r.top + r.height * 0.4)).to(el, { opacity: 0, duration: 0.04 });
+    }
+  } else if (card === 'mines') {
+    boom(p.x, p.y); sparks(p.x, p.y, '#ffb347', 10, 200, 460, [-180, 0]); shake(6);
+  } else if (card === 'flak') {
+    tracers(lane, '#ffe7a0'); sparks(p.x, r.top, '#ffe7a0', 6, 200, 420, [-150, -30]);
+  }
+}
+
 // Plays the animation for one log entry over its strongpoint. Returns true if it drew something.
 export function playEntry(entry, lane) {
   if (!ok) return false;
@@ -370,7 +461,7 @@ export function playEntry(entry, lane) {
     { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.5 / speed, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
   else if (card && entry.phase === 'Plan') flyCard({ to: lane, id: card, side: side || CARDS[card]?.side });
   switch (fx) {
-    case 'shell': shells(lane, side === 'F' || entry.data.guns ? 'F' : 'V', 3); break;
+    case 'shell': shells(lane, side === 'F' || entry.data.guns ? 'F' : 'V', card === 'barrage' ? 5 : card === 'guns105' ? 4 : 3); break;
     case 'fire': tracers(lane); burst(lane, 'fire', side); break;
     case 'assault': lunge(lane, side); burst(lane, 'assault', side); if (f) fight(lane, f); break;
     case 'capture': capture(lane, side || 'V'); burst(lane, 'capture', side); break;
@@ -381,6 +472,7 @@ export function playEntry(entry, lane) {
     case 'warn': { const p = centre(lane.getBoundingClientRect()); pop(p.x, p.y, '⚠', 'warn'); break; }
     default: if (!card) return others(entry);
   }
+  if (card) flourish(card, lane, side);
   if (!document.querySelector('.spotlight')) {
     caption(lane, entry, side);
     // A step that comes from a card named in its words, with no card of its own: that card flies in too.

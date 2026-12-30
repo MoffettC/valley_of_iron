@@ -1174,6 +1174,13 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .fxp.pop.warn{font-size:60px;color:#f3c84a}
 .fxp.shell{width:12px;height:12px;border-radius:50%;background:radial-gradient(#fff,#ffcf6a 45%,#ff7a2a00 72%);box-shadow:0 0 14px 6px #ffb34a88}
 .fxp.flash{width:140px;height:140px;border-radius:50%;background:radial-gradient(#fff 0,#ffe39a 25%,#ff8a3a55 55%,#0000 70%)}
+.fxp.spark{width:16px;height:3px;border-radius:2px}
+.fxp.smoke{border-radius:50%;background:radial-gradient(#2a2620cc,#2a262000 70%)}
+.fxp.scorch{border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
+.fxp.flame{font-size:40px;line-height:1;filter:drop-shadow(0 0 10px #ff7a1a)}
+.fxp.bomb{width:9px;height:22px;border-radius:4px 4px 6px 6px;background:#2b2a24;border:1px solid #cbbf94}
+.fxp.rocket{width:5px;height:34px;border-radius:3px;background:linear-gradient(#fff3c2,#ff8a3a 70%,#0000);transform:rotate(14deg);box-shadow:0 0 10px #ff8a3a}
+.fxp.pop.dmg.big{font-size:68px;text-shadow:0 3px 0 #000,0 0 18px #ff5a30}
 .fxp.debris{width:6px;height:6px;background:#3b2f22;border-radius:1px}
 .fxp.tracer{width:3px;height:38px;border-radius:2px;transform-origin:50% 100%}
 .fxp.wash{mix-blend-mode:screen;border-radius:4px}

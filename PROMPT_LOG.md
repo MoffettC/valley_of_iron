@@ -1588,3 +1588,5 @@ then update docs for rules/etc
 are feints free for viet side?
 
 for 0.10 goals, lets start with 2 and 3"
+
+Done in the same request (12:34 to about 13:15): start 0 / Works 3 / Ammo 7 applied with early supply 1 (commit 6a70244); rules doc updated with a "Changes on 2026-12-29 and 2026-12-30" section; logging first pass (1ad4373); animations first pass (see PROJECT_NOTES.md).
