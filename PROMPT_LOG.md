@@ -1740,3 +1740,8 @@ Viet Minh soldiers now stand down inside the saps, hidden up to the chest by the
 > can we narrow the width of the trenches? and give me variations of what that lookslike
 
 Added a "Trench width" setting to the preview: A as before, B 75%, C 55%, D 40%. It narrows the cut and the spoil banks on both sides' trenches. Sent a side-by-side image. Preview only; no width chosen yet.
+
+## 2026-12-30 15:29 · about 2 min (preview: width C, French zigzag shapes)
+> C looks good, but for the french lets have less vertical trench and more zig zag
+
+Width C (55%) is now the default. Added three French trench shapes (sharp zigzag, long legs, square bays) with a "Trench shape" setting; long legs is the default. Defenders move with the trench. Preview only.
