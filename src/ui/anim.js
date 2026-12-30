@@ -6,6 +6,7 @@
 import { burst } from './pixi-map.js';
 import { CARDS } from '../data/cards.js';
 import { FRONTS } from '../data/rules.js';
+import { POINTS } from '../data/strongpoints.js';
 
 const gsap = globalThis.gsap;
 export const ok = !!gsap;
@@ -360,6 +361,89 @@ function fightScene(shown, lane, f) {
 function crumble(card) {
   if (!card) return;
   gsap.to(card, { filter: 'grayscale(1) brightness(0.55)', rotation: rand(-9, 9), y: 10, opacity: 0.35, scale: 0.9, duration: 0.5 / speed, delay: 0.15 / speed, ease: 'power2.in' });
+}
+
+// ---- The player's card plays (v0.10, owner 2026-12-30 13:03): about 2 seconds, in three beats ----
+//   1 the card lifts out of the hand and flies to the top centre   2 a panel there plays a little scene for the kind of
+//   card (planes, shells, rockets, a march, parachutes, a dig) over its art, with its name and effect
+//   3 the strike leaves the panel as a bolt of light and lands on the target, where the usual effect plays.
+// A click or Esc rushes it. Turn it off in Game > Replay > "Animate my card plays".
+const STRIKE_KEY = 'voi-strike';
+export const strikeOn = () => { try { return localStorage.getItem(STRIKE_KEY) !== 'off'; } catch { return true; } };
+export const setStrikeOn = on => { try { localStorage.setItem(STRIKE_KEY, on ? 'on' : 'off'); } catch { /* private window */ } };
+const SCENE = {
+  napalm: 'plane', b26: 'plane', bearcat: 'plane', oncall: 'plane', guns105: 'shell', counterbty: 'shell', barrage: 'shell', mountain: 'shell',
+  katyusha: 'rocket', airlift: 'chute', nightdrop: 'chute', paradrop: 'chute', medevac: 'chute', flight: 'plane', shootdown: 'plane', flak: 'rocket',
+  zigzag: 'dig', sapper: 'dig', porters: 'dig', dumps: 'dig', wire: 'dig', dugouts: 'dig', mines: 'dig',
+};
+let live = null; // the strike now playing, so a new one (or a click) can rush it
+export function rushStrike() { if (live) { live.timeScale(7); } }
+addEventListener('pointerdown', () => rushStrike(), true);
+addEventListener('keydown', e => { if (e.key === 'Escape') rushStrike(); }, true);
+
+// The little scene over the card's art: items thrown across a 100 x 100 box with gsap.
+function sceneOf(kind, box, tl, t0) {
+  const add = (html, cls = '') => { const el = Object.assign(document.createElement('i'), { className: `sc ${cls}`, innerHTML: html }); box.append(el); return el; };
+  if (kind === 'plane') {
+    const pl = add('✈', 'plane');
+    tl.fromTo(pl, { left: '-18%', top: '18%', opacity: 1 }, { left: '112%', duration: 0.9, ease: 'none' }, t0);
+    for (let i = 0; i < 4; i++) { const b = add('', 'bomb'); tl.fromTo(b, { left: `${22 + i * 16}%`, top: '24%', opacity: 0 }, { top: '88%', opacity: 1, duration: 0.3, ease: 'power2.in' }, t0 + 0.15 + i * 0.12).to(b, { opacity: 0, duration: 0.05 }); }
+  } else if (kind === 'shell') {
+    for (let i = 0; i < 4; i++) { const sh = add('', 'shell'); tl.fromTo(sh, { left: `${8 + i * 6}%`, top: '70%', opacity: 1 }, { left: `${60 + i * 9}%`, top: '78%', duration: 0.6, ease: 'none', keyframes: { top: ['70%', '8%', '80%'] } }, t0 + i * 0.12).to(sh, { opacity: 0, duration: 0.04 }); const f = add('', 'flashbox'); tl.fromTo(f, { left: `${60 + i * 9}%`, top: '78%', opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.2, duration: 0.12 }, t0 + 0.55 + i * 0.12).to(f, { opacity: 0, duration: 0.2 }); }
+  } else if (kind === 'rocket') {
+    for (let i = 0; i < 6; i++) { const r = add('', 'rocket'); tl.fromTo(r, { left: `${12 + i * 14}%`, top: '-10%', opacity: 1 }, { top: '86%', left: `${6 + i * 14}%`, duration: 0.45, ease: 'power1.in' }, t0 + i * 0.07).to(r, { opacity: 0, duration: 0.04 }); const f = add('', 'flashbox'); tl.fromTo(f, { left: `${6 + i * 14}%`, top: '86%', opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.1, duration: 0.1 }, t0 + 0.42 + i * 0.07).to(f, { opacity: 0, duration: 0.2 }); }
+  } else if (kind === 'chute') {
+    const pl = add('✈', 'plane'); tl.fromTo(pl, { left: '-18%', top: '10%' }, { left: '112%', duration: 0.8, ease: 'none' }, t0);
+    for (let i = 0; i < 5; i++) { const c = add('🪂', 'chute'); tl.fromTo(c, { left: `${14 + i * 17}%`, top: '14%', opacity: 0, scale: 0.5 }, { top: '66%', opacity: 1, scale: 1, duration: 0.8, ease: 'sine.out' }, t0 + 0.12 + i * 0.1).to(c, { opacity: 0, duration: 0.15 }); }
+  } else if (kind === 'dig') {
+    const z = add('', 'zig'); tl.fromTo(z, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.8, ease: 'power1.inOut' }, t0);
+    for (let i = 0; i < 4; i++) { const pf = add('', 'puffbox'); tl.fromTo(pf, { left: `${14 + i * 22}%`, top: '72%', opacity: 0.8, scale: 0.3 }, { opacity: 0, scale: 1.4, top: '58%', duration: 0.5 }, t0 + 0.12 + i * 0.16); }
+  } else if (kind === 'march') {
+    for (let i = 0; i < 5; i++) { const c = add('➤', 'chev'); tl.fromTo(c, { left: '-10%', top: `${30 + (i % 3) * 18}%`, opacity: 0 }, { left: '110%', opacity: 1, duration: 0.8, ease: 'power1.inOut' }, t0 + i * 0.09).to(c, { opacity: 0, duration: 0.1 }, '>-0.1'); }
+  } else {
+    const r = add('', 'seal'); tl.fromTo(r, { scale: 0.2, opacity: 1 }, { scale: 1.4, opacity: 0, duration: 0.7, ease: 'power2.out', repeat: 1 }, t0);
+  }
+}
+
+// Returns true if it took over the flight (otherwise the caller flies the card the plain way).
+export function strikePlay({ from, html, to, id, side }) {
+  const c = CARDS[id];
+  if (!ok || calm() || !c || !to || !strikeOn()) return false;
+  const lane = to.closest?.('.lane'), tr = to.getBoundingClientRect();
+  if (!tr.width) return false;
+  if (live) live.progress(1);
+  const kind = SCENE[id] || (c.kind === 'unit' ? 'march' : 'seal');
+  const place = lane ? POINTS.find(p => p.id === lane.dataset.point)?.name : '';
+  const hud = document.querySelector('#hud')?.getBoundingClientRect();
+  const panelTop = (hud ? hud.bottom : 90) + 16, cx = innerWidth / 2;
+  const panel = piece(`strike side-${side}`, `<div class="strike-art">${c.art ? `<img src="src/art/${c.art}.webp" alt="">` : ''}<div class="strike-scene"></div></div>`
+    + `<div class="strike-text"><b>${c.name}</b><span>${c.text}</span>${place ? `<small>▼ ${place}</small>` : ''}</div>`, { left: `${cx}px`, top: `${panelTop}px` });
+  const box = panel.querySelector('.strike-scene'), img = panel.querySelector('img');
+  const a = from ? centre(from) : { x: cx, y: innerHeight + 100 }, w = from?.width || 150;
+  const ghost = piece('fly', html || mini(id), { left: `${a.x}px`, top: `${a.y}px`, width: `${w}px` });
+  const tl = timeline({ done: () => { gone([panel, ghost])(); if (live === tl) live = null; } });
+  live = tl;
+  gsap.set(panel, { xPercent: -50, opacity: 0 });
+  // 1 the card lifts out of the hand and flies to the top centre
+  tl.set(ghost, { xPercent: -50, yPercent: -50 })
+    .to(ghost, { y: -26, scale: 1.1, rotation: -5, duration: 0.14, ease: 'power2.out' })
+    .to(ghost, { x: cx - a.x, y: panelTop + 60 - a.y, scale: 0.9, rotation: 0, duration: 0.3, ease: 'power2.inOut' })
+    // 2 the panel opens where the card arrived, and the scene plays over the art
+    .fromTo(panel, { opacity: 0, y: -14, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'back.out(2.2)' }, '-=0.08')
+    .to(ghost, { opacity: 0, scale: 0.6, duration: 0.12 }, '<');
+  if (img) tl.fromTo(img, { scale: 1 }, { scale: 1.12, duration: 1.3, ease: 'none' }, '<');
+  const t0 = tl.duration();
+  sceneOf(kind, box, tl, t0);
+  // 3 the strike leaves the panel and lands
+  const hitAt = t0 + 0.95;
+  tl.add(() => {
+    const p = panel.getBoundingClientRect(), a2 = { x: p.left + p.width / 2, y: p.bottom }, b2 = centre(to.getBoundingClientRect());
+    bolt(a2, b2, side === 'V' ? '#ff8a6a' : '#9fcaf2'); sparks(a2.x, a2.y, '#fff1c2', 8, 160, 380, [20, 160]);
+  }, hitAt)
+    .to(panel, { filter: 'brightness(1.6)', duration: 0.08, yoyo: true, repeat: 1 }, hitAt)
+    .add(() => { land(to, c, side); if (lane) flourish(id, lane, side); }, hitAt + 0.16)
+    .to(panel, { opacity: 0, y: -16, duration: 0.25 }, hitAt + 0.3);
+  return true;
 }
 
 // A position changes hands: the flag drops in, a stamp slams down, dust, and the card flips to its new colours.

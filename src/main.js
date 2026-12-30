@@ -10,7 +10,7 @@ import { POINT_STORIES } from './data/history.js';
 import { showTip, hideTip } from './ui/tooltip.js';
 import './ui/hovercards.js';
 import { showTitle, hideTitle } from './ui/title.js';
-import { flyCard, setSpeed } from './ui/anim.js';
+import { flyCard, strikePlay, setSpeed } from './ui/anim.js';
 import { groundReady } from './ui/pixi-map.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
@@ -295,7 +295,7 @@ function handShot(i) {
 function flyTo(shot, id, side, at, asOr = false) {
   const to = at ? document.querySelector(`.viewport [data-point="${at}"]`)
     : document.querySelector(asOr || CARDS[id]?.kind === 'logistics' ? '#hud .ammo' : '#hud .goal') || document.querySelector('#hud');
-  flyCard({ from: shot?.from, html: shot?.html, to, id, side });
+  if (!strikePlay({ from: shot?.from, html: shot?.html, to, id, side })) flyCard({ from: shot?.from, html: shot?.html, to, id, side });
 }
 setSpeed(app.speed);
 window.app = app;

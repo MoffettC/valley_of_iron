@@ -1602,3 +1602,8 @@ fo ranimations can you make the specific combat sequence more detailed between a
 "the map details shift during enemy player turn, looks like its due to interacting strongpoints? map details should only update on zoom or when dev shifts strongpoint positions (move this button to menu), otherwise during play only strongpoint cards need to expand/contract, the map details should stay the same underneath"
 
 (Mid-turn, 12:53: "i have done this: git push --force origin main and git push origin v0.9-beta".)
+
+## 2026-12-30 13:03
+> for card actions from the player can you add 2 second animations when the player plays them? maybe a animation panel in top center or something, research several ideas
+
+Answer to the direction question: "1 + 5 combined (Recommended)". Built the strike panel (card lifts to top centre, themed 2 s scene, effect hits the target). Click or Esc rushes it; Game > Replay has "Animate my card plays".

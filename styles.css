@@ -1273,3 +1273,23 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .spot-parts span{display:inline-flex;gap:5px;align-items:baseline}
 .spot-parts .pa span{justify-content:flex-end}
 .spot-row>.spot-num{position:static;translate:none;align-self:center;font-size:30px;animation:none}
+/* The player's card plays (v0.10): the strike panel at the top centre */
+.fxp.strike{width:min(400px,86vw);border:3px solid var(--f);border-radius:8px;background:#171a12f2;box-shadow:0 14px 40px #000b;overflow:hidden;color:#f0e8cf}
+.fxp.strike.side-V{border-color:var(--v)}
+.strike-art{position:relative;height:122px;overflow:hidden;background:#222}
+.strike-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
+.strike-scene{position:absolute;inset:0;pointer-events:none}
+.strike-scene .sc{position:absolute;display:block;font-style:normal;line-height:1}
+.strike-scene .plane{font-size:34px;color:#e8e2cc;text-shadow:0 4px 8px #000a}
+.strike-scene .bomb{width:7px;height:16px;border-radius:3px 3px 5px 5px;background:#2b2a24;border:1px solid #cbbf94}
+.strike-scene .shell{width:9px;height:9px;border-radius:50%;background:radial-gradient(#fff,#ffcf6a 50%,#0000 72%);box-shadow:0 0 10px 4px #ffb34a88}
+.strike-scene .rocket{width:4px;height:26px;border-radius:2px;background:linear-gradient(#fff3c2,#ff8a3a 70%,#0000);transform:rotate(8deg);box-shadow:0 0 8px #ff8a3a}
+.strike-scene .flashbox{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(#fff 0,#ffe39a 30%,#ff8a3a55 58%,#0000 72%)}
+.strike-scene .chute{font-size:26px}.strike-scene .chev{font-size:26px;color:#ffd98a;text-shadow:0 2px 6px #000}
+.strike-scene .zig{left:8%;right:8%;top:56%;height:18px;background:repeating-linear-gradient(135deg,#ff8a5c 0 4px,#0000 4px 12px);border-radius:3px;opacity:.9}
+.strike-scene .puffbox{width:26px;height:26px;border-radius:50%;background:radial-gradient(#b9a77acc,#b9a77a00 70%)}
+.strike-scene .seal{left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid #fff9}
+.strike-text{display:grid;gap:3px;padding:8px 12px 9px}
+.strike-text b{font:400 20px/1.1 'Saira Stencil One',serif;letter-spacing:.03em}
+.strike-text span{font:500 14px/1.3 'Barlow Condensed',sans-serif;opacity:.9}
+.strike-text small{font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--hi)}
