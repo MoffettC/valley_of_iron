@@ -14,7 +14,7 @@ export function warper(map, ground) {
   const anchors = [...map.querySelectorAll(':scope > [data-point]')].map(lane => {
     const [mx, my] = shift(map, lane, ground);
     return [(lane.offsetLeft + lane.offsetWidth / 2) / map.offsetWidth * 100 - mx,
-      (lane.offsetTop + lane.offsetHeight / 2) / map.offsetHeight * 100 - my, mx, my]; // a card's middle: cards sit centred in rows of fixed height (board.js lockRows), so it stays put as the card grows
+      (lane.offsetTop + lane.offsetHeight / 2) / map.offsetHeight * 100 - my, mx, my]; // a card's middle: cards sit centred in rows of fixed height (styles.css .viewport .map), so it stays put as the card grows
   }).concat([[0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 100], [100, 100]].map(p => [...p, 0, 0]));
   return (x, y) => {
     // The country beyond the edges settles back to where it was.
@@ -180,7 +180,7 @@ function landmarks(map) {
   const w = map.offsetWidth, h = map.offsetHeight;
   const boxes = {};
   for (const lane of map.querySelectorAll(':scope > [data-point]')) {
-    const id = lane.dataset.point, b = { id, x: lane.offsetLeft, y: lane.offsetTop + lane.offsetHeight / 2 - lane.offsetWidth * 0.4, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 }; // round its middle, which stays put
+    const id = lane.dataset.point, b = { id, x: lane.offsetLeft, y: lane.offsetTop + lane.offsetHeight / 2 - lane.offsetWidth * 0.8, w: lane.offsetWidth, h: lane.offsetWidth * 0.8 }; // the top of a usual card (1.6 widths tall) round its middle, which stays put
     (boxes[groupOf(id)] ||= []).push(b);
   }
   if (!MAIN.every(g => boxes[g]) || !boxes.isabelle) return null;

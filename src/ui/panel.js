@@ -80,21 +80,6 @@ function siegeBlock(s) {
 const turns = () => [...new Set(entries.map(e => e.turn))].filter(t => t > 0);
 const firstOf = turn => entries.findIndex(e => e.turn === turn);
 const lastOf = turn => entries.findLastIndex(e => e.turn === turn);
-function replayPop(app) {
-  const wrap = el('div', 'replay-pop');
-  const toggle = button('⟲ Replay ▾', () => { app.replayOpen = !app.replayOpen; app.choosing = false; app.refresh(); });
-  toggle.setAttribute('aria-expanded', String(!!app.replayOpen));
-  wrap.append(toggle);
-  if (!app.replayOpen) return wrap;
-  const menu = el('div', 'pop'), head = el('div', 'head'), list = el('div', 'turns');
-  head.append(el('b', '', 'Replay a turn'), button('×', () => { app.replayOpen = false; app.refresh(); }));
-  list.append(...turns().reverse().map(t => button(`Turn ${t}`, () => { app.replayOpen = false; app.playTurn(firstOf(t), lastOf(t)); })));
-  if (!list.children.length) list.append(el('small', '', 'Nothing to replay yet.'));
-  menu.append(head, list);
-  wrap.append(menu);
-  return wrap;
-}
-document.addEventListener('click', e => { if (!e.target.closest?.('.replay-pop') && appForPop?.replayOpen) { appForPop.replayOpen = false; appForPop.refresh(); } });
 let appForPop;
 
 const compactSaved = () => { try { return localStorage.getItem('hud-compact') === '1'; } catch { return false; } };
@@ -110,6 +95,24 @@ function sizeToggle() {
   return toggle;
 }
 
+// Game ▸ Replay: every replay and playback setting in one place (owner, 2026-12-30 08:41): play turns out or skip
+// straight to the results, the speed, the playback controls while a turn plays, and the turns to watch again.
+function replaySection(app) {
+  const box = el('div', 'menu-replay');
+  const on = Object.assign(el('label', 'menu-check'), { title: 'Each turn plays out on the map before its results. Off: straight to the results (Always skip).' });
+  const tick = Object.assign(el('input', ''), { type: 'checkbox', id: 'menu-autoplay', checked: app.autoPlay });
+  tick.onchange = () => app.setAutoPlay(tick.checked);
+  on.append(tick, el('span', '', 'Play each turn out'));
+  const speed = speedRow(app);
+  const list = el('div', 'turns');
+  list.append(...turns().reverse().map(t => button(`Turn ${t}`, () => { app.gameOpen = false; app.playTurn(firstOf(t), lastOf(t)); })));
+  if (!list.children.length) list.append(el('small', '', 'Nothing to replay yet.'));
+  box.append(el('b', 'menu-sub', '⟲ Replay'), on, speed);
+  if (app.replay !== null && !app.barOpen) box.append(button('🎬 Show playback controls', () => { app.gameOpen = false; app.openBar(); }));
+  box.append(el('small', 'menu-note', 'Watch a turn again'), list, el('small', 'menu-note', 'While a turn plays: Esc skips, Space pauses.'));
+  return box;
+}
+
 // One Game menu for the things used now and then: new game, log, rules, header size (owner, 2026-12-29 14:28).
 function gameMenu(app, newGame) {
   const wrap = el('div', 'replay-pop game-pop');
@@ -120,7 +123,7 @@ function gameMenu(app, newGame) {
     const menu = el('div', 'pop'), head = el('div', 'head');
     head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
     const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
-    menu.append(head, button('New game…', close(() => showTitle(app))), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
+    menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle());
     wrap.append(menu);
   }
   wrap.append(newGame);
@@ -160,14 +163,8 @@ function renderHud(app) {
   }
   const group = (...nodes) => { const g = el('div', 'group'); g.append(...nodes); return g; };
   turnBar(end, undo);
-  // While a turn is playing out this button opens the playback bar (speed, step, skip); otherwise it switches playback.
-  const live = app.replay !== null && !app.barOpen;
-  const playback = live ? button('🎬 Playback ▾', () => app.openBar()) : button(app.autoPlay ? '🎬 Playback on' : '🎬 Playback off', () => app.setAutoPlay(!app.autoPlay));
-  playback.title = live ? 'Show the playback controls: speed, step back and forth, skip (Esc skips, Space pauses)'
-    : app.autoPlay ? 'Each turn plays out on the map before its results. Click to go straight to the results.' : 'Turns go straight to their results. Click to watch each turn play out first.';
-  playback.setAttribute('aria-pressed', String(app.autoPlay));
   const effort = ordersButton(app);
-  actions.append(...(effort ? [group(effort)] : []), group(replayPop(app), playback), group(gameMenu(app, newGame)));
+  actions.append(...(effort ? [group(effort)] : []), group(gameMenu(app, newGame)));
   document.getElementById('hud').replaceChildren(
     block('who', 'Turn', num(`${Math.min(s.turn, TURNS)}`, `/${TURNS}`), el('small', '', me === 'F' ? 'French' : 'Viet Minh')),
     supplyBlock(s), trackBlock(s), siegeBlock(s), actions);
@@ -334,7 +331,7 @@ function renderBanner(app) {
   const skip = Object.assign(button('Skip ⏭⏭', () => app.skip()), { className: 'skip', title: 'Jump straight to the board as it is now' });
   const row = el('div', 'pb-row');
   row.append(steps, ctl, line, speed, skip);
-  if (app.afterPlay) row.append(Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'always', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on with "Playback" in the header.' }));
+  if (app.afterPlay) row.append(Object.assign(button('Always skip', () => app.setAutoPlay(false)), { className: 'always', title: 'Stop playing turns out: go straight to the results from now on. Switch it back on under Game ▸ Replay.' }));
   // What is happening now.
   const cap = el('div', 'pb-cap');
   const icon = el('span', 'icon');

@@ -240,7 +240,8 @@ export function planV(s, k) {
     }
   }
   // Cards with no use now are turned into supply, keeping a hand for later.
-  while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace')); }
+  // (Stops if the card cannot be played, e.g. the game ended mid-plan when a position was taken at once.)
+  while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); if (E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace'))) break; }
 }
 
 export function commitV(s, k) {
@@ -512,7 +513,8 @@ const trust = (s, key) => { if (RULES.aiLearn === false) return 1; const l = s.l
 const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 * trust(s, 'marks') : 0) + (s.commit.effort === f ? 2 * trust(s, 'mains') : 0) - def0(s, f);
 
 export function keepF(s, k) {
-  const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (c.boost ? 1.5 : 0) + R(); };
+  // Napalm is kept over a unit (owner, 2026-12-30: it kills 4–6 attackers a play in the player's games).
+  const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (id === 'napalm' && RULES.aiNapalm !== false ? 3 : 0) + (c.boost ? 1.5 : 0) + R(); };
   const order = s.offer.map((id, i) => [i, wise(k) ? value(id) : R()]).sort((a, b) => b[1] - a[1]);
   E.keepOffer(s, order.slice(0, 2).map(x => x[0]));
 }
@@ -742,10 +744,17 @@ export function planF(s, k) {
   // Air and guns on the biggest threats.
   for (const id of [...hand()]) {
     const c = CARDS[id];
-    if (c.kind !== 'support' || c.cost > keep()) continue;
+    const nN = 2 + (RULES.cardDmg?.napalm || 0), bigBurn = id === 'napalm' && wise(k) && RULES.aiNapalm !== false && E.activeFronts(s).some(x => E.vUnits(s, x).filter(u => u.hp <= nN).length >= 4);
+    if (c.kind !== 'support' || c.cost > (bigBurn ? s.ammo : keep())) continue; // napalm on 4+ kills is worth the Ammo kept back
     const f = worst[0];
     if (!f) break;
-    if (id === 'napalm' && E.vUnits(s, f).length >= 3) play(id, E.target(s, f).id);
+    // Napalm where it kills the most (owner, 2026-12-30 08:53: the player napalms the biggest stack of weak units, wherever
+    // it is, for 4 to 6 kills): a wise commander picks the front with the most attackers it would kill outright.
+    if (id === 'napalm') {
+      const n = 2 + (RULES.cardDmg?.napalm || 0), killsAt = x => E.vUnits(s, x).filter(u => u.hp <= n).length;
+      const best = wise(k) ? [...worst, ...E.activeFronts(s)].filter(x => E.target(s, x)).sort((x, y) => killsAt(y) - killsAt(x))[0] : f;
+      if (best && (wise(k) ? killsAt(best) >= 3 : E.vUnits(s, best).length >= 3)) play(id, E.target(s, best).id);
+    }
     else if (['b26', 'guns105'].includes(id) && E.vUnits(s, f).length) play(id, E.target(s, f).id);
     else if (id === 'bearcat' && E.target(s, f).works < RULES.worksMax) play(id, E.target(s, f).id);
     else if (id === 'counterbty' && s.siege >= 2) play(id);
@@ -789,7 +798,7 @@ export function planF(s, k) {
   if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - 1)); if (p) play('medevac', p.id); }
   // Dig where the threat is.
   for (const f of worst) { if (keep() < 1) break; if (danger(s, f) > -3) E.dig(s, E.target(s, f).id); }
-  while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); E.playOr(s, 'F', i >= 0 ? i : 0); }
+  while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); if (E.playOr(s, 'F', i >= 0 ? i : 0)) break; }
 }
 
 export function commitF(s, k) {

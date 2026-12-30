@@ -144,6 +144,8 @@ export function newState(me, opts = {}) {
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
   for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map((t, i) => newUnit(s, t, GARRISON_NAMES[id]?.[i]));
+  // RULES.extraGarrison (test lever, 2026-12-30): extra French units at the start, { position: [unit types] }.
+  for (const [id, units] of Object.entries(RULES.extraGarrison || {})) point(s, id).F.push(...units.map(t => newUnit(s, t)));
   // The command post is the best-built ground in the camp.
   for (const id of FRONTS.claudine.pos) point(s, id).works = RULES.worksClaudine;
   // The opening: one outpost, picked at random, has three Viet Minh units at its wire and its Works start at 1.
@@ -244,9 +246,10 @@ function hurt(s, list, n, side, where, why) {
   return n - left;
 }
 // n damage to every unit of one side at a position. Returns how many were destroyed.
-function hurtEach(s, p, side, n) {
+// max: hit only the first `max` units, front unit first (RULES.napalmMax, test lever 2026-12-30).
+function hurtEach(s, p, side, n, max = Infinity) {
   const before = p[side].length;
-  for (const u of [...p[side]]) { const one = [u]; hurt(s, one, n, side, p.id); }
+  for (const u of p[side].slice(0, max)) { const one = [u]; hurt(s, one, n, side, p.id); }
   p[side] = p[side].filter(u => u.hp > 0);
   return before - p[side].length;
 }
@@ -323,7 +326,7 @@ export function playCard(s, side, i, at = null, choice = null) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
   } else switch (id) {
-    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n); say(`${n} damage to every attacker at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
+    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
     case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
     case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
     case 'counterbty':

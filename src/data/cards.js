@@ -12,7 +12,7 @@ const LIST = [
   F('chaffee', 'unit', 'Chaffee tanks', 3, 'The tank squadron joins a position you hold. There is only one.', { unit: 'chaffee', target: 'pos', art: 'chaffee', count: 1 }),
   F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'volunteers', count: 1 }),
   // French support. Air cards do 1 less at Siege level 3 or more, and 1 less again after 37mm flak.
-  F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front.', { target: 'front', air: true, art: 'napalm', count: 1 }),
+  F('napalm', 'support', 'Napalm', 2, '3 damage to each of the 2 front attackers at one front.', { target: 'front', air: true, art: 'napalm', count: 1 }),
   F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', air: true, art: 'b26', count: 1 }),
   F('guns105', 'support', '105mm fire', 1, '3 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', art: 'bty105', count: 1 }),
   F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next.', { art: 'counterbty', count: 1 }),

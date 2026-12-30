@@ -202,25 +202,6 @@ function trenchProgress(points, s) {
   return { progress: out, fallen };
 }
 
-// The map's rows are sized for the tallest a card gets (CARD_ROOM widths), not for the cards as they are now, so a card
-// that grows or shrinks never moves the other cards, the ground, the trenches or the battle wear (owner, 2026-12-29
-// 23:21: the map's details stay put underneath, whatever the cards do). Measured again only when the cards' width or the
-// map's width changes (zoom bands, window size).
-export const CARD_ROOM = 2.3;
-function lockRows(map) {
-  const lanes = [...map.querySelectorAll(':scope > [data-point]')];
-  if (!lanes.length || getComputedStyle(map).display !== 'grid') { map.style.gridTemplateRows = ''; map.rowsKey = null; return; }
-  const key = `${lanes[0].offsetWidth}|${map.clientWidth}`;
-  if (map.rowsKey === key) return;
-  map.style.gridTemplateRows = '';
-  const room = `${Math.round(lanes[0].offsetWidth * CARD_ROOM)}px`;
-  lanes.forEach(l => { l.style.minHeight = room; });
-  const rows = getComputedStyle(map).gridTemplateRows;
-  lanes.forEach(l => { l.style.minHeight = ''; });
-  map.style.gridTemplateRows = rows;
-  map.rowsKey = `${lanes[0].offsetWidth}|${map.clientWidth}`;
-}
-
 export function renderBoard(app) {
   const live = app.replay === null;
   const points = app.view();
@@ -241,7 +222,6 @@ export function renderBoard(app) {
   map.classList.add('map', 'clear');
   map.querySelectorAll('.fx-drop').forEach(n => n.remove());
   POINTS.forEach(i => paint(map.querySelector(`:scope > [data-point="${i.id}"]`), lane(app, points.find(p => p.id === i.id), live)));
-  lockRows(map);
   setTrenches(trenchProgress(points, s));
   const sky = Object.assign(document.createElement('div'), { className: 'sky clear', ariaHidden: 'true' });
   const level = E.siegeNow(s);

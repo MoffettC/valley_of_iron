@@ -1,4 +1,4 @@
-const ROOM = 2.3; // board.js CARD_ROOM
+const ROOM = 1.8; // a card's height in card widths, about, for placing the marks round it (not its height now, so they stay put)
 // The ground wears as the battle goes on: craters, burnt patches, broken wire, saps,
 // built from the action log, so a replay shows the map as it was then.
 const NS = 'http://www.w3.org/2000/svg';

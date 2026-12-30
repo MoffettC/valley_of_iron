@@ -1492,3 +1492,19 @@ also lets add the +1 hp for falling back and explore options on how to balance"
 make the trench/sap map details thinner/less bold/more transparent?
 
 the dynamic map details and the cards should be on different layers, updating the cards shouldnt change map details (which should be underneath"
+
+## 2026-12-30 08:41 · (track start −8; tests for a start at 0 with stronger French defences; the map put back; replay settings under Game ▸ Replay)
+
+"its blunt but lets try Take-at-once on, start −8
+
+adjusting starting french units/defenses to help with balance trying to start at 0
+
+can we test more take at once on, start at -8?
+
+what happened to the map, everything seems off a bit, strongpoint positions and map details
+
+can you put the replay/playback option under game > replay > list settings here (also include auto skip and speed settings)"
+
+"can you also look at french ai and look at how i play? what am i doing that i am winning easily last few games"
+
+(08:41–09:40 · about 60 min: start −8; a start-0 setup found; the map put back; replay settings moved; napalm found and fixed; a hang fixed)
