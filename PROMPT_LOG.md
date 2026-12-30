@@ -1745,3 +1745,10 @@ Added a "Trench width" setting to the preview: A as before, B 75%, C 55%, D 40%.
 > C looks good, but for the french lets have less vertical trench and more zig zag
 
 Width C (55%) is now the default. Added three French trench shapes (sharp zigzag, long legs, square bays) with a "Trench shape" setting; long legs is the default. Defenders move with the trench. Preview only.
+
+## 2026-12-30 15:34 · about 2 min (trench variation; painted Bearcat taken out of the game)
+> lets do 2, also set second line further back, for bunkers make them smaller, have 1 per line. lets see this variation
+>
+> also for bearcat/b26 animation lets revert to previous one, keep these new animations on hold from game
+
+Preview: trench shape 2, second line moved further back, smaller bunkers with one on each line. Game: the painted Bearcat scene is switched off, so Bearcat and B-26 both use the earlier strike panel. The scene files stay in src/ui/scenes for later.

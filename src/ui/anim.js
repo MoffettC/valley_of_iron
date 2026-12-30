@@ -7,7 +7,6 @@ import { burst } from './pixi-map.js';
 import { CARDS } from '../data/cards.js';
 import { FRONTS } from '../data/rules.js';
 import { POINTS } from '../data/strongpoints.js';
-import * as bearcat from './scenes/bearcat.js';
 
 const gsap = globalThis.gsap;
 export const ok = !!gsap;
@@ -377,9 +376,8 @@ const SCENE = {
   katyusha: 'rocket', airlift: 'chute', nightdrop: 'chute', paradrop: 'chute', medevac: 'chute', flight: 'plane', shootdown: 'plane', flak: 'rocket',
   zigzag: 'dig', sapper: 'dig', porters: 'dig', dumps: 'dig', wire: 'dig', dugouts: 'dig', mines: 'dig',
 };
-// Cards with a full painted scene (scenes/): the rest still use the simple one over their card art.
-const SCENES = { bearcat };
-if (document.readyState === 'complete') setTimeout(() => bearcat.warm(), 1500); else addEventListener('load', () => setTimeout(() => bearcat.warm(), 1500));
+// Painted card scenes (scenes/) are on hold: every card uses the simple strike panel over its card art.
+const SCENES = {};
 let live = null; // the strike now playing, so a new one (or a click) can rush it
 export function rushStrike() { if (live) { live.timeScale(7); } }
 addEventListener('pointerdown', () => rushStrike(), true);

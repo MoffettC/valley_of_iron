@@ -1423,6 +1423,8 @@ Playing a card now flies it to a top-centre panel (art, themed scene per card ki
 Enemy card plays use the same strike panel (strikePlay with onHit); the step's effects run when the strike lands, and a rushed or interrupted panel still fires them.
 
 ## Painted card scenes (src/ui/scenes/, 2026-12-30)
+**On hold (owner, 2026-12-30): not used by the game.** Bearcat is back on the simple strike panel. To re-enable,
+import the module in anim.js, add it to `SCENES` and call its `warm()` after load. New work stays in previews.
 The owner approved the Bearcat scene's look and wants the other card scenes to match its style and realism.
 - kit.js: noise sprites, valley backdrop, cut-earth ground (`surf`), small impacts. 400x122 box, LOOP 3000 ms.
 - riflemen.js: Viet Minh riflemen (fire back, bolt action, dive, get up or fall). Takes impact list + aircraft position.
