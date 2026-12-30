@@ -1560,3 +1560,17 @@ what happens when both sides run out of cards? do they recycle or do they have n
 "this version is a good beta version, lets tag it in git"
 
 Tagged commit 14d0d1a as v0.9-beta (annotated).
+
+## 2026-12-30 12:27 · about 3 min (v0.10 goals recorded)
+
+"okay for the goals for the next release are:
+
+continue improve performance across the board
+
+continue to improve animations, we can make them more detailed for combat and other actions, they can be more flashy/punchy/animated etc, still ensure performance is good for these
+
+continue to improve logging for debugging fixes and managing balance
+
+continue to improve ai, look for more combos, weaknesses, illogical moves"
+
+Recorded as the v0.10 roadmap in PROJECT_NOTES.md.

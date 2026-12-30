@@ -84,3 +84,6 @@ Run `start.bat` (Python) for http://localhost:8000.
   Regular on either side; retune LEVELS.regular in src/data/rules.js after rule changes.
 - `node --check` on changed files.
 - Play a game on each side in a browser with no console errors.
+
+## Next release (v0.10)
+Goals are in PROJECT_NOTES.md, "v0.10 goals": performance, punchier animations, better logging, smarter AI.

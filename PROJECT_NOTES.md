@@ -1377,3 +1377,12 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - **Running out of cards (answer)**: neither side runs dry. When a deck is empty the discard pile is shuffled into a new deck (engine draw); only Force the pace, a turn-1 card outside the deck, does not come back.
 - **French unit cards played once** (RULES.unitsOnceF, test, off): the French deck is 27 cards (8 of them units) and goes through about once a game: the first reshuffle comes on turn 11 (10%) or 12 (78%), and 12% of games never reshuffle. So unit cards coming back barely happens, and keeping them out changes nothing to speak of (800 games, 60% vs Regular: French 53.4% → 54.4%, Viet Minh 51.9% → 51.3%, within noise). engine draw also records s.reshuffles and s.firstReshuffle for tests.
 - **On (12:20)**: RULES.unitsOnceF true. The French Ammo box in the header shows "Unit cards left 8/8": unit cards in hand and deck out of all 8, red at 2 or fewer, with a hover card (how many in hand, and that a unit card played is gone for good). Balance as measured above: 54.4 / 51.3.
+
+## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
+
+1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
+2. **Animations: more detailed, punchier.** Combat and other actions get more detail (hits, kills, falls, digging, barrages, air strikes, takeovers) with flash, shake, impact and motion. Each one stays cheap: pooled objects, GSAP timelines, no layout work, skippable. Check every new effect against goal 1.
+3. **Logging for fixes and balance.** More in-depth debug logs, plus balance-facing numbers (per-card play and win rates, reshuffles, Ammo and track by turn, why the computer chose each play) that tools/balance.mjs can total.
+4. **AI: combos, weaknesses, illogical moves.** Keep searching for card combos the computer misses, fixed plans that beat the 55% target, and plays a person would call silly. Known open item: French 'reserves' style as a fixed plan wins 65% at 60% skill (candidate fix: Reserve cards cost +1 Ammo; untested).
+
+Standing rules still apply: 60% player vs Regular wins 50–55% on either side, no fixed plan over 55%.
