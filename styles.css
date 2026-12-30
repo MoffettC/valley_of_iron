@@ -1289,6 +1289,8 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .strike-scene .zig{left:8%;right:8%;top:56%;height:18px;background:repeating-linear-gradient(135deg,#ff8a5c 0 4px,#0000 4px 12px);border-radius:3px;opacity:.9}
 .strike-scene .puffbox{width:26px;height:26px;border-radius:50%;background:radial-gradient(#b9a77acc,#b9a77a00 70%)}
 .strike-scene .seal{left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid #fff9}
+.strike-full{position:absolute;left:0;top:0;width:400px;height:122px;overflow:hidden;transform-origin:0 0}
+.strike-full>*{position:absolute}.strike-full svg,.strike-full canvas{display:block}
 .strike-text{display:grid;gap:3px;padding:8px 12px 9px}
 .strike-text b{font:400 20px/1.1 'Saira Stencil One',serif;letter-spacing:.03em}
 .strike-text span{font:500 14px/1.3 'Barlow Condensed',sans-serif;opacity:.9}

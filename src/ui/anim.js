@@ -7,6 +7,7 @@ import { burst } from './pixi-map.js';
 import { CARDS } from '../data/cards.js';
 import { FRONTS } from '../data/rules.js';
 import { POINTS } from '../data/strongpoints.js';
+import * as bearcat from './scenes/bearcat.js';
 
 const gsap = globalThis.gsap;
 export const ok = !!gsap;
@@ -376,6 +377,9 @@ const SCENE = {
   katyusha: 'rocket', airlift: 'chute', nightdrop: 'chute', paradrop: 'chute', medevac: 'chute', flight: 'plane', shootdown: 'plane', flak: 'rocket',
   zigzag: 'dig', sapper: 'dig', porters: 'dig', dumps: 'dig', wire: 'dig', dugouts: 'dig', mines: 'dig',
 };
+// Cards with a full painted scene (scenes/): the rest still use the simple one over their card art.
+const SCENES = { bearcat };
+if (document.readyState === 'complete') setTimeout(() => bearcat.warm(), 1500); else addEventListener('load', () => setTimeout(() => bearcat.warm(), 1500));
 let live = null; // the strike now playing, so a new one (or a click) can rush it
 export function rushStrike() { if (live) { live.timeScale(7); } }
 addEventListener('pointerdown', () => rushStrike(), true);
@@ -418,7 +422,8 @@ export function strikePlay({ from, html, to, id, side, onHit }) {
   const place = lane ? POINTS.find(p => p.id === lane.dataset.point)?.name : '';
   const hud = document.querySelector('#hud')?.getBoundingClientRect();
   const panelTop = (hud ? hud.bottom : 90) + 16, cx = innerWidth / 2;
-  const panel = piece(`strike side-${side}`, `<div class="strike-art">${c.art ? `<img src="src/art/${c.art}.webp" alt="">` : ''}<div class="strike-scene"></div></div>`
+  const full = SCENES[id];
+  const panel = piece(`strike side-${side}`, (full ? '<div class="strike-art"><div class="strike-full"></div></div>' : `<div class="strike-art">${c.art ? `<img src="src/art/${c.art}.webp" alt="">` : ''}<div class="strike-scene"></div></div>`)
     + `<div class="strike-text"><b>${c.name}</b><span>${c.text}</span>${place ? `<small>▼ ${place}</small>` : ''}</div>`, { left: `${cx}px`, top: `${panelTop}px` });
   const box = panel.querySelector('.strike-scene'), img = panel.querySelector('img');
   const a = from ? centre(from) : { x: cx, y: side === 'V' ? -120 : innerHeight + 100 }, w = from?.width || 150;
@@ -437,16 +442,21 @@ export function strikePlay({ from, html, to, id, side, onHit }) {
     .to(ghost, { opacity: 0, scale: 0.6, duration: 0.12 }, '<');
   if (img) tl.fromTo(img, { scale: 1 }, { scale: 1.12, duration: 1.3, ease: 'none' }, '<');
   const t0 = tl.duration();
-  sceneOf(kind, box, tl, t0);
+  if (full) {
+    const root = panel.querySelector('.strike-full'), draw = full.mount(root), clock = { ms: 0 };
+    root.style.scale = root.parentElement.clientWidth / 400; // the scene is drawn 400 wide; narrow screens shrink it
+    draw(0);
+    tl.to(clock, { ms: 2999, duration: 3, ease: 'none', onUpdate: () => draw(clock.ms) }, t0);
+  } else sceneOf(kind, box, tl, t0);
   // 3 the strike leaves the panel and lands
-  const hitAt = t0 + 0.95;
+  const hitAt = t0 + (full ? 1.35 : 0.95), closeAt = full ? t0 + 2.85 : hitAt + 0.3;
   tl.add(() => {
     const p = panel.getBoundingClientRect(), a2 = { x: p.left + p.width / 2, y: p.bottom }, b2 = centre(to.getBoundingClientRect());
     bolt(a2, b2, side === 'V' ? '#ff8a6a' : '#9fcaf2'); sparks(a2.x, a2.y, '#fff1c2', 8, 160, 380, [20, 160]);
   }, hitAt)
     .to(panel, { filter: 'brightness(1.6)', duration: 0.08, yoyo: true, repeat: 1 }, hitAt)
     .add(fire, hitAt + 0.16)
-    .to(panel, { opacity: 0, y: -16, duration: 0.25 }, hitAt + 0.3);
+    .to(panel, { opacity: 0, y: -16, duration: 0.25 }, closeAt);
   return true;
 }
 

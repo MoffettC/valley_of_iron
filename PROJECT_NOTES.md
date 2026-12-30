@@ -1421,3 +1421,12 @@ All in src/ui/anim.js (+ `.fxp` styles in styles.css); no new files, same GSAP/P
 ### v0.10 card-play strike panel
 Playing a card now flies it to a top-centre panel (art, themed scene per card kind, name, effect, target) for about 2 s, then the effect lands on the map. Non-blocking: game state updates at once. Click or Esc rushes it. Falls back to the old card flight with reduced motion or when Game > Replay > "Animate my card plays" is off. Code: strikePlay in src/ui/anim.js; CSS `.fxp.strike` in styles.css.
 Enemy card plays use the same strike panel (strikePlay with onHit); the step's effects run when the strike lands, and a rushed or interrupted panel still fires them.
+
+## Painted card scenes (src/ui/scenes/, 2026-12-30)
+The owner approved the Bearcat scene's look and wants the other card scenes to match its style and realism.
+- kit.js: noise sprites, valley backdrop, cut-earth ground (`surf`), small impacts. 400x122 box, LOOP 3000 ms.
+- riflemen.js: Viet Minh riflemen (fire back, bolt action, dive, get up or fall). Takes impact list + aircraft position.
+- bearcat-model.js: F8F as a lofted 3D model, painted per pixel; attitudes cached. bearcat.js: the pass.
+- anim.js `SCENES` maps card id to a scene module (`mount(root)` returns `draw(ms)`, `warm()` prepares frames).
+  A full scene plays 3 s, the card's effect lands at about 1.35 s into it.
+- Next, one at a time with a mockup for approval: B-26, shell, rocket, parachute, digging.

@@ -1612,3 +1612,31 @@ Answer to the direction question: "1 + 5 combined (Recommended)". Built the stri
 > these animations are a good start, can you also apply them to the enemy side cards when they play
 
 Enemy (and replayed) card plays now use the strike panel, coming in from the top; the card's effect fires when the strike lands.
+
+## Prompts 13:20 to 14:18 on 2026-12-30 (logged late; card scene mockups, no timing recorded)
+> can you update the panel scene with 2d sprites? can you research some variations and options
+> can we do a mix of svg background, with ai painted sprites? see what that looks like?
+> plane moves in right direction, can you refine the bombs and the explosions to make it more believable, lets iterate on one version before doing otehrs
+> looks a lot better. lets have more bombs, bigger fireballs, and a different variation of the smoke, the current one is too realistic
+> uh lets try the other variations, show them all
+> none of these, they are all too cartoony, make them semi realistic, show multiple variations of what you can do (more the better)
+> number 3 looks good. also the plane is painted wrong, use the previous version with green skin
+> this looks good for b26, lets move onto bearcat scene show me your ideas for this animation
+> 1. looks good but lets do some iterations on it
+> lets combine: 1, 2, 3, 4, screen shake. take note that tracers go in straight lines (dont curve) also can you adjust how the tracers from plane come out? they dont look right, research more on this
+> lets do a pass over the foreground, the troops/tracers/effects must follow the terrain
+> can you update the plane sprites so that it flies down more realistically (prolly need more sprites to make it smooth) that way the tracer fire lines up with plane better
+> lets do A, but make the plane smaller so its more believable at scale, can you also update the ground then so maybe it fits more aesthetically? also show a variation of B, but with a smaller plan
+> version A looks good, but the plan still looks too cartoonish, can you do some variations pushing it to be a bit more like the other sprit?
+> can we do A4, but grittier? maybe make it a bit smaller. also can we update the troops on the ground? make them slightly more realistic and give ground tracers more spread (not always accurate)
+> the plane also flies a little too close to ground, but G1 looks close to what i want
+> one last thing lets have some more surviving troops, and continue to animate them during whole scene (1 troop is just standing still after strafe)
+> some of the troop animations are too fast, they dont move human enough, do another pass
+> can we add more animation steps to soldiers as an alternate rather than just slow time?
+> (mid-turn) can we also update the plane tracers? they can be more realistic
+> (mid-turn) and does the plane model resemble a french bearcat?
+
+## 2026-12-30 14:22
+> lets do A this initial animation looks good, i want others to resemble its style/level of realism
+
+Put the approved Bearcat scene (soldier animation A) into the strike panel, split into src/ui/scenes/. B-26 next, in the same style.
