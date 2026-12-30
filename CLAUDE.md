@@ -86,4 +86,4 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Play a game on each side in a browser with no console errors.
 
 ## Next release (v0.10)
-Goals are in PROJECT_NOTES.md, "v0.10 goals": performance, punchier animations, better logging, smarter AI.
+Goals are in PROJECT_NOTES.md, "v0.10 goals": performance, punchier animations, better logging, smarter AI, docs.

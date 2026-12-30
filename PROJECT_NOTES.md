@@ -1384,5 +1384,6 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 2. **Animations: more detailed, punchier.** Combat and other actions get more detail (hits, kills, falls, digging, barrages, air strikes, takeovers) with flash, shake, impact and motion. Each one stays cheap: pooled objects, GSAP timelines, no layout work, skippable. Check every new effect against goal 1.
 3. **Logging for fixes and balance.** More in-depth debug logs, plus balance-facing numbers (per-card play and win rates, reshuffles, Ammo and track by turn, why the computer chose each play) that tools/balance.mjs can total.
 4. **AI: combos, weaknesses, illogical moves.** Keep searching for card combos the computer misses, fixed plans that beat the 55% target, and plays a person would call silly. Known open item: French 'reserves' style as a fixed plan wins 65% at 60% skill (candidate fix: Reserve cards cost +1 Ammo; untested).
+5. **Docs, for players and developers.** Keep the rules doc (player-facing; it still owes the mines and the 2026-12-29/30 rule changes), CLAUDE.md and PROJECT_NOTES.md (developer-facing) current with every change, so a new chat or a new player can pick the game up without rereading everything.
 
 Standing rules still apply: 60% player vs Regular wins 50–55% on either side, no fixed plan over 55%.

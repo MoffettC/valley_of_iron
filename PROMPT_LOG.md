@@ -1574,3 +1574,7 @@ continue to improve logging for debugging fixes and managing balance
 continue to improve ai, look for more combos, weaknesses, illogical moves"
 
 Recorded as the v0.10 roadmap in PROJECT_NOTES.md.
+
+## 2026-12-30 12:29 · about 1 min (docs goal added)
+
+"also include continue updating docs for user/dev information"
