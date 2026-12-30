@@ -68,6 +68,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | The far country round the valley (zoomed out) | src/ui/far.js |
 | Title screen (and preloading: src/ui/preload.js) | src/ui/title.js |
 | The optional tutorial at the start of a battle | src/ui/tutorial.js |
+| Per-card, Ammo and per-turn balance report | `node tools/balance.mjs --cards` (counters: s.stats, s.curve in engine.js) |
 | Animations: card flights, playback effects (GSAP + PixiJS) | src/ui/anim.js (called from fx.js and main.js) |
 | Playback bar | src/ui/panel.js renderBanner |
 | Contour rings (height field), off the main thread | src/ui/relief.js, src/ui/relief-worker.js |

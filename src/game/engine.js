@@ -188,6 +188,7 @@ export function startTurn(s) {
   if (SIEGE_TURNS.includes(s.turn)) { s.siege += 1; log(s, 'Supply', `Siege level ${s.siege}: ${['', 'no effect yet (Viet Minh artillery does 1 more from level 2)', 'Viet Minh artillery does 1 more', 'French air cards do 1 less', 'no new effect (the air drop brings 1 less from level 5)', 'the air drop brings 1 less Ammo'][s.siege]}.`); }
   const drop = dropNext(s);
   s.dropCut = 0;
+  stat(s, 'ammoWasted', Math.max(0, s.ammo + drop - RULES.ammoCap)); // Ammo lost at the cap (banking), for balance
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
   s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0) - (s.cbSupply === s.turn ? RULES.cbSupplyCut || 2 : 0); // counter-battery 'supply'
   // Force the pace is good on turn 1 only: an unplayed card goes once turn 1 is over.
@@ -452,7 +453,7 @@ export function march(s, from, index, to) {
   }
   // A position emptied by the French this turn: if it falls, it was given up, not taken.
   if (!a.F.length) s.mods.left[from] = fallBack(s, from, to) ? 'fell back' : 'marched away';
-  s.ammo -= cost;
+  s.ammo -= cost; stat(s, 'ammoCard', cost);
   if (b.owner === 'V') {
     const back = retaken(s, b, [u]), inside = groupOf(from) === groupOf(to);
     log(s, 'Plan', `The French retake ${name(to)} from ${name(from)}${inside ? ', inside the strongpoint' : ''}${cost ? ` (${cost} Ammo)` : ''}${b.works ? `, Works ${b.works}` : ''}: the track moves ${back} back.`, { point: to, from, fx: 'capture', side: 'F', retake: inside ? 'inside' : 'outside' });
@@ -641,7 +642,7 @@ export function counter(s, from, index, to) {
   }
   if (!a.F.length) s.mods.left[from] = 'moved up to counter-attack';
   let plan = s.mods.counter[f];
-  if (!plan) { plan = s.mods.counter[f] = { to, units: [] }; s.ammo -= marchCost(s, from, to); }
+  if (!plan) { plan = s.mods.counter[f] = { to, units: [] }; s.ammo -= marchCost(s, from, to); stat(s, 'ammoMarch', marchCost(s, from, to)); }
   plan.units.push({ u, from });
   log(s, 'Plan', `${UNITS[u.type].name} move up from ${name(from)} to counter-attack ${name(to)}.`, { point: to, fx: 'march', side: 'F' });
   return '';
@@ -765,6 +766,7 @@ export function dig(s, id) {
   const error = canDig(s, id);
   if (error) return error;
   const p = point(s, id);
+  stat(s, 'ammoDig', digCostAt(s, id)); stat(s, 'digs');
   s.ammo -= digCostAt(s, id);
   p.works += 1;
   s.mods.dug[id] = true;
@@ -859,7 +861,7 @@ export function setReserve(s, f, v) {
   const error = canReserve(s, f, v);
   if (error) return error;
   if (old !== undefined) s.ammo += cardCost(old);
-  s.ammo -= cardCost(v);
+  s.ammo -= cardCost(v); stat(s, 'ammoReserve', cardCost(v));
   s.commit.reserve[f] = v;
   return '';
 }
@@ -1116,9 +1118,10 @@ function end(s) {
   // TRACK.line (test, 2026-12-29): the line the marker must be past for the Viet Minh to win after the last turn (0 today).
   if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > (TRACK.line || 0) ? 'V' : 'F', how: 'end', turn: s.turn };
   const held = side => s.points.filter(p => p.owner === side).map(p => p.id);
+  (s.curve ||= []).push({ t: s.turn, track: s.track, ammo: s.ammo, supply: s.supply, siege: s.siege, heldF: held('F').length, unitsF: unitsOn(s, 'F'), unitsV: unitsOn(s, 'V') });
   note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
     { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });
   if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
-    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally });
+    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
   if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
 }
