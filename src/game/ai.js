@@ -797,7 +797,9 @@ export function planF(s, k) {
   if (hand().includes('wire') && worst[0] && keep() >= 1) play('wire', E.target(s, worst[0]).id);
   if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - 1)); if (p) play('medevac', p.id); }
   // Dig where the threat is.
-  for (const f of worst) { if (keep() < 1) break; if (danger(s, f) > -3) E.dig(s, E.target(s, f).id); }
+  // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
+  // computer's 0.13) and spends little on Reserve cards: every threatened position while any Ammo is left.
+  for (const f of worst) { if (RULES.aiDigFirst ? s.ammo < RULES.digCost : keep() < 1) break; if (danger(s, f) > -3) E.dig(s, E.target(s, f).id); }
   while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); if (E.playOr(s, 'F', i >= 0 ? i : 0)) break; }
 }
 
@@ -805,7 +807,7 @@ export function commitF(s, k) {
   const seen = E.marked(s).filter(f => f !== 'isabelle' && E.active(s, f) && E.target(s, f));
   const ranked = [...seen].sort((a, b) => danger(s, b) - danger(s, a));
   const order = wise(k) ? ranked : [...seen].sort(() => R() - 0.5);
-  for (const f of order.slice(0, E.reserveMax(s))) {
+  for (const f of order.slice(0, RULES.aiReserveN ?? E.reserveMax(s))) { // RULES.aiReserveN (test): at most that many Reserve cards
     const d = danger(s, f);
     let v = !wise(k) ? 1 + Math.floor(R() * 3) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
     const m = E.mobileUnit(s);

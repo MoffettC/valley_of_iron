@@ -1508,3 +1508,9 @@ can you put the replay/playback option under game > replay > list settings here 
 "can you also look at french ai and look at how i play? what am i doing that i am winning easily last few games"
 
 (08:41–09:40 · about 60 min: start −8; a start-0 setup found; the map put back; replay settings moved; napalm found and fixed; a hang fixed)
+
+## 2026-12-30 09:43–09:44 · about 30 min (tests only: start 0 with Works 3 here and there; how the player's card play differs from the computer's; napalm as it was with the track moved)
+
+"lets test napalm fix, some position works 3, ammo 7 for balance, is there any other card the ai is playing differently than i do"
+
+"what if we keep napalm the same but move the balance counter?"
