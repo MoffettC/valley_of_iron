@@ -1261,3 +1261,15 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .tut-spot{position:relative;z-index:41;box-shadow:0 0 0 3px var(--hi),0 0 24px var(--hi)!important;border-radius:6px}
 .tut-opt{display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;opacity:.9}
 .stat .units.low b{color:#e0805f}
+
+/* The detailed fight (v0.10): the parts of each sum, and the damage tags on the unit cards */
+.spot-parts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.spot-parts .pa,.spot-parts .pd{display:flex;flex-direction:column;gap:2px;min-width:110px}
+.spot-parts .pa{align-items:flex-end;text-align:right;color:#ffc2b0}.spot-parts .pd{align-items:flex-start;color:#bcdcff}
+.spot-parts span{white-space:nowrap}.spot-parts b{font:400 15px 'Saira Stencil One',serif;margin-left:2px}
+.hit-tag{position:absolute;left:50%;top:14%;translate:-50% 0;font:400 26px/1 'Saira Stencil One',serif;font-style:normal;color:#ff7a5a;text-shadow:0 2px 0 #000,0 0 10px #000;pointer-events:none;white-space:nowrap;z-index:3}
+.hit-tag.fire{color:#ffe7a0}.hit-tag.dead{color:#fff;font-size:30px;text-shadow:0 2px 0 #000,0 0 14px #ff3a1a}
+.fxp.bolt{height:3px;border-radius:2px;box-shadow:0 0 8px #ffe7a0}
+.spot-parts span{display:inline-flex;gap:5px;align-items:baseline}
+.spot-parts .pa span{justify-content:flex-end}
+.spot-row>.spot-num{position:static;translate:none;align-self:center;font-size:30px;animation:none}

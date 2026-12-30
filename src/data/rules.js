@@ -44,7 +44,7 @@ export const FRONT_LINKS = (() => {
 
 export const RULES = {
   // French Ammo
-  ammoStart: 7, ammoCap: 12, drop: 2, airstrip: 1,
+  ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
   supplyBase: 11, supplyCap: 22,
   // Commitment
@@ -98,7 +98,7 @@ export const RULES = {
   aiMoodWide: true, // owner 2026-12-28 21:48
   // Livelier opening (test settings): quietFrom (first turn a quiet turn scores for the French), outpostWorks (starting
   // Works at Gabrielle, Anne-Marie and Béatrice; undefined = worksStart), earlySupply (extra Viet Minh supply on turns 1–3).
-  quietFrom: 1, outpostWorks: 3, earlySupply: 1,
+  quietFrom: 1, outpostWorks: 3, earlySupply: 0,
   // earlyLoan: true (a rule) or 'card' (a card in the Viet Minh opening hand): the Viet Minh may force the pace on turn 1 (+3 supply on turns 1–3, −2 on turns 4–8); the computer does when its
   // temperament is bolder than earlyLoanAt.
   earlyLoan: false, earlyLoanAt: 0.3, loanBack: 5, // loanBack: how many turns from turn 4 pay back 2 supply each

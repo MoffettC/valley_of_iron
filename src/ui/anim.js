@@ -210,20 +210,7 @@ function fight(lane, f) {
   // With the fight shown in the middle (spotlight.js), its sums count up there (owner, 2026-12-29 22:38: the badge
   // over the strongpoint sat off to the right); the losses still fly off the strongpoint.
   const shown = document.querySelector('.spotlight .spot-versus');
-  if (shown) {
-    const atk = shown.querySelector('.atk'), def = shown.querySelector('.def'), n = { a: 0, d: 0 };
-    const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
-    const tl = timeline({})
-      .fromTo(shown, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' })
-      .to(n, { a: f.atk, d: f.def, duration: 0.6, ease: 'power1.out', onUpdate: () => { atk.textContent = Math.round(n.a); def.textContent = Math.round(n.d); } });
-    if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }).to(won === atk ? def : atk, { opacity: 0.4, duration: 0.18 }, '<');
-    clash(lane, f, 0.85);
-    if (f.toF) pop(p.x, r.bottom + 26, `−${f.toF}`, `dmg side-F${f.toF >= 4 ? ' big' : ''}`, 0.9); // under the strongpoint (2026-12-29 22:48)
-    if (f.toV || f.fire) pop(p.x, r.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, `dmg side-V${(f.toV || 0) + (f.fire || 0) >= 4 ? ' big' : ''}`, 1.0); // on top of it
-    const big = Math.max(f.toF || 0, (f.toV || 0) + (f.fire || 0));
-    if (big) gsap.delayedCall(0.9 / speed, () => { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); });
-    return;
-  }
+  if (shown) { fightScene(shown, lane, f); return; }
   const el = piece('versus', `<span class="atk">0</span><i>vs</i><span class="def">0</span>`, { left: `${p.x}px`, top: `${r.top - 44}px` }); // on top of the strongpoint, not over it
   const atk = el.querySelector('.atk'), def = el.querySelector('.def'), n = { a: 0, d: 0 };
   const won = f.atk > f.def ? atk : f.def > f.atk ? def : null;
@@ -252,6 +239,127 @@ function clash(lane, f, at) {
       if (hurt) gsap.fromTo(hurt, { x: -5 }, { x: 0, duration: 0.5 / speed, ease: 'shake', clearProps: 'transform' });
     }
   });
+}
+
+// The detailed fight in the middle card (v0.10, owner 2026-12-30 12:47). Sub-steps, about 4 seconds at normal speed:
+//   1 the two stacks come in   2 the attackers advance   3 the defenders' fire (tracers, hit attackers flinch)
+//   4 the sums build up part by part (units, Assault card, Works, Reserve, orders), the totals counting up
+//   5 the verdict   6 the clash (the stacks slam together, sparks)   7 each hit unit in turn (front unit first): its card
+//   flashes, shakes and shows the damage, and a destroyed unit crumbles   8 the cost to each side.
+// The log entry carries what it needs: fight.a / fight.d (the parts of each sum) and fight.hits (who took what, in order).
+const tag = (card, text, cls) => {
+  if (!card) return;
+  const el = Object.assign(document.createElement('em'), { className: `hit-tag ${cls}`, textContent: text });
+  card.append(el);
+  gsap.fromTo(el, { y: 0, opacity: 1, scale: 0.6 }, { y: -34, opacity: 0, scale: 1.3, duration: 1.0 / speed, ease: 'power2.out', onComplete: () => el.remove() });
+};
+// A bolt from one point to another (defensive fire), drawn as a line that grows and fades.
+function bolt(a, b, colour) {
+  if (!room(1)) return;
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const el = piece('bolt', '', { left: `${a.x}px`, top: `${a.y}px`, width: `${len}px`, background: `linear-gradient(90deg, #0000, ${colour})`, rotate: `${Math.atan2(dy, dx)}rad`, transformOrigin: '0 50%' });
+  timeline({ done: gone(el) }).fromTo(el, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.14, ease: 'none' }).to(el, { opacity: 0, duration: 0.18 });
+}
+function fightScene(shown, lane, f) {
+  const root = shown.closest('.spotlight');
+  const cards = sel => [...root.querySelectorAll(`.spot-row.${sel} .spot-card`)];
+  const by = cards('by'), on = cards('on');
+  const rowBy = root.querySelector('.spot-row.by'), rowOn = root.querySelector('.spot-row.on');
+  const atkEl = shown.querySelector('.atk'), defEl = shown.querySelector('.def'), note = shown.querySelector('small');
+  const pa = [...shown.querySelectorAll('.spot-parts .pa span')], pd = [...shown.querySelectorAll('.spot-parts .pd span')];
+  const result = root.querySelector('.spot-target');
+  const lr = lane.getBoundingClientRect(), lc = centre(lr);
+  if (calm()) { if (f.toF) pop(lc.x, lr.bottom + 26, `−${f.toF}`, 'dmg side-F', 0.1); if (f.toV || f.fire) pop(lc.x, lr.top - 26, `−${(f.toV || 0) + (f.fire || 0)}`, 'dmg side-V', 0.1); return; }
+  // The CSS entrance animations would fight GSAP over the transforms: GSAP takes over.
+  [...by, ...on, rowBy, rowOn, result].forEach(e => { if (e) e.style.animation = 'none'; });
+  // Which card each hit lands on: the front unit takes damage first, and a destroyed unit passes it to the next.
+  const at = { F: 0, V: 0 }, fire = [], dmg = [];
+  for (const h of f.hits || []) {
+    const card = (h.side === 'F' ? on : by)[at[h.side]];
+    (h.fire ? fire : dmg).push({ card, h });
+    if (h.to <= 0) at[h.side]++;
+  }
+  // The running sums: each part adds to its side.
+  const nA = Math.max(pa.length, pd.length), sumA = [], sumD = [];
+  let ta = 0, td = 0;
+  for (let i = 0; i < nA; i++) { ta += Number(pa[i]?.dataset.v || 0); td += Number(pd[i]?.dataset.v || 0); sumA.push(ta); sumD.push(td); }
+  atkEl.textContent = '0'; defEl.textContent = '0';
+  gsap.set([...pa, ...pd, note, result], { opacity: 0 });
+  const n = { a: 0, d: 0 };
+  const tl = timeline({});
+  // 1 the stacks come in
+  tl.fromTo(by, { x: -26, opacity: 0, scale: 0.85 }, { x: 0, opacity: 1, scale: 1, duration: 0.3, stagger: 0.07, ease: 'back.out(1.8)' }, 0)
+    .fromTo(on, { x: 26, opacity: 0, scale: 0.85 }, { x: 0, opacity: 1, scale: 1, duration: 0.3, stagger: 0.07, ease: 'back.out(1.8)' }, 0.1)
+    .fromTo(shown, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' }, 0.3);
+  // 2 the attackers advance
+  let t = 0.75;
+  tl.to(rowBy, { x: 14, duration: 0.3, ease: 'power2.in' }, t);
+  t += 0.4;
+  // 3 the defenders' fire
+  if (fire.length) {
+    const ms = on.map(c => centre(c.getBoundingClientRect()));
+    fire.forEach(({ card, h }, i) => {
+      const at0 = t + i * 0.24;
+      tl.add(() => {
+        const to = card ? centre(card.getBoundingClientRect()) : null;
+        if (to) ms.slice(0, 3).forEach(m => bolt(m, { x: to.x + rand(-10, 10), y: to.y + rand(-14, 14) }, '#ffe7a0'));
+        const r = card?.getBoundingClientRect(); if (r) sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffe7a0', 5, 120, 300, [-180, 0]);
+        tag(card, `−${h.from - h.to}`, 'fire');
+        if (h.to <= 0) crumble(card);
+      }, at0);
+      if (card) tl.fromTo(card, { x: 0 }, { x: -7, duration: 0.1, yoyo: true, repeat: 3, ease: 'power1.inOut' }, at0 + 0.1);
+    });
+    tl.fromTo(on, { filter: 'brightness(1.7)' }, { filter: 'brightness(1)', duration: 0.3 }, t).to(on, { x: 3, duration: 0.05, yoyo: true, repeat: 5 }, t);
+    t += fire.length * 0.24 + 0.35;
+  }
+  // 4 the sums build up
+  tl.add(() => { atkEl.style.opacity = 1; }, t);
+  for (let i = 0; i < nA; i++) {
+    const at1 = t + i * 0.22;
+    if (pa[i]) tl.fromTo(pa[i], { opacity: 0, y: 8, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: 'back.out(2)' }, at1);
+    if (pd[i]) tl.fromTo(pd[i], { opacity: 0, y: 8, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: 'back.out(2)' }, at1);
+    tl.to(n, { a: sumA[i], d: sumD[i], duration: 0.2, ease: 'power1.out', onUpdate: () => { atkEl.textContent = Math.round(n.a); defEl.textContent = Math.round(n.d); } }, at1);
+  }
+  t += nA * 0.22 + 0.15;
+  // 5 the verdict
+  const won = f.atk > f.def ? atkEl : f.def > f.atk ? defEl : null;
+  tl.to(note, { opacity: 0.9, duration: 0.2 }, t);
+  if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }, t).to(won === atkEl ? defEl : atkEl, { opacity: 0.4, duration: 0.18 }, t);
+  t += 0.45;
+  // 6 the clash
+  tl.to(rowBy, { x: 34, duration: 0.1, ease: 'power3.in' }, t).to(rowBy, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.4)' }, t + 0.1);
+  tl.add(() => {
+    const a = rowBy.getBoundingClientRect(), b = rowOn.getBoundingClientRect(), mid = { x: (a.right + b.left) / 2, y: (a.top + a.bottom) / 2 };
+    ring(mid.x, mid.y, '#fff', 120); sparks(mid.x, mid.y, '#fff1c2', 12, 220, 560, [-180, 180]); shake(5);
+    clash(lane, f, 0);
+  }, t + 0.1);
+  t += 0.5;
+  // 7 every hit unit in turn
+  dmg.forEach(({ card, h }, i) => {
+    const at2 = t + i * 0.26;
+    tl.add(() => {
+      const r = card?.getBoundingClientRect();
+      if (r) sparks(r.left + r.width / 2, r.top + r.height / 2, h.side === 'F' ? '#9fcaf2' : '#ff8a6a', 6, 120, 320, [-180, 0]);
+      tag(card, h.to <= 0 ? `✖ −${h.from}` : `−${h.from - h.to}`, h.to <= 0 ? 'dead' : 'dmg');
+      if (h.to <= 0) crumble(card);
+    }, at2);
+    if (card) tl.fromTo(card, { filter: 'brightness(2.2) saturate(2)' }, { filter: 'brightness(1) saturate(1)', duration: 0.35 }, at2).fromTo(card, { x: -5 }, { x: 0, duration: 0.35, ease: 'shake' }, at2);
+  });
+  t += dmg.length * 0.26 + 0.1;
+  // 8 what it cost
+  const toV = (f.toV || 0) + (f.fire || 0);
+  tl.add(() => {
+    if (f.toF) pop(lc.x, lr.bottom + 26, `−${f.toF}`, `dmg side-F${f.toF >= 4 ? ' big' : ''}`);
+    if (toV) pop(lc.x, lr.top - 26, `−${toV}`, `dmg side-V${toV >= 4 ? ' big' : ''}`);
+    const big = Math.max(f.toF || 0, toV);
+    if (big) { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); }
+  }, t);
+  if (result) tl.fromTo(result, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }, t);
+}
+// A destroyed unit's card crumbles: it greys, tilts and sinks away.
+function crumble(card) {
+  if (!card) return;
+  gsap.to(card, { filter: 'grayscale(1) brightness(0.55)', rotation: rand(-9, 9), y: 10, opacity: 0.35, scale: 0.9, duration: 0.5 / speed, delay: 0.15 / speed, ease: 'power2.in' });
 }
 
 // A position changes hands: the flag drops in, a stamp slams down, dust, and the card flips to its new colours.

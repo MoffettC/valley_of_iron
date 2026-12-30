@@ -20,6 +20,12 @@ const face = (art, side, name, caption = '', extra = '') => `<figure class="spot
 const unit = (type, side, extra) => face(UNITS[type].art, side, UNITS[type].name, `⚔${UNITS[type].str}`, extra);
 const sideName = side => (side === 'F' ? 'French' : 'Viet Minh');
 
+// What the two sums are made of, one chip each (the playback reveals them one by one, the totals counting up).
+const parts = x => {
+  const chips = (list, cls) => (list || []).filter(([label, v]) => v || label === 'Assault card').map(([label, v]) => `<span class="${cls}" data-v="${v}">${label} <b>${v >= 0 ? '+' : ''}${v}</b></span>`).join('');
+  return x.a || x.d ? `<div class="spot-parts"><div class="pa">${chips(x.a, 'pa')}</div><div class="pd">${chips(x.d, 'pd')}</div></div>` : '';
+};
+
 function scene(entry) {
   const d = entry.data || {}, where = POINTS.find(p => p.id === d.point)?.name || '';
   if (d.card && CARDS[d.card]) {
@@ -50,7 +56,7 @@ function scene(entry) {
         + flight('march', 'across')
         + row(x.F.map(t => unit(t, 'F', 'under')).join(''), 'on')
         // The sums and the result go under the fight, never over it (owner, 2026-12-29 22:48).
-        + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span><small>${won}</small></div>`
+        + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span>${parts(x)}<small>${won}</small></div>`
         + `<div class="spot-target">French ${lost(x.toF, x.deadF)} · Viet Minh ${lost((x.toV || 0) + (x.fire || 0), x.deadV)}</div>` };
   }
   if (d.fx === 'capture') return { side: d.side, title: entry.text, body: '' };

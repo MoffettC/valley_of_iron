@@ -233,7 +233,7 @@ function hurt(s, list, n, side, where, why) {
   let left = n;
   while (left > 0 && list.length) {
     const u = list[0], take = Math.min(left, u.hp);
-    hits.push({ type: u.type, from: u.hp, to: u.hp - take });
+    hits.push({ type: u.type, from: u.hp, to: u.hp - take, side });
     u.hp -= take;
     left -= take;
     if (u.hp <= 0) {
@@ -978,14 +978,20 @@ function fight(s, f) {
   const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;
   if (fake) { r.soak = soak; stat(s, 'decoySoak', soak); log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.${soak ? ` It soaks up ${soak} damage before the defenders.` : ''}`, { point: t.id, fooled: 'V', decoy: 'decoy', soak }); }
   r.toF = hurt(s, t.F, toF - soak, 'F', t.id);
-  r.toV = hurt(s, t.V, toV + fire, 'V', t.id);
+  // The sums' damage and the defensive fire are applied one after the other (the same result as one blow), so the playback
+  // can show the fire as its own step.
+  r.toV = hurt(s, t.V, toV, 'V', t.id);
+  const fireFrom = hits.length;
+  r.toV += hurt(s, t.V, fire, 'V', t.id);
+  for (let i = fireFrom; i < hits.length; i++) hits[i].fire = true;
   r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
+  const hitList = hits.map(h => ({ ...h })); // for the playback: who took what, in order
   const hurtNow = hitText();
   r.hits = hurtNow;
   log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}${card === 0 ? ' — a FEINT (Assault card 0)' : ` — a REAL assault (Assault card ${card})`}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
-    fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV } });
+    fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV, a: r.a, d: r.d, hits: hitList } });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);
     const home = mobile.p.owner === 'F' ? mobile.p : FRONTS.claudine.pos.map(id => point(s, id)).find(p => p.owner === 'F');

@@ -1590,3 +1590,9 @@ are feints free for viet side?
 for 0.10 goals, lets start with 2 and 3"
 
 Done in the same request (12:34 to about 13:15): start 0 / Works 3 / Ammo 7 applied with early supply 1 (commit 6a70244); rules doc updated with a "Changes on 2026-12-29 and 2026-12-30" section; logging first pass (1ad4373); animations first pass (see PROJECT_NOTES.md).
+
+## 2026-12-30 12:47 · about 25 min (Ammo 6 instead of early supply; detailed fight animation)
+
+"lets do 'Alternative: starting Ammo 6 instead of the extra supply also balances it (50.1 / 53.3). It's your call; tell me if you'd prefer that.'
+
+fo ranimations can you make the specific combat sequence more detailed between attackers and defenders (may need more sub steps)"

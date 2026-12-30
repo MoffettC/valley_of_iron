@@ -19,6 +19,9 @@ import { showResults } from './ui/results.js';
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // One playback step at normal speed (milliseconds).
 const STEP_MS = 1800;
+// A fight plays in sub-steps (anim.js fightScene), so it is held longer than the other steps.
+const FIGHT_MS = 4600;
+const holdOf = i => (entries[i]?.data.fight && !entries[i].data.debug ? FIGHT_MS : STEP_MS);
 const playBefore = () => { try { return localStorage.getItem('autoplay') !== '0'; } catch { return true; } };
 const levelBefore = () => { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } };
 
@@ -220,9 +223,9 @@ const app = {
       this.replay += 1;
       while (entries[this.replay]?.data.debug && this.replay < entries.length - 1) this.replay += 1;
       this.refresh();
-      if (this.timer) this.timer = setTimeout(tick, STEP_MS / this.speed);
+      if (this.timer) this.timer = setTimeout(tick, holdOf(this.replay) / this.speed);
     };
-    this.timer = setTimeout(tick, STEP_MS / this.speed);
+    this.timer = setTimeout(tick, holdOf(this.replay) / this.speed);
     this.refresh();
   },
   // A turn replayed from the Replay menu: the playback bar is shown (owner, 2026-12-29 22:33).
