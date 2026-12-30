@@ -1678,3 +1678,8 @@ Calmer bob and wing rock, steadiest during the drop. Extra men under the stick; 
 > okay this looks good, apply these relevant updates to the bearcat and show me both previewed together
 
 Bearcat preview: zoomed out, higher dive, ground with depth, rounds and riflemen spread across it, rough-air movement, a few men blown apart. One artifact now shows both scenes. Neither change is in the game yet.
+
+## 2026-12-30 14:42 · about 2 min (Bearcat preview: true-size fighter, strafing path)
+> no i like the slightly smaller fighter, can you also adjust fighter path still a little to close to ground, make it more realistic to what a strafing path/pattern would be
+
+Fighter back to its smaller size. Now enters from height, holds a steady shallow dive while firing, pulls out well above the ground and breaks away in a banking climb. Not yet in the game.
