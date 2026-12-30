@@ -597,7 +597,8 @@ export function planF(s, k) {
       .find(([n]) => { const q = E.point(s, n); return q.owner === 'F' && q.F.length >= (RULES.aiCounter === 'bold' ? 1 : 2) && q.F.some(u => u.moved !== s.turn) && !open.some(x => E.target(s, x) === q && danger(s, x) > -2); });
     if (!from) continue;
     const cut = E.airCut(s), hp = guard.reduce((n, u) => n + u.hp, 0), most = Math.max(...guard.map(u => u.hp));
-    const kills = { guns105: hp <= 2, b26: hp <= 3 - cut, napalm: most <= 2 - cut };
+    const up = id => RULES.cardDmg?.[id] || 0;
+    const kills = { guns105: hp <= 2 + up('guns105'), b26: hp <= 3 + up('b26') - cut, napalm: most <= 2 + up('napalm') - cut };
     const id = ['guns105', 'napalm', 'b26'].find(x => hand().includes(x) && kills[x] && CARDS[x].cost + E.marchCost(s, from[0], from[1]) <= (RULES.aiCounter === 'bold' ? s.ammo - 1 : keep()));
     if (id && play(id, E.camp(s, f).id)) break;
   }

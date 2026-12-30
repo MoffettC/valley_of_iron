@@ -48,7 +48,9 @@ export const RULES = {
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
   supplyBase: 11, supplyCap: 22,
   // Commitment
-  cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 2, gabrielleWorks: 1, contestedHold: true, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
+  cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 2, gabrielleWorks: 1, contestedHold: true,
+  // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
+  cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
   worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
@@ -154,10 +156,10 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-29 15:50: scoring reshaped (inner 4, Claudine 5 6, every Viet Minh unit destroyed 1, no quiet-turn points), track −13 drawn as the middle of the bar';
+export const VERSION = 'rules 2026-12-29 16:29: French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: -13, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: -11, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

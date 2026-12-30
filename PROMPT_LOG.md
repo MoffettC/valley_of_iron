@@ -1341,3 +1341,15 @@ can you list pending or unresolved issues?"
 "lets continue to explore other unit tweaks to close the -13, instead of colonial or every french unit getting buffs, what about the other units (or combination of?)"
 
 16:17: "lets also include buffing dmg cards (some or all)"
+
+## 2026-12-29 16:27 · answered in chat (what a Claudine ending is)
+
+"can you clarify 'claudine endings' do you mean viet take both points?"
+
+## 2026-12-29 16:29 · about 40 min (French damage cards +1 applied, track −11; longer Viet Minh side of the track tested)
+
+"lets do:
+
+All damage cards +1: start about −10, Claudine endings about 12%. Gentle, and it makes air and artillery feel stronger.
+
+can we also explore how do we make the viet side of track longer? if it starts at french -12/-13, how do we increase viet victory by 12/23? weaker units? increase claudine value? lower french kill value?"
