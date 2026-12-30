@@ -149,7 +149,7 @@ function pointNote(s, p) {
 function worksText(s, p) {
   return `<h4>Works ${p.works}/${RULES.worksMax} at ${info(p.id).name}</h4><ul>`
     + '<li>Trenches, wire and dugouts in one number. It is added to the French Defence in every fight here.</li>'
-    + `<li><b>Up:</b> Dig in (+1, ${RULES.digCost} Ammo, once a turn per position), Barbed wire, Bearcat strafing.</li>`
+    + `<li><b>Up:</b> Dig in (+1, once a turn per position: ${RULES.digCost} Ammo facing an Assault card this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), Barbed wire, Bearcat strafing.</li>`
     + `<li><b>Down:</b> each sap step −1 (${RULES.sapCost} supply, or free each turn with a Sapper company there), Artillery barrage, Mountain guns, Zig-zag trenches, and a Bombard that beats Stand to.</li></ul>`;
 }
 

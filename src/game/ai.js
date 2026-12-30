@@ -21,6 +21,19 @@ const mood = (s, side) => {
   if (s.aiMood[side] === undefined) s.aiMood[side] = R() * 2 - 1;
   return s.aiMood[side] * (side === 'F' ? RULES.aiMoodF ?? 1 : 1);
 };
+// RULES.aiStylesF: how the French commander spends, drawn once a battle by weight (owner, 2026-12-30 11:26: the
+// player's way is the usual one, the others stay as variations). 'digger': the player's way, dig every threatened
+// position first while any Ammo is left and put down at most one Reserve card; 'reserves': the older way, keep Ammo back
+// for Reserve cards and dig only with what is spare.
+export const styleF = s => {
+  s.aiStyle ||= {};
+  if (!s.aiStyle.F) {
+    const w = Object.entries(RULES.aiStylesF || { reserves: 1 }), t = w.reduce((n, [, x]) => n + x, 0);
+    let r = R() * t; s.aiStyle.F = w.find(([, x]) => (r -= x) < 0)?.[0] || w[0][0];
+  }
+  return s.aiStyle.F;
+};
+const digFirst = s => RULES.aiDigFirst ?? styleF(s) === 'digger';
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
 
@@ -799,7 +812,9 @@ export function planF(s, k) {
   // Dig where the threat is.
   // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
   // computer's 0.13) and spends little on Reserve cards: every threatened position while any Ammo is left.
-  for (const f of worst) { if (RULES.aiDigFirst ? s.ammo < RULES.digCost : keep() < 1) break; if (danger(s, f) > -3) E.dig(s, E.target(s, f).id); }
+  for (const f of worst) { const t = E.target(s, f); if (!t) continue; if (digFirst(s) ? s.ammo < E.digCostAt(s, t.id) : keep() < E.digCostAt(s, t.id)) break; if (danger(s, f) > -3) E.dig(s, t.id); }
+  // Free digging (RULES.digCostQuiet 0): every other position too, the cheapest Works there are.
+  if (!(RULES.digCostQuiet ?? RULES.digCost)) for (const p of s.points) if (p.owner === 'F' && !E.digCostAt(s, p.id)) E.dig(s, p.id);
   while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); if (E.playOr(s, 'F', i >= 0 ? i : 0)) break; }
 }
 
@@ -807,7 +822,7 @@ export function commitF(s, k) {
   const seen = E.marked(s).filter(f => f !== 'isabelle' && E.active(s, f) && E.target(s, f));
   const ranked = [...seen].sort((a, b) => danger(s, b) - danger(s, a));
   const order = wise(k) ? ranked : [...seen].sort(() => R() - 0.5);
-  for (const f of order.slice(0, RULES.aiReserveN ?? E.reserveMax(s))) { // RULES.aiReserveN (test): at most that many Reserve cards
+  for (const f of order.slice(0, RULES.aiReserveN ?? (styleF(s) === 'digger' ? 1 : E.reserveMax(s)))) { // the digger: at most one Reserve card
     const d = danger(s, f);
     let v = !wise(k) ? 1 + Math.floor(R() * 3) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
     const m = E.mobileUnit(s);

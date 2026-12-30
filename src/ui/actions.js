@@ -75,7 +75,7 @@ function here(app) {
   if (me === 'F') {
     if (t === p && f !== 'isabelle' && E.vUnits(s, f).length && E.gunsReady(s)) out.push(act('data-guns', `💥 Isabelle's guns: ${RULES.isabelleGuns} damage to the attackers here`, 'Free, once a turn, front unit first.', E.canGuns(s, f)));
     if (p.owner === 'F' && s.mods.dug?.[id]) out.push(`<div class="done-act">✓ Dug in here this turn: Works ${p.works}/${RULES.worksMax}. Again next turn.</div>`);
-    else if (p.owner === 'F') out.push(act('data-dig', `⛏ Dig in: Works +1 (${RULES.digCost} Ammo)`, `Works ${p.works}/${RULES.worksMax}. Once a turn here.`, E.canDig(s, id)));
+    else if (p.owner === 'F') out.push(act('data-dig', `⛏ Dig in: Works +1 (${E.digCostAt(s, id) ? `${E.digCostAt(s, id)} Ammo` : 'free: no attack coming here'})`, `Works ${p.works}/${RULES.worksMax}. Once a turn here.`, E.canDig(s, id)));
     if (t === p && E.active(s, f) && f !== 'isabelle') {
       const now = s.commit.reserve[f];
       const values = [1, 2, 3].map(v => `<button type="button" data-reserve="${v}" class="${now === v ? 'on' : ''}"${E.canReserve(s, f, v) && now !== v ? ` disabled title="${E.canReserve(s, f, v)}"` : ''}>${v}<small>${v} Ammo</small></button>`).join('');

@@ -52,7 +52,7 @@ export const RULES = {
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
   cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
-  worksMax: 4, worksStart: 2, worksClaudine: 4, digCost: 1, sapCost: 2,
+  worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 2, digCostQuiet: 1, sapCost: 2,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
   claudineOpens: 'gate',
   // Room
@@ -62,7 +62,7 @@ export const RULES = {
   // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
   // back, and whether defensive fire hits a 0 Assault card.
   // Owner 2026-12-28 08:21: retakes cost 1 Ammo from another strongpoint, free from inside the same one; no defensive fire on a 0 feint.
-  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 2, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
+  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // ----- Taking ground back (owner, 2026-12-28 20:29) -----
@@ -98,7 +98,7 @@ export const RULES = {
   aiMoodWide: true, // owner 2026-12-28 21:48
   // Livelier opening (test settings): quietFrom (first turn a quiet turn scores for the French), outpostWorks (starting
   // Works at Gabrielle, Anne-Marie and Béatrice; undefined = worksStart), earlySupply (extra Viet Minh supply on turns 1–3).
-  quietFrom: 1, outpostWorks: undefined, earlySupply: 0,
+  quietFrom: 1, outpostWorks: 2, earlySupply: 0,
   // earlyLoan: true (a rule) or 'card' (a card in the Viet Minh opening hand): the Viet Minh may force the pace on turn 1 (+3 supply on turns 1–3, −2 on turns 4–8); the computer does when its
   // temperament is bolder than earlyLoanAt.
   earlyLoan: false, earlyLoanAt: 0.3, loanBack: 5, // loanBack: how many turns from turn 4 pay back 2 supply each
@@ -159,7 +159,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 export const VERSION = 'rules 2026-12-29 16:29: French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: -8, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: -3, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

@@ -735,20 +735,24 @@ export function guns(s, f) {
   return '';
 }
 
+// What digging in costs here (owner, 2026-12-30 11:26: test digging that is free only where no attack is coming): a
+// position facing an Assault card this turn costs RULES.digCost, any other RULES.digCostQuiet (default: the same).
+export const attackComing = (s, id) => marked(s).some(f => target(s, f)?.id === id);
+export const digCostAt = (s, id) => attackComing(s, id) ? RULES.digCost : RULES.digCostQuiet ?? RULES.digCost;
 export function canDig(s, id) {
   const p = point(s, id);
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (p.owner !== 'F') return 'Not your position.';
   if (s.mods.dug[id]) return 'Already dug in here this turn.';
   if (p.works >= RULES.worksMax) return `Works are at most ${RULES.worksMax}.`;
-  if (s.ammo < RULES.digCost) return `Needs ${RULES.digCost} Ammo.`;
+  if (s.ammo < digCostAt(s, id)) return `Needs ${digCostAt(s, id)} Ammo.`;
   return '';
 }
 export function dig(s, id) {
   const error = canDig(s, id);
   if (error) return error;
   const p = point(s, id);
-  s.ammo -= RULES.digCost;
+  s.ammo -= digCostAt(s, id);
   p.works += 1;
   s.mods.dug[id] = true;
   log(s, 'Plan', `The French dig in at ${name(id)}: Works ${p.works}.`, { point: id, fx: 'dig', side: 'F' });

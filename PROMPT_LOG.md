@@ -1514,3 +1514,13 @@ can you put the replay/playback option under game > replay > list settings here 
 "lets test napalm fix, some position works 3, ammo 7 for balance, is there any other card the ai is playing differently than i do"
 
 "what if we keep napalm the same but move the balance counter?"
+
+## 2026-12-30 11:26 · about 35 min (Works 3 inside; old napalm; start −3; the French computer plays the player's way most battles; digging costs 2 facing an attack)
+
+"lets keep works 3 at Inner line and Isabelle only
+
+keep old napalm and start -3
+
+lets have french computer play by my way default (but keep other playstyles, just add mine as one of the variations)
+
+lets test 'Digging in is free only where no attack is coming this turn.'"
