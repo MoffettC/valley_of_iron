@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 11:04 (took about 25 min)
+
+> can you research into updating ai tactics/strategy to use these underplayed cards?
+
+Tested each change in a scratch copy; results in PROJECT_NOTES.md. No game code changed.
+
 ## 2026-12-31 10:22 (took about 15 min, together with the two below)
 
 > can you look at the french perimeter line map detail? it seems to shift during some actions when it should be static. also can you shrink the perimeter a bit

@@ -1427,6 +1427,18 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - Perimeter: the `--peek` / `.replaying` bottom padding rules gave two map heights. One rule now serves both (styles.css). Wire boxes are tighter and held unless a card moves 6px or more (follow.js).
 - Card use, 2000 computer games (`s.orTally` counts Or lines). French cashed more than played: Bigeard (.72 of .97), Reinforcement flight (needs hand of 3 or less and 3 Ammo), Feigned withdrawal (needs a clear French win at the main front), Barbed wire, Minefield, Dummy garrison. Units often left in hand (Paratroops 1.08, Legion 1.09 a game). Viet Minh almost never cash; Hidden batteries (.93 left in hand), Reinforcement column (.84) and 37mm flak (.56) sit unused.
 
+## Research: computer use of underplayed cards (2026-12-31 11:04, not applied)
+
+Computer v computer, 60% (F 0.6, V 0.56), 5000 games a change; French win %, baseline 49.9 (50.1 on a second seed set).
+
+- Recommended: deploy units before buying fire support, leaving 1 Ammo: 55.2 (Paratroops 0.67 to 1.25 a game, Legion 0.66 to 1.17).
+- Recommended: when cashing for Ammo, take Bigeard last among non-strike cards (a unit goes first): 51.9 (Bigeard 0.09 to 0.17).
+- Recommended: Viet Minh cash Hidden batteries once Counter-battery is gone: 46.1-46.2.
+- All three, balance.mjs 4000 games: French player 53.0, Viet Minh player 49.4. Second seed set: French 53.4 (baseline 50.1).
+- Rejected: playing Hold, Feign, Wire, Minefield, Dummy with any 2 Ammo: 44.1. Flight more often: 47.3. Never cashing Bigeard or units: 46.1.
+- No clear effect: Feigned withdrawal at a closer edge 50.1; Column more often 50.9; flak on a stack of 2: 50.0; Bigeard-free cash order 50.9.
+- Reading: the French tactic cards are weaker than the 1 Ammo they can be cashed for (playing also costs 1). That needs a card change, not AI.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
