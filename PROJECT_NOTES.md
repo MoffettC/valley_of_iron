@@ -1399,6 +1399,14 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - Did not help: Viet Minh playing Flak eagerly (no change); keeping stacks to 4 (much worse for the Viet Minh).
 - Card-play pause: hills.js moving the place names made pixi-map.js copy the whole ground picture again (longest task about 600 ms headless). Fix tested in a scratch copy: mark the names svg and ignore it in the observer; longest task about 200 ms. End turn and playback not measured.
 
+### 2026-12-30 17:10, applied: Viet Minh computer buys Regionals only to take a position
+- `RULES.aiRecruit 'tip'` (ai.js planV): up to `aiTipMax` 2 Regionals when, with an Assault card counted as `aiTipCard` 2, they take the position this turn; otherwise Main-force only. `'mixed'` gives the old buying.
+- balance.mjs, 4000 games, 60% player vs Regular: French 44.7% (old 51.3%), Viet Minh 59.4% (old 53.3%). **Both outside the 50-55% target until the French computer aims better** (open; sim of greedy card aim: Viet Minh player 52.5%).
+
+### 2026-12-30 17:18, Viet Minh side
+- After a capture the Viet Minh player now chooses who stays as a rear guard (ui/garrison.js, `state.asked`; the engine still advances everyone first). Undo brings the box back.
+- Owner's Viet Minh win (turn 9, track 13, log game-2026-12-31T00-59-52): 16 of the track came from four inner positions; attacked full stacks (6) and switched fronts (Gabrielle, Dominique, Huguette); shelled or sapped positions empty. The computer French spent **0 Ammo on cards** (21 on 12 digs, 10 on Reserve) and turned B-26, 105mm and Napalm into +1 Ammo. To fix: cap digging when a damage card is in hand; never cash a damage card while a big stack is in reach.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

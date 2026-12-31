@@ -1839,3 +1839,21 @@ Question answered, no game code changed. Regionals give more Attack per supply b
 > what if gave regional hp 2 instead of 1
 
 Simulated only, no game code changed (1000 battles a line, 60% player vs Regular). Regional HP 2: French with good card aim win about 15% (from about 60% today), computer-level aim about 12%. Making recruits cost 2 or 3 supply instead of 1 only brought that to about 18-20%. Not recommended without retuning other numbers.
+
+## 2026-12-30 17:10 (took about 10 min)
+
+> lets do 'I'd keep HP at 1 and fix how the computer buys them: only when the extra Attack wins a fight that turn' and retest then
+
+Applied in ai.js and rules.js. 4000 games, 60% player: French 44.7% (was 51.3%), Viet Minh 59.4% (was 53.3%).
+
+## 2026-12-30 17:18 (took about 12 min)
+
+> viet side updates:
+>
+> units cant deploy to some spots, like outer uncontested points or some inner points? why is that
+>
+> inner points after capture auto move units, it should let player/ai decide which ones to keep which to stay
+>
+> inspect last played game where I played as viet side, what tactics can you learn or new information you can discover with my playstyle
+
+Deploy rules explained (no change). Added the box for choosing rear guards after a capture. Log findings in PROJECT_NOTES.md.

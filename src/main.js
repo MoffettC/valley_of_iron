@@ -15,6 +15,7 @@ import { groundReady } from './ui/pixi-map.js';
 import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
+import { showGarrison } from './ui/garrison.js';
 
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // One playback step at normal speed (milliseconds).
@@ -247,11 +248,11 @@ const app = {
     this.moving = null;
     this.replay = n;
     this.refresh();
-    if (n === null && this.afterPlay) { const then = this.afterPlay; this.afterPlay = null; then(); }
+    if (n === null && this.afterPlay) { const then = this.afterPlay; this.afterPlay = null; then(); showGarrison(this); }
   },
 
   hoverPoint(id, event) { showTip(`<h4>${POINTS.find(p => p.id === id).name}</h4><div class="story">${POINT_STORIES[id] || STORIES[groupOf(id)]}</div>`, event); },
-  refresh() { if (!this.state) return; hideTip(); renderPanels(this); showOffer(this); },
+  refresh() { if (!this.state) return; hideTip(); renderPanels(this); showOffer(this); showGarrison(this); },
 };
 
 addEventListener('keydown', e => {
