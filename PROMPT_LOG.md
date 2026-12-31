@@ -1833,3 +1833,9 @@ Analysis only, no game code changed. Findings in PROJECT_NOTES.md "Win analysis 
 > if they only recruit mainforce, what is the point of regional infrantry
 
 Question answered, no game code changed. Regionals give more Attack per supply but 3 track spaces for the same HP as one Main-force battalion; proposed buying them only when they win a fight that turn (not yet tested).
+
+## 2026-12-30 17:06 (took about 2 min)
+
+> what if gave regional hp 2 instead of 1
+
+Simulated only, no game code changed (1000 battles a line, 60% player vs Regular). Regional HP 2: French with good card aim win about 15% (from about 60% today), computer-level aim about 12%. Making recruits cost 2 or 3 supply instead of 1 only brought that to about 18-20%. Not recommended without retuning other numbers.
