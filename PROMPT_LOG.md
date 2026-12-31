@@ -1827,3 +1827,9 @@ Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (li
 > lets go over performance and smarter ai adjustments, can you also go over my last few games and analyze why i am still winning and if its due to better tactics (need to teach ai) or game balance (need game fixes)
 
 Analysis only, no game code changed. Findings in PROJECT_NOTES.md "Win analysis and card-play pause".
+
+## 2026-12-30 17:04 (took about 1 min)
+
+> if they only recruit mainforce, what is the point of regional infrantry
+
+Question answered, no game code changed. Regionals give more Attack per supply but 3 track spaces for the same HP as one Main-force battalion; proposed buying them only when they win a fight that turn (not yet tested).
