@@ -24,6 +24,7 @@ function fight(r, me) {
     ${r.before ? `<p>Attackers: ${r.before.V}.<br>Defenders: ${r.before.F}.</p>` : ''}
     <p>Attack: ${sum(r.a)}${r.card === 0 ? ' (the Assault card was a feint)' : ''}.</p>
     <p>Defence: ${sum(r.d)}${r.mobile ? ` (the Mobile reserve brought ${r.mobile})` : ''}.</p>
+    ${r.wasted ? `<p><b>Dummy garrison:</b> the Assault card (+${r.wasted}) was wasted on it.</p>` : ''}
     ${r.even ? '<p>The orders were even: both front units took 1 first.</p>' : ''}
     <p>${outcomeText(r)}</p>${r.hits ? `<p><small>Hit: ${r.hits}.</small></p>` : ''}
     ${r.fell ? `<p><b>${name(r.pos)} fell.</b></p>` : ''}</section>`;

@@ -1412,6 +1412,12 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - balance.mjs 2000 games, 60% player vs Regular: **French 51.8%, Viet Minh 51.7%** (old computer on the same rules: 45.9 / 57.4). No fixed plan over 55% (600 games a line).
 - Viet Minh player: a "No new units" marker on each French position that cannot take them, with the reason (ui/board.js `noUnits`).
 
+### 2026-12-31 10:08-10:10: Dummy garrison wastes the assault; two roads to Claudine
+- Dummy garrison (owner chose "wasted assault"): laid on an earlier turn, an attack on it finds its Assault card counts for nothing (`decoyWaste 'prior'`), plus the 2 soak as before. Laid the same turn it only soaks, because the French see the cards before they play.
+- `RULES.aimable`: the attack on a front can swing to any French position joined to one the Viet Minh hold (Dominique 2 to 1 or 3, Éliane 1 to 2 or 4). engine.js `reach` / `aim`; button on the Viet Minh side; `claudineSteps` takes the shorter road. The computer Viet Minh picks the weaker road, leaning to Claudine gates; the computer French keep a unit on the other road, may mine it, and lay the dummy ahead.
+- balance.mjs 2000 games, 60% player: French 52.4%, Viet Minh 51.0%. No fixed plan over 55% (600 games).
+- Open: Bigeard rework. A (immediate riposte) is one option; more were asked for.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

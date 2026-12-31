@@ -84,6 +84,7 @@ function here(app) {
       out.push(`<div class="todo"><b>🛡 Reserve card for ${FRONTS[f].name}</b><small>Added to your Defence here if they attack. Spent even if they do not. The Mobile reserve sends your strongest unit from Claudine to fight here (its Attack, no defensive fire), and it goes back afterwards.</small><div class="aim values">${values}${mobile}</div>${now !== undefined ? '<button type="button" class="chip" data-reserve="none">✕ Take it back</button>' : ''}</div>`);
     }
   } else if (t) {
+    if (p !== t && E.reach(s, f).includes(p)) out.push(act('data-aim', '⚔ Switch the attack to here', `Free. The units attacking ${E.name(t.id)} come here instead; the French see it.`, E.canAim(s, f, id)));
     out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
     for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
@@ -137,6 +138,7 @@ function build() {
     if (e.target.closest('[data-dig]')) return app.run(s => E.dig(s, at));
     if (e.target.closest('[data-guns]')) return app.run(s => E.guns(s, f));
     if (e.target.closest('[data-sap]')) return app.run(s => E.sap(s, f));
+    if (e.target.closest('[data-aim]')) return app.run(s => E.aim(s, f, app.picked));
     const rec = e.target.closest('[data-recruit]');
     if (rec) return app.run(s => E.recruit(s, f, rec.dataset.recruit));
     const res = e.target.closest('[data-reserve]');

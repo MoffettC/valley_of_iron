@@ -124,6 +124,15 @@ export function planV(s, k) {
   const play = (id, at, choice) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'V', i, at, choice); };
   for (const id of ['porters', 'shootdown']) if (hand().includes(id)) play(id);
   if (hand().includes('column') && hand().filter(id => id !== 'forcepace').length <= 4) play('column');
+  // Which road to take where there is a choice (RULES.aimable): the weakest garrison, leaning to the gates to Claudine and
+  // to ground worth more. A commander who misjudges takes either.
+  for (const f of E.activeFronts(s)) {
+    const roads = E.reach(s, f);
+    if (roads.length < 2) continue;
+    const cost = p => p.F.reduce((n, u) => n + u.hp + UNITS[u.type].str, 0) + 2 * p.works - 2 * worth(p.id) - (E.CLAUDINE_GATES.includes(p.id) ? 5 : 0);
+    const best = wise(k) ? roads.reduce((a, b) => (cost(b) < cost(a) - (E.target(s, f) === a ? 1 : 0) ? b : a), E.target(s, f)) : pickOne(roads);
+    if (best !== E.target(s, f) && !E.aim(s, f, best.id)) E.note(s, `Viet Minh computer: the attack on ${FRONTS[f].name} goes for ${E.name(best.id)}${E.CLAUDINE_GATES.includes(best.id) ? ', a gate to Claudine' : ''}.`, { ai: 'V', aim: best.id });
+  }
   // Units at fronts with nothing left to take move on.
   for (const f of FRONT_IDS) {
     if (E.target(s, f)) continue;
@@ -681,6 +690,16 @@ export function planF(s, k) {
     }
     if (p.F.length < 2) for (const id2 of [...hand()]) if (CARDS[id2].unit && CARDS[id2].cost <= s.ammo - 1 && p.F.length < 2) play(id2, id);
   }
+  // A second road the attack could swing to next turn: keep a unit on it, the gates to Claudine first.
+  if (wise(k)) for (const f of open) for (const alt of E.reach(s, f)) {
+    if (alt === E.target(s, f) || alt.F.length >= (E.CLAUDINE_GATES.includes(alt.id) ? 2 : 1)) continue;
+    for (const n of neighbours(alt.id)) {
+      const q = E.point(s, n);
+      if (q.owner !== 'F' || q.F.length < 2 || open.some(x => E.target(s, x) === q)) continue;
+      const i = q.F.findIndex(u => u.moved !== s.turn);
+      if (i >= 0 && E.marchCost(s, n, alt.id) <= Math.max(0, keep()) && !E.march(s, n, i, alt.id)) break;
+    }
+  }
   // Reinforce the most threatened position with new units, then from next door.
   for (const id of [...hand()]) {
     const c = CARDS[id];
@@ -875,7 +894,8 @@ export function planF(s, k) {
     for (const f of open) {
       const t = E.target(s, f), units = E.vUnits(s, f).length;
       if (!t || !units) continue;
-      const i = FRONTS[f].pos.indexOf(t.id), next = FRONTS[f].pos[i + 1];
+      // The other road counts as next in line too.
+      const i = FRONTS[f].pos.indexOf(t.id), other = E.reach(s, f).find(p => p !== t), next = other?.id ?? FRONTS[f].pos[i + 1];
       const spot = E.underAttack(s, t.id) ? (next && E.point(s, next)) : t;
       if (spot && spot.owner === 'F' && spot.id !== 'claudine' && !E.fakeOn(s, spot.id) && !E.underAttack(s, spot.id)) cands.push({ p: spot, v: units + (spot === t ? 1 : 0) + worth(spot.id) });
     }
@@ -890,9 +910,13 @@ export function planF(s, k) {
   if (hand().includes('decoy') && keep() >= 1 && open.length) {
     const D = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).decoy ||= { played: 0, found: 0, held: 0 };
     const sway = f => atk0(s, f) - def0(s, f) - 1;
-    const cands = open.filter(f => { const t = E.target(s, f); return t && t.F.length && !E.fakeOn(s, t.id) && f !== s.commit.effort && sway(f) >= -1 && sway(f) <= 2.5; }); // not this turn's main assault front: they are likely set on it
+    // With wasted assaults it is laid ahead: on a threatened front with no Assault card this turn, so it is still there when
+    // they next plan.
+    const cands = open.filter(f => { const t = E.target(s, f); return t && t.F.length && !E.fakeOn(s, t.id) && (RULES.decoyWaste
+      ? !E.marked(s).includes(f) && E.vUnits(s, f).length
+      : f !== s.commit.effort && sway(f) >= -1 && sway(f) <= 2.5); });
     const f = cands.sort((a, b) => danger(s, b) - danger(s, a))[0];
-    const p = 0.7 * (RULES.aiLearn === false ? 1 : 1 - Math.min(0.9, D.found / (D.played + 1)));
+    const p = (RULES.decoyWaste ? 0.9 : 0.7) * (RULES.aiLearn === false ? 1 : 1 - Math.min(0.9, D.found / (D.played + 1)));
     const go = f && R() < p;
     E.note(s, `French computer, dummy garrison: ${f ? `best place ${E.name(E.target(s, f).id)} (their edge there ${sway(f)})` : 'nowhere a dummy could sway them'}; so far ${D.played} played, ${D.found} found out, ${D.held} not attacked; chance ${(100 * p).toFixed(0)}%: ${go ? 'played' : 'kept'}.`,
       { ai: 'F', decoy: { at: f ? E.target(s, f).id : null, sway: f ? sway(f) : null, p, ...D, played: go } });

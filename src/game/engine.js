@@ -27,7 +27,34 @@ const dmgUp = id => RULES.cardDmg?.[id] || 0;
 
 // ---------- reading the board ----------
 // The position a front is attacking: its first position the French still hold.
-export const target = (s, f) => FRONTS[f].pos.map(id => point(s, id)).find(p => p.owner === 'F') || null;
+// The French positions the attack on a front can go for: the first still held in the front's order, and any other joined by
+// a line to one the Viet Minh hold there (owner, 2026-12-31 10:10: Dominique 2 to 3 and Éliane 1 to 4 are two roads).
+export function reach(s, f) {
+  const held = FRONTS[f].pos.map(id => point(s, id)).filter(p => p.owner === 'F');
+  return held.filter((p, i) => i === 0 || (RULES.aimable && neighbours(p.id).some(n => FRONTS[f].pos.includes(n) && point(s, n).owner === 'V')));
+}
+// The position under attack: the one the Viet Minh chose (s.aim), else the first in order.
+export const target = (s, f) => {
+  const aimed = s.aim?.[f];
+  if (aimed) { const p = reach(s, f).find(q => q.id === aimed); if (p) return p; }
+  return FRONTS[f].pos.map(id => point(s, id)).find(p => p.owner === 'F') || null;
+};
+export function canAim(s, f, id) {
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!reach(s, f).some(p => p.id === id)) return 'No road to that position yet.';
+  return target(s, f).id === id ? 'The attack is already there.' : '';
+}
+// Switch a front's attack to another position in reach; its units go with it. Free, and the French see it.
+export function aim(s, f, id) {
+  const error = canAim(s, f, id);
+  if (error) return error;
+  const from = target(s, f), to = point(s, id);
+  to.V.push(...from.V.splice(0));
+  (s.aim ||= {})[f] = id;
+  stat(s, 'aimed');
+  log(s, 'Plan', `The Viet Minh attack on ${FRONTS[f].name} swings from ${name(from.id)} to ${name(id)}.`, { point: id, fx: 'march', side: 'V' });
+  return '';
+}
 // Where a front's Viet Minh units stand: at the position they attack, or the last one taken.
 export const camp = (s, f) => target(s, f) || point(s, FRONTS[f].pos.at(-1));
 export const vUnits = (s, f) => camp(s, f).V;
@@ -375,7 +402,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       break;
     }
     case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
-    case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').sort((a, b) => (b === t) - (a === t)).slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
     case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
     case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;
     case 'commissar': s.mods.atk[f] = (s.mods.atk[f] || 0) + 1; say(`Attack +1 at ${FRONTS[f].name} this turn.`, { point: t.id }); break;
@@ -566,6 +593,9 @@ function retaken(s, p, units) {
   const back = Math.round(worth(p.id) * RULES.retakeWorth * TRACK.fallOnce);
   s.track -= back;
   settle(s);
+  // The road has changed: the attack goes back to the first position in order.
+  if (s.aim) delete s.aim[p.front];
+  if (!cut && was && was.V.length && was !== camp(s, p.front)) camp(s, p.front).V.push(...was.V.splice(0));
   if (cut) {
     s.cuts = (s.cuts || 0) + 1;
     const men = cut.V.splice(0), n = men.length;
@@ -581,9 +611,14 @@ function retaken(s, p, units) {
 export function claudineSteps(s) {
   if (active(s, 'claudine') || !fHolds(s, 'claudine')) return 0;
   return Math.min(...CLAUDINE_GATES.map(g => {
-    const f = frontOf(g), pos = FRONTS[f].pos, upTo = pos.slice(0, pos.indexOf(g) + 1);
-    const left = upTo.filter(id => point(s, id).owner === 'F').length;
-    return left + (active(s, f) || !left ? 0 : 1);
+    const f = frontOf(g), pos = FRONTS[f].pos;
+    // Cheapest road to the gate: from the first position, or from any already held, one step per French position.
+    const cost = Object.fromEntries(pos.map((id, i) => [id, point(s, id).owner === 'V' ? 0 : i === 0 ? 1 : 99]));
+    for (let k = 1; k < pos.length; k++) for (const id of pos) {
+      const step = point(s, id).owner === 'V' ? 0 : 1;
+      for (const n of neighbours(id)) if (pos.includes(n) && (RULES.aimable || pos.indexOf(n) < pos.indexOf(id))) cost[id] = Math.min(cost[id], cost[n] + step);
+    }
+    return cost[g] + (active(s, f) || !cost[g] ? 0 : 1);
   }));
 }
 // How much longer the road to Claudine gets if the French win this lost position back.
@@ -955,7 +990,12 @@ function fight(s, f) {
   const defenders = t.F.length - (mobile && !RULES.mobileFire ? 1 : 0);
   const attackers = t.V.map(u => u.type), defendersAt = t.F.map(u => u.type); // for the playback
   const A = strength(t.V), D = strength(t.F);
-  r.a.push(['Units', A], ['Assault card', card]);
+  // Wasted assault (owner, 2026-12-31 10:08): a dummy that was already there when they planned makes the Assault card count
+  // for nothing. RULES.decoyWaste 'prior': laid on an earlier turn (the French see the cards before they play, so one laid
+  // this turn would cancel a card with no chance to avoid it); 'always': any dummy.
+  const wasted = fake && !fake.mine && card > 0 && (RULES.decoyWaste === 'always' || (RULES.decoyWaste === 'prior' && fake.from < s.turn)) ? card : 0;
+  if (wasted) { r.wasted = wasted; stat(s, 'decoyWasted', wasted); }
+  r.a.push(['Units', A], ['Assault card', card - wasted]);
   r.d.push(['Units', D], ['Works', t.works]);
   if (typeof res === 'number') r.d.push(['Reserve card', res]);
   if (s.mods.atk[f]) r.a.push(['Political commissars', s.mods.atk[f]]);
@@ -976,7 +1016,7 @@ function fight(s, f) {
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
   const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;
-  if (fake) { r.soak = soak; stat(s, 'decoySoak', soak); log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.${soak ? ` It soaks up ${soak} damage before the defenders.` : ''}`, { point: t.id, fooled: 'V', decoy: 'decoy', soak }); }
+  if (fake) { r.soak = soak; stat(s, 'decoySoak', soak); log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.${soak ? ` It soaks up ${soak} damage before the defenders.` : ''}${wasted ? ` The Assault card (+${wasted}) went on an empty trench and counts for nothing.` : ''}`, { point: t.id, fooled: 'V', decoy: 'decoy', soak }); }
   r.toF = hurt(s, t.F, toF - soak, 'F', t.id);
   // The sums' damage and the defensive fire are applied one after the other (the same result as one blow), so the playback
   // can show the fire as its own step.
@@ -1014,8 +1054,8 @@ function fall(s, p, how = 'force') {
   p.lostHow = how;
   s.lostNow.push(p.id);
   s.lostHow = { ...(s.lostHow || {}), [p.id]: how };
-  const f = p.front, next = target(s, f);
-  if (next) { next.V.push(...p.V); p.V = []; }
+  const f = p.front, next = camp(s, f);
+  if (next !== p) { next.V.push(...p.V); p.V = []; }
   if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
   // A position the French gave up of their own accord can be set to count for less (RULES.abandonWorth, a share).
   else s.track += gainOf(p.id, how);

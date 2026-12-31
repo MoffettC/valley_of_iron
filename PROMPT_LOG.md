@@ -1871,3 +1871,15 @@ Added the "No new units" marker on the Viet Minh side. French computer now uses 
 > lets look at bigeards counter attack and dummy garrison cards, can we rework them?
 
 Looked at how both are used and proposed rework options; no game code changed.
+
+## 2026-12-31 10:08 (took about 12 min, together with the next)
+
+> can we come up with more alternatives for bigeard, keep a as an option
+>
+> dummy garrison lets do A
+
+## 2026-12-31 10:10
+
+> also dom 2 to 3 and elaine 1 to 4 troops can move between these as well, please update the game, ai, and strategies to account for this, since there is multiple paths to claudine now
+
+Dummy garrison now wastes the Assault card; the Viet Minh attack can swing between joined positions; both computers use it. 2000 games, 60% player: French 52.4%, Viet Minh 51.0%. Bigeard options listed, not applied.

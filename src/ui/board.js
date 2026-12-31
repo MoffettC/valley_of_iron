@@ -49,6 +49,7 @@ function role(s, p) {
   const t = E.target(s, f);
   // The Viet Minh player gets the reason in the "no new units" marker instead (noUnits).
   if (s.me === 'V' && noUnits(s, p)) return title;
+  if (t !== p && E.reach(s, f).includes(p)) return `${title} · <b class="tag shut">⚠ Second road: the attack can swing here</b>`;
   if (t !== p) return `${title} · <b class="tag shut">⏳ Behind ${E.name(t.id)}: attacked once it falls</b>`;
   if (E.active(s, f)) return `${title} · <b class="tag open">⚔ Front line: open to assault</b>`;
   const needs = line === 'inner' ? 'a neighbouring outer strongpoint loses a position' : 'Huguette 1, Dominique 3 or Éliane 4 falls';
@@ -64,7 +65,7 @@ function noUnits(s, p) {
     const next = [...new Set(FRONT_LINKS[f].filter(n => n !== 'claudine').map(n => FRONTS[n].name))];
     return `take a position on ${next.length > 1 ? `${next.slice(0, -1).join(', ')} or ${next.at(-1)}` : next[0]} first`;
   }
-  if (t !== p) return `${E.name(t.id)} must fall first`;
+  if (t !== p) return E.reach(s, f).includes(p) ? `the attack is on ${E.name(t.id)}. Click to switch it here` : `${E.name(t.id)} must fall first`;
   if (!E.canArrive(s, f)) return 'none come down from the hills here: march in from next door';
   return '';
 }
