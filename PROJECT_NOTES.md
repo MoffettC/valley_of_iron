@@ -1378,10 +1378,23 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - **French unit cards played once** (RULES.unitsOnceF, test, off): the French deck is 27 cards (8 of them units) and goes through about once a game: the first reshuffle comes on turn 11 (10%) or 12 (78%), and 12% of games never reshuffle. So unit cards coming back barely happens, and keeping them out changes nothing to speak of (800 games, 60% vs Regular: French 53.4% → 54.4%, Viet Minh 51.9% → 51.3%, within noise). engine draw also records s.reshuffles and s.firstReshuffle for tests.
 - **On (12:20)**: RULES.unitsOnceF true. The French Ammo box in the header shows "Unit cards left 8/8": unit cards in hand and deck out of all 8, red at 2 or fewer, with a hover card (how many in hand, and that a unit card played is gone for good). Balance as measured above: 54.4 / 51.3.
 
+## To do (updated 2026-12-30 16:33)
+
+**Active**
+- Update card art.
+- Performance, including the pause of about 1 s when a card is played (v0.10 goal 1).
+- Smarter AI: combos, weaknesses, illogical moves (goal 4).
+- Logging and player/developer docs, ongoing (goals 3 and 5).
+
+**On hold (animation work, owner 2026-12-30 16:33)**
+- Continue refining the painted animation scenes (preview source: tools/card-scenes/).
+- Update the rest of the cards and actions with painted animations.
+- With them: putting the scenes into the game, preparing their ground ahead of time, and other animation polish (goal 2).
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
-2. **Animations: more detailed, punchier.** Combat and other actions get more detail (hits, kills, falls, digging, barrages, air strikes, takeovers) with flash, shake, impact and motion. Each one stays cheap: pooled objects, GSAP timelines, no layout work, skippable. Check every new effect against goal 1.
+2. **Animations: more detailed, punchier.** (ON HOLD since 2026-12-30, see To do.) Combat and other actions get more detail (hits, kills, falls, digging, barrages, air strikes, takeovers) with flash, shake, impact and motion. Each one stays cheap: pooled objects, GSAP timelines, no layout work, skippable. Check every new effect against goal 1.
 3. **Logging for fixes and balance.** More in-depth debug logs, plus balance-facing numbers (per-card play and win rates, reshuffles, Ammo and track by turn, why the computer chose each play) that tools/balance.mjs can total.
 4. **AI: combos, weaknesses, illogical moves.** Keep searching for card combos the computer misses, fixed plans that beat the 55% target, and plays a person would call silly. Known open item: French 'reserves' style as a fixed plan wins 65% at 60% skill (candidate fix: Reserve cards cost +1 Ammo; untested).
 5. **Docs, for players and developers.** Keep the rules doc (player-facing; it still owes the mines and the 2026-12-29/30 rule changes), CLAUDE.md and PROJECT_NOTES.md (developer-facing) current with every change, so a new chat or a new player can pick the game up without rereading everything.

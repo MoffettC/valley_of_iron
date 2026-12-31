@@ -1816,3 +1816,8 @@ Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (li
 
 ## 2026-12-30 16:22 · about 8 min (card scene settings for all 15 positions, in the preview)
 > lets see variations of the 8 positions (also some strongpoints have multiple sub points, these should have sub variations, historically themed if possible)
+
+## 2026-12-30 16:33 · about 1 min (to-do list updated; animation work on hold; preview source saved to tools/card-scenes)
+> these look good, update the todo list with: continue refining painted animation scenes, update rest of cards/actions, update card art
+>
+> we can put the animation tasks on hold now
