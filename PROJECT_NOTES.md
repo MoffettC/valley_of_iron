@@ -1449,6 +1449,18 @@ Computer v computer, 60% (F 0.6, V 0.56), 5000 games a change; French win %, bas
   - Little or no effect (50.9-54.3): strike thresholds up or down, strikes only on assaulted fronts, Hold/Wire only there, Medevac later, units to assaulted fronts, Katyusha before Mountain guns, artillery held for the Siege, artillery before units, Hidden batteries earlier. Never playing Counter-battery: 51.2.
   - Package units,big2,vdead,res1,dmgArt, balance.mjs 3500 games: French player 52.3, Viet Minh player 50.0; no fixed plan over 48.4 (800 games).
 
+## Running list: computer changes waiting to be applied (kept at the owner's request, 2026-12-31 11:53)
+
+| # | Change | Side | Status |
+|---|---|---|---|
+| 1 | Deploy units before buying fire support, keeping 1 Ammo back | French | not applied |
+| 2 | When cashing for Ammo, cash Bigeard only after other non-strike cards and units | French | not applied |
+| 3 | Cash Hidden batteries once Counter-battery is gone | Viet Minh | not applied |
+| 4 | Keep only 1 Ammo back for Reserve cards (now 2 to 4) | French | not applied |
+| 5 | Barrage kills defenders unless Works are 4 or more (now digs from 2) | Viet Minh | not applied |
+
+All five: French player 52.3, Viet Minh player 50.0 (3500 games); highest fixed plan 48.4 (800 games).
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

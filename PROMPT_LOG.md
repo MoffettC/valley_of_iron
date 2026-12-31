@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 11:53 (took about 3 min)
+
+> okay keep a running list of these 5 changes, you said no always do the same thing plan wins more than 50%, what are the various plans you have currently
+
+Added the running list to PROJECT_NOTES.md and listed the ten fixed plans (the figure given before was 48.4%, with the five changes).
+
 ## 2026-12-31 11:31 (took about 30 min)
 
 > can you also look into not updating the cards, but just looking at strategies that the ai is not using right to play the cards, maybe the ai is playing cards in bad order or in wrong combos, or not waiting for the best times to play them
