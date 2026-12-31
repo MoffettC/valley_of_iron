@@ -574,9 +574,46 @@ const danger = (s, f) => atk0(s, f) + (E.marked(s).includes(f) ? 1.5 * trust(s, 
 
 export function keepF(s, k) {
   // Napalm is kept over a unit (owner, 2026-12-30: it kills 4–6 attackers a play in the player's games).
-  const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (id === 'napalm' && RULES.aiNapalm !== false ? 3 : 0) + (c.boost ? 1.5 : 0) + R(); };
+  const value = id => { const c = CARDS[id]; return (c.unit ? 4 : 0) + (c.kind === 'logistics' && s.ammo < 5 ? 3 : 0) + (c.kind === 'support' ? 2 : 0) + (id === 'napalm' && RULES.aiNapalm !== false ? 3 : 0) + (RULES.aiSharp !== false && STRIKES.includes(id) ? 1.5 : 0) + (c.boost ? 1.5 : 0) + R(); };
   const order = s.offer.map((id, i) => [i, wise(k) ? value(id) : R()]).sort((a, b) => b[1] - a[1]);
   E.keepOffer(s, order.slice(0, 2).map(x => x[0]));
+}
+
+// RULES.aiSharp: how the French use their damage cards (owner, 2026-12-31 09:56). The computer was spending its Ammo on
+// digging and turning B-26, 105mm and Napalm into +1 Ammo. Now it fires them first, where they hurt the attack most,
+// keeps a card that has no good target yet (with its Ammo), and digs with what is left.
+const STRIKES = ['napalm', 'b26', 'guns105', 'bearcat'];
+// What a card would do to the front's attackers: Attack destroyed, plus a little for damage that only wounds.
+function strikeWorth(s, id, units) {
+  const base = { napalm: 2, b26: 3, guns105: 2, bearcat: 1 }[id];
+  const n = base + (RULES.cardDmg?.[id] || 0) - (CARDS[id].air ? E.airCut(s) : 0);
+  if (n <= 0) return 0;
+  let left = n, v = 0;
+  for (const u of units) {
+    const hit = Math.min(u.hp, id === 'napalm' ? n : left);
+    v += hit >= u.hp ? UNITS[u.type].str + 1 : 0.4 * hit;
+    if (id !== 'napalm' && (left -= hit) <= 0) break;
+  }
+  return v;
+}
+function strikes(s) {
+  const at = RULES.aiSharpAt ?? { napalm: 6, b26: 4, guns105: 3, bearcat: 2 };
+  for (;;) {
+    let best = null;
+    for (const id of s.hands.F.filter(x => STRIKES.includes(x) && CARDS[x].cost <= s.ammo)) {
+      for (const f of E.activeFronts(s)) {
+        const t = E.target(s, f);
+        if (!t || E.canPlay(s, 'F', id, t.id)) continue;
+        // An attack coming in here this turn counts for more than units still waiting.
+        const v = strikeWorth(s, id, E.vUnits(s, f)) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1);
+        // Late on, any hit is better than a card left in hand.
+        if (v >= at[id] * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
+      }
+    }
+    if (!best) return;
+    E.note(s, `French computer: ${CARDS[best.id].name} on ${FRONTS[best.f].name}, the biggest threat it can reach (worth ${best.v.toFixed(1)}).`, { ai: 'F', strike: best.id, front: best.f, worth: best.v });
+    if (E.playCard(s, 'F', s.hands.F.indexOf(best.id), best.t.id)) return;
+  }
 }
 
 export function planF(s, k) {
@@ -591,6 +628,8 @@ export function planF(s, k) {
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
   const worst = wise(k) ? ranked : [...ranked].sort(() => R() - 0.5);
+  const sharp = RULES.aiSharp !== false && wise(k);
+  if (sharp) strikes(s);
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
   const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
   { const id = s.commit.effort && keep() >= 1 && bestBoost(s, 'F', ['oncall', 'dugouts', 'plan'].filter(x => hand().includes(x))); if (id) play(id); }
@@ -808,6 +847,7 @@ export function planF(s, k) {
   for (const id of [...hand()]) {
     const c = CARDS[id];
     const nN = 2 + (RULES.cardDmg?.napalm || 0), bigBurn = id === 'napalm' && wise(k) && RULES.aiNapalm !== false && E.activeFronts(s).some(x => E.vUnits(s, x).filter(u => u.hp <= nN).length >= 4);
+    if (sharp && STRIKES.includes(id)) continue; // already dealt with in strikes()
     if (c.kind !== 'support' || c.cost > (bigBurn ? s.ammo : keep())) continue; // napalm on 4+ kills is worth the Ammo kept back
     const f = worst[0];
     if (!f) break;
@@ -876,10 +916,19 @@ export function planF(s, k) {
   // Dig where the threat is.
   // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
   // computer's 0.13) and spends little on Reserve cards: every threatened position while any Ammo is left.
-  for (const f of worst) { const t = E.target(s, f); if (!t) continue; if (digFirst(s) ? s.ammo < E.digCostAt(s, t.id) : keep() < E.digCostAt(s, t.id)) break; if (danger(s, f) > -3) E.dig(s, t.id); }
+  // Sharp: Ammo for the dearest damage card still in hand is left alone, and only so many digs a turn.
+  const held = sharp && (RULES.aiHoldAmmo ?? true) ? Math.max(0, ...hand().filter(id => STRIKES.includes(id)).map(id => CARDS[id].cost)) : 0;
+  let digs = sharp ? RULES.aiDigMax ?? 2 : 99;
+  for (const f of worst) { const t = E.target(s, f); if (!t) continue; if (digs <= 0 || (digFirst(s) ? s.ammo - held < E.digCostAt(s, t.id) : keep() - held < E.digCostAt(s, t.id))) break; if (danger(s, f) > -3 && !E.dig(s, t.id)) digs--; }
   // Free digging (RULES.digCostQuiet 0): every other position too, the cheapest Works there are.
   if (!(RULES.digCostQuiet ?? RULES.digCost)) for (const p of s.points) if (p.owner === 'F' && !E.digCostAt(s, p.id)) E.dig(s, p.id);
-  while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) { const i = hand().findIndex(id => !CARDS[id].unit); if (E.playOr(s, 'F', i >= 0 ? i : 0)) break; }
+  // Cashed for Ammo: anything but a unit or (sharp) a damage card first.
+  while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) {
+    let i = hand().findIndex(id => !CARDS[id].unit && !(sharp && STRIKES.includes(id)));
+    if (i < 0 && sharp && hand().length <= 5) break;
+    if (i < 0) i = hand().findIndex(id => !CARDS[id].unit);
+    if (E.playOr(s, 'F', i >= 0 ? i : 0)) break;
+  }
 }
 
 export function commitF(s, k) {

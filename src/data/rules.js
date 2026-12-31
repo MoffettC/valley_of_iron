@@ -62,7 +62,8 @@ export const RULES = {
   // Settings tested 2026-12-28 04:20, left at today's rules: Ammo to retake a lost position, share of its track value a retake wins
   // back, and whether defensive fire hits a 0 Assault card.
   // Owner 2026-12-28 08:21: retakes cost 1 Ammo from another strongpoint, free from inside the same one; no defensive fire on a 0 feint.
-  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, aiCombos: true, unitsOnceF: true, cbMode: 'guns', cbDamage: 3, aiCB: true, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
+  retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, aiSharp: true, aiDigMax: 1, // French computer: fire and keep damage cards, then at most aiDigMax digs a turn (ai.js strikes)
+  aiCombos: true, unitsOnceF: true, cbMode: 'guns', cbDamage: 3, aiCB: true, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // ----- Taking ground back (owner, 2026-12-28 20:29) -----
@@ -156,7 +157,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-29 16:29: French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2026-12-31 09:56: French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
 export const TRACK = { start: 0, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,

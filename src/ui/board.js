@@ -1,7 +1,7 @@
 // The map: one card per position. Viet Minh units on top, the position in the middle, French units below.
 import { POINTS, GROUP_NAMES, POSITIONS, STORIES, CUT_OFF, groupOf } from '../data/strongpoints.js';
 import { POINT_STORIES } from '../data/history.js';
-import { UNITS, FRONTS, RULES, TURNS, SIEGE, ORDERS } from '../data/rules.js';
+import { UNITS, FRONTS, RULES, TURNS, SIEGE, ORDERS, FRONT_LINKS } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import * as E from '../game/engine.js';
 import { entries } from '../game/logger.js';
@@ -47,10 +47,26 @@ function role(s, p) {
   const title = `${kind} · ${info(p.id).km}`;
   if (p.owner === 'V') return `${title} · <b class="tag taken">⚑ Viet Minh</b>`;
   const t = E.target(s, f);
+  // The Viet Minh player gets the reason in the "no new units" marker instead (noUnits).
+  if (s.me === 'V' && noUnits(s, p)) return title;
   if (t !== p) return `${title} · <b class="tag shut">⏳ Behind ${E.name(t.id)}: attacked once it falls</b>`;
   if (E.active(s, f)) return `${title} · <b class="tag open">⚔ Front line: open to assault</b>`;
   const needs = line === 'inner' ? 'a neighbouring outer strongpoint loses a position' : 'Huguette 1, Dominique 3 or Éliane 4 falls';
   return `${title} · <b class="tag shut">🔒 Closed until ${needs}</b>`;
+}
+
+// Viet Minh side: why new units (bought or from a card) cannot go to this position, '' if they can.
+function noUnits(s, p) {
+  const f = p.front, t = E.target(s, f);
+  if (p.owner !== 'F' || !t) return '';
+  if (!E.active(s, f)) {
+    if (FRONTS[f].line === 'hq') return 'take Huguette 1, Dominique 3 or Éliane 4 first';
+    const next = [...new Set(FRONT_LINKS[f].filter(n => n !== 'claudine').map(n => FRONTS[n].name))];
+    return `take a position on ${next.length > 1 ? `${next.slice(0, -1).join(', ')} or ${next.at(-1)}` : next[0]} first`;
+  }
+  if (t !== p) return `${E.name(t.id)} must fall first`;
+  if (!E.canArrive(s, f)) return 'none come down from the hills here: march in from next door';
+  return '';
 }
 
 // What is committed here this turn, as far as this player can see it.
@@ -118,6 +134,7 @@ function lane(app, p, live) {
         <small class="bar-label">Works ${p.works}/${RULES.worksMax}${dug ? ' · <b class="dug-tag">⛏ Dug in this turn</b>' : ''} · ⓘ</small>
         <div class="tr defences">${segments(RULES.worksMax, p.works, held ? 'D' : 'V', dug ? p.works - 1 : -1)}</div>
       </div>
+      ${live && me === 'V' && noUnits(s, p) ? `<div class="nounits">⛔ No new units: ${noUnits(s, p)}</div>` : ''}
       ${march ? `<div class="march-here">${march}</div>` : ''}
       ${CUT_OFF.includes(p.id) ? `<div class="perk special">${held ? '⚠ Cut off: nobody marches in or out, no Reserve card reaches it, and once lost it can never be retaken.' : '✖ Lost for good: cut off, it cannot be retaken.'}</div>` : ''}
       ${p.id === 'claudine' ? '<div class="perk special">⚑ The command post: if both Claudine positions fall, the Viet Minh win at once.</div>' : ''}

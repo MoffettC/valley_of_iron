@@ -1407,6 +1407,11 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - After a capture the Viet Minh player now chooses who stays as a rear guard (ui/garrison.js, `state.asked`; the engine still advances everyone first). Undo brings the box back.
 - Owner's Viet Minh win (turn 9, track 13, log game-2026-12-31T00-59-52): 16 of the track came from four inner positions; attacked full stacks (6) and switched fronts (Gabrielle, Dominique, Huguette); shelled or sapped positions empty. The computer French spent **0 Ammo on cards** (21 on 12 digs, 10 on Reserve) and turned B-26, 105mm and Napalm into +1 Ammo. To fix: cap digging when a damage card is in hand; never cash a damage card while a big stack is in reach.
 
+### 2026-12-31 09:56: French computer damage cards; closed-spot marker
+- ai.js `strikes()` (`RULES.aiSharp`): damage cards fire first, at the front where they destroy most Attack (marked and main-assault fronts count more); kept, with their Ammo (`aiHoldAmmo`), when no target is worth it; never cashed for +1 Ammo while anything else can be. `aiDigMax` 1 dig a turn. Skill still applies (on a misjudged turn it plays the old way).
+- balance.mjs 2000 games, 60% player vs Regular: **French 51.8%, Viet Minh 51.7%** (old computer on the same rules: 45.9 / 57.4). No fixed plan over 55% (600 games a line).
+- Viet Minh player: a "No new units" marker on each French position that cannot take them, with the reason (ui/board.js `noUnits`).
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

@@ -1297,3 +1297,5 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .strike-text small{font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--hi)}
 .garrison .stay{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;text-align:left}
 .garrison .stay label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.lane .nounits{font-size:11px;line-height:1.25;padding:2px 5px;margin:2px 0;border:1px dashed #c9a27a;border-radius:3px;color:#f0d2a8;background:#3a2a1e}
+.compact .lane .nounits{font-size:10px;padding:1px 3px}

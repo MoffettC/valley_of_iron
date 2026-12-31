@@ -1857,3 +1857,11 @@ Applied in ai.js and rules.js. 4000 games, 60% player: French 44.7% (was 51.3%),
 > inspect last played game where I played as viet side, what tactics can you learn or new information you can discover with my playstyle
 
 Deploy rules explained (no change). Added the box for choosing rear guards after a capture. Log findings in PROJECT_NOTES.md.
+
+## 2026-12-31 09:56 (took about 6 min)
+
+> yeah show a little marker on the viet side explaining why a spot is closed
+>
+> lets update the french computer
+
+Added the "No new units" marker on the Viet Minh side. French computer now uses and keeps its damage cards and digs once a turn. 2000 games, 60% player: French 51.8%, Viet Minh 51.7%.
