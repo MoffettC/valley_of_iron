@@ -1807,3 +1807,6 @@ Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (li
 
 ## 2026-12-30 16:17 · about 1 min (shorter, fewer ground tracers in the preview)
 > can we have the ground to ground tracers have shorter tails (and slightly less of them)
+
+## 2026-12-30 16:18 · about 2 min, sent while the 16:17 work was running (B-26 bomb release)
+> b26 bombs look weird when releasing, can you check realism/physics
