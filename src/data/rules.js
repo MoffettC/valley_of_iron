@@ -85,6 +85,8 @@ export const RULES = {
   retakeWorks: 'keep',
   // Bigeard's counter-attack card is in the French deck; the paratroops stay in the position they win (no raid).
   bigeard: true, bigeardRaid: false,
+  // French cards played or cashed never come back (owner, 2026-12-31 10:19).
+  reshuffleF: false,
   // New Viet Minh units may arrive at any open inner front (not Claudine) for arriveDeep more supply (or card cost).
   arriveOpen: 'inner', arriveDeep: 2,
   // Counter-attacks on a guard of a wholly taken front (not rear guards): tested, left off. counterBonus adds to the Attack.

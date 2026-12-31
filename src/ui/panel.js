@@ -198,7 +198,7 @@ function dockToggle(app) {
 // How many of this card the deck holds, how many have been played this battle, how many are still to come.
 export function deckLine(s, side, id) {
   const d = E.deckCount(s, side, id);
-  return `<span class="deckline" title="${d.copies} in your deck. ${d.played} played so far this battle. ${d.toDraw} still in the draw pile (played cards are shuffled back when it runs out).">`
+  return `<span class="deckline" title="${d.copies} in your deck. ${d.played} played so far this battle. ${d.toDraw} still in the draw pile ${side === 'F' && RULES.reshuffleF === false ? '(a French card played or cashed is gone for good)' : '(played cards are shuffled back when it runs out)'}.">`
     + `🂠 ${d.copies} in deck · ${d.played} played · ${d.toDraw} left to draw</span>`;
 }
 // The same, short, in the corner of the picture: played so far out of the copies in the deck.

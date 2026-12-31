@@ -6,6 +6,28 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 10:22 (took about 15 min, together with the two below)
+
+> can you look at the french perimeter line map detail? it seems to shift during some actions when it should be static. also can you shrink the perimeter a bit
+
+The map's bottom margin differed by 110px while a turn played out, stretching the ground. Fixed; wire drawn closer.
+
+## 2026-12-31 10:20
+
+> are the logs noted whether an ai makes a bad move because of the ai skill/personality (expected) or it makes a bad move because of balance/bad strategy
+
+They were not. Each computer now logs its skill slips every turn, with skill and temperament.
+
+## 2026-12-31 10:19
+
+> lets try D
+>
+> also for french cards lets never reuse discarded/used cards again, their deck runs out
+>
+> lets get a list of cards from both sides that are not really played or are used as ammo/supply, and find out why they arent played
+
+Bigeard is a night counter-attack; French cards never return. 2500 games, 60% player: French 49.8%, Viet Minh 53.3%. Card usage reported.
+
 ## 2026-12-24 22:53 · about 52 min
 > allow user to replay previous turns by adding a menu somewhere
 >

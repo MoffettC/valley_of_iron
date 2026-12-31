@@ -194,7 +194,8 @@ function draw(s, side, n) {
   for (let i = 0; i < n; i++) {
     // Cards not in the deck (Force the pace) are not reshuffled. RULES.unitsOnceF (test 2026-12-30): French unit cards
     // played do not come back either (each reinforcement arrives once).
-    if (!s.decks[side].length) { s.decks[side] = shuffle(s.discard[side].filter(id => CARDS[id].count && !(RULES.unitsOnceF && side === 'F' && CARDS[id].unit))); s.discard[side] = []; s.reshuffles = (s.reshuffles || 0) + (side === 'F' ? 1 : 0); if (side === 'F' && !s.firstReshuffle) s.firstReshuffle = s.turn; }
+    // RULES.reshuffleF false (owner, 2026-12-31 10:19): a French card played or cashed is gone; their deck runs out.
+    if (!s.decks[side].length && !(side === 'F' && RULES.reshuffleF === false)) { s.decks[side] = shuffle(s.discard[side].filter(id => CARDS[id].count && !(RULES.unitsOnceF && side === 'F' && CARDS[id].unit))); s.discard[side] = []; s.reshuffles = (s.reshuffles || 0) + (side === 'F' ? 1 : 0); if (side === 'F' && !s.firstReshuffle) s.firstReshuffle = s.turn; }
     if (!s.decks[side].length) break;
     out.push(s.decks[side].shift());
   }
@@ -232,7 +233,8 @@ export function startTurn(s) {
   }
   // Draw: the Viet Minh draw 4; the French see 3 and keep 2.
   s.hands.V.push(...draw(s, 'V', Math.max(0, Math.min(RULES.drawV, RULES.handV - s.hands.V.length))));
-  s.offer = draw(s, 'F', RULES.offer);
+  const offered = draw(s, 'F', RULES.offer);
+  s.offer = offered.length ? offered : null; // nothing left to offer once the deck is spent
 }
 
 // The French keep up to 2 of the cards offered; the rest go to the bottom of the deck.
@@ -310,7 +312,7 @@ export function canPlay(s, side, id, at) {
     if (['hold', 'feign'].includes(c.id)) return active(s, f) ? '' : 'That front is not under threat yet.';
     if (c.id === 'bigeard') {
       if (p.owner !== 'V' || CUT.includes(p.id) || p.id === 'claudine') return 'Pick a lost position.';
-      if (target(s, f)) return 'The Viet Minh are still attacking that front.';
+      if (!(p.lostTurn >= s.turn - 1)) return 'Only a position that has just fallen (this turn or last).';
       if (!neighbours(p.id).some(n => point(s, n).owner === 'F')) return 'Pick a lost position next to one you hold.';
       if (s.mods.counter[f] && s.mods.counter[f].to !== p.id) return 'A counter-attack on that front is already going in elsewhere.';
       return '';
@@ -381,6 +383,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       if (!vUnits(s, f).length) { retaken(s, p, [u]); say(`The paratroops find ${name(p.id)} unguarded and win it back.`, { fx: 'capture' }); break; }
       const plan = s.mods.counter[f] ||= { to: p.id, units: [] };
       plan.bonus = 2;
+      plan.night = true;
       plan.units.push({ u, from: null });
       say(`A fresh paratroop battalion goes in to win back ${name(p.id)} this turn, Attack +2.`, { fx: 'march' });
       break;
@@ -432,6 +435,7 @@ export function playOr(s, side, i) {
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
+  ((s.orTally ||= { F: {}, V: {} })[side])[id] = (s.orTally[side][id] || 0) + 1; // cashed for Ammo / supply
   if (side === 'F') s.ammo = Math.min(RULES.ammoCap, s.ammo + RULES.orAmmo); else s.supply += RULES.orSupply;
   log(s, 'Plan', `${SIDE[side]}: ${CARDS[id].name} played for its Or line: +${side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(side)}.`, { side, card: id });
   return '';
@@ -585,6 +589,7 @@ function retaken(s, p, units) {
   stat(s, 'retakes');
   if (cut) stat(s, 'retakesBehind');
   if (RULES.retakeLock) (s.lock ||= {})[p.front] = s.turn + 1;
+  const from = camp(s, p.front); // where the attackers stand now
   p.retakenTurn = s.turn;
   p.owner = 'F';
   p.works = RULES.retakeWorks === 'keep' ? (p.worksLost ?? 0) : Math.min(RULES.retakeWorks || 0, RULES.worksMax);
@@ -595,7 +600,7 @@ function retaken(s, p, units) {
   settle(s);
   // The road has changed: the attack goes back to the first position in order.
   if (s.aim) delete s.aim[p.front];
-  if (!cut && was && was.V.length && was !== camp(s, p.front)) camp(s, p.front).V.push(...was.V.splice(0));
+  if (!cut && from !== camp(s, p.front) && from.V.length) camp(s, p.front).V.push(...from.V.splice(0));
   if (cut) {
     s.cuts = (s.cuts || 0) + 1;
     const men = cut.V.splice(0), n = men.length;
@@ -655,6 +660,8 @@ export function canCounter(s, from, index, to) {
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Counter-attack a lost position next to one you hold.';
   if (RULES.contestedHold !== false && underAttack(s, from)) return CONTESTED;
+  // Joining Bigeard's night counter-attack: nothing else is asked.
+  if (s.mods.counter[b.front]?.night && s.mods.counter[b.front].to === to) return '';
   if (!rear && target(s, b.front)) return 'The Viet Minh are still attacking that front.';
   if (!rear && !vUnits(s, b.front).length) return 'Nobody guards it: march in to retake it.';
   const plan = s.mods.counter[b.front];
@@ -683,7 +690,10 @@ export function counter(s, from, index, to) {
   return '';
 }
 function counterFight(s, f) {
-  const plan = s.mods.counter[f], p = point(s, plan.to), guard = p.V.length && p !== camp(s, f) ? p.V : vUnits(s, f);
+  const plan = s.mods.counter[f], p = point(s, plan.to);
+  // A night counter-attack meets only what stayed on the position; if the attack has moved on, the paratroops walk in.
+  const guard = plan.night || (p.V.length && p !== camp(s, f)) ? p.V : vUnits(s, f);
+  if (p.owner !== 'V') { p.F.push(...plan.units.map(x => x.u)); delete s.mods.counter[f]; return; }
   const units = plan.units.map(x => x.u), before = { F: roster(units), V: roster(guard) };
   hits.length = 0;
   const A = strength(units) + RULES.counterBonus + (plan.bonus || 0), D = strength(guard), fire = guard.length * RULES.fire;
@@ -706,7 +716,9 @@ function counterFight(s, f) {
     }
     log(s, 'Combat', `The French win back ${name(p.id)} and pull out at once, leaving it empty: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'raid' });
   } else if (won) {
-    const back = retaken(s, p, alive.map(x => x.u));
+    let back = retaken(s, p, alive.map(x => x.u));
+    // Taken back before the Viet Minh dig in: the track is as if it never fell.
+    if (plan.night && p.gain > back) { s.track -= p.gain - back; back = p.gain; }
     log(s, 'Combat', `The French win back ${name(p.id)}: the track moves ${back} back.`, { point: p.id, fx: 'capture', side: 'F', retake: 'counter' });
   } else for (const x of alive) {
     const home = x.from && point(s, x.from).owner === 'F' ? point(s, x.from) : FRONTS.claudine.pos.map(id => point(s, id)).find(q => q.owner === 'F');
@@ -1050,6 +1062,8 @@ const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'ab
 function fall(s, p, how = 'force') {
   p.owner = 'V';
   p.worksLost = p.works;
+  p.lostTurn = s.turn;
+  p.gain = p.id === 'claudine' ? 0 : gainOf(p.id, how); // what a night counter-attack takes back
   stat(s, `falls_${how}`);
   p.lostHow = how;
   s.lostNow.push(p.id);
@@ -1168,6 +1182,6 @@ function end(s) {
   note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
     { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });
   if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
-    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
+    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally, orTally: s.orTally || null, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
   if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
 }

@@ -211,6 +211,14 @@ function landmarks(map) {
   const iTop = top(isa), rx = left(isa) - 90;
   const reserve = [[rx, iTop - 260], [rx + 12, iTop - 60]];
   const all = MAIN.flatMap(g => boxes[g]);
+  // The wire sits close round the cards (owner, 2026-12-31 10:22: a bit smaller). Rounded, so a card that grows by a
+  // few pixels does not redraw it.
+  const held = map.wireMid ||= {};
+  const near = list => list.map(b => {
+    const key = `${b.id},${b.w},${w},${h}`, now = b.y + b.h;
+    if (!(Math.abs(now - held[key]) < 6)) held[key] = now;
+    return { ...b, y: held[key] - b.w * 0.6, h: b.w * 1.05 };
+  });
   // Viet Minh approach trenches dug in toward each position from outside the wire, zigzagging so no stretch can be
   // fired along. A trench that would run through another position is left out.
   const every = Object.values(boxes).flat();
@@ -279,7 +287,7 @@ function landmarks(map) {
   return {
     siege: sieges.map(zig).join(''),
     river: smooth(river, false, w, h), south: smooth(south, false, w, h),
-    mainWire: wire(all, 90, w, h), barbed: wire(all, 120, w, h), isaWire: wire(isa, 80, w, h),
+    mainWire: wire(near(all), 45, w, h), barbed: wire(near(all), 70, w, h), isaWire: wire(near(isa), 40, w, h),
     strip: smooth(strip, false, w, h), reserve: smooth(reserve, false, w, h),
     labels: { airfield: [sx + 30, (sTop + sBot) / 2 - 40], reserve: [rx + 30, iTop - 200], stream: [ix + 50, bottom(isa) + 120],
       wire: [left(all) - 230, mid(all)[1]] },

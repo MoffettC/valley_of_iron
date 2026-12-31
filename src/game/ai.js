@@ -12,6 +12,18 @@ const R = () => E.rnd();
 const pickOne = list => list[Math.floor(R() * list.length)];
 const sample = mix => { let x = R(); for (const [k, w] of Object.entries(mix)) { if ((x -= w) < 0) return k; } return Object.keys(mix)[0]; };
 const wise = k => R() < k;
+// The same roll for a whole decision; a failed one is written down, so the log separates a skill slip (expected at this
+// level) from a choice the commander made with its wits about it (a gap in its strategy, or balance).
+function sharpAt(k, s, side, what) {
+  const ok = wise(k);
+  if (!ok) (s.aiSlips ||= []).push(`${side}: ${what}`);
+  return ok;
+}
+function slips(s, side, k) {
+  const mine = (s.aiSlips || []).filter(x => x.startsWith(side + ':')).map(x => x.slice(3));
+  s.aiSlips = (s.aiSlips || []).filter(x => !x.startsWith(side + ':'));
+  E.note(s, `${side === 'F' ? 'French' : 'Viet Minh'} computer, skill ${k}, temperament ${mood(s, side).toFixed(2)}: ${mine.length ? `skill slips this turn (chose at random or did not look): ${[...new Set(mine)].join(', ')}` : 'no skill slips this turn'}.`, { ai: side, slips: mine, skill: k, mood: s.aiMood?.[side] ?? 0 });
+}
 // RULES.aiMoods: each battle both commanders get a temperament, so the computer is not the same opponent every time and
 // is not always right: the Viet Minh commander leans bold (rush) or patient (grind), the French one stubborn (holds won
 // ground, chases retakes) or careful (gives ground up, takes only safe retakes). -1 to 1, set on first use.
@@ -130,7 +142,7 @@ export function planV(s, k) {
     const roads = E.reach(s, f);
     if (roads.length < 2) continue;
     const cost = p => p.F.reduce((n, u) => n + u.hp + UNITS[u.type].str, 0) + 2 * p.works - 2 * worth(p.id) - (E.CLAUDINE_GATES.includes(p.id) ? 5 : 0);
-    const best = wise(k) ? roads.reduce((a, b) => (cost(b) < cost(a) - (E.target(s, f) === a ? 1 : 0) ? b : a), E.target(s, f)) : pickOne(roads);
+    const best = sharpAt(k, s, 'V','which road to attack') ? roads.reduce((a, b) => (cost(b) < cost(a) - (E.target(s, f) === a ? 1 : 0) ? b : a), E.target(s, f)) : pickOne(roads);
     if (best !== E.target(s, f) && !E.aim(s, f, best.id)) E.note(s, `Viet Minh computer: the attack on ${FRONTS[f].name} goes for ${E.name(best.id)}${E.CLAUDINE_GATES.includes(best.id) ? ', a gate to Claudine' : ''}.`, { ai: 'V', aim: best.id });
   }
   // Units at fronts with nothing left to take move on.
@@ -146,7 +158,7 @@ export function planV(s, k) {
     const guard = RULES.aiLeaveOne === 'access' ? access : RULES.aiLeaveOne === 'smart' || RULES.aiLeaveOne === 'quiet'
       ? FRONTS[f].pos.some(id => neighbours(id).some(n => { const q = E.point(s, n); return q.owner === 'F' && q.F.length && (RULES.aiLeaveOne === 'smart' || !besieged(q)); }))
       : !!RULES.aiLeaveOne;
-    for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, wise(k) ? to.reduce((a, b) => (defV(s, a) <= defV(s, b) ? a : b)) : pickOne(to));
+    for (let i = E.vUnits(s, f).length - 1; i >= (guard ? 1 : 0) && to.length; i--) E.marchV(s, f, i, sharpAt(k, s, 'V','where to march') ? to.reduce((a, b) => (defV(s, a) <= defV(s, b) ? a : b)) : pickOne(to));
   }
   // Rear guards come back to their front's attackers first; RULES.aiRear then decides afresh below.
   for (const p of s.points) if (p.V.length && p !== E.camp(s, p.front)) E.rejoin(s, p.id);
@@ -189,7 +201,7 @@ export function planV(s, k) {
   const safer = RULES.aiRear === 'path' || ((RULES.aiRear === 'mixed' || RULES.aiRear === 'adaptive') && temper === 'grind');
   const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - defV(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
-  let focus = wise(k) ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
+  let focus = sharpAt(k, s, 'V','which fronts to reinforce') ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
   s.aiFocus = focus[0];
   // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
   // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
@@ -313,7 +325,12 @@ export function planV(s, k) {
   while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); if (E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace'))) break; }
 }
 
+// The commander's last step of the turn: its skill slips are logged after it.
 export function commitV(s, k) {
+  commitV0(s, k);
+  slips(s, 'V', k);
+}
+function commitV0(s, k) {
   if (RULES.aiAssault === 'smart') return commitSmart(s, k);
   const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
   const margin = f => atk0(s, f) - def0(s, f) - 1;
@@ -321,7 +338,7 @@ export function commitV(s, k) {
   for (const f of ranked.slice(0, RULES.assaultMax)) {
     const m = margin(f);
     let v;
-    if (!wise(k)) v = Math.floor(R() * 4);
+    if (!sharpAt(k, s, 'V','assault strength')) v = Math.floor(R() * 4);
     else if (m >= -1) v = m >= 2 ? 2 : 3;
     else if (m >= -4) v = R() < 0.5 ? 0 : 2;
     else v = R() < 0.35 ? 0 : null;
@@ -334,7 +351,7 @@ export function commitV(s, k) {
     const best = placed.reduce((a, b) => (margin(a) + s.commit.assault[a] >= margin(b) + s.commit.assault[b] ? a : b));
     const forced = s.fixed?.effort && placed.includes(s.fixed.effort) ? s.fixed.effort : null;
     const planned = placed.includes(s.aiFocus) ? s.aiFocus : best;
-    E.setEffort(s, forced || (wise(k) ? planned : pickOne(placed)));
+    E.setEffort(s, forced || (sharpAt(k, s, 'V','main assault front') ? planned : pickOne(placed)));
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
   E.commit(s, 'V');
@@ -636,14 +653,14 @@ export function planF(s, k) {
   if (hand().includes('flight') && hand().length <= 3 && s.ammo >= 3) play('flight');
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
-  const worst = wise(k) ? ranked : [...ranked].sort(() => R() - 0.5);
-  const sharp = RULES.aiSharp !== false && wise(k);
+  const worst = sharpAt(k, s, 'F','ranking the threats') ? ranked : [...ranked].sort(() => R() - 0.5);
+  const sharp = RULES.aiSharp !== false && sharpAt(k, s, 'F','fire support');
   if (sharp) strikes(s);
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
   const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
   { const id = s.commit.effort && keep() >= 1 && bestBoost(s, 'F', ['oncall', 'dugouts', 'plan'].filter(x => hand().includes(x))); if (id) play(id); }
   // Hopeless garrisons fall back for free rather than die.
-  if (wise(k)) for (const f of open) {
+  if (sharpAt(k, s, 'F','giving up a doomed position')) for (const f of open) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
     // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
@@ -655,7 +672,7 @@ export function planF(s, k) {
   }
   // RULES.aiRetreat: a position won back in the last two turns, now facing an Assault card or a stronger attack, is given
   // up again before the fight: its units fall back to a French neighbour with room (free), so no unit is lost with it.
-  if (RULES.aiRetreat && wise(k)) for (const f of open) {
+  if (RULES.aiRetreat && sharpAt(k, s, 'F','pulling back')) for (const f of open) {
     const t = E.target(s, f);
     if (!t.retakenTurn || t.retakenTurn < s.turn - 2 || t.id === 'claudine' || !(E.marked(s).includes(f) || danger(s, f) > 0)) continue;
     const pull = st => {
@@ -684,14 +701,14 @@ export function planF(s, k) {
     if (p.owner !== 'F') continue;
     for (const n of neighbours(id)) {
       const q = E.point(s, n);
-      if (p.F.length >= 2 || q.owner !== 'F' || q.F.length < 2 || !wise(k)) continue;
+      if (p.F.length >= 2 || q.owner !== 'F' || q.F.length < 2 || !sharpAt(k, s, 'F','moving a spare unit')) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, id) <= Math.max(0, keep())) E.march(s, n, i, id);
     }
     if (p.F.length < 2) for (const id2 of [...hand()]) if (CARDS[id2].unit && CARDS[id2].cost <= s.ammo - 1 && p.F.length < 2) play(id2, id);
   }
   // A second road the attack could swing to next turn: keep a unit on it, the gates to Claudine first.
-  if (wise(k)) for (const f of open) for (const alt of E.reach(s, f)) {
+  if (sharpAt(k, s, 'F','covering the second road')) for (const f of open) for (const alt of E.reach(s, f)) {
     if (alt === E.target(s, f) || alt.F.length >= (E.CLAUDINE_GATES.includes(alt.id) ? 2 : 1)) continue;
     for (const n of neighbours(alt.id)) {
       const q = E.point(s, n);
@@ -720,7 +737,7 @@ export function planF(s, k) {
   }
   // RULES.aiCounter (true, or 'bold': a lone unit next door may go, and less Ammo is kept back): clear a lone guard off a taken front with napalm, a B-26 raid or 105mm fire, when that kills it outright
   // and a quiet French neighbour can then march in (the retake below). Once a turn.
-  if (RULES.aiCounter && wise(k)) for (const f of FRONT_IDS) {
+  if (RULES.aiCounter && sharpAt(k, s, 'F','counter-attack')) for (const f of FRONT_IDS) {
     if (f === 'isabelle' || E.target(s, f)) continue;
     const guard = E.vUnits(s, f);
     if (!guard.length) continue;
@@ -735,7 +752,7 @@ export function planF(s, k) {
   }
   // Counter-attack a rear guard (RULES.counterRear) when spare units from quiet positions next door, each keeping one at
   // home, can wipe it out and outlast its fire: the position comes back and the attack in front is cut off.
-  if (RULES.counterRear && RULES.retakeBehind && wise(k)) for (const f of FRONT_IDS) {
+  if (RULES.counterRear && RULES.retakeBehind && sharpAt(k, s, 'F','attacking a rear guard')) for (const f of FRONT_IDS) {
     const t = E.target(s, f);
     if (!t || !t.V.length) continue;
     for (const id of FRONTS[f].pos.filter(x => E.rearGuarded(s, x))) {
@@ -759,7 +776,7 @@ export function planF(s, k) {
   // value, +3 for each front it closes again, +2 for each step it adds to the road to Claudine). A neighbour that is not
   // under attack this turn (no Viet Minh units at a front aimed at it) may send its spare unit, or its only unit when the
   // position is worth 2 or more, or bring a unit forward from a quiet position behind it first and send that one on.
-  if (RULES.aiRetake === 'hard' && wise(k)) {
+  if (RULES.aiRetake === 'hard' && sharpAt(k, s, 'F','retaking ground')) {
     const busy = q => FRONT_IDS.some(x => E.target(s, x) === q && E.vUnits(s, x).length);
     const value = id => worth(id) + 3 * E.seals(s, id).length + 2 * E.delays(s, id) + (E.behindAttack(s, id) ? E.vUnits(s, E.point(s, id).front).length : 0);
     const free = q => q.F.findIndex(u => u.moved !== s.turn);
@@ -808,7 +825,7 @@ export function planF(s, k) {
     }
   }
   // Test setting RULES.aiRetake: march back into lost positions left empty, from a quiet neighbour with units to spare.
-  if (RULES.aiRetake && RULES.aiRetake !== 'hard' && wise(k)) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
+  if (RULES.aiRetake && RULES.aiRetake !== 'hard' && sharpAt(k, s, 'F','retaking an empty position')) for (const lost of s.points.filter(p => p.owner === 'V' && !p.V?.length && p.id !== 'claudine')) {
     for (const n of neighbours(lost.id)) {
       const q = E.point(s, n);
       if (q.owner !== 'F' || q.F.length < (RULES.aiCounter === 'bold' || (RULES.aiSeal && (E.seals(s, lost.id).length || (RULES.aiRoad && E.delays(s, lost.id)))) ? 1 : 2) || open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
@@ -818,17 +835,17 @@ export function planF(s, k) {
   }
   // Bigeard's counter-attack: on the lost position most worth winning back (track value + 3 for each front it closes
   // again) that the fresh paratroops, Attack 3 + 2, can win alone: guard wiped out and its fire outlasted.
-  if (hand().includes('bigeard') && wise(k) && CARDS.bigeard.cost <= keep() + 1) {
+  if (hand().includes('bigeard') && sharpAt(k, s, 'F','Bigeard') && CARDS.bigeard.cost <= keep() + 1) {
     const best = s.points.filter(p => !E.canPlay(s, 'F', 'bigeard', p.id)).map(p => {
-      const guard = E.vUnits(s, p.front), D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0);
-      const ok = 5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire;
-      return { p, ok, value: worth(p.id) + 3 * E.seals(s, p.id).length + (RULES.aiRoad ? 2 * E.delays(s, p.id) : 0) };
-    }).filter(x => x.ok && x.value >= 2).sort((a, b) => b.value - a.value)[0];
+      const guard = p.V, D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0);
+      const ok = !guard.length || (5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire);
+      return { p, ok, value: (p.gain || worth(p.id)) + 3 * E.seals(s, p.id).length + (RULES.aiRoad ? 2 * E.delays(s, p.id) : 0) };
+    }).filter(x => x.ok && x.value >= 1).sort((a, b) => b.value - a.value)[0];
     if (best) { E.note(s, `French computer: Bigeard's counter-attack on ${E.name(best.p.id)} (worth ${best.value}).`, { ai: 'F', bigeard: best.p.id, value: best.value }); play('bigeard', best.p.id); }
   }
   // Counter-attacks (RULES.counter): win back a guarded lost position when units from quiet neighbours, each keeping one
   // unit at home, can kill the whole guard and outlast its fire.
-  if (RULES.counter && wise(k)) for (const f of FRONT_IDS) {
+  if (RULES.counter && sharpAt(k, s, 'F','counter-attack')) for (const f of FRONT_IDS) {
     if (f === 'isabelle' || E.target(s, f)) continue;
     const guard = E.vUnits(s, f);
     if (!guard.length) continue;
@@ -948,17 +965,22 @@ export function planF(s, k) {
   if (!(RULES.digCostQuiet ?? RULES.digCost)) for (const p of s.points) if (p.owner === 'F' && !E.digCostAt(s, p.id)) E.dig(s, p.id);
   // Cashed for Ammo: anything but a unit or (sharp) a damage card first.
   while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) {
-    let i = hand().findIndex(id => !CARDS[id].unit && !(sharp && STRIKES.includes(id)));
+    let i = hand().findIndex(id => !CARDS[id].unit && !(sharp && (STRIKES.includes(id) || id === 'bigeard')));
     if (i < 0 && sharp && hand().length <= 5) break;
     if (i < 0) i = hand().findIndex(id => !CARDS[id].unit);
     if (E.playOr(s, 'F', i >= 0 ? i : 0)) break;
   }
 }
 
+// The commander's last step of the turn: its skill slips are logged after it.
 export function commitF(s, k) {
+  commitF0(s, k);
+  slips(s, 'F', k);
+}
+function commitF0(s, k) {
   const seen = E.marked(s).filter(f => f !== 'isabelle' && E.active(s, f) && E.target(s, f));
   const ranked = [...seen].sort((a, b) => danger(s, b) - danger(s, a));
-  const order = wise(k) ? ranked : [...seen].sort(() => R() - 0.5);
+  const order = sharpAt(k, s, 'F','reading the assaults') ? ranked : [...seen].sort(() => R() - 0.5);
   for (const f of order.slice(0, RULES.aiReserveN ?? (styleF(s) === 'digger' ? 1 : E.reserveMax(s)))) { // the digger: at most one Reserve card
     const d = danger(s, f);
     let v = !wise(k) ? 1 + Math.floor(R() * 3) : d >= 1 ? 3 : d >= -2 ? 2 : 1;

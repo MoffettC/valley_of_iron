@@ -724,6 +724,8 @@ svg.scars .works text{fill:#d8cfae;font-size:calc(10px * var(--card) / .65);lett
   /* Room to drag: the map grows by --gl/--gr/--gt/--gb map units, set from the farthest drags (arrange.js), plus a margin. */
   .viewport .map{padding:calc(170px * var(--card) + var(--gt, 0) * var(--k) * 1px) calc(320px * var(--card) + var(--gr, 0) * var(--k) * 1px)
     calc(240px * var(--card) + var(--gb, 0) * var(--k) * 1px) calc(320px * var(--card) + var(--gl, 0) * var(--k) * 1px)}
+  /* One bottom margin, in play and while a turn is played out (owner, 2026-12-31 10:22: the perimeter shifted). */
+  .viewport .map,.replaying .viewport .map{padding-bottom:max(420px,calc(240px * var(--card) + var(--gb, 0) * var(--k) * 1px))}
 }
 
 #message button.burn { margin-left: .6em; font: inherit; cursor: pointer; padding: .1em .7em; border: 1px solid #a5542c; border-radius: 3px; background: #f3e6c8; color: #5a2a10; }

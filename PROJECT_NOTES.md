@@ -1418,6 +1418,15 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - balance.mjs 2000 games, 60% player: French 52.4%, Viet Minh 51.0%. No fixed plan over 55% (600 games).
 - Open: Bigeard rework. A (immediate riposte) is one option; more were asked for.
 
+## Night counter-attack, one-shot French deck, AI slips, perimeter (2026-12-31 10:19-10:22)
+
+- Bigeard (option D): playable on a position lost this turn or last (`p.lostTurn`), next to a French one, even while that front is attacked. Fights in Combat (`s.mods.counter[f].night`), others may join; meets only units left on the position. A win returns the whole track gain (`p.gain`). Won 196 of 197 in 2000 games: usually unopposed, because the attackers move on. A lever if too strong: make them meet the attackers.
+- `RULES.reshuffleF: false`: French cards played or cashed never return; unkept offered cards go under the deck. The deck empties about turn 12 (88% of games).
+- 2500 games, 60% player vs Regular: French 49.8, Viet Minh 53.3 (with reshuffling: 52.2 / 50.5). No fixed plan over 54.2.
+- Logs: each computer writes one "skill slips this turn" debug line (`s.aiSlips`, data `slips`, `skill`, `mood`). A bad move with no slip and no temperament reason is a strategy gap; balance is judged over many games with tools/balance.mjs.
+- Perimeter: the `--peek` / `.replaying` bottom padding rules gave two map heights. One rule now serves both (styles.css). Wire boxes are tighter and held unless a card moves 6px or more (follow.js).
+- Card use, 2000 computer games (`s.orTally` counts Or lines). French cashed more than played: Bigeard (.72 of .97), Reinforcement flight (needs hand of 3 or less and 3 Ammo), Feigned withdrawal (needs a clear French win at the main front), Barbed wire, Minefield, Dummy garrison. Units often left in hand (Paratroops 1.08, Legion 1.09 a game). Viet Minh almost never cash; Hidden batteries (.93 left in hand), Reinforcement column (.84) and 37mm flak (.56) sit unused.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
