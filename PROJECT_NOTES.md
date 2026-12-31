@@ -1439,6 +1439,16 @@ Computer v computer, 60% (F 0.6, V 0.56), 5000 games a change; French win %, bas
 - No clear effect: Feigned withdrawal at a closer edge 50.1; Column more often 50.9; flak on a stack of 2: 50.0; Bigeard-free cash order 50.9.
 - Reading: the French tactic cards are weaker than the 1 Ammo they can be cashed for (playing also costs 1). That needs a card change, not AI.
 
+## Counter-battery fix and strategy research (2026-12-31 11:31)
+
+- Fixed (engine.js, cbMode 'guns'): hurt() was given a temporary list, so a destroyed Heavy weapons company stayed on the board at 0 HP, still adding Attack and fire and able to be counted as a kill again. The log now gives damage and number destroyed.
+- Research, not applied. Computer v computer, 60%, 5000 games a test, on top of units,big2,vdead (French win 52.5; 52.1 on a second seed set):
+  - French keep 1 Ammo back for Reserve cards, not 2-4: 59.9 / 61.1. Keep 2: 55.9. Keep 0: 64.1. Keep 4: 51.1.
+  - Viet Minh Barrage kills defenders unless Works are 4+ (now 2+): 44.7 / 45.6. Unless 3+: 48.7. Always: 43.9.
+  - Viet Minh focus one front, not two: 49.0. Three: 54.5.
+  - Little or no effect (50.9-54.3): strike thresholds up or down, strikes only on assaulted fronts, Hold/Wire only there, Medevac later, units to assaulted fronts, Katyusha before Mountain guns, artillery held for the Siege, artillery before units, Hidden batteries earlier. Never playing Counter-battery: 51.2.
+  - Package units,big2,vdead,res1,dmgArt, balance.mjs 3500 games: French player 52.3, Viet Minh player 50.0; no fixed plan over 48.4 (800 games).
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

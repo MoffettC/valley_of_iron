@@ -370,8 +370,10 @@ export function playCard(s, side, i, at = null, choice = null) {
       else if (RULES.cbMode === 'supply') { s.cbUntil = s.turn + 1; s.cbSupply = s.turn + 1; say(`The Siege level counts 1 lower this turn and next, and their shell dumps burn: −${RULES.cbSupplyCut || 2} Viet Minh supply next turn.`); }
       else if (RULES.cbMode === 'guns') { // the guns themselves: damage to the Heavy weapons companies, the nearest first
         s.cbUntil = s.turn + 1; let n = RULES.cbDamage || 3; const hw = FRONT_IDS.flatMap(f => vUnits(s, f).filter(u => u.type === 'heavy').map(u => [f, u]));
-        let dead = 0; for (const [f, u] of hw) { if (n <= 0) break; const d = Math.min(n, u.hp); n -= d; const before = vUnits(s, f).length; hurt(s, [u], d, 'V', target(s, f)?.id); if (vUnits(s, f).length < before) dead++; }
-        say(`The Siege level counts 1 lower this turn and next, and the counter-battery fire finds their heavy weapons: ${dead} destroyed.`); }
+        // The company is taken off the position it stands on: hurt() only empties the list it is given, which left a
+        // company at 0 HP on the board, still attacking (bug, 2026-12-31 11:31).
+        let dead = 0, done = 0; for (const [f, u] of hw) { if (n <= 0) break; const d = Math.min(n, u.hp), at = camp(s, f); n -= d; done += d; hurt(s, [u], d, 'V', at.id); if (u.hp <= 0) { at.V = at.V.filter(x => x !== u); dead++; } }
+        say(`The Siege level counts 1 lower this turn and next${done ? `, and the counter-battery fire hits their heavy weapons for ${done}: ${dead} destroyed.` : '. There are no heavy weapons companies to hit.'}`); }
       else if (RULES.cbMode === 'perm' || RULES.cbMode === 'both') { if (RULES.cbMode === 'both') s.silenced = s.turn + 1; s.siege = Math.max(0, s.siege - 1); say(`Viet Minh guns destroyed: the Siege level drops to ${s.siege}${RULES.cbMode === 'both' ? ', and the rest are silenced for their next turn (no artillery cards)' : ''}.`); }
       else { s.cbUntil = s.turn + 1; if (RULES.cbMode === 'silence') s.silenced = s.turn + 1; say(`The Siege level counts 1 lower this turn and next${RULES.cbMode === 'silence' ? ', and the Viet Minh guns are silenced for their next turn (no artillery cards)' : ''}.`); }
       break;

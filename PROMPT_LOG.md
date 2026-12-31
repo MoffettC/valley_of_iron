@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 11:31 (took about 30 min)
+
+> can you also look into not updating the cards, but just looking at strategies that the ai is not using right to play the cards, maybe the ai is playing cards in bad order or in wrong combos, or not waiting for the best times to play them
+>
+> look into counter battery card, seems a bit bugged on damage
+
+Fixed Counter-battery leaving a gun company on the board at 0 HP. Strategy tests in PROJECT_NOTES.md; no strategy changes applied.
+
 ## 2026-12-31 11:04 (took about 25 min)
 
 > can you research into updating ai tactics/strategy to use these underplayed cards?
