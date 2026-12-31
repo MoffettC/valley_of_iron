@@ -13,7 +13,7 @@ const pickOne = list => list[Math.floor(R() * list.length)];
 const sample = mix => { let x = R(); for (const [k, w] of Object.entries(mix)) { if ((x -= w) < 0) return k; } return Object.keys(mix)[0]; };
 const wise = k => R() < k;
 // A habit the balance test forces on one side (tools/balance.mjs --habits). Never set in play.
-const H = (s, x) => s.fixed?.habit === x;
+const H = (s, x) => !!s.fixed?.habit && s.fixed.habit.split('+').includes(x); // several are joined with +
 const BOLD = ['counter-attack', 'attacking a rear guard', 'retaking ground', 'retaking an empty position', 'Bigeard'];
 const BACK = ['giving up a doomed position', 'pulling back'];
 const MOVE = ['moving a spare unit', 'covering the second road'];

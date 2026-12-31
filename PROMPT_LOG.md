@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 12:10 (took about 7 min)
+
+> before we fix the regional infantry problem, can you test combinations of habits? this may be quite exhaustive so lets limit to the best probable 10 combos each side
+
+Tested 10 combinations a side (`--combos`): up to 79% French and 85% Viet Minh, even without the Regional habit.
+
 ## 2026-12-31 11:55 (took about 12 min)
 
 > yes can you add habits, create an extensive list of them and show me

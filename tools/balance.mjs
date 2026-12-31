@@ -4,6 +4,7 @@
 //   node tools/balance.mjs --cards        per-card plays a battle and win rate when played, Ammo spent and wasted, track/Ammo by turn
 //   node tools/balance.mjs --fixed         fixed-plan test: any fixed plan that wins over 55% is a dominant choice
 //   node tools/balance.mjs --habits       a long list of one-habit players (--only F.digAll,V.focus1 for some)
+//   node tools/balance.mjs --combos       habits played together, ten a side
 //   node tools/balance.mjs --games 3000    battles per line (default 2000)
 //   node tools/balance.mjs --set supplyBase=11 --set TRACK.start=-11   try other numbers (RULES or TRACK)
 // Target (owner, 2026-12): a 60% player wins 50-55% against Regular, on either side.
@@ -88,6 +89,27 @@ const HABITS = {
   'V.claudine': 'always drives for Claudine', 'V.isabelle': 'always presses Isabelle', 'V.allIn': 'all in on one front every turn from 4',
   'V.assault3': 'biggest assault on every front it can', 'V.assault1': 'only ever smallest assaults', 'V.noFeint': 'never feints', 'V.feintAll': 'feints on every other front',
 };
+// Habits played together (--combos): the likeliest strong mixes of the single ones. Regional infantry is left out of the
+// Viet Minh ten, as it swamps the rest; the last line shows it on top.
+const COMBOS = [
+  'F.tacticNever+F.digNever', 'F.tacticNever+F.counterAlways', 'F.digNever+F.counterAlways', 'F.tacticNever+F.unitsFirst',
+  'F.counterAlways+F.unitsFirst', 'F.tacticNever+F.digNever+F.counterAlways', 'F.tacticNever+F.counterAlways+F.fireBig',
+  'F.tacticNever+F.digNever+F.counterAlways+F.unitsFirst', 'F.tacticNever+F.digNever+F.counterAlways+F.fireBig',
+  'F.digNever+F.counterAlways+F.unitsFirst+F.fireBig',
+  'V.artyNever+V.isabelle', 'V.artyNever+V.sapNever', 'V.artyNever+V.noFeint', 'V.artyNever+V.focus3',
+  'V.artyNever+V.isabelle+V.sapNever', 'V.artyNever+V.isabelle+V.noFeint', 'V.isabelle+V.sapNever+V.noFeint',
+  'V.artyNever+V.isabelle+V.sapNever+V.noFeint', 'V.artyNever+V.isabelle+V.allIn', 'V.artyNever+V.claudine+V.sapNever',
+  'V.elite+V.artyNever+V.isabelle',
+];
+function combos() {
+  const only = value('--only', null);
+  console.log('Several habits together on a 60% player, against Regular.');
+  for (const id of COMBOS) {
+    if (only !== null && !only.split(',').includes(id)) continue;
+    const side = id[0];
+    line(`${side} ${id.replaceAll(`${side}.`, '')}`, run(side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 }, { habit: id }), side);
+  }
+}
 function habits() {
   const only = value('--only', null);
   console.log('One habit forced on a 60% player, against Regular.');
@@ -98,7 +120,8 @@ function habits() {
 }
 
 console.log(`${N} battles a line. Regular computer: French ${REG.F}, Viet Minh ${REG.V}.`);
-if (flag('--habits')) habits();
+if (flag('--combos')) combos();
+else if (flag('--habits')) habits();
 else if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
 else if (flag('--fixed')) {
   console.log('Fixed plans (a 60% player who always does one thing) against Regular. Over 55% is a dominant choice.');

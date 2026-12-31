@@ -1512,6 +1512,34 @@ French win %, V rows Viet Minh win %.
 only the computer's tip purchases does not (57.1%). With cashing worth 1 supply instead of 2 it is still 92.8%.
 Likely cause (not tested): each destroyed 1 HP company moves the track towards the French. No fix applied.
 
+## Habit combinations (2026-12-31 12:10)
+
+`node tools/balance.mjs --combos`. 2000 battles a line, about ±2 points; same set-up as the habit tests.
+
+| Combination | Now | Five changes |
+|---|---|---|
+| F.tacticNever+F.digNever | 70.8 | 71.2 |
+| F.tacticNever+F.counterAlways | 67.9 | 69.5 |
+| F.digNever+F.counterAlways | 67.3 | 64.2 |
+| F.tacticNever+F.unitsFirst | 62.7 | 62.1 |
+| F.counterAlways+F.unitsFirst | 60.3 | 59.6 |
+| F.tacticNever+F.digNever+F.counterAlways | 77.3 | 78.7 |
+| F.tacticNever+F.counterAlways+F.fireBig | 69.2 | 71.4 |
+| F.tacticNever+F.digNever+F.counterAlways+F.unitsFirst | 77.2 | 78.7 |
+| F.tacticNever+F.digNever+F.counterAlways+F.fireBig | 79 | 77.5 |
+| F.digNever+F.counterAlways+F.unitsFirst+F.fireBig | 67.2 | 65 |
+| V.artyNever+V.isabelle | 84.1 | 74.8 |
+| V.artyNever+V.sapNever | 84.1 | 73.8 |
+| V.artyNever+V.noFeint | 80.8 | 75.4 |
+| V.artyNever+V.focus3 | 76.5 | 70.2 |
+| V.artyNever+V.isabelle+V.sapNever | 84.3 | 74.2 |
+| V.artyNever+V.isabelle+V.noFeint | 84.7 | 82.3 |
+| V.isabelle+V.sapNever+V.noFeint | 70.5 | 71.5 |
+| V.artyNever+V.isabelle+V.sapNever+V.noFeint | 84.9 | 77.6 |
+| V.artyNever+V.isabelle+V.allIn | 85.2 | 79.5 |
+| V.artyNever+V.claudine+V.sapNever | 81.8 | 73 |
+| V.elite+V.artyNever+V.isabelle | 99.7 | 99.5 |
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
