@@ -1391,6 +1391,14 @@ Traced (Chrome trace and CPU profile, headless) selecting a card and playing it 
 - Update the rest of the cards and actions with painted animations.
 - With them: putting the scenes into the game, preparing their ground ahead of time, and other animation polish (goal 2).
 
+## Win analysis and card-play pause (2026-12-30 17:02; proposals, not yet applied)
+- Owner's French games: damage cards kill 10-18 Viet Minh a game; the computer French get about 6. Each destroyed Viet Minh unit is 1 track space whatever its size, and Regional infantry (1 supply, 1 HP) is the most often destroyed.
+- Simulation, 60% French vs Regular (1000 battles): French win 50.7% with the computer's card aim, 59.7% when damage cards always go where they kill most.
+- Fix tried: Viet Minh computer buys Main-force battalions only (no Regional recruits): good-aim French 50.2%, computer-aim French 44.9%, 60% Viet Minh player vs good-aim French 55.4%.
+- Alternative (rules): napalm 2 damage instead of 3: good-aim French 54.0%, computer-aim French 45.5%, Viet Minh player 50.0%.
+- Did not help: Viet Minh playing Flak eagerly (no change); keeping stacks to 4 (much worse for the Viet Minh).
+- Card-play pause: hills.js moving the place names made pixi-map.js copy the whole ground picture again (longest task about 600 ms headless). Fix tested in a scratch copy: mark the names svg and ignore it in the observer; longest task about 200 ms. End turn and playback not measured.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

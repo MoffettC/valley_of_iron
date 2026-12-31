@@ -1821,3 +1821,9 @@ Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (li
 > these look good, update the todo list with: continue refining painted animation scenes, update rest of cards/actions, update card art
 >
 > we can put the animation tasks on hold now
+
+## 2026-12-30 16:44 (took about 18 min)
+
+> lets go over performance and smarter ai adjustments, can you also go over my last few games and analyze why i am still winning and if its due to better tactics (need to teach ai) or game balance (need game fixes)
+
+Analysis only, no game code changed. Findings in PROJECT_NOTES.md "Win analysis and card-play pause".
