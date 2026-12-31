@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 11:55 (took about 12 min)
+
+> yes can you add habits, create an extensive list of them and show me
+
+Added 36 habits to the balance test (`--habits`); never using Regional infantry wins the Viet Minh about 95%.
+
 ## 2026-12-31 11:53 (took about 3 min)
 
 > okay keep a running list of these 5 changes, you said no always do the same thing plan wins more than 50%, what are the various plans you have currently

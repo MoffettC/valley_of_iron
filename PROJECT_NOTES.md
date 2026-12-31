@@ -1461,6 +1461,57 @@ Computer v computer, 60% (F 0.6, V 0.56), 5000 games a change; French win %, bas
 
 All five: French player 52.3, Viet Minh player 50.0 (3500 games); highest fixed plan 48.4 (800 games).
 
+## Habit tests (2026-12-31 11:55)
+
+`node tools/balance.mjs --habits` (`--only V.elite,F.digAll` for some). One habit is forced on the 60% player, against
+Regular; hooks are `H(s, ..)` in ai.js and do nothing in play. Below: 1000 battles a line, about ±3 points. F rows are
+French win %, V rows Viet Minh win %.
+
+| Habit | Now | Five changes |
+|---|---|---|
+| F no habit | 49.7 | 51.9 |
+| V no habit | 54.1 | 50.3 |
+| F digs in everywhere it can | 46.7 | 51.3 |
+| F never digs | 59.3 | 56.4 |
+| F fires support as soon as it can | 48.8 | 51.3 |
+| F saves fire support for big targets | 50.8 | 53.9 |
+| F never uses fire support (cashes it) | 21 | 21 |
+| F never fires Counter-battery | 49.1 | 49.9 |
+| F deploys units before anything else | 55.2 | 51.9 |
+| F never deploys new units | 36.4 | 30.6 |
+| F never moves units between positions | 40.5 | 42.9 |
+| F always looks to counter-attack and retake | 56.4 | 58.5 |
+| F never counter-attacks or retakes | 35.9 | 39.7 |
+| F never pulls back | 46.2 | 51.6 |
+| F pulls back early | 45.5 | 48 |
+| F never plays Reserve cards | 48.4 | 50.3 |
+| F largest Reserve on every assault seen | 33.1 | 38.3 |
+| F plays tactic cards whenever it can | 46.9 | 48.3 |
+| F never plays tactic cards (cashes them) | 60.6 | 60.6 |
+| F heals any wound at once | 49 | 51.5 |
+| V buys and plays only Regional infantry | 1 | 0.4 |
+| V never uses Regional infantry | 95.7 | 95.5 |
+| V artillery before units | 48 | 37.2 |
+| V never uses artillery | 77.5 | 65.5 |
+| V Barrage always to kill | 63.2 | 51.5 |
+| V Barrage always on the Works | 53.4 | 42.8 |
+| V saps every open front first | 62.5 | 54.2 |
+| V never saps | 63.6 | 59 |
+| V builds up one front | 57.7 | 55.6 |
+| V builds up three fronts | 57.8 | 53.4 |
+| V always drives for Claudine | 57.5 | 56 |
+| V always presses Isabelle | 63.4 | 64.1 |
+| V all in on one front every turn from 4 | 58 | 53.4 |
+| V biggest assault on every front it can | 37.4 | 33.4 |
+| V only ever smallest assaults | 20.9 | 19 |
+| V never feints | 59.4 | 57.3 |
+| V feints on every other front | 32.8 | 30.3 |
+
+**Finding: Regional infantry lose the Viet Minh the game.** A V player who cashes Regional cards and buys none wins 95.7%
+(54.1% with no habit); a French player against that computer wins 6.8%. Cashing the cards alone does it (95.2%); dropping
+only the computer's tip purchases does not (57.1%). With cashing worth 1 supply instead of 2 it is still 92.8%.
+Likely cause (not tested): each destroyed 1 HP company moves the track towards the French. No fix applied.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

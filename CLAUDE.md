@@ -80,7 +80,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 | Rough simulator of the draft (before the build) | tools/rebuild-sim |
 
 ## Checks before handing over
-- Balance: `node tools/balance.mjs` (a 60% player against Regular, both sides), `--profiles` (50/60/70%), `--fixed` (fixed-plan test:
+- Balance: `node tools/balance.mjs` (a 60% player against Regular, both sides), `--profiles` (50/60/70%), `--habits` (one forced habit a line), `--fixed` (fixed-plan test:
   any fixed plan over 55% is dominant), `--games N`, `--set key=value` (RULES or TRACK). Target: a 60% player wins 50-55% against
   Regular on either side; retune LEVELS.regular in src/data/rules.js after rule changes.
 - `node --check` on changed files.

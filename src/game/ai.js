@@ -12,10 +12,19 @@ const R = () => E.rnd();
 const pickOne = list => list[Math.floor(R() * list.length)];
 const sample = mix => { let x = R(); for (const [k, w] of Object.entries(mix)) { if ((x -= w) < 0) return k; } return Object.keys(mix)[0]; };
 const wise = k => R() < k;
+// A habit the balance test forces on one side (tools/balance.mjs --habits). Never set in play.
+const H = (s, x) => s.fixed?.habit === x;
+const BOLD = ['counter-attack', 'attacking a rear guard', 'retaking ground', 'retaking an empty position', 'Bigeard'];
+const BACK = ['giving up a doomed position', 'pulling back'];
+const MOVE = ['moving a spare unit', 'covering the second road'];
+// Turns the listed cards into Ammo / supply straight away, for a habit that never plays them.
+const burn = (s, side, test) => { for (let i = s.hands[side].length - 1; i >= 0; i--) if (test(CARDS[s.hands[side][i]])) E.playOr(s, side, i); };
 // The same roll for a whole decision; a failed one is written down, so the log separates a skill slip (expected at this
 // level) from a choice the commander made with its wits about it (a gap in its strategy, or balance).
 function sharpAt(k, s, side, what) {
-  const ok = wise(k);
+  let ok = wise(k);
+  if (H(s, 'F.counterAlways') && BOLD.includes(what)) ok = true;
+  if ((H(s, 'F.counterNever') && BOLD.includes(what)) || (H(s, 'F.fightOn') && BACK.includes(what)) || (H(s, 'F.moveNever') && MOVE.includes(what))) return false;
   if (!ok) (s.aiSlips ||= []).push(`${side}: ${what}`);
   return ok;
 }
@@ -45,7 +54,7 @@ export const styleF = s => {
   }
   return s.aiStyle.F;
 };
-const digFirst = s => RULES.aiDigFirst ?? styleF(s) === 'digger';
+const digFirst = s => H(s, 'F.digAll') || (RULES.aiDigFirst ?? styleF(s) === 'digger');
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
 
@@ -202,6 +211,10 @@ export function planV(s, k) {
   const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - defV(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
   const ranked = [...open].sort((a, b) => score(b) - score(a));
   let focus = sharpAt(k, s, 'V','which fronts to reinforce') ? ranked.slice(0, 2) : [pickOne(open), pickOne(open)];
+  if (H(s, 'V.focus1')) focus = focus.slice(0, 1);
+  if (H(s, 'V.focus3')) focus = ranked.slice(0, 3);
+  if (H(s, 'V.claudine')) focus = [...ranked].sort((a, b) => ['claudine', 'huguette', 'dominique', 'eliane'].includes(b) - ['claudine', 'huguette', 'dominique', 'eliane'].includes(a)).slice(0, 2);
+  if (H(s, 'V.isabelle') && open.includes('isabelle')) focus = ['isabelle', ...focus.filter(f => f !== 'isabelle')].slice(0, 2);
   s.aiFocus = focus[0];
   // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
   // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
@@ -209,7 +222,7 @@ export function planV(s, k) {
   const late = s.turn >= 9 && s.track < 0;
   if (RULES.aiAssault === 'smart' && RULES.aiAllIn !== false && open.length >= 2 && !s.fixed?.effort
     && (((late && s.track >= -(RULES.aiAllInReach ?? 5)) || E.claudineSteps(s) <= 1) && R() < 0.35 + 0.3 * mood(s, 'V')
-      || (s.turn >= 4 && mood(s, 'V') > 0.4 && R() < 0.06))) {
+      || (s.turn >= 4 && mood(s, 'V') > 0.4 && R() < 0.06) || (H(s, 'V.allIn') && s.turn >= 4))) {
     // Only when it pays: the units pulled in come from fronts that would not win anyway, and together they break through.
     const f0 = focus[0], from = FRONT_LINKS[f0].filter(y => E.active(s, y) && y !== f0 && atk0(s, y) - defV(s, y) < 0);
     const gain = from.reduce((n, y) => n + E.vUnits(s, y).filter(u => u.moved !== s.turn).slice(0, Math.max(0, room(s, f0))).reduce((m, u) => m + UNITS[u.type].str, 0), 0);
@@ -233,12 +246,17 @@ export function planV(s, k) {
   const keep = Math.min(s.supply, 3 + Math.floor(s.supply * 0.2)); // for the Assault cards
   const spend = () => s.supply - keep;
   { const id = spend() >= 1 && bestBoost(s, 'V', ['wavedoc', 'nightinf'].filter(x => hand().includes(x))); if (id) play(id); }
+  if (H(s, 'V.cheap')) burn(s, 'V', c => c.unit && c.unit !== 'regional');
+  if (H(s, 'V.elite')) burn(s, 'V', c => c.unit === 'regional');
+  if (H(s, 'V.artyNever')) burn(s, 'V', c => c.artillery);
+  if (H(s, 'V.artyFirst')) for (const id of hand().filter(x => CARDS[x].artillery)) { const t = E.target(s, focus[0]); if (t && CARDS[id].cost <= spend()) play(id, t.id, id === 'barrage' ? (t.works >= 2 || !t.F.length ? 'works' : 'damage') : undefined); }
+  if (H(s, 'V.sapAlways')) for (const f of open) if (E.target(s, f)?.works > 0 && s.supply >= RULES.sapCost) E.sap(s, f);
   // Unit cards, then reinforcements from the hills.
   for (const id of [...hand()]) {
     const c = CARDS[id];
     if (!c.unit || c.cost > spend()) continue;
     const f = arrive.find(x => room(s, x) >= (c.units || 1));
-    if (f) play(id, E.target(s, f).id);
+    if (f && E.target(s, f)) play(id, E.target(s, f).id);
   }
   // Artillery on the focus. Combos (RULES.aiCombos): the Works come down first (Mountain guns), then the guns that
   // kill (Katyusha on two or more defenders, then the Barrage); a Barrage goes for the defenders when that kills the
@@ -252,7 +270,7 @@ export function planV(s, k) {
     const t = E.target(s, focus[0]);
     if (!t) continue;
     const hp = t.F.reduce((n, u) => n + u.hp, 0), killAll = RULES.aiCombos !== false && t.F.length && hp <= 2 && E.vUnits(s, focus[0]).length;
-    if (id === 'barrage') play(id, t.id, killAll ? 'damage' : t.works >= 2 || !t.F.length ? 'works' : 'damage');
+    if (id === 'barrage') play(id, t.id, killAll ? 'damage' : t.works >= (H(s, 'V.barrageKill') ? 99 : H(s, 'V.barrageDig') ? 1 : 2) || !t.F.length ? 'works' : 'damage');
     else if (id === 'katyusha' && (t.F.length >= 2 || (RULES.aiCombos !== false && t.F.length && t.F.every(u => u.hp <= 1)))) play(id, t.id);
     else if (id === 'mountain' && t.works > 0) play(id, t.id);
   }
@@ -269,12 +287,12 @@ export function planV(s, k) {
     if (hand().includes('hidden') && spend() >= 1 && s.siege >= 2 && !s.hidden && !s.discard.F.includes('counterbty')) play('hidden');
   }
   // Saps where the Works are.
-  for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
+  for (const f of H(s, 'V.sapNever') ? [] : focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
   // Every destroyed unit is a track space to the French, and a Regional has 1 HP (owner, 2026-12-30: "what is the point of
   // regional infantry"). RULES.aiRecruit 'tip': buy Regionals only on a focus front where they take the position this turn
   // (at most RULES.aiTipMax, counting on RULES.aiTipCard Attack from the Assault card); else save for Main-force.
   const tip = RULES.aiRecruit === 'tip';
-  if (tip) for (const f of arrive.filter(x => focus.includes(x))) {
+  if (tip && !H(s, 'V.elite')) for (const f of arrive.filter(x => focus.includes(x))) {
     const t = E.target(s, f);
     if (!t) continue;
     const hp = t.F.reduce((h, u) => h + u.hp, 0), n = Math.ceil((def0(s, f) - atk0(s, f) - RULES.aiTipCard + hp) / UNITS.regional.str);
@@ -286,11 +304,12 @@ export function planV(s, k) {
   while (spend() >= RULES.recruit.main && guard++ < 20) {
     const f = arrive.find(x => room(s, x) > 0);
     if (!f) break;
-    E.recruit(s, f, tip || R() < 0.7 ? 'main' : 'regional');
+    E.recruit(s, f, H(s, 'V.cheap') ? 'regional' : tip || R() < 0.7 || H(s, 'V.elite') ? 'main' : 'regional');
   }
   while (!tip && spend() >= RULES.recruit.regional && guard++ < 30) {
     const f = arrive.find(x => room(s, x) > 0);
     if (!f) break;
+    if (H(s, 'V.elite')) break;
     E.recruit(s, f, 'regional');
   }
   // The Dummy positions card is kept for the commit, where it thickens a bluff or a drain (RULES.aiAssault 'smart').
@@ -425,7 +444,11 @@ function commitSmart(s, k) {
     const f = ranked.find(x => plan[x] === undefined && edge[x] >= feintAt - 1);
     if (f) { plan[f] = 0; shape = 'three'; why.push(`${FRONTS[f].name} feint as a third front (edge ${edge[f].toFixed(1)})`); }
   }
+  if (H(s, 'V.assault1')) for (const f of Object.keys(plan)) plan[f] = Math.min(1, plan[f]);
+  if (H(s, 'V.noFeint')) for (const f of Object.keys(plan)) if (!plan[f]) delete plan[f];
+  if (H(s, 'V.feintAll')) for (const f of fronts) plan[f] ??= 0;
   for (const [f, v] of Object.entries(plan)) E.setAssault(s, f, v);
+  if (H(s, 'V.assault3')) for (const f of ranked) for (let v = 3; v > (s.commit.assault[f] ?? 0); v--) if (!E.setAssault(s, f, v)) break;
   // A front that shows one unit more than it should may hide mines or a dummy: now and then, more the more it has
   // found before, the weakest unit goes in front to take the mines (owner, 2026-12-29 16:45).
   for (const f of Object.keys(plan)) {
@@ -624,6 +647,7 @@ function strikeWorth(s, id, units) {
 }
 function strikes(s) {
   const at = RULES.aiSharpAt ?? { napalm: 6, b26: 4, guns105: 3, bearcat: 2 };
+  const rate = H(s, 'F.fireAll') ? 0.01 : H(s, 'F.fireBig') ? 2 : 1;
   for (;;) {
     let best = null;
     for (const id of s.hands.F.filter(x => STRIKES.includes(x) && CARDS[x].cost <= s.ammo)) {
@@ -633,7 +657,7 @@ function strikes(s) {
         // An attack coming in here this turn counts for more than units still waiting.
         const v = strikeWorth(s, id, E.vUnits(s, f)) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1);
         // Late on, any hit is better than a card left in hand.
-        if (v >= at[id] * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
+        if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
       }
     }
     if (!best) return;
@@ -646,14 +670,22 @@ export function planF(s, k) {
   const fm = mood(s, 'F'); // drawn at the first plan, so every battle has one
   const hand = () => s.hands.F;
   const play = (id, at) => { const i = hand().indexOf(id); return i >= 0 && !E.playCard(s, 'F', i, at); };
+  if (H(s, 'F.fireNever')) burn(s, 'F', c => c.kind === 'support');
+  if (H(s, 'F.tacticNever')) burn(s, 'F', c => ['hold', 'feign', 'wire', 'mines', 'decoy'].includes(c.id));
+  if (H(s, 'F.unitsNever')) burn(s, 'F', c => c.unit);
   if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
   // Counter-battery (RULES.aiCB, test): fired first while any Ammo is left, when the Siege counts (perm/siege modes) or
   // their guns can be silenced (silence mode); never into Hidden batteries the Viet Minh showed.
-  if (RULES.aiCB && hand().includes('counterbty') && s.ammo >= 1 && !s.hidden && (RULES.cbMode === 'silence' || s.siege >= 2 || (RULES.cbMode === 'guns' && FRONT_IDS.some(f => E.vUnits(s, f).some(u => u.type === 'heavy'))))) play('counterbty');
+  if (!H(s, 'F.cbNever') && RULES.aiCB && hand().includes('counterbty') && s.ammo >= 1 && !s.hidden && (RULES.cbMode === 'silence' || s.siege >= 2 || (RULES.cbMode === 'guns' && FRONT_IDS.some(f => E.vUnits(s, f).some(u => u.type === 'heavy'))))) play('counterbty');
   if (hand().includes('flight') && hand().length <= 3 && s.ammo >= 3) play('flight');
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
   const worst = sharpAt(k, s, 'F','ranking the threats') ? ranked : [...ranked].sort(() => R() - 0.5);
+  if (H(s, 'F.unitsFirst')) for (const id of [...hand()]) {
+    if (!CARDS[id].unit || CARDS[id].cost > s.ammo - 1) continue;
+    const f = worst.find(x => E.target(s, x).F.length < 2 && danger(s, x) >= -1 && (x !== 'isabelle' || id === 'paradrop'));
+    if (f) play(id, E.target(s, f).id);
+  }
   const sharp = RULES.aiSharp !== false && sharpAt(k, s, 'F','fire support');
   if (sharp) strikes(s);
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
@@ -664,8 +696,8 @@ export function planF(s, k) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
     // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
-    const giveUp = RULES.aiMoodWide ? 5 + fm * 2.5 : 5;
-    if (danger(s, f) >= giveUp && hp <= (RULES.aiMoodWide ? 2 - Math.round(fm) : 2) && t.id !== 'claudine') {
+    const giveUp = H(s, 'F.pullEarly') ? 0 : RULES.aiMoodWide ? 5 + fm * 2.5 : 5;
+    if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : RULES.aiMoodWide ? 2 - Math.round(fm) : 2) && t.id !== 'claudine') {
       const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
       if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
     }
@@ -732,7 +764,7 @@ export function planF(s, k) {
       if (q.owner !== 'F' || q.F.length < 2 || t.F.length >= RULES.roomF) continue;
       if (open.some(x => E.target(s, x) === q && danger(s, x) > -2)) continue;
       const i = q.F.findIndex(u => u.moved !== s.turn);
-      if (i >= 0 && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
+      if (i >= 0 && !H(s, 'F.moveNever') && E.marchCost(s, n, t.id) <= keep()) E.march(s, n, i, t.id);
     }
   }
   // RULES.aiCounter (true, or 'bold': a lone unit next door may go, and less Ammo is kept back): clear a lone guard off a taken front with napalm, a B-26 raid or 105mm fire, when that kills it outright
@@ -899,13 +931,13 @@ export function planF(s, k) {
       const g = RULES.aiCombos !== false ? [...worst].filter(x => E.target(s, x) && E.target(s, x).works < RULES.worksMax && E.vUnits(s, x).length).sort((a, b) => E.target(s, a).works - E.target(s, b).works)[0] : f;
       if (g && E.target(s, g).works < RULES.worksMax) play(id, E.target(s, g).id);
     }
-    else if (id === 'counterbty' && s.siege >= 2 && !(RULES.aiCombos !== false && s.hidden)) play(id); // not into Hidden batteries, which they showed
+    else if (id === 'counterbty' && !H(s, 'F.cbNever') && s.siege >= 2 && !(RULES.aiCombos !== false && s.hidden)) play(id); // not into Hidden batteries, which they showed
   }
   // Minefields (owner, 2026-12-29 16:45; only on positions not under attack, 17:00): laid ahead of the attack, on the
   // next position in line behind a front under attack, or on the front position of a quiet front with units at it.
   // It deters (the Viet Minh see one more unit), weakens whoever attacks a defended position, or makes the walk into an
   // empty one costly.
-  if (hand().includes('mines') && keep() >= 1 && RULES.aiMines !== false) {
+  if (hand().includes('mines') && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1) && RULES.aiMines !== false) {
     const M = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).mines ||= { laid: 0, blown: 0 };
     const cands = [];
     for (const f of open) {
@@ -924,7 +956,7 @@ export function planF(s, k) {
   // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
   // Only where it can sway them: a front where their edge as they read it is close (−1 to 2.5), so one more unit
   // would tip it to holding. And it learns (RULES.aiLearn): every dummy found out makes the next one less likely.
-  if (hand().includes('decoy') && keep() >= 1 && open.length) {
+  if (hand().includes('decoy') && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1) && open.length) {
     const D = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).decoy ||= { played: 0, found: 0, held: 0 };
     const sway = f => atk0(s, f) - def0(s, f) - 1;
     // With wasted assaults it is laid ahead: on a threatened front with no Assault card this turn, so it is still there when
@@ -943,24 +975,24 @@ export function planF(s, k) {
   // front; Feigned withdrawal where the Defence should win (the 3 extra damage only comes then), the main assault first;
   // Barbed wire where it covers the most threatened positions of one strongpoint.
   const C = RULES.aiCombos !== false, edge = f => atk0(s, f) - def0(s, f);
-  if (hand().includes('hold') && worst[0] && keep() >= 1) { const f = C ? worst.find(x => edge(x) >= 0 && edge(x) <= 2) || worst[0] : worst[0]; play('hold', E.target(s, f).id); }
-  if (hand().includes('feign') && s.commit.effort && keep() >= 1) {
+  if (hand().includes('hold') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) { const f = C ? worst.find(x => edge(x) >= 0 && edge(x) <= 2) || worst[0] : worst[0]; play('hold', E.target(s, f).id); }
+  if (hand().includes('feign') && s.commit.effort && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) {
     const f = C ? [s.commit.effort, ...worst].find(x => E.target(s, x) && E.vUnits(s, x).length && edge(x) < -1) : s.commit.effort;
     if (f) play('feign', E.target(s, f).id);
   }
-  if (hand().includes('wire') && worst[0] && keep() >= 1) {
+  if (hand().includes('wire') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) {
     const cover = id => { const g = POINTS.find(p => p.id === id)?.group; return s.points.filter(q => q.owner === 'F' && POINTS.find(p => p.id === q.id)?.group === g && q.works < RULES.worksMax && worst.some(f => E.target(s, f)?.id === q.id || E.marked(s).includes(f) && E.target(s, f)?.id === q.id)).length; };
     const f = C ? [...worst].filter(x => E.target(s, x)).sort((a, b) => cover(E.target(s, b).id) - cover(E.target(s, a).id) || danger(s, b) - danger(s, a))[0] : worst[0];
     if (f) play('wire', E.target(s, f).id);
   }
-  if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - 1)); if (p) play('medevac', p.id); }
+  if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - (H(s, 'F.medFirst') ? 0 : 1))); if (p) play('medevac', p.id); }
   // Dig where the threat is.
   // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
   // computer's 0.13) and spends little on Reserve cards: every threatened position while any Ammo is left.
   // Sharp: Ammo for the dearest damage card still in hand is left alone, and only so many digs a turn.
   const held = sharp && (RULES.aiHoldAmmo ?? true) ? Math.max(0, ...hand().filter(id => STRIKES.includes(id)).map(id => CARDS[id].cost)) : 0;
-  let digs = sharp ? RULES.aiDigMax ?? 2 : 99;
-  for (const f of worst) { const t = E.target(s, f); if (!t) continue; if (digs <= 0 || (digFirst(s) ? s.ammo - held < E.digCostAt(s, t.id) : keep() - held < E.digCostAt(s, t.id))) break; if (danger(s, f) > -3 && !E.dig(s, t.id)) digs--; }
+  let digs = H(s, 'F.digAll') ? 99 : sharp ? RULES.aiDigMax ?? 2 : 99;
+  for (const f of H(s, 'F.digNever') ? [] : worst) { const t = E.target(s, f); if (!t) continue; if (digs <= 0 || (digFirst(s) ? s.ammo - held < E.digCostAt(s, t.id) : keep() - held < E.digCostAt(s, t.id))) break; if (danger(s, f) > -3 && !E.dig(s, t.id)) digs--; }
   // Free digging (RULES.digCostQuiet 0): every other position too, the cheapest Works there are.
   if (!(RULES.digCostQuiet ?? RULES.digCost)) for (const p of s.points) if (p.owner === 'F' && !E.digCostAt(s, p.id)) E.dig(s, p.id);
   // Cashed for Ammo: anything but a unit or (sharp) a damage card first.
@@ -981,11 +1013,12 @@ function commitF0(s, k) {
   const seen = E.marked(s).filter(f => f !== 'isabelle' && E.active(s, f) && E.target(s, f));
   const ranked = [...seen].sort((a, b) => danger(s, b) - danger(s, a));
   const order = sharpAt(k, s, 'F','reading the assaults') ? ranked : [...seen].sort(() => R() - 0.5);
-  for (const f of order.slice(0, RULES.aiReserveN ?? (styleF(s) === 'digger' ? 1 : E.reserveMax(s)))) { // the digger: at most one Reserve card
+  for (const f of order.slice(0, H(s, 'F.resNone') ? 0 : H(s, 'F.resMax') ? E.reserveMax(s) : RULES.aiReserveN ?? (styleF(s) === 'digger' ? 1 : E.reserveMax(s)))) { // the digger: at most one Reserve card
     const d = danger(s, f);
     let v = !wise(k) ? 1 + Math.floor(R() * 3) : d >= 1 ? 3 : d >= -2 ? 2 : 1;
     const m = E.mobileUnit(s);
     if (wise(k) && d >= 2 && f !== 'claudine' && m && m.u.hp > 1 && !Object.values(s.commit.reserve).includes('mobile')) v = 'mobile';
+    if (H(s, 'F.resMax')) v = 3;
     if (s.ammo < 1) break;
     if (v !== 'mobile') while (v > 1 && v > s.ammo) v--;
     E.setReserve(s, f, v);

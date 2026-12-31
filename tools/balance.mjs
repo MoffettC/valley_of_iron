@@ -3,6 +3,7 @@
 //   node tools/balance.mjs --profiles      players at 50%, 60% and 70% against Regular, both sides
 //   node tools/balance.mjs --cards        per-card plays a battle and win rate when played, Ammo spent and wasted, track/Ammo by turn
 //   node tools/balance.mjs --fixed         fixed-plan test: any fixed plan that wins over 55% is a dominant choice
+//   node tools/balance.mjs --habits       a long list of one-habit players (--only F.digAll,V.focus1 for some)
 //   node tools/balance.mjs --games 3000    battles per line (default 2000)
 //   node tools/balance.mjs --set supplyBase=11 --set TRACK.start=-11   try other numbers (RULES or TRACK)
 // Target (owner, 2026-12): a 60% player wins 50-55% against Regular, on either side.
@@ -73,8 +74,32 @@ function cardsReport(side) {
   curve.forEach((c, t) => { if (c) console.log(`  ${String(t).padStart(4)}${f(c.track / c.n).padStart(8)}${f(c.ammo / c.n).padStart(7)}${f(c.supply / c.n).padStart(8)}${f(c.heldF / c.n).padStart(12)}${f(c.unitsF / c.n).padStart(14)}${f(c.unitsV / c.n).padStart(12)}`); });
 }
 
+// --habits: one habit forced on the 60% player (ai.js H()). '' is the same player with no habit.
+const HABITS = {
+  '': 'no habit', 'F.digAll': 'digs in everywhere it can', 'F.digNever': 'never digs', 'F.fireAll': 'fires support as soon as it can',
+  'F.fireBig': 'saves fire support for big targets', 'F.fireNever': 'never uses fire support (cashes it)', 'F.cbNever': 'never fires Counter-battery',
+  'F.unitsFirst': 'deploys units before anything else', 'F.unitsNever': 'never deploys new units', 'F.moveNever': 'never moves units between positions',
+  'F.counterAlways': 'always looks to counter-attack and retake', 'F.counterNever': 'never counter-attacks or retakes',
+  'F.fightOn': 'never pulls back', 'F.pullEarly': 'pulls back early', 'F.resNone': 'never plays Reserve cards', 'F.resMax': 'largest Reserve on every assault seen',
+  'F.tacticAlways': 'plays tactic cards whenever it can', 'F.tacticNever': 'never plays tactic cards (cashes them)', 'F.medFirst': 'heals any wound at once',
+  'V.cheap': 'buys and plays only Regional infantry', 'V.elite': 'never uses Regional infantry', 'V.artyFirst': 'artillery before units',
+  'V.artyNever': 'never uses artillery', 'V.barrageKill': 'Barrage always to kill', 'V.barrageDig': 'Barrage always on the Works',
+  'V.sapAlways': 'saps every open front first', 'V.sapNever': 'never saps', 'V.focus1': 'builds up one front', 'V.focus3': 'builds up three fronts',
+  'V.claudine': 'always drives for Claudine', 'V.isabelle': 'always presses Isabelle', 'V.allIn': 'all in on one front every turn from 4',
+  'V.assault3': 'biggest assault on every front it can', 'V.assault1': 'only ever smallest assaults', 'V.noFeint': 'never feints', 'V.feintAll': 'feints on every other front',
+};
+function habits() {
+  const only = value('--only', null);
+  console.log('One habit forced on a 60% player, against Regular.');
+  for (const [id, label] of Object.entries(HABITS)) {
+    if (only !== null && !only.split(',').includes(id || 'none')) continue;
+    for (const side of id ? [id[0]] : ['F', 'V']) line(`${side} ${label}`, run(side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 }, id ? { habit: id } : null), side);
+  }
+}
+
 console.log(`${N} battles a line. Regular computer: French ${REG.F}, Viet Minh ${REG.V}.`);
-if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
+if (flag('--habits')) habits();
+else if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
 else if (flag('--fixed')) {
   console.log('Fixed plans (a 60% player who always does one thing) against Regular. Over 55% is a dominant choice.');
   for (const o of ['wave', 'bombard', 'infil']) line(`Viet Minh always ${o}`, run({ F: REG.F, V: 0.6 }, { V: o }), 'V');
