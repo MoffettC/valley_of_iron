@@ -1865,3 +1865,9 @@ Deploy rules explained (no change). Added the box for choosing rear guards after
 > lets update the french computer
 
 Added the "No new units" marker on the Viet Minh side. French computer now uses and keeps its damage cards and digs once a turn. 2000 games, 60% player: French 51.8%, Viet Minh 51.7%.
+
+## 2026-12-31 10:03 (took about 3 min)
+
+> lets look at bigeards counter attack and dummy garrison cards, can we rework them?
+
+Looked at how both are used and proposed rework options; no game code changed.
