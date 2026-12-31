@@ -249,13 +249,25 @@ export function planV(s, k) {
   }
   // Saps where the Works are.
   for (const f of focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
+  // Every destroyed unit is a track space to the French, and a Regional has 1 HP (owner, 2026-12-30: "what is the point of
+  // regional infantry"). RULES.aiRecruit 'tip': buy Regionals only on a focus front where they take the position this turn
+  // (at most RULES.aiTipMax, counting on RULES.aiTipCard Attack from the Assault card); else save for Main-force.
+  const tip = RULES.aiRecruit === 'tip';
+  if (tip) for (const f of arrive.filter(x => focus.includes(x))) {
+    const t = E.target(s, f);
+    if (!t) continue;
+    const hp = t.F.reduce((h, u) => h + u.hp, 0), n = Math.ceil((def0(s, f) - atk0(s, f) - RULES.aiTipCard + hp) / UNITS.regional.str);
+    if (n <= 0 || n > Math.min(room(s, f), RULES.aiTipMax) || n * RULES.recruit.regional > spend()) continue;
+    for (let i = 0; i < n; i++) E.recruit(s, f, 'regional');
+    E.note(s, `Viet Minh computer: ${n} Regional infantry bought for ${FRONTS[f].name}, enough to take ${E.name(t.id)} this turn.`, { ai: 'V', tip: f, n });
+  }
   let guard = 0;
   while (spend() >= RULES.recruit.main && guard++ < 20) {
     const f = arrive.find(x => room(s, x) > 0);
     if (!f) break;
-    E.recruit(s, f, R() < 0.7 ? 'main' : 'regional');
+    E.recruit(s, f, tip || R() < 0.7 ? 'main' : 'regional');
   }
-  while (spend() >= RULES.recruit.regional && guard++ < 30) {
+  while (!tip && spend() >= RULES.recruit.regional && guard++ < 30) {
     const f = arrive.find(x => room(s, x) > 0);
     if (!f) break;
     E.recruit(s, f, 'regional');

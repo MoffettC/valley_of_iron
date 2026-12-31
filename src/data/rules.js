@@ -111,7 +111,7 @@ export const RULES = {
   // Contest points scrapped by the owner 2026-12-28 18:32 (TRACK.contest 0); the 'unit' version is kept in the code for tests.
   contestBy: 'near', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest
   // Viet Minh reinforcements bought without a card
-  recruit: { regional: 1, main: 3 },
+  recruit: { regional: 1, main: 3 }, aiRecruit: 'tip', aiTipCard: 2, aiTipMax: 2, // the Viet Minh computer's supply buys (ai.js planV)
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
   isabelleGuns: 0, // built but off until the owner says (2 = 2 damage; needs supplyBase 15 to stay balanced)
   aiIsabelle: -1, // how keen the computer Viet Minh are on Isabelle while its guns fire (balance setting)
