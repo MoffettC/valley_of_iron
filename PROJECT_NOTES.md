@@ -1447,3 +1447,8 @@ The owner approved the Bearcat scene's look and wants the other card scenes to m
 - Cost: frame time at fight level 5 rose in headless testing (95th percentile about 117 ms, was 100). Trim haze or figures first if it stutters.
 - Riflemen on both sides now exchange tracer fire (French red-orange, Viet Minh green); Viet Minh still also fire at the aircraft.
 - Hill redoubt: one hill shape at every dig level (only the works on it change), and its foot now reaches the middle of the scene. Attackers climb it.
+
+## Position settings for card scenes (2026-12-30, preview only, first pass)
+One look for each of the game's 15 positions: Gabrielle (long hill), Anne-Marie (low rise, stilt huts, bamboo palisade), Béatrice (three knolls, blockhouses), Huguette 6 (airstrip, wrecked Dakota), Huguette 1 (airstrip, parachutes, tank wreck), Dominique 2 (highest hill), Dominique 1 (saddle), Dominique 3 (river, mortars and 105s), Éliane 1 (shell-torn bare hill), Éliane 2 (Governor's house ruin, mine crater, tank), Éliane 4 (command dugout, radio mast), Claudine 5 (dense flat trenches), Claudine 1 (arched command bunker, hospital cross, tanks), Isabelle 5 (river, huts), Isabelle 1 (guns, reserve airstrip, river).
+Sources used: history.js story texts, plus web checks on Béatrice's triangle, flat ground west of the airstrip, the Huguette tank wreck, Éliane 2's cellar, tank and crater.
+Landmark shapes and layouts are artistic, not surveyed. Anne-Marie's four posts and Gabrielle stay one position each, as in the game.
