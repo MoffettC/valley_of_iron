@@ -1445,3 +1445,5 @@ The owner approved the Bearcat scene's look and wants the other card scenes to m
 - Viet Minh figures: 6 per hit point (was 3), spread over the whole depth of the ground.
 - Default French trench width narrowed slightly.
 - Cost: frame time at fight level 5 rose in headless testing (95th percentile about 117 ms, was 100). Trim haze or figures first if it stutters.
+- Riflemen on both sides now exchange tracer fire (French red-orange, Viet Minh green); Viet Minh still also fire at the aircraft.
+- Hill redoubt: one hill shape at every dig level (only the works on it change), and its foot now reaches the middle of the scene. Attackers climb it.

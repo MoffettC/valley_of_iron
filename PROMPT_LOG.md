@@ -1797,3 +1797,10 @@ Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (li
 > can we make french trench width slightly smaller?
 >
 > make viet units have 6 men per hp and spread them out more on the 3d plane, they are placed closer to older 2d placement
+
+## 2026-12-30 16:06 · about 2 min (French/Viet Minh fire exchange; one hill shape for all dig levels; hill reaches mid-scene)
+> have tracer rounds for viet/french troops against each other
+>
+> hill redoubt should be same hill no matter dig level
+>
+> extend edge of hill towards center of scene
