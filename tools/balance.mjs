@@ -5,6 +5,7 @@
 //   node tools/balance.mjs --fixed         fixed-plan test: any fixed plan that wins over 55% is a dominant choice
 //   node tools/balance.mjs --habits       a long list of one-habit players (--only F.digAll,V.focus1 for some)
 //   node tools/balance.mjs --combos       habits played together, ten a side
+//   node tools/balance.mjs --habit A+B    these habits on both computers and the player
 //   node tools/balance.mjs --games 3000    battles per line (default 2000)
 //   node tools/balance.mjs --set supplyBase=11 --set TRACK.start=-11   try other numbers (RULES or TRACK)
 // Target (owner, 2026-12): a 60% player wins 50-55% against Regular, on either side.
@@ -110,6 +111,12 @@ function combos() {
     line(`${side} ${id.replaceAll(`${side}.`, '')}`, run(side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 }, { habit: id }), side);
   }
 }
+// --habit 'F.counterAlways+V.isabelle': both computers and the player play with these, so each side has its own.
+function shared(id) {
+  console.log(`Both sides play with: ${id}`);
+  line('F French 60% player', run({ F: 0.6, V: REG.V }, { habit: id }), 'F');
+  line('V Viet Minh 60% player', run({ F: REG.F, V: 0.6 }, { habit: id }), 'V');
+}
 function habits() {
   const only = value('--only', null);
   console.log('One habit forced on a 60% player, against Regular.');
@@ -120,7 +127,8 @@ function habits() {
 }
 
 console.log(`${N} battles a line. Regular computer: French ${REG.F}, Viet Minh ${REG.V}.`);
-if (flag('--combos')) combos();
+if (value('--habit', null)) shared(value('--habit', null));
+else if (flag('--combos')) combos();
 else if (flag('--habits')) habits();
 else if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
 else if (flag('--fixed')) {

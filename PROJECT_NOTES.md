@@ -1540,6 +1540,31 @@ Likely cause (not tested): each destroyed 1 HP company moves the track towards t
 | V.artyNever+V.claudine+V.sapNever | 81.8 | 73 |
 | V.elite+V.artyNever+V.isabelle | 99.7 | 99.5 |
 
+## Habits on both sides (2026-12-31 15:14)
+
+`node tools/balance.mjs --habit A+B` gives each computer and the player these habits. 2000 battles a line, game as it is now.
+Cells are French 60% player win % / Viet Minh 60% player win %, each against the Regular computer.
+
+Owner: separate tactics that fit the theme from ones that are not expected or go against it. Proposed split:
+in theme = counter-attack, units first, fire support saved for big targets (F); Isabelle, massed assault, sapping (V).
+Against theme = never digging, cashing tactic cards (F); cashing Regionals, no artillery, never sapping (V).
+
+| Habits | French / Viet Minh |
+|---|---|
+| none | 50.7 / 52.2 |
+| French in-theme only | 61.1 / 39.2 |
+| Viet Minh in-theme only | 30.1 / 72.2 |
+| both in-theme | 37.7 / 64.8 |
+| both, + F never digs | 44.6 / - |
+| both, + F cashes tactic cards | 44.4 / - |
+| both, + F both of those | 59.6 / - |
+| both, + V cashes Regionals | - / 97.7 |
+| both, + V no artillery | - / 82.4 |
+| both, V never saps instead of always | - / 60.0 |
+
+Reading: teach the computer the in-theme habits, then retune (the Viet Minh gain more). Rules need fixing for Regionals,
+skipping artillery, and not digging + cashing tactic cards. Sapping is fine. Not applied.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
