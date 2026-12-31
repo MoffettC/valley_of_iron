@@ -1426,6 +1426,8 @@ Enemy card plays use the same strike panel (strikePlay with onHit); the step's e
 Per position, count each turn on which both sides have units there. Scene level = turns // 2, capped at 5
 (craters, bodies, fires, smoke build up with it).
 
+- One way only (decided 2026-12-30): the level never drops. Lulls, one side leaving or a position being retaken do not reduce it. It has no damaged variant, unlike dig level with 'Was dug to'.
+
 ## Painted card scenes (src/ui/scenes/, 2026-12-30)
 **On hold (owner, 2026-12-30): not used by the game.** Bearcat is back on the simple strike panel. To re-enable,
 import the module in anim.js, add it to `SCENES` and call its `warm()` after load. New work stays in previews.
@@ -1436,3 +1438,10 @@ The owner approved the Bearcat scene's look and wants the other card scenes to m
 - anim.js `SCENES` maps card id to a scene module (`mount(root)` returns `draw(ms)`, `warm()` prepares frames).
   A full scene plays 3 s, the card's effect lands at about 1.35 s into it.
 - Next, one at a time with a mockup for approval: B-26, shell, rocket, parachute, digging.
+
+## Card scene preview changes (2026-12-30, preview artifact only, not in the game)
+- Tracers (aircraft and ground fire) are segments in space: they grow as they come nearer, speed up on screen and light the ground below.
+- Bombs are drawn as solids along their true flight direction, so they foreshorten.
+- Viet Minh figures: 6 per hit point (was 3), spread over the whole depth of the ground.
+- Default French trench width narrowed slightly.
+- Cost: frame time at fight level 5 rose in headless testing (95th percentile about 117 ms, was 100). Trim haze or figures first if it stutters.

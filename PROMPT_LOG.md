@@ -1787,3 +1787,13 @@ Noted the fight-length rule in PROJECT_NOTES. The French rear area now shows in 
 > also can u look at the screenshots, there seems to be an empty area still at bottom left where french trenches cut off, especially visible in hill redoubt
 
 Fight 4 and 5 have far more bodies; 5 has more smoke columns and a hazed sky (lighter haze at 4). The ground now extends below the view: French trenches run off the bottom, two near-edge trenches fill the bottom left, and the hill terraces wrap round to the left edge. Preview only.
+
+## 2026-12-30 16:00 · about 5 min (one-way fight length; tracers and bombs with depth; finished together with the 16:02 request)
+> unlike was dug to, length of battle should not go down
+>
+> look into tracer/bomb physics looks like its still painting 2d rather than 3d
+
+## 2026-12-30 16:02 · about 3 min, sent while the 16:00 work was running (narrower French trench, 6 Viet Minh per hp, spread in depth)
+> can we make french trench width slightly smaller?
+>
+> make viet units have 6 men per hp and spread them out more on the 3d plane, they are placed closer to older 2d placement
