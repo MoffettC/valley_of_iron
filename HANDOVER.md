@@ -84,7 +84,11 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - Feigned withdrawal (3 Ammo): on a position with an Assault card against it (not Claudine). The garrison falls back unhurt,
   every attacker takes 2, the position falls, and it can be retaken free the next turn. Against a feint nothing happens and
   the card is wasted.
-- Dummy garrison (2 Ammo): on a position with 2+ units. One may march to a neighbouring French position and a dummy stays.
+- Dummy garrison (1 Ammo, lit dugouts): any French position, even empty; the V see one more unit for two turns. Soaks 2;
+  on the second turn the V Assault card there counts for nothing; an empty position falls only to a real assault; no
+  defensive fire from it while the dummy stands.
+- Bigeard's counter-attack (1 Ammo, sortie): a garrisoned position under attack; Works to 4, attackers take 2 (front unit
+  first), no digging there next turn. The old night counter-attack is gone from the card.
 
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
@@ -94,7 +98,7 @@ Support: Napalm 2 (3 damage to every attacker at a front), B-26 2 (4 damage, fro
 Counter-battery 1 (Siege -1 this turn and next; 3 damage to Heavy weapons), Bearcat 1 (Works +1 and 2 damage at a position).
 Air cards = Napalm, B-26, Bearcat; these and Counter-battery destroy V mountain guns in place.
 Tactics: Hold at all costs 1 (Defence +2), Barbed wire 0 (Works +1 across a strongpoint, 3 damage to attackers), Minefield 1 (2 damage to first V to enter),
-Dummy garrison 2 (x2; see 4b), Feigned withdrawal 3 (x1; see 4b), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
+Dummy garrison 1 (x2; see 4b), Feigned withdrawal 3 (x1; see 4b), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
 Bigeard's counter-attack 2 (night attack on a just-lost position, Attack +2).
 Logistics: Airlift 0 (+3 Ammo), Medical evacuation 1 (heal 3), Night supply drop 0 (+2), Reinforcement flight 1 (draw 2).
 
@@ -121,7 +125,12 @@ player of that side, computer included, and prints a French-player line and a V-
 any fixed plan over 55% is dominant. `--set key=val` overrides any RULES or TRACK number. `--cards`, `--combos`, `--profiles` also exist.
 Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
-## 8. Current numbers (rules 2027-01-01, second set 10:00)
+## 8. Current numbers (rules 2027-01-01, third set 10:30)
+
+Lit dugouts and Bigeard's sortie: 60% player 51-52% as French, 49% as Viet Minh. "V never feints" still 57%; "F plays
+tactic cards whenever it can" 55%.
+
+### Earlier, second set 10:00
 
 After the new Feigned withdrawal and Dummy garrison: 60% player 53% as French, 49-50% as Viet Minh (50%: 45/47; 70%: 52/51).
 Highest habit: Viet Minh "never feints" 57% (over the 55% line; it was already the highest before). Figures below this

@@ -6,6 +6,29 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 10:12 (took about 20 min)
+
+> i like this idea:
+> Lit dugouts	Put a dummy on any position, even an empty one, for two turns	Draws attacks away from weak spots	That position gives no defensive fire
+>
+> for bigeards lets do B
+>
+> retest and be sure to update ai tactics before u test
+
+Built both (1 Ammo each), taught both computers; French 51 / Viet Minh 49.
+
+## 2027-01-01 10:08 (took about 2 min)
+
+> 'Garrison falls back unhurt and each attacker takes 2 damage. The position falls, but you can retake it free next turn.' is it not usually free?
+>
+> can we rework dummy garrison card again, what are some other options
+>
+> lets get other options for bigeards counter attack (can be complete overhaul)
+>
+> lets test these before working on rest of list
+
+Answered the retake question and listed options for both cards.
+
 ## 2027-01-01 09:43 (took about 25 min)
 
 > lets do A for both and retest

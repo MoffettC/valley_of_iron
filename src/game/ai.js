@@ -447,6 +447,11 @@ function commitSmart(s, k) {
     const weak = list.reduce((w, u, i) => (u.hp < list[w].hp ? i : w), 0);
     if (weak > 0 && R() < 0.25 + 0.5 * Math.min(1, doubtV(s))) { E.leadWith(s, f, weak); why.push(`${FRONTS[f].name}: the weakest unit goes in front, in case of mines`); E.stat(s, 'mineBait'); }
   }
+  // A position that shows a garrison has to be assaulted, even if it is only lit dugouts (they cannot tell).
+  for (const f of E.activeFronts(s)) {
+    const t = E.target(s, f);
+    if (t && !t.F.length && E.fakeOn(s, t.id) && E.vUnits(s, f).length && !(s.commit.assault[f] > 0)) E.setAssault(s, f, 1);
+  }
   const placed = Object.keys(s.commit.assault), real = placed.filter(f => s.commit.assault[f] > 0);
   let how = '', kind = shape;
   if (placed.length) {
@@ -857,16 +862,6 @@ export function planF(s, k) {
       if (i >= 0 && E.marchCost(s, n, lost.id) <= keep() && !E.march(s, n, i, lost.id)) break;
     }
   }
-  // Bigeard's counter-attack: on the lost position most worth winning back (track value + 3 for each front it closes
-  // again) that the fresh paratroops, Attack 3 + 2, can win alone: guard wiped out and its fire outlasted.
-  if (hand().includes('bigeard') && sharpAt(k, s, 'F','Bigeard') && CARDS.bigeard.cost <= keep() + 1) {
-    const best = s.points.filter(p => !E.canPlay(s, 'F', 'bigeard', p.id)).map(p => {
-      const guard = p.V, D = guard.reduce((n, u) => n + UNITS[u.type].str, 0), hp = guard.reduce((n, u) => n + u.hp, 0);
-      const ok = !guard.length || (5 - D >= hp && UNITS.para.hp > guard.length * RULES.fire);
-      return { p, ok, value: (p.gain || worth(p.id)) + 3 * E.seals(s, p.id).length + (RULES.aiRoad ? 2 * E.delays(s, p.id) : 0) };
-    }).filter(x => x.ok && x.value >= 1).sort((a, b) => b.value - a.value)[0];
-    if (best) { E.note(s, `French computer: Bigeard's counter-attack on ${E.name(best.p.id)} (worth ${best.value}).`, { ai: 'F', bigeard: best.p.id, value: best.value }); play('bigeard', best.p.id); }
-  }
   // Counter-attacks (RULES.counter): win back a guarded lost position when units from quiet neighbours, each keeping one
   // unit at home, can kill the whole guard and outlast its fire.
   if (RULES.counter && sharpAt(k, s, 'F','counter-attack')) for (const f of FRONT_IDS) {
@@ -945,23 +940,20 @@ export function planF(s, k) {
     E.note(s, `French computer, minefield: ${best ? `best place ${E.name(best.p.id)} (worth ${best.v})` : 'nowhere quiet that the attack will reach'}; laid so far ${M.laid}, gone off ${M.blown}: ${go ? 'laid' : 'kept'}.`, { ai: 'F', mines: { at: best?.p.id ?? null, ...M, laid: go } });
     if (go && play('mines', best.p.id)) M.laid++;
   }
-  // Dummy garrison: strengthen the most threatened position with a unit from a quiet one, however far away.
-  if (hand().includes('decoy') && !s.mods.strip) {
-    const edgeAt = f => atk0(s, f) - def0(s, f);
-    const need = E.marked(s).filter(f => E.target(s, f) && E.vUnits(s, f).length && E.target(s, f).owner === 'F' && E.target(s, f).F.length < RULES.roomF && edgeAt(f) >= -1 && edgeAt(f) <= 5)
-      .sort((a, b) => edgeAt(a) - edgeAt(b));
-    // The unit comes from a quiet neighbour of the threatened position with two or more units.
-    for (const f of need) {
-      const to = E.target(s, f).id;
-      const from = neighbours(to).map(id => E.point(s, id)).filter(p => p.owner === 'F' && p.F.length >= 2 && !E.marked(s).includes(p.front) && !E.fakeOn(s, p.id) && p.F.some((u, i) => !E.canMarch(s, p.id, i, to)))
-        .sort((a, b) => b.F.length - a.F.length)[0];
-      if (!from) continue;
-      if (play('decoy', from.id)) {
-        const ok = from.F.map((u, i) => i).filter(i => !E.canMarch(s, from.id, i, to));
-        E.march(s, from.id, ok.sort((a, b) => UNITS[from.F[b].type].str - UNITS[from.F[a].type].str)[0], to);
-      }
-      break;
-    }
+  // Lit dugouts: on an empty position they are about to walk into, else on a thin, quiet one they are closing on, where
+  // losing the defensive fire does not matter this turn and the dummy is "old" when they next plan.
+  if (hand().includes('decoy') && (keep() >= 0 || H(s, 'F.tacticAlways'))) {
+    const cands = E.activeFronts(s).map(f => ({ f, t: E.target(s, f) }))
+      .filter(x => x.t && E.vUnits(s, x.f).length && !E.canPlay(s, 'F', 'decoy', x.t.id) && (!x.t.F.length || x.t.works === 0 || !E.marked(s).includes(x.f)))
+      .sort((a, b) => !!a.t.F.length - !!b.t.F.length || danger(s, b.f) - danger(s, a.f));
+    if (cands[0]) play('decoy', cands[0].t.id);
+  }
+  // Bigeard's sortie: where the attack is close and there are Works to win back.
+  if (hand().includes('bigeard') && (keep() >= 0 || H(s, 'F.tacticAlways'))) {
+    const best = E.marked(s).map(f => ({ f, t: E.target(s, f) })).filter(x => x.t && !E.canPlay(s, 'F', 'bigeard', x.t.id))
+      .map(x => { const e = atk0(s, x.f) - def0(s, x.f), front = E.vUnits(s, x.f)[0]; return { ...x, e, value: RULES.worksMax - x.t.works + (front.hp <= RULES.sortieDmg ? 1 : 0) + worth(x.t.id) }; })
+      .filter(x => x.e >= -2 && x.e <= 7 && RULES.worksMax - x.t.works >= (s.turn >= 9 ? 1 : 2)).sort((a, b) => b.value - a.value)[0];
+    if (best) play('bigeard', best.t.id);
   }
   // Feigned withdrawal: give up ground where the damage is worth more than the position, or it is lost anyway.
   if (hand().includes('feign')) {

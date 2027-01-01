@@ -89,7 +89,7 @@ function commitMarks(s, p, live) {
   if (s.mods.atk[f]) extra.push(`Attack +${s.mods.atk[f]}`);
   if (s.mods.def[f]) extra.push(`Defence +${s.mods.def[f]}`);
   if (s.mods.give?.[f] && me === 'F') extra.push('garrison will give ground');
-  if (s.mods.strip && FRONTS[f]?.pos.includes(s.mods.strip) && me === 'F') extra.push('dummy: move one unit out');
+
   if (extra.length) out.push(`<div class="spotted">${extra.join(' · ')} this turn</div>`);
   return out.join('');
 }

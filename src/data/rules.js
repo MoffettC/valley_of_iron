@@ -62,6 +62,8 @@ export const RULES = {
   // Feigned withdrawal, "give ground" (owner, 2027-01-01): the garrison falls back unhurt before the fight, every
   // attacker takes giveDmg, the position falls, and retaking it the next turn is free.
   giveDmg: 2,
+  // Bigeard's sortie (owner, 2027-01-01 10:12): damage to the attackers; the position also gets its Works back in full.
+  sortieDmg: 2,
   // Falling back: if the Attack beats the Defence by this much, the survivors retreat to a neighbouring inner position
   // and theirs falls (not at Claudine). 0: off.
   rout: 3,

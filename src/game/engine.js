@@ -116,7 +116,7 @@ export const mobileUnit = s => {
 };
 // French dummy garrisons (owner, 2026-12-28 22:50): what the Viet Minh see at a position, a dummy unit included,
 // from the French turn it is played through the end of the next Viet Minh turn, while the French still hold it.
-export const fakeOn = (s, id) => (s.fakes || []).find(x => x.pos === id && x.until >= s.turn && point(s, id).owner === 'F' && (x.mine || point(s, id).F.length)) || null;
+export const fakeOn = (s, id) => (s.fakes || []).find(x => x.pos === id && x.until >= s.turn && point(s, id).owner === 'F' && (x.mine || x.lit || point(s, id).F.length)) || null;
 // Minefields (owner, 2026-12-29 16:45): a fake unit to the Viet Minh that hits the front attacker when it goes off.
 // The front unit of a Viet Minh front can be chosen (mines, 2026-12-29): the unit at index moves to the front.
 export function leadWith(s, f, index) { const list = vUnits(s, f); if (index > 0 && index < list.length) list.unshift(...list.splice(index, 1)); return ''; }
@@ -319,21 +319,10 @@ export function canPlay(s, side, id, at) {
       return giveTo(s, p.id) ? '' : 'No neighbouring position has room for the whole garrison.';
     }
     if (['hold'].includes(c.id)) return active(s, f) ? '' : 'That front is not under threat yet.';
-    if (c.id === 'bigeard') {
-      if (p.owner !== 'V' || CUT.includes(p.id) || p.id === 'claudine') return 'Pick a lost position.';
-      if (!(p.lostTurn >= s.turn - 1)) return 'Only a position that has just fallen (this turn or last).';
-      if (!neighbours(p.id).some(n => point(s, n).owner === 'F')) return 'Pick a lost position next to one you hold.';
-      if (s.mods.counter[f] && s.mods.counter[f].to !== p.id) return 'A counter-attack on that front is already going in elsewhere.';
-      return '';
-    }
     if (p.owner !== 'F') return 'Pick a position you hold.';
     // Minefields go only where no attack is going in (owner, 2026-12-29 17:00), one per position.
-    if (c.id === 'decoy') {
-      if (p.F.length < 2) return 'Pick a position with two or more units.';
-      if (CUT.includes(p.id)) return 'Isabelle is cut off: nobody moves out.';
-      if (fakeOn(s, p.id)) return 'There is already something laid there.';
-      if (s.mods.strip) return 'Move the unit for the first dummy first.';
-    }
+    if (c.id === 'decoy' && fakeOn(s, p.id)) return 'There is already something laid there.';
+    if (c.id === 'bigeard' && (!underAttack(s, p.id) || !p.F.length)) return 'Pick a garrisoned position that is under attack.';
     if (c.id === 'mines' && underAttack(s, p.id)) return 'Not on a position under attack: lay mines where the Viet Minh are not attacking yet.';
     if (c.id === 'mines' && fakeOn(s, p.id)) return 'There is already something laid there.';
     if (c.id === 'medevac' && !p.F.some(u => u.hp < UNITS[u.type].hp)) return 'Nobody is wounded there.';
@@ -432,19 +421,16 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); break; }
     case 'bigeard': {
       stat(s, 'bigeardPlayed');
-      const u = newUnit(s, 'para');
-      u.moved = s.turn;
-      if (!vUnits(s, f).length) { retaken(s, p, [u]); say(`The paratroops find ${name(p.id)} unguarded and win it back.`, { fx: 'capture' }); break; }
-      const plan = s.mods.counter[f] ||= { to: p.id, units: [] };
-      plan.bonus = 2;
-      plan.night = true;
-      plan.units.push({ u, from: null });
-      say(`A fresh paratroop battalion goes in to win back ${name(p.id)} this turn, Attack +2.`, { fx: 'march' });
+      p.works = RULES.worksMax;
+      if (s.mods.pend) delete s.mods.pend[p.id];
+      p.noDig = s.turn + 1;
+      hurt(s, vUnits(s, f), RULES.sortieDmg, 'V', camp(s, f).id);
+      say(`The garrison of ${name(p.id)} sorties into the saps: Works ${p.works}, and ${RULES.sortieDmg} damage to the attackers.`, { fx: 'fire' });
       break;
     }
     case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
     case 'mines': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: 999, mine: true }); stat(s, 'minesLaid'); say(`Mines laid at ${name(p.id)}: the Viet Minh will see one more unit there until they go off.`, { point: p.id }); break;
-    case 'decoy': s.mods.strip = p.id; say(`One unit at ${name(p.id)} may now march to a neighbouring position you hold: select it and click where it goes. A dummy stays behind.`, { point: p.id }); break;
+    case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 2, lit: true }); stat(s, 'decoys'); say(`Lit dugouts at ${name(p.id)}: the Viet Minh will see one more unit there for two turns.`, { point: p.id }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': (s.mods.give ||= {})[f] = p.id; say(`The garrison of ${name(p.id)} will fall back before the fight.`, { point: p.id }); break;
     case 'wire': (s.mods.wireAt ||= {})[f] = true; for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
@@ -531,13 +517,8 @@ export function march(s, from, index, to) {
   const error = canMarch(s, from, index, to);
   if (error) return error;
   const a = point(s, from), b = point(s, to);
-  const dummy = s.mods.strip === from && b.owner === 'F', cost = marchCost(s, from, to);
+  const cost = marchCost(s, from, to);
   const [u] = a.F.splice(index, 1);
-  if (dummy) {
-    delete s.mods.strip;
-    (s.fakes ||= []).push({ pos: from, front: a.front, from: s.turn, until: s.turn + 1 }); stat(s, 'decoys');
-    log(s, 'Plan', `A dummy stays at ${name(from)}: the Viet Minh still count the unit that left.`, { point: from, side: 'F' });
-  }
   u.moved = s.turn;
   // Test lever (owner, 2026-12-29 22:53): a unit that falls back out of a fight (from a position under attack) gets
   // RULES.fallBackHeal HP back, up to its full HP. 0 = off.
@@ -869,6 +850,7 @@ export function canDig(s, id) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (p.owner !== 'F') return 'Not your position.';
   if (s.mods.dug[id]) return 'Already dug in here this turn.';
+  if (p.noDig === s.turn) return 'Still recovering from the sortie: no digging here this turn.';
   if (p.works >= RULES.worksMax) return `Works are at most ${RULES.worksMax}.`;
   if (s.ammo < digCostAt(s, id)) return `Needs ${digCostAt(s, id)} Ammo.`;
   return '';
@@ -1030,6 +1012,10 @@ export function resolve(s) {
       stat(s, 'feints');
     } else if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
     if (!t.F.length && t.V.length) blowMine(s, t);
+    // Lit dugouts on an empty position: only a real assault goes in and finds them out.
+    const empty = !t.F.length && t.V.length ? (s.fakes || []).find(x => x.lit && x.pos === t.id) : null;
+    if (empty && !(c.assault[f] > 0)) { log(s, 'Combat', `${FRONTS[f].name}: the Viet Minh see a garrison at ${name(t.id)} and do not walk in.`, { point: t.id, fooled: 'V' }); stat(s, 'decoyStalls'); continue; }
+    if (empty) { s.fakes = s.fakes.filter(x => x !== empty); (s.learnV ||= { fakes: 0 }).fakes += 1; if (s.learnF?.decoy) s.learnF.decoy.found++; stat(s, 'decoysFound'); log(s, 'Combat', `The assault on ${name(t.id)} finds only lit, empty dugouts.`, { point: t.id, fooled: 'V' }); }
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
   for (const f of Object.keys(s.mods.counter)) counterFight(s, f);
@@ -1067,7 +1053,7 @@ function fight(s, f) {
   // 2026-12-28 23:04), but adds no Defence and no defensive fire.
   blowMine(s, t);
   if (!t.V.length) return;
-  const fake = fakeOn(s, t.id);
+  const fake = fakeOn(s, t.id), lit = !!fake?.lit;
   if (fake) {
     s.fakes = s.fakes.filter(x => x !== fake);
     (s.learnV ||= { fakes: 0 }).fakes += 1;
@@ -1121,7 +1107,7 @@ function fight(s, f) {
   // No fire from a position that dug this turn; wire hurts the attackers whatever the sums.
   const digging = RULES.digBusy && s.mods.dug[t.id];
   const traps = (s.mods.wireAt?.[f] ? RULES.wireHurt || 0 : 0);
-  const fire = ((RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) || digging ? 0 : defenders * RULES.fire) + traps;
+  const fire = ((RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) || digging || lit ? 0 : defenders * RULES.fire) + traps;
   r.traps = traps; r.digging = !!digging;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;

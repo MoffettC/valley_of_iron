@@ -1766,6 +1766,13 @@ to choosing. TRACK.inner 4 with Isabelle 1 gave 49 / 52.
 - Free, both made the French 75.5% at 60%. Settled on costs 3 and 2 and track start -1: French 53, Viet Minh 49-50.
 - Watch: "Viet Minh never feints" 57%.
 
+## Applied 2027-01-01 10:30: lit dugouts and Bigeard's sortie
+
+- Dummy garrison: any position, empty too, two V turns, no defensive fire from it.
+- Bigeard: sortie from a position under attack: Works full, 2 damage, no dig next turn. Both computers updated first.
+- Costs tested 0/1/2: 1 and 1 give French 51 / Viet Minh 49. Empty-position stalls are rare (0.01 a battle).
+- Untested: the rest of the card list, waiting on these two.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
