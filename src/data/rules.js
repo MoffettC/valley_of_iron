@@ -49,7 +49,9 @@ export const RULES = {
   // Commitment
   cardMax: 3, assaultMax: 5, feintMax: 1, decoyHp: 0, decoyWaste: 'none', mineDmg: 3, mineDelay: 0, gabrielleWorks: 1, contestedHold: true,
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
-  cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 2, reinfNoScore: true, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
+  cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 2, reinfNoScore: true, staging: 1,
+  // French unit cards arrive only here (paratroops also at Isabelle), and march on from there (owner, 2027-01-01 14:11).
+  frenchHubs: ['claudine5', 'claudine', 'huguette', 'huguette1'], mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
   worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 1, digCostQuiet: 1, sapCost: 1,
   // Sapped out (owner, 2026-12-31 18:15): a position at Works 0 gets no French defensive fire; a dig there restores digRestore.
@@ -215,4 +217,15 @@ export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontO
 export const LEVELS = {
   regular: { name: 'Regular', F: 0.57, V: 0.56 },
   veteran: { name: 'Veteran', F: 0.85, V: 0.85 },
+};
+
+// Staging camps (owner, 2027-01-01 14:11, RULES.staging): new Viet Minh units wait one turn in a camp before they
+// reach their front. The French see who is in a camp, not where it is going, and can bomb it. A camp with `opens`
+// appears once one of those fronts has lost a position; a later camp in this list takes over from an earlier one.
+export const CAMPS = {
+  north: { name: 'North camp', fronts: ['gabrielle', 'annemarie', 'beatrice'] },
+  east: { name: 'East camp', fronts: ['dominique', 'eliane'] },
+  south: { name: 'South camp', fronts: ['huguette', 'claudine', 'isabelle'] },
+  west: { name: 'Western forward camp', fronts: ['huguette'], opens: ['gabrielle', 'annemarie'] },
+  ridge: { name: 'Ridge forward camp', fronts: ['dominique'], opens: ['beatrice'] },
 };

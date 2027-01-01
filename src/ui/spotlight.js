@@ -3,6 +3,7 @@
 import { CARDS } from '../data/cards.js';
 import { UNITS, FRONTS } from '../data/rules.js';
 import { POINTS } from '../data/strongpoints.js';
+import { spot } from './camps.js';
 import { pic } from './art.js';
 
 // What travels from a card to the position it strikes.
@@ -73,7 +74,7 @@ export function spotlight(entry, map) {
   layer = el(`spotlight ${view.side}`, `<div class="spot-title">${view.title}</div>${view.body ? `<div class="spot-stage">${view.body}</div>` : ''}`);
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
-  const lane = entry.data.point && map.querySelector(`[data-point="${entry.data.point}"]`);
+  const lane = entry.data.point && spot(map, entry.data.point);
   if (!lane) return;
   // The line is drawn once the map has finished moving to the position.
   requestAnimationFrame(() => {

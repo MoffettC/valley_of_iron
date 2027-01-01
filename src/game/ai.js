@@ -135,7 +135,33 @@ const doubtV = s => (RULES.aiLearn === false ? 0 : Math.min(2, 4 * (s.learnV?.fa
 // Can the French still dig this position back before the fight?
 const canDigBack = (s, t) => !s.mods.dug?.[t.id] && s.ammo >= E.digCostAt(s, t.id);
 const defV = (s, f) => def0(s, f) + (E.fakeAt(s, f) ? 3 - doubtV(s) : 0);
-const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
+const room = (s, f) => RULES.roomV - E.vUnits(s, f).length - E.staged(s, f).length;
+// French reinforcements come in at Claudine or Huguette (paratroops also at Isabelle). The nearest such position to
+// the one that needs them, by a road through French ground, and the first step of that road.
+function hubFor(s, id, t) {
+  const open = p => p.owner === 'F' && p.F.length < RULES.roomF && E.hubOk(p.id, id);
+  if (open(t)) return { at: t.id };
+  const next = { [t.id]: null }, queue = [t.id];
+  while (queue.length) {
+    const here = queue.shift();
+    for (const n of neighbours(here)) {
+      if (n in next || E.point(s, n).owner !== 'F') continue;
+      next[n] = here;
+      if (open(E.point(s, n))) return { at: n, step: next[n] };
+      queue.push(n);
+    }
+  }
+  const any = s.points.find(open);
+  return any ? { at: any.id } : null;
+}
+// Brings a unit card in for the position that needs it and marches it the first step there.
+function reinforce(s, id, t) {
+  const hub = hubFor(s, id, t), i = s.hands.F.indexOf(id);
+  if (!hub || i < 0 || E.playCard(s, 'F', i, hub.at)) return false;
+  const units = E.point(s, hub.at).F, cost = hub.step ? E.marchCost(s, hub.at, hub.step) : 0;
+  if (hub.step && !H(s, 'F.moveNever') && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
+  return true;
+}
 
 // ---------- Viet Minh ----------
 export function planV(s, k) {
@@ -669,7 +695,21 @@ function strikes(s) {
         if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
       }
     }
+    // The staging camps: men who will be at the wire next turn, and no cost to the French positions.
+    for (const id of s.hands.F.filter(x => STRIKES.includes(x) && x !== 'bearcat' && CARDS[x].cost <= s.ammo)) {
+      for (const camp of Object.keys(s.camps || {})) {
+        const units = E.inCamp(s, camp);
+        if (!units.length) continue;
+        const v = strikeWorth(s, id, units) * (RULES.aiCampWeight ?? 1);
+        if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, camp, v, over: v - at[id] };
+      }
+    }
     if (!best) return;
+    if (best.camp) {
+      E.note(s, `French computer: ${CARDS[best.id].name} on the ${E.name('camp:' + best.camp)} (worth ${best.v.toFixed(1)}).`, { ai: 'F', strike: best.id, camp: best.camp, worth: best.v });
+      if (E.playCard(s, 'F', s.hands.F.indexOf(best.id), 'camp:' + best.camp)) return;
+      continue;
+    }
     E.note(s, `French computer: ${CARDS[best.id].name} on ${FRONTS[best.f].name}, the biggest threat it can reach (worth ${best.v.toFixed(1)}).`, { ai: 'F', strike: best.id, front: best.f, worth: best.v });
     if (E.playCard(s, 'F', s.hands.F.indexOf(best.id), best.t.id)) return;
   }
@@ -695,7 +735,7 @@ export function planF(s, k) {
   if (H(s, 'F.unitsFirst')) for (const id of [...hand()]) {
     if (!CARDS[id].unit || CARDS[id].cost > s.ammo - 1) continue;
     const f = worst.find(x => E.target(s, x).F.length < 2 && danger(s, x) >= -1 && (x !== 'isabelle' || id === 'paradrop'));
-    if (f) play(id, E.target(s, f).id);
+    if (f) reinforce(s, id, E.target(s, f));
   }
   const sharp = RULES.aiSharp !== false && sharpAt(k, s, 'F','fire support');
   if (sharp) strikes(s);
@@ -748,7 +788,7 @@ export function planF(s, k) {
       const i = q.F.findIndex(u => u.moved !== s.turn);
       if (i >= 0 && E.marchCost(s, n, id) <= Math.max(0, keep())) E.march(s, n, i, id);
     }
-    if (p.F.length < 2) for (const id2 of [...hand()]) if (CARDS[id2].unit && CARDS[id2].cost <= s.ammo - 1 && p.F.length < 2) play(id2, id);
+    if (p.F.length < 2) for (const id2 of [...hand()]) if (CARDS[id2].unit && CARDS[id2].cost <= s.ammo - 1 && p.F.length < 2) reinforce(s, id2, p);
   }
   // A second road the attack could swing to next turn: keep a unit on it, the gates to Claudine first.
   if (sharpAt(k, s, 'F','covering the second road')) for (const f of open) for (const alt of E.reach(s, f)) {
@@ -765,7 +805,7 @@ export function planF(s, k) {
     const c = CARDS[id];
     if (!c.unit || c.cost > keep()) continue;
     const f = worst.find(x => E.target(s, x).F.length < RULES.roomF && (x !== 'isabelle' || id === 'paradrop'));
-    if (f) play(id, E.target(s, f).id);
+    if (f) reinforce(s, id, E.target(s, f));
   }
   for (const f of worst.slice(0, 2)) {
     if (danger(s, f) < 0) continue;

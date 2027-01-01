@@ -1301,3 +1301,20 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .garrison .stay label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .lane .nounits{font-size:11px;line-height:1.25;padding:2px 5px;margin:2px 0;border:1px dashed #c9a27a;border-radius:3px;color:#f0d2a8;background:#3a2a1e}
 .compact .lane .nounits{font-size:10px;padding:1px 3px}
+
+/* Staging camps (2027-01-01 14:11): Viet Minh units wait here a turn before they reach the front. */
+.camp{position:absolute;z-index:1;display:flex;flex-direction:column;gap:4px;padding:6px;width:206px;border:2px dashed #c4553d;border-radius:10px;background:#2b241cdd;box-shadow:0 3px 8px #0007;font-size:13px;cursor:default}
+.mapwrap:not(.compact) .viewport .camp{width:calc(280px * var(--full))}
+.camp h2{margin:0;font-size:14px}
+.camp .role{font-size:12px;opacity:.8}
+.camp .empty{opacity:.6}
+.camp.ok{border-color:var(--hi);border-style:solid;cursor:pointer;box-shadow:0 0 0 3px var(--hi),0 3px 8px #0007}
+@media(max-width:760px){.camp{position:static;width:auto}}
+.camp .slots{min-height:0}
+.camp .slots .u{flex:0 1 calc(50% - 2px);font-size:9px;line-height:1.25;padding:2px 3px}
+.camp .u .pic img,.camp .u img.art{height:34px;max-height:34px;width:100%;object-fit:cover}
+.camp .u .corner .ic{font-size:8px;height:12px}
+.compact .camp .u{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;font-size:11px}
+.compact .camp .u>br,.compact .camp .u .art,.compact .camp .role{display:none}
+.compact .camp .u .pic{order:-1}
+.compact .camp .u .corner{position:static}

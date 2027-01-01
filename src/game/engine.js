@@ -2,7 +2,7 @@
 // Rules: src/data/rules.js and the rules draft "Valley of Iron combat rebuild".
 // Every action returns '' when done, or the reason it cannot be done (and changes nothing).
 import { POINTS, DIST, neighbours, groupOf, LINKS, CROSS, RING, MORE } from '../data/strongpoints.js';
-import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE } from '../data/rules.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, OUTPOSTS, INNER, RULES, SIEGE_TURNS, SIEGE, ORDERS, RESULT, TRACK, TURNS, worth, frontOf, SETS, WHOLE, CAMPS } from '../data/rules.js';
 import { CARDS, deckOf } from '../data/cards.js';
 import { log } from './logger.js';
 import { GARRISON_NAMES, formation } from '../data/history.js';
@@ -20,8 +20,15 @@ const pay = (s, side, n) => { if (side === 'F') s.ammo -= n; else s.supply -= n;
 // The track as players read it: spaces towards one side.
 export const trackText = t => (t < 0 ? `${-t} French` : t > 0 ? `${t} Viet Minh` : 'level');
 export const point = (s, id) => s.points.find(p => p.id === id);
-export const name = id => POINTS.find(p => p.id === id).name;
+export const name = id => (isCamp(id) ? CAMPS[id.slice(5)].name : POINTS.find(p => p.id === id).name);
 const CUT = FRONTS.isabelle.pos;
+// Staging camps. A camp is named 'camp:north' and so on where a position id would go.
+export const isCamp = id => typeof id === 'string' && id.startsWith('camp:');
+export const campOpen = (s, id) => !CAMPS[id].opens || CAMPS[id].opens.some(f => FRONTS[f].pos.some(x => point(s, x).owner === 'V'));
+export const campFor = (s, f) => Object.keys(CAMPS).filter(id => CAMPS[id].fronts.includes(f) && campOpen(s, id)).at(-1);
+export const inCamp = (s, id) => (s.camps?.[id] || []);
+export const staged = (s, f) => Object.values(s.camps || {}).flat().filter(u => u.to === f);
+export const hubOk = (p, id) => !RULES.frenchHubs || RULES.frenchHubs.includes(p) || (id === 'paradrop' && CUT.includes(p));
 // RULES.cardDmg (test, 2026-12-29): extra damage for each French damage card, e.g. { napalm: 1 }.
 const dmgUp = id => RULES.cardDmg?.[id] || 0;
 
@@ -171,6 +178,7 @@ export function newState(me, opts = {}) {
     skill: opts.skill || { F: 0.5, V: 0.5 }, fixed: opts.fixed || null, ai: opts.ai || { F: me !== 'F', V: me !== 'V' }, regret: { V: { wave: 0, bombard: 0, infil: 0 }, F: { stand: 0, cover: 0, counter: 0 } },
   };
   for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map((t, i) => newUnit(s, t, GARRISON_NAMES[id]?.[i]));
+  s.camps = Object.fromEntries(Object.keys(CAMPS).map(id => [id, []]));
   // RULES.extraGarrison (test lever, 2026-12-30): extra French units at the start, { position: [unit types] }.
   for (const [id, units] of Object.entries(RULES.extraGarrison || {})) point(s, id).F.push(...units.map(t => newUnit(s, t)));
   // The command post is the best-built ground in the camp.
@@ -224,6 +232,15 @@ export function startTurn(s) {
   if (s.turn > 1 && s.hands.V.includes('forcepace')) s.hands.V.splice(s.hands.V.indexOf('forcepace'), 1);
   s.kept = 0;
   log(s, 'Supply', `Turn ${s.turn}: the air drop brings ${drop} Ammo (${s.ammo} in all). Viet Minh supply ${s.supply}.`, { fx: 'drop' });
+  // Units that waited in the staging camps move up to their fronts.
+  for (const id of Object.keys(s.camps || {})) {
+    const go = s.camps[id];
+    if (!go.length) continue;
+    s.camps[id] = [];
+    const to = go[0].to;
+    for (const u of go) { const f = u.to; delete u.to; vUnits(s, f).push(u); }
+    log(s, 'Supply', `${go.length} Viet Minh unit(s) leave the ${CAMPS[id].name} for the front.`, { point: camp(s, to).id, fx: 'march', side: 'V' });
+  }
   // Sapper companies dig one sap step at their front.
   for (const f of FRONT_IDS) {
     const p = target(s, f);
@@ -304,6 +321,10 @@ export function canPlay(s, side, id, at) {
   // Counter-battery in 'silence' mode (RULES.cbMode, test 2026-12-30): the Viet Minh guns are silenced for their next turn.
   if (c.artillery && s.silenced === s.turn) return 'Your guns are silenced this turn: French counter-battery fire.';
   if (!c.target) return '';
+  if (isCamp(at)) {
+    if (side !== 'F' || !['napalm', 'b26', 'guns105'].includes(c.id)) return 'Only air strikes and 105mm fire reach a camp.';
+    return inCamp(s, at.slice(5)).length ? '' : 'That camp is empty.';
+  }
   const p = at && point(s, at);
   if (!p) return 'Pick a position on the map.';
   const f = p.front;
@@ -311,6 +332,7 @@ export function canPlay(s, side, id, at) {
     if (c.unit) {
       if (p.owner !== 'F') return 'French units go only on positions you hold.';
       if (CUT.includes(p.id) && c.id !== 'paradrop') return 'Isabelle is cut off: only a Paratroop drop can reach it.';
+      if (!hubOk(p.id, c.id)) return c.id === 'paradrop' ? 'Paratroops drop only on Claudine, Huguette or Isabelle.' : 'Reinforcements come in only at Claudine or Huguette. March them on from there.';
       if (p.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
       return '';
     }
@@ -337,7 +359,7 @@ export function canPlay(s, side, id, at) {
   if (c.unit) {
     if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
     if (deep(s, f) && c.cost + RULES.arriveDeep > s.supply) return `Needs ${c.cost + RULES.arriveDeep} supply to reach that far.`;
-    return vUnits(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
+    return vUnits(s, f).length + staged(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
   if (c.artillery) return target(s, f) ? '' : 'Nothing left to shell there.';
   if (id === 'tunnel') return p.owner !== 'F' ? 'Pick a French position.' : !p.saped ? 'Only a position you have sapped, and not dug back since.' : p.works > 0 ? '' : 'No Works left to blow.';
@@ -383,7 +405,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   const id = s.hands[side][i];
   const error = canPlay(s, side, id, at);
   if (error) return error;
-  const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
+  const c = CARDS[id], p = at && !isCamp(at) && point(s, at), f = p?.front, t = f && target(s, f);
   if (side === 'V' && c.unit && f && deep(s, f)) stat(s, 'deepArrivals');
   pay(s, side, costOf(s, id) + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
   if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
@@ -404,13 +426,22 @@ export function playCard(s, side, i, at = null, choice = null) {
   const scorch = () => { if (t && t.works > 0) t.works -= 1; };
   if (c.air) destroyGuns(s, c.name);
   if (c.unit) {
-    const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
+    const n = c.units || 1, wait = side === 'V' && RULES.staging, home = side === 'F' ? p.F : wait ? s.camps[campFor(s, f)] : vUnits(s, f);
     // Reinforcements score nothing when destroyed (owner, 2027-01-01 11:37, RULES.reinfNoScore).
-    for (let k = 0; k < n; k++) home.push(Object.assign(newUnit(s, c.unit), side === 'F' && RULES.reinfNoScore ? { reinf: true } : {}));
-    say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name}`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
+    for (let k = 0; k < n; k++) home.push(Object.assign(newUnit(s, c.unit), side === 'F' && RULES.reinfNoScore ? { reinf: true } : {}, wait ? { to: f } : {}));
+    say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name}`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : wait ? `gather${n > 1 ? '' : 's'} at the ${CAMPS[campFor(s, f)].name}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : wait ? 'camp:' + campFor(s, f) : camp(s, f).id, fx: 'march' });
   } else if (c.boost) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
+  } else if (isCamp(at)) {
+    const list = s.camps[at.slice(5)], before = list.length;
+    if (id === 'napalm') { const n = air(2 + dmgUp('napalm')); for (const u of [...list]) hurt(s, [u], n, 'V', at); }
+    else hurt(s, [...list], id === 'b26' ? air(3 + dmgUp('b26')) : 2 + dmgUp('guns105'), 'V', at);
+    s.camps[at.slice(5)] = list.filter(u => u.hp > 0);
+    const dead = before - s.camps[at.slice(5)].length;
+    stat(s, 'campStrikes'); stat(s, 'campKills', dead);
+    if (c.air) s.porterSeen = false;
+    say(`The strike hits the ${name(at)}: ${dead} destroyed.`, { point: at, fx: id === 'napalm' ? 'fire' : 'shell' });
   } else switch (id) {
     case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); scorch(); s.porterSeen = false; break; }
     case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); scorch(); s.porterSeen = false; break; }
@@ -806,6 +837,7 @@ export function canMarchV(s, f, index, to) {
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!FRONT_LINKS[f].includes(to)) return 'Units march only to a neighbouring front.';
   if (!active(s, to)) return 'That front is not open yet.';
+  if (vUnits(s, to).length + staged(s, to).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
   if (vUnits(s, to).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
   if (s.supply < RULES.marchV) return `Needs ${RULES.marchV} supply.`;
   return '';
@@ -829,7 +861,7 @@ export function canRecruit(s, f, type) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!active(s, f)) return 'That front is not open yet.';
   if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
-  if (vUnits(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
+  if (vUnits(s, f).length + staged(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
   if (s.supply < recruitCost(s, f, type)) return `Needs ${recruitCost(s, f, type)} supply.`;
   return '';
 }
@@ -839,8 +871,9 @@ export function recruit(s, f, type) {
   const cost = recruitCost(s, f, type);
   if (deep(s, f)) stat(s, 'deepArrivals');
   s.supply -= cost;
-  vUnits(s, f).push(newUnit(s, type));
-  log(s, 'Plan', `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${cost} supply).`, { point: camp(s, f).id, fx: 'march', side: 'V' });
+  const at = RULES.staging ? campFor(s, f) : null;
+  if (at) s.camps[at].push(Object.assign(newUnit(s, type), { to: f })); else vUnits(s, f).push(newUnit(s, type));
+  log(s, 'Plan', at ? `${UNITS[type].name} come down from the hills to the ${CAMPS[at].name} (${cost} supply).` : `${UNITS[type].name} come down from the hills to ${FRONTS[f].name} (${cost} supply).`, { point: at ? 'camp:' + at : camp(s, f).id, fx: 'march', side: 'V' });
   return '';
 }
 

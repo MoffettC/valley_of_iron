@@ -1,6 +1,7 @@
 // Short animations that show what a step did, drawn over the strongpoint it happened at.
 // Prototypes: each is plain markup plus a CSS animation, so they are easy to change.
 import { reveal } from './view.js';
+import { spot } from './camps.js';
 import { burst } from './pixi-map.js';
 import { playEntry, ok as animated } from './anim.js';
 const add = (node, cls, html = '') => {
@@ -29,7 +30,7 @@ export function effects(map, entry) {
   const { fx, point, n, unit, side } = entry.data || {};
   // 2026-12-29 22:05: GSAP and PixiJS animations (anim.js) in place of these markup ones, which stay as the fallback.
   if (animated) {
-    const lane = point && map.querySelector(`[data-point="${point}"]`);
+    const lane = point && spot(map, point);
     if (lane) reveal(lane, document.getElementById('hud').offsetHeight, innerHeight - document.getElementById('banner').offsetHeight - 16, document.querySelector('.spotlight') || entry.data.card || entry.data.second || entry.data.gamble || entry.data.by || entry.data.target ? 0.76 : 0.5);
     // Drawn a frame later, once the map has scrolled to the strongpoint.
     requestAnimationFrame(() => playEntry(entry, lane));
@@ -38,7 +39,7 @@ export function effects(map, entry) {
   if (fx === 'drop') {
     return add(map.closest('.mapwrap') || map, 'fx-drop', many(6, i => `<span style="left:${14 + i * 14}%;animation-delay:${i * 0.12}s">🪂</span>`));
   }
-  const lane = point && map.querySelector(`[data-point="${point}"]`);
+  const lane = point && spot(map, point);
   if (!lane) return;
   if (fx === 'capture') add(lane, `fx-capture ${side}`, `<b>⚑</b><span>${side === 'V' ? 'Captured' : 'Retaken'}</span>`);
   else if (DRAW[fx]) add(lane, `fx-${fx}`, DRAW[fx]());

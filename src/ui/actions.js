@@ -1,7 +1,7 @@
 // The panel down the right side of the map: what is left to do this turn, the picked card, and the actions at the
 // picked position (dig in, saps, reinforcements, and the face-down Assault or Reserve card for its front).
 import { POINTS, neighbours } from '../data/strongpoints.js';
-import { FRONTS, RULES, ORDERS, UNITS, TRACK } from '../data/rules.js';
+import { FRONTS, RULES, ORDERS, UNITS, TRACK, CAMPS } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import * as E from '../game/engine.js';
 
@@ -37,7 +37,7 @@ function todo(app) {
     rows.push(row(`⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}`, feints ? `${feints} feint${feints > 1 ? 's' : ''} (max ${RULES.feintMax})` : '', `Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint (at most ${RULES.feintMax} a turn): the front still fights, but draws no defensive fire. Every front with one fights.`, placed.map(f => chip(E.target(s, f).id, `${FRONTS[f].name} ${c.assault[f] === 0 ? '🎭' : `⚔${c.assault[f]}`}`)).join('')));
     if (c.effort) rows.push('<div class="todo-main"></div>'); else rows.push(row('⚑ Main assault', c.effort ? `${FRONTS[c.effort].name} · ${c.order.V ? `order: ${ORDERS.V[c.order.V].name}` : 'no order yet (Bombard)'}` : placed.length ? 'pick one of your cards' : 'needs an Assault card first', `Pick one of your Assault cards to be the main assault: the French see where, not how strong. Choose your order in the Main assault window (Bombard if you do not).${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}`));
     const fresh = E.activeFronts(s).filter(f => E.canArrive(s, f));
-    rows.push(row('➕ Reinforcements', `${s.supply} supply left`, `Viet Minh infantry ${RULES.recruit.main} supply, at the outer line, Isabelle, or a front where you hold a position. Supply left over at the end of the turn is lost.`, fronts(fresh)));
+    rows.push(row('➕ Reinforcements', `${s.supply} supply left`, `Viet Minh infantry ${RULES.recruit.main} supply, at the outer line, Isabelle, or a front where you hold a position. They wait one turn in a staging camp. Supply left over at the end of the turn is lost.`, fronts(fresh)));
   }
   return `<section class="list"><h3>Turn ${s.turn} · plan, then commit</h3>${rows.join('')}<p class="note">End turn: the cards turn over and every front with one fights.</p></section>`;
 }
@@ -91,7 +91,7 @@ function here(app) {
     if (p !== t && E.reach(s, f).includes(p)) out.push(act('data-aim', '⚔ Switch the attack to here', `Free. The units attacking ${E.name(t.id)} come here instead; the French see it.`, E.canAim(s, f, id)));
     if (E.gunsIn(s) && p === t) out.push(act('data-battery', '💥 Fire the mountain guns here', 'Free, once a turn: Works −1 here and at the next position of the strongpoint, and 1 French Ammo destroyed.', E.canFireBattery(s, id)));
     out.push(act('data-sap', `⛏ Push a sap: Works −1${RULES.sapLate ? ' at the fight' : ''} (${E.sapPrice(s)} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front; each further sap this turn costs ${RULES.sapStep} more.${RULES.sapNoFire ? ' At Works 0 the French get no defensive fire.' : ''}`, E.canSap(s, f)));
-    for (const type of ['main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
+    for (const type of ['main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, ${RULES.staging ? `waits a turn in the ${CAMPS[E.campFor(s, f)].name}, then joins` : 'joins'} ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
       const now = s.commit.assault[f];
       const values = [0, 1, 2, 3].map(v => `<button type="button" data-assault="${v}" class="${now === v ? 'on' : ''}"${E.canAssault(s, f, v) && now !== v ? ` disabled title="${E.canAssault(s, f, v)}"` : ''}>${v}<small>${v || RULES.feintCost} supply</small></button>`).join('');

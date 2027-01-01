@@ -1,5 +1,6 @@
 // The map: one card per position. Viet Minh units on top, the position in the middle, French units below.
 import { POINTS, GROUP_NAMES, POSITIONS, STORIES, CUT_OFF, groupOf } from '../data/strongpoints.js';
+import { camps } from './camps.js';
 import { POINT_STORIES } from '../data/history.js';
 import { UNITS, FRONTS, RULES, TURNS, SIEGE, ORDERS, FRONT_LINKS } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
@@ -231,7 +232,7 @@ export function renderBoard(app) {
     // A click on open ground (not a position, not a button) puts down whatever is picked: card, marching unit, position.
     // A drag to pan the map is not a click (view.js swallows it).
     board.addEventListener('click', e => {
-      if (e.target.closest('.lane, button, a, input, select, label') || board.closest('.editing')) return;
+      if (e.target.closest('.lane, .camp, button, a, input, select, label') || board.closest('.editing')) return;
       currentApp?.deselect();
     });
   }
@@ -258,6 +259,7 @@ export function renderBoard(app) {
   ordersWindow(app);
   hills(map);
   links(map, points);
+  camps(app, map);
   const upto = app.replay ?? entries.length - 1;
   scars(map, entries, upto, Math.min(1, ((entries[upto]?.turn || 1) - 1) / (TURNS - 1)));
   if (live) return clearSpotlight();

@@ -30,6 +30,7 @@ export function log(state, phase, text, data = {}) {
   entries.push({
     n: entries.length, turn: state.turn, stage: phase, phase, text, data,
     board: structuredClone(state.points),
+    camps: structuredClone(state.camps),
     resources: { ammo: state.ammo, supply: state.supply, track: state.track, siege: state.siege },
     hands: structuredClone(state.hands),
   });
