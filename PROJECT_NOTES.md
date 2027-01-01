@@ -1751,6 +1751,14 @@ teaching still to do). V saps everything 30, never saps 45; F digs everything 37
 With inner 4 instead of 5: F 55 / V 48. Earlier findings: cashing any V card was worth far more than 2 supply's face value
 (a Viet Minh computer that cashed its unit cards won up to 89% with one infantry type), hence item 7.
 
+## Applied 2027-01-01 02:15: the nine-change set, and both computers taught
+All nine changes in "Proposed" above are in the game. The proposed-set numbers (48 / 55) were wrong: the scratch copy
+duplicated a Mobile reserve unit that fell back, worth about 5 points to the French (real: 43 / 56).
+Viet Minh computer taught artillery first and three fronts (French player 43 -> 21%). Discarding unit cards left out: it
+undid artillery first. French counters (bold retakes, bigger-stack fire support, Reserve only where it matters, outposts
+left) brought it to 40%. Track start -3 then gave 50 / 51; supply base 3 did about the same but made never sapping equal
+to choosing. TRACK.inner 4 with Isabelle 1 gave 49 / 52.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

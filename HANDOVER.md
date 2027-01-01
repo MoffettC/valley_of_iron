@@ -68,24 +68,32 @@ Room: 3 French units a position, 6 V units a front.
 | Infiltrate | nothing | F +4 | V +4 |
 
 ## 4. Victory: one track
-Starts level (0). V positive, French negative. V take an outer position: +1; **Isabelle position: +2** (new, was +4); **inner: +6**;
-**Claudine 5: +10**. Each French unit destroyed +1. Each V unit destroyed -1 (Regionals 0). Retaking a position gives its value back.
+Starts 3 on the French side (-3). V positive, French negative. V take an outer position +1, Isabelle position +2, **inner +5**,
+Claudine 5 +10. Each French unit destroyed +1, each V unit destroyed -1. Retaking a position gives its value back.
 V win at once at +12, or if both Claudine positions fall. After turn 12, track > 0 means V win, else French.
 
+## 4b. Rules new on 2027-01-01 (these override anything older in this file)
+- Dig: Works +2, 1 Ammo; that position has no defensive fire that turn.
+- Sap: takes 1 Works when the fight starts (the French can dig first); 1 supply, then 4, then 7 for further saps in a turn.
+- One V infantry (Atk 2, HP 2; 2 supply from the hills, card 1, Mass levy brings two for 3).
+- V cards cannot be cashed, only discarded. Foreign Legion HP 3, Colonial HP 2.
+- Fall back: Attack beating Defence by 3+ sends the survivors to a neighbouring inner position and theirs falls (not Claudine).
+- Barbed wire, Feigned withdrawal, Dummy garrison are free; wire and feint do 3 damage to attackers who fight that front.
+
 ## 5. Cards (cost; copies)
-Any card may instead be cashed for its "Or" line: French +1 Ammo, V +2 supply (Regional cards cannot be cashed).
+A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 
 **French (cost in Ammo).** Units: Legion 3 (x2), Paratroop drop 3 (x2, may drop on Isabelle), Colonial 2 (x2), Chaffee 3, Thai 1.
 Support: Napalm 2 (3 damage to every attacker at a front), B-26 2 (4 damage, front unit first, carries over), 105mm 1 (3 damage),
 Counter-battery 1 (Siege -1 this turn and next; 3 damage to Heavy weapons), Bearcat 1 (Works +1 and 2 damage at a position).
 Air cards = Napalm, B-26, Bearcat; these and Counter-battery destroy V mountain guns in place.
-Tactics: Hold at all costs 1 (Defence +2), Barbed wire 1 (Works +1 across a strongpoint), Minefield 1 (2 damage to first V to enter),
-Dummy garrison 1 (x2; a fake unit: soaks 2 damage; if laid on an earlier turn the V Assault card there counts for nothing),
-Feigned withdrawal 1 (if Defence wins, +3 damage), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
+Tactics: Hold at all costs 1 (Defence +2), Barbed wire 0 (Works +1 across a strongpoint, 3 damage to attackers), Minefield 1 (2 damage to first V to enter),
+Dummy garrison 0 (x2; a fake unit: soaks 2 damage; if laid on an earlier turn the V Assault card there counts for nothing),
+Feigned withdrawal 0 (3 damage to attackers, 3 more if Defence wins), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
 Bigeard's counter-attack 2 (night attack on a just-lost position, Attack +2).
 Logistics: Airlift 0 (+3 Ammo), Medical evacuation 1 (heal 3), Night supply drop 0 (+2), Reinforcement flight 1 (draw 2).
 
-**V (cost in supply).** Units: Regional 1 (x3), Main-force 2 (x3), Sapper 2 (x2), Heavy weapons 3 (x2), Mass levy 2 (x2, two Regionals).
+**V (cost in supply).** Units: Viet Minh infantry 1 (x6), Sapper 2 (x2), Heavy weapons 3 (x2), Mass levy 3 (x2, two infantry).
 Support: Artillery barrage 2 (x2: 3 damage at a position, or Works -2), Katyusha 3 (1 damage to every defender), Mountain guns 2
 (Works -1 at two positions, **stays on the map and fires free once a turn until destroyed**, new); each artillery card or gun shot also
 destroys 1 French Ammo. 37mm flak 1 (French air -1), Hidden batteries 1 (next Counter-battery fails).
@@ -96,9 +104,10 @@ Logistics: Cycle porters 0 (+4 supply), Reinforcement column 1 (draw 2), Shoot d
 Rule-based with some lookahead: temperaments and deliberate skill slips; V picks attack/feint/hold per front by estimated edge,
 bluffs, and sometimes simulates main assaults on a copy; French pick a style per battle ("digger" or "reserves"), fire damage
 cards, dig, set Reserve cards. Orders use regret matching. Levels: Regular French 0.57, V 0.56; Veteran 0.85.
-New at 18:15: French fill positions at Works 0 first, and cash Barbed wire, Feigned withdrawal and Dummy garrison for Ammo
-instead of playing them (`RULES.aiCashF`). V sap only when the French cannot dig it back (`aiSapWise`), and do not shell Works
-down to 0 while the French can (`aiArtyWise`). It does not learn a player's habits. It is weaker than a thinking human.
+Taught on 2027-01-01: V fire artillery before units and build up three fronts (`aiArtyFirst`, `aiFocus3`), and sap only
+to strip a position's last Works. French counter-attack whenever they can (`aiBoldF`), save fire support for bigger stacks
+(`aiStrikeRate`), set a Reserve card only where it can change the fight (`aiReserveTip`), leave lost outposts alone, dig
+quiet positions, answer pending saps and play wire, feint and dummy instead of cashing them.
 
 ## 7. How balance is measured
 `node tools/balance.mjs` (Node only). "60% player" = the computer's own logic at skill 0.60 standing in for a human, against Regular.
@@ -107,66 +116,20 @@ player of that side, computer included, and prints a French-player line and a V-
 any fixed plan over 55% is dominant. `--set key=val` overrides any RULES or TRACK number. `--cards`, `--combos`, `--profiles` also exist.
 Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
-## 8. Current numbers (rules 18:15)
-1,500 games: French player wins 54%, V player 48%. Both sides playing the old "in theme" habits: 50 / 50 (was 13 / 85).
-1,200 games by skill (French / V): 50% player 49.5 / 45.7; 60% 53.7 / 47.8; 70% 56.6 / 51.1. Both at 60%: V 47%.
-Claudine falls 0%; track instant wins about 10%; no fixed "always do X" plan wins more than 47%.
+## 8. Current numbers (rules 2027-01-01)
+French player 60%: 50%. V player 60%: 51-52%. By skill (French / V): 50% 43 / 48; 60% 50 / 52; 70% 57 / 51.
+No habit or fixed plan checked wins over 55.4% (highest: V never feints). Sapping: choosing 51, never 47, always 44.
+Digging (French): choosing 50, never 41, always 38. Viet Minh hold an inner position at the end 89%; Claudine opens 61%,
+is fought over 19%, 3+ turns 0%, falls 1%.
 
-Habits, 600 games each (the win rate of the side that has the habit):
-- **V buys and plays only Regional infantry: 99-100%.** Broken. It began with "dead Regionals score nothing" (17:14): the
-  French then have nothing to score with. The V computer does not do this.
-- Over 55%: F saves fire support for big targets 61, V never uses Regionals 59, V Barrage always to kill 57,
-  F deploys units first 57, F always counter-attacks 56, F never plays tactic cards 56, F never fires Counter-battery 56.
-- Punished: V saps every front 21, V never uses artillery 25, F never uses fire support 27, F largest Reserve every time 34,
-  F never digs 37. Never sapping is now as good as the computer's sapping (about 50).
-
-## 9. Open problems (most important first)
-1. **Regional-only Viet Minh (99%).** Tested fix, needs owner approval: every 3rd destroyed Regional scores 1 (Regional-only 49%).
-   Every 2nd: 24%. Any score each: 3%. A buy limit of 1-2 a turn or price 2 does not fix it (99-100%).
-2. **Claudine is never fought for** (about 1% of games), and no scoring change alters that. Owner's goal: at least 60% of games
-   decided there with 3+ turns of fighting at Claudine. Tested, NOT applied (600-1,000 games):
-
-| Change | Claudine fought at all | 3+ turns | F / V win |
-|---|---|---|---|
-| No instant track win | 1% | 0% | 54 / 50 |
-| V must hold a Claudine position to win | 1% | 0% | 100 / 0 |
-| Inner 2, Claudine 5 12 | 1% | 0% | 62 / 41 |
-| Claudine opens turn 8 | 4% | 1% | 49 / 52 |
-| ... and V may arrive there | 56% | 20% | 39 / 59 |
-| 16 turns | 27% | 2% | 8 / 93 |
-| Supply +4 | 1% | 0% | 17 / 86 |
-| **Final assault from turn 9** | 100% | 94% | 50 / 51 |
-
-   **Final assault, as tested:** at the start of turn 9 every unit outside Claudine moves there (French strongest first into the
-   two positions, 3 each; V strongest into the front, 6; the rest leave the game); only Claudine is open; new V units arrive
-   there at normal price; V get +3 supply a turn; Claudine Works set to 1; no instant track win; after turn 12 the track
-   decides (Claudine 5 +10; both positions = V win). Claudine falls in 11%. The first 8 turns still count: V win 65% when ahead
-   on the track at turn 9 and 47% when behind (ahead in only 22%).
-   Its computers are untrained: in that variant F never deploying wins 69%, F never using Reserve 64%, V never Regionals 74%.
-3. **Computer weaknesses** behind the habits over 55% above, plus the older list (NOT applied): deploy units before fire
-   support keeping 1 Ammo; cash Bigeard only after other non-strike cards and units; V cash Hidden batteries once
-   Counter-battery is gone; French keep only 1 Ammo back for Reserve; V Barrage kills unless Works are 4+.
-4. Human play: the owner has repeatedly beaten the computer with tactics it does not answer, so computer-vs-computer numbers
-   understate how exploitable the game is.
-
-## 9b. Proposed, NOT applied (2026-12-31 19:15): card, dig/sap, one-infantry and fall-back set
-Owner declined the final assault. Tested in scratch, awaiting approval:
-1. Barbed wire: free, Works +1 across the strongpoint and 3 damage to attackers there.
-2. Feigned withdrawal: free, 3 damage to attackers whatever the result (keeps +2 if Defence wins).
-3. Dummy garrison: free.
-4. Dig: Works +2, 1 Ammo; the position that dug has no defensive fire that turn.
-5. Sap: takes effect at the fight (the French see it and may dig first); 1 supply, each further sap that turn +3 (1, 4, 7).
-6. One Viet Minh infantry (Atk 2, HP 2; 2 supply from the hills, card 1, Mass levy brings two for 3; kills score 1).
-7. Viet Minh cards can no longer be cashed for supply.
-8. Foreign Legion HP 4 -> 3, Colonial HP 3 -> 2.
-9. Fall back: if Attack beats Defence by 3+, surviving defenders retreat to a neighbouring inner position and it falls
-   (not at Claudine). Inner positions score 5 (6 now).
-Measured: French 48 / Viet Minh 55 (2,500 games; now 54 / 48); a Viet Minh inner position held at the end 82% (34% now);
-Claudine open at the end about 50% (9%), fought about 10% (0%), 3+ turns 0%. No French habit over 54%.
-V habits over 55%: artillery before units 65, discarding unit cards 63-65, three fronts 60, Barrage to kill 56 (computer
-teaching still to do). V saps everything 30, never saps 45; F digs everything 37, never 45.
-With inner 4 instead of 5: F 55 / V 48. Earlier findings: cashing any V card was worth far more than 2 supply's face value
-(a Viet Minh computer that cashed its unit cards won up to 89% with one infantry type), hence item 7.
+## 9. Open problems
+1. Claudine: opens often now but is seldom fought for long. Owner's goal: 60% of games decided there with 3+ turns of
+   fighting. The tested way is a "final assault" from turn 9, which the owner declined (see PROJECT_NOTES.md).
+2. Throwing away unit cards was one of three habits to teach; with artillery first and three fronts it made the computer
+   weaker (V player 66 vs 79 before French counters), so it was left out. As a player habit it now wins only 34-38%.
+3. Older computer list (not applied): French deploy units before fire support keeping 1 Ammo; cash Bigeard last; V cash
+   Hidden batteries once Counter-battery is gone; French keep only 1 Ammo back for Reserve; V Barrage kills unless Works 4+.
+4. Human play beats the computer more than computer-vs-computer numbers suggest.
 
 ## 10. What has been tried (so you do not repeat it)
 - Regionals cashable for supply was the big exploit (a habit won 96%). Cash-once-per-turn barely helped. Fixed by: dead Regionals

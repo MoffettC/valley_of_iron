@@ -6,6 +6,18 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 02:15 (took about 35 min)
+
+> yes to all three, can we teach french ai counter tactics
+
+Applied the nine changes, taught both computers, set the track start to -3; French 50 / Viet Minh 51.
+
+## 2027-01-01 02:13 (took about 1 min)
+
+> what is all nine?
+
+Listed the nine proposed changes.
+
 ## 2026-12-31 18:46 (took about 30 min)
 
 > can we change or update these cards so they are played more?

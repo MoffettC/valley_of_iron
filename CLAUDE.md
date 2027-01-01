@@ -38,6 +38,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Rules of 2026-12-31 17:14 (these override older numbers): dead Regionals score nothing and their card cannot be cashed;
   barrage 3 damage or Works −2; each artillery card destroys 1 French Ammo; digging 1 Ammo; Viet Minh supply 4 + turn, cap 15.
   Goal: off-theme tactics must not pay.
+- 2027-01-01: dig +2 but no fire there; sap at the fight, 1/4/7; one V infantry, V cards not cashable; fall back when beaten by 3; wire/feint/dummy free; inner 5, track starts -3. Rules: src/data/rules.js VERSION.
 - 2026-12-31 18:15: no French defensive fire at Works 0; dig from 0 restores 2; sap costs 3; inner 6, Claudine 5 10. Computer
   habits: French fill Works 0 first and cash wire/feign/decoy; V sap and shell only when it cannot be dug straight back.
   Open: Regional-only V wins 99% (fix awaiting owner); Claudine study in HANDOVER.md section 9 (final assault, not applied).
