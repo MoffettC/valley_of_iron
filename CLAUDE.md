@@ -38,6 +38,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Rules of 2026-12-31 17:14 (these override older numbers): dead Regionals score nothing and their card cannot be cashed;
   barrage 3 damage or Works −2; each artillery card destroys 1 French Ammo; digging 1 Ammo; Viet Minh supply 4 + turn, cap 15.
   Goal: off-theme tactics must not pay.
+- 2027-01-01 10:30: (old dummy soak and wasted Assault card removed: decoyHp 0, decoyWaste none)
 - 2027-01-01 10:30: Dummy garrison = lit dugouts (1 Ammo); Bigeard = sortie (1 Ammo, RULES.sortieDmg). Replaces the
   strip-a-unit dummy and the night counter-attack.
 - 2027-01-01 10:00: Feigned withdrawal (3 Ammo) gives ground: garrison steps back, attackers take RULES.giveDmg 2, free

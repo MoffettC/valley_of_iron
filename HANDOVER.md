@@ -84,8 +84,7 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - Feigned withdrawal (3 Ammo): on a position with an Assault card against it (not Claudine). The garrison falls back unhurt,
   every attacker takes 2, the position falls, and it can be retaken free the next turn. Against a feint nothing happens and
   the card is wasted.
-- Dummy garrison (1 Ammo, lit dugouts): any French position, even empty; the V see one more unit for two turns. Soaks 2;
-  on the second turn the V Assault card there counts for nothing; an empty position falls only to a real assault; no
+- Dummy garrison (1 Ammo, lit dugouts): any French position, even empty; the V see one more unit for two turns. An empty position falls only to a real assault; no
   defensive fire from it while the dummy stands.
 - Bigeard's counter-attack (1 Ammo, sortie): a garrisoned position under attack; Works to 4, attackers take 2 (front unit
   first), no digging there next turn. The old night counter-attack is gone from the card.
@@ -129,6 +128,8 @@ Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
 Lit dugouts and Bigeard's sortie: 60% player 51-52% as French, 49% as Viet Minh. "V never feints" still 57%; "F plays
 tactic cards whenever it can" 55%.
+
+Old dummy effects removed 10:29: 60% player 50% on both sides.
 
 ### Earlier, second set 10:00
 
