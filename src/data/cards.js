@@ -19,10 +19,10 @@ const LIST = [
   F('bearcat', 'support', 'Bearcat strafing', 1, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first). Also destroys mountain guns in place.', { target: 'pos', air: true, art: 'strafe', count: 1 }),
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
-  F('wire', 'tactics', 'Barbed wire', 1, 'Works +1 at one position and at every other position you hold in the same strongpoint.', { target: 'pos', art: 'wire', count: 1 }),
+  F('wire', 'tactics', 'Barbed wire', 0, 'Works +1 at one position and at every other position you hold in the same strongpoint. Attackers who fight at that front this turn take 3 damage.', { target: 'pos', art: 'wire', count: 1 }),
   F('mines', 'tactics', 'Minefield', 1, 'At a position you hold that is not under attack, with or without units: the Viet Minh see one more unit there. The first time they attack it or walk in, the mines hit their front unit for 2 damage before the fight. It adds no Defence and no defensive fire.', { target: 'pos', art: 'wire', count: 1 }),
-  F('decoy', 'tactics', 'Dummy garrison', 1, 'At a position you hold: through the next Viet Minh turn they see one more unit there, a dummy. If they attack it, it is found out and soaks up 2 damage before your units. Laid on an earlier turn, their Assault card there counts for nothing too.', { target: 'pos', art: 'hollow', count: 2 }),
-  F('feign', 'tactics', 'Feigned withdrawal', 1, 'At one front this turn: if your Defence wins, the attackers take 3 more damage.', { target: 'front', art: 'feign', count: 1 }),
+  F('decoy', 'tactics', 'Dummy garrison', 0, 'At a position you hold: through the next Viet Minh turn they see one more unit there, a dummy. If they attack it, it is found out and soaks up 2 damage before your units. Laid on an earlier turn, their Assault card there counts for nothing too.', { target: 'pos', art: 'hollow', count: 2 }),
+  F('feign', 'tactics', 'Feigned withdrawal', 0, 'At one front this turn: attackers who fight there take 3 damage, and 3 more if your Defence wins.', { target: 'front', art: 'feign', count: 1 }),
   F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main assault this turn.', { boost: 'stand', art: 'flare', count: 1 }),
   F('dugouts', 'tactics', 'Deep dugouts', 1, 'Order boost, played face up: Under cover gets +3 at the main assault this turn.', { boost: 'cover', art: 'salvage', count: 1 }),
   F('bigeard', 'tactics', 'Bigeard’s counter-attack', 2, 'Night counter-attack on a position that has just fallen, next to one you hold. Paratroops go in after the day’s assaults, Attack +2, and other units can join. Win, and the track goes back as if it never fell.', { target: 'pos', art: 'bigeard', count: 1 }),
@@ -36,11 +36,10 @@ const LIST = [
   // Viet Minh units: placed at any active front.
   // Force the pace (RULES.earlyLoan 'card'): not in the deck; dealt into the Viet Minh opening hand.
   V('forcepace', 'logistics', 'Force the pace', 0, 'Turn 1 only: +3 supply now and on turns 2 and 3, paid back with −2 supply on turns 4 to 8.', { art: 'assembly', count: 0 }),
-  V('regional', 'unit', 'Regional infantry', 1, 'A company of regional troops joins one front. Its loss scores nothing for the French. It cannot be cashed for supply.', { noCash: true, unit: 'regional', target: 'front', art: 'regional', count: 3 }),
-  V('main', 'unit', 'Main-force battalion', 2, 'A main-force battalion joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 3 }),
+  V('main', 'unit', 'Viet Minh infantry', 1, 'A battalion of infantry joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 6 }),
   V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 1 sap step there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
   V('heavy', 'unit', 'Heavy weapons company', 3, 'Machine guns and recoilless rifles join one front.', { unit: 'heavy', target: 'front', art: 'hmg', count: 2 }),
-  V('levy', 'unit', 'Mass levy', 2, 'Two Regional infantry join one front. Their loss scores nothing for the French.', { unit: 'regional', units: 2, target: 'front', art: 'd308', count: 2 }),
+  V('levy', 'unit', 'Mass levy', 3, 'Two Viet Minh infantry join one front.', { unit: 'main', units: 2, target: 'front', art: 'd308', count: 2 }),
   // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.
   V('barrage', 'support', 'Artillery barrage', 2, 'At one position: 3 damage to the defenders (the front unit first, and what it cannot take carries on to the next), or Works −2. The French also lose 1 Ammo.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
   V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position. The French also lose 1 Ammo.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),

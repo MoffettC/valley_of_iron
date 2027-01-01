@@ -178,7 +178,7 @@ export function newState(me, opts = {}) {
   // The opening: one outpost, picked at random, has three Viet Minh units at its wire and its Works start at 1.
   const open = opts.opening || OUTPOSTS[Math.floor(R() * 3)];
   s.opening = open;
-  for (const f of [open, open, open, ...OUTPOSTS.filter(x => x !== open), 'isabelle']) vUnits(s, f).push(newUnit(s, 'regional'));
+  for (const f of [open, open, open, ...OUTPOSTS.filter(x => x !== open), 'isabelle']) vUnits(s, f).push(newUnit(s, 'main'));
   target(s, open).works = 1;
   // Gabrielle was the best-built position (owner, 2026-12-29 14:11): RULES.gabrielleWorks more Works there at the start.
   point(s, 'gabrielle').works += RULES.gabrielleWorks || 0;
@@ -434,7 +434,7 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 1 }); stat(s, 'decoys'); say(`Through the next Viet Minh turn they see a dummy unit at ${name(p.id)}.`, { point: p.id }); break;
     case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
     case 'feign': s.mods.feign[f] = true; say(`If the Defence wins at ${FRONTS[f].name}, the attackers take ${2 + dmgUp('feign')} more.`, { point: t?.id }); break;
-    case 'wire': for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
+    case 'wire': (s.mods.wireAt ||= {})[f] = true; for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
     case 'airlift': { const n = fHolds(s, 'huguette') ? 3 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
     case 'medevac': say(`${heal(p.F, 3)} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break;
     case 'nightdrop': { const n = siegeNow(s) >= 4 ? 1 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
@@ -479,7 +479,7 @@ export function playOr(s, side, i) {
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
   ((s.orTally ||= { F: {}, V: {} })[side])[id] = (s.orTally[side][id] || 0) + 1; // cashed for Ammo / supply
   if (side === 'F') s.ammo = Math.min(RULES.ammoCap, s.ammo + RULES.orAmmo); else s.supply += RULES.orSupply;
-  log(s, 'Plan', `${SIDE[side]}: ${CARDS[id].name} played for its Or line: +${side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(side)}.`, { side, card: id });
+  log(s, 'Plan', side === 'V' && !RULES.orSupply ? `${SIDE[side]}: ${CARDS[id].name} discarded.` : `${SIDE[side]}: ${CARDS[id].name} played for its Or line: +${side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(side)}.`, { side, card: id });
   return '';
 }
 
@@ -851,18 +851,20 @@ export function canDig(s, id) {
   if (s.ammo < digCostAt(s, id)) return `Needs ${digCostAt(s, id)} Ammo.`;
   return '';
 }
+export const digGainAt = p => Math.min(RULES.worksMax - p.works, p.works === 0 && RULES.digRestore ? RULES.digRestore : RULES.digGain || 1);
 export function dig(s, id) {
   const error = canDig(s, id);
   if (error) return error;
   const p = point(s, id);
   stat(s, 'ammoDig', digCostAt(s, id)); stat(s, 'digs');
   s.ammo -= digCostAt(s, id);
-  p.works += p.works === 0 && RULES.digRestore ? RULES.digRestore : 1;
+  p.works = Math.min(RULES.worksMax, p.works + digGainAt(p));
   s.mods.dug[id] = true;
   log(s, 'Plan', `The French dig in at ${name(id)}: Works ${p.works}.`, { point: id, fx: 'dig', side: 'F' });
   return '';
 }
 
+export const sapPrice = s => RULES.sapCost + (RULES.sapStep || 0) * Object.keys(s.mods.sapped).length;
 export function canSap(s, f) {
   const t = target(s, f);
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
@@ -870,17 +872,17 @@ export function canSap(s, f) {
   if (!vUnits(s, f).length) return 'You need units there to dig.';
   if (s.mods.sapped[f]) return 'Already sapped here this turn.';
   if (t.works <= 0) return 'No Works left to dig under.';
-  if (s.supply < RULES.sapCost) return `Needs ${RULES.sapCost} supply.`;
+  if (s.supply < sapPrice(s)) return `Needs ${sapPrice(s)} supply.`;
   return '';
 }
 export function sap(s, f) {
   const error = canSap(s, f);
   if (error) return error;
   const t = target(s, f);
-  s.supply -= RULES.sapCost;
-  t.works -= 1;
+  s.supply -= sapPrice(s);
+  if (RULES.sapLate) (s.mods.pend ||= {})[t.id] = 1; else t.works -= 1;
   s.mods.sapped[f] = true;
-  log(s, 'Plan', `The Viet Minh push a sap towards ${name(t.id)}: Works ${t.works}.`, { point: t.id, fx: 'dig', side: 'V' });
+  log(s, 'Plan', `The Viet Minh push a sap towards ${name(t.id)}: ${RULES.sapLate ? `Works ${t.works} now, 1 less at the fight` : `Works ${t.works}`}.`, { point: t.id, fx: 'dig', side: 'V' });
   return '';
 }
 
@@ -974,6 +976,9 @@ export function commit(s, side) {
 
 // ---------- steps 5 to 7: reveal, combat, end ----------
 export function resolve(s) {
+  // Saps pushed this turn bite now, after the French have had the chance to dig.
+  for (const id of Object.keys(s.mods.pend || {})) point(s, id).works = Math.max(0, point(s, id).works - 1);
+  s.mods.pend = {};
   s.step = 'combat';
   const c = s.commit, main = c.effort;
   if (main) log(s, 'Reveal', `Reveal. Main assault at ${FRONTS[main].name}: ${ORDERS.V[c.order.V].name} against ${ORDERS.F[c.order.F].name}${s.mods.boost.V ? ` (Viet Minh boost: ${ORDERS.V[s.mods.boost.V].name})` : ''}${s.mods.boost.F ? ` (French boost: ${ORDERS.F[s.mods.boost.F].name})` : ''}.`, { point: target(s, main).id, fx: 'warn' });
@@ -1066,7 +1071,11 @@ function fight(s, f) {
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 + dmgUp('feign') : 0);
   // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
-  const fire = (RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) ? 0 : defenders * RULES.fire;
+  // No fire from a position that dug this turn; wire and a feigned withdrawal hurt the attackers whatever the sums.
+  const digging = RULES.digBusy && s.mods.dug[t.id];
+  const traps = (s.mods.wireAt?.[f] ? RULES.wireHurt || 0 : 0) + (s.mods.feign[f] ? RULES.feignHit || 0 : 0);
+  const fire = ((RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) || digging ? 0 : defenders * RULES.fire) + traps;
+  r.traps = traps; r.digging = !!digging;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
   const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;
@@ -1079,6 +1088,19 @@ function fight(s, f) {
   r.toV += hurt(s, t.V, fire, 'V', t.id);
   for (let i = fireFrom; i < hits.length; i++) hits[i].fire = true;
   r.deadF = unitsF - t.F.length; r.deadV = unitsV - t.V.length;
+  // Beaten badly enough, the survivors fall back to an inner position next door (the Mobile reserve goes home as usual).
+  if (RULES.rout && atk - def >= RULES.rout && t.front !== 'claudine') {
+    const back = neighbours(t.id).map(id => point(s, id)).filter(q => q.owner === 'F' && q.id !== t.id && FRONTS[q.front].line !== 'outer' && q.F.length < RULES.roomF).sort((a, b) => a.F.length - b.F.length);
+    for (const q of back) {
+      let moved = 0;
+      for (let i = 0; i < t.F.length && q.F.length < RULES.roomF;) {
+        if (t.F[i] === mobile?.u) { i++; continue; }
+        q.F.push(...t.F.splice(i, 1)); moved++;
+      }
+      if (moved) { r.routed = (r.routed || 0) + moved; log(s, 'Combat', `Beaten by ${atk - def} at ${name(t.id)}, ${moved} French unit${moved === 1 ? '' : 's'} fall back to ${name(q.id)}.`, { point: q.id, side: 'F' }); }
+    }
+    if (r.routed) stat(s, 'routs');
+  }
   if (isMain && order.works) t.works = Math.max(0, t.works - order.works);
   s.fought[t.id] = true;
   const hitList = hits.map(h => ({ ...h })); // for the playback: who took what, in order

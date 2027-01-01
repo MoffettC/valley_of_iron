@@ -33,10 +33,10 @@ function fight(r, me) {
 // Who won the sums, by how much, and what it cost each side (damage stops once a side has no units left to take it).
 function outcomeText(r) {
   const gone = (n, side) => (n ? ` ${n} ${side} unit${n === 1 ? '' : 's'} destroyed.` : '');
-  const fire = !r.fire && r.works === 0 ? 'No defensive fire: the Works here were gone.' : `Defensive fire: ${r.fire} more damage to the attackers.`;
+  const fire = !r.fire && r.digging ? 'No defensive fire: the defenders were digging.' : !r.fire && r.works === 0 ? 'No defensive fire: the Works here were gone.' : `Defensive fire${r.traps ? ', wire and feint' : ''}: ${r.fire} more damage to the attackers.`;
   const wiped = r.toV < r.lossV + r.fire ? ' The attackers ran out of units before all of it landed.' : '';
   if (r.atk > r.def) return `<b>Attack wins by ${r.lossF}:</b> the defenders take ${r.lossF} damage.${gone(r.deadF, 'French')} ${fire}${gone(r.deadV, 'Viet Minh')}`;
-  if (r.def > r.atk) return `<b>Defence wins by ${r.def - r.atk}:</b> the attackers take ${r.lossV} damage${r.lossV > r.def - r.atk ? ' (with the Feigned withdrawal)' : ''}, plus ${r.fire} from defensive fire.${wiped}${gone(r.deadV, 'Viet Minh')}`;
+  if (r.def > r.atk) return `<b>Defence wins by ${r.def - r.atk}:</b> the attackers take ${r.lossV} damage${r.lossV > r.def - r.atk ? ' (with the Feigned withdrawal)' : ''}, plus ${r.fire} from defensive fire${r.traps ? ', wire and feint' : ''}.${wiped}${gone(r.deadV, 'Viet Minh')}`;
   return `<b>Equal sums:</b> no damage either way from the fight itself. ${fire}${wiped}${gone(r.deadV, 'Viet Minh')}`;
 }
 

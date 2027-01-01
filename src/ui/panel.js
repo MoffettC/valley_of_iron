@@ -63,7 +63,7 @@ function trackBlock(s) {
   const bar = el('div', 'trackbar');
   const line = TRACK.line || 0;
   bar.innerHTML = `<i class="side f" style="width:${pct(line)}%"></i><i class="side v"></i><i class="start" style="left:${pct(TRACK.start)}%"></i><b class="mark" style="left:${pct(at)}%"></b>`;
-  const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner position ${TRACK.inner}, an Isabelle position ${TRACK.cut}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, (Regional infantry score nothing), and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
+  const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner position ${TRACK.inner}, an Isabelle position ${TRACK.cut}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
   const rule = `The marker starts in the middle of the bar, ${(TRACK.line || 0) - TRACK.start} spaces short of the line where blue meets red. The Viet Minh win at once if it reaches the right end (${TRACK.win - TRACK.start} spaces from the start) or if both Claudine positions fall. After turn ${TURNS}, whoever's colour the marker is on wins (exactly on the line: French).`;
   const d = s.track - line;
   const lead = d < 0 ? `French ahead by ${-d}` : d > 0 ? `Viet Minh ahead by ${d}` : 'Level (French hold the line)';
@@ -219,7 +219,7 @@ function renderHand(app) {
     card.innerHTML = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, c.cost, c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
       + deckBadge(s, me, id) + `<b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}${c.units ? ` · ${c.units} units` : ''}</span>`
       + `<span class="rule">${emphasize(c.text)}</span>`
-      + (c.noCash ? '' : `<span class="or"><b>Or:</b> +${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}</span>`)
+      + (c.noCash ? '' : `<span class="or"><b>Or:</b> ${me === 'V' && !RULES.orSupply ? 'discard' : `+${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}`}</span>`)
       + deckLine(s, me, id)
       // The historical unit this card brings next (history.js ROSTER), then a line of history.
       + (c.unit && formation(c.unit, s.names?.[c.unit] || 0) ? `<span class="next-unit">Next to arrive: ${formation(c.unit, s.names?.[c.unit] || 0)}</span>` : '')

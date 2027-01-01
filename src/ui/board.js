@@ -132,7 +132,7 @@ function lane(app, p, live) {
       <h2>${EMBLEM[g]}${info(p.id).name} <small class="posn" title="Numbered positions">${split ? `part of ${GROUP_NAMES[g]}` : POSITIONS[g]}</small></h2>
       <div class="role">${live ? role(s, p) : ''}</div>
       <div class="trench${dug ? ' dug' : ''}" data-works>
-        <small class="bar-label">Works ${p.works}/${RULES.worksMax}${dug ? ' · <b class="dug-tag">⛏ Dug in this turn</b>' : ''} · ⓘ</small>
+        <small class="bar-label">Works ${p.works}/${RULES.worksMax}${dug ? ' · <b class="dug-tag">⛏ Dug in this turn</b>' : ''}${live && s.mods.pend?.[p.id] ? ' · <b class="dug-tag">⚠ Sap coming: −1</b>' : ''} · ⓘ</small>
         <div class="tr defences">${segments(RULES.worksMax, p.works, held ? 'D' : 'V', dug ? p.works - 1 : -1)}</div>
       </div>
       ${live && me === 'V' && noUnits(s, p) ? `<div class="nounits">⛔ No new units: ${noUnits(s, p)}</div>` : ''}
@@ -167,8 +167,8 @@ function pointNote(s, p) {
 function worksText(s, p) {
   return `<h4>Works ${p.works}/${RULES.worksMax} at ${info(p.id).name}</h4><ul>`
     + '<li>Trenches, wire and dugouts in one number. It is added to the French Defence in every fight here.</li>'
-    + `<li><b>Up:</b> Dig in (+1, or +${RULES.digRestore} from Works 0; once a turn per position: ${RULES.digCost} Ammo facing an Assault card this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), Barbed wire, Bearcat strafing.</li>`
-    + `<li><b>Down:</b> each sap step −1 (${RULES.sapCost} supply, or free each turn with a Sapper company there), Artillery barrage, Mountain guns, Zig-zag trenches, and a Bombard that beats Stand to.</li>`
+    + `<li><b>Up:</b> Dig in (+${RULES.digGain}; no defensive fire from that position that turn; once a turn per position: ${RULES.digCost} Ammo facing an Assault card this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), Barbed wire, Bearcat strafing.</li>`
+    + `<li><b>Down:</b> each sap step −1 (taken at the fight; ${RULES.sapCost} supply, +${RULES.sapStep} for each further one that turn, or free each turn with a Sapper company there), Artillery barrage, Mountain guns, Zig-zag trenches, and a Bombard that beats Stand to.</li>`
     + '<li><b>At 0:</b> the French here get no defensive fire until they dig in again.</li></ul>';
 }
 

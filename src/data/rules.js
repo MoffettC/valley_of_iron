@@ -5,13 +5,12 @@ export const TURNS = 12;
 
 // Units: Attack (str) is what a unit adds to its side's sum in a fight, HP how much damage it takes to destroy.
 export const UNITS = {
-  legion: { side: 'F', name: 'Foreign Legion', str: 3, hp: 4, art: 'legion' },
+  legion: { side: 'F', name: 'Foreign Legion', str: 3, hp: 3, art: 'legion' },
   para: { side: 'F', name: 'Paratroops', str: 3, hp: 3, art: 'para' },
-  colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 3, art: 'tirail' },
+  colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 2, art: 'tirail' },
   chaffee: { side: 'F', name: 'Chaffee tanks', str: 4, hp: 4, art: 'chaffee' },
   thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'volunteers' },
-  regional: { side: 'V', name: 'Regional infantry', str: 1, hp: 1, art: 'regional', noScore: true, note: 'A destroyed Regional scores nothing for the French.' }, // owner, 2026-12-31 17:14
-  main: { side: 'V', name: 'Main-force battalion', str: 2, hp: 3, art: 'bodoi' },
+  main: { side: 'V', name: 'Viet Minh infantry', str: 2, hp: 2, art: 'bodoi' }, // one infantry type (owner, 2027-01-01)
   sapper: { side: 'V', name: 'Sapper company', str: 2, hp: 2, art: 'sapper', note: 'Digs 1 sap step at its front at the start of every turn (Works −1).' },
   heavy: { side: 'V', name: 'Heavy weapons company', str: 3, hp: 3, art: 'hmg' },
 };
@@ -52,13 +51,21 @@ export const RULES = {
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
   cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
-  worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 1, digCostQuiet: 1, sapCost: 3,
+  worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 1, digCostQuiet: 1, sapCost: 1,
   // Sapped out (owner, 2026-12-31 18:15): a position at Works 0 gets no French defensive fire; a dig there restores digRestore.
   sapNoFire: true, digRestore: 2,
+  // Dig or not, sap or not (owner, 2027-01-01): a dig adds digGain Works but that position has no defensive fire that
+  // turn (digBusy); a sap takes Works at the fight (sapLate), and each further sap in a turn costs sapStep more.
+  digGain: 2, digBusy: true, sapLate: true, sapStep: 3,
+  // Extra damage to attackers from Barbed wire and Feigned withdrawal, at a front that fights.
+  wireHurt: 3, feignHit: 3,
+  // Falling back: if the Attack beats the Defence by this much, the survivors retreat to a neighbouring inner position
+  // and theirs falls (not at Claudine). 0: off.
+  rout: 3,
   // The computers' habits that go with it (ai.js): the French fill emptied Works first; the Viet Minh sap only when the
   // French cannot dig it back (aiSapWise) and do not shell Works down to 0 while they can (aiArtyWise); the French cash
   // these cards for their "Or" line instead of playing them (aiCashF, owner 2026-12-31: teach both sides, balance test).
-  fillFirst: true, aiSapWise: true, aiArtyWise: true, aiCashF: ['wire', 'feign', 'decoy'],
+  fillFirst: true, aiSapWise: true, aiArtyWise: true, aiCashF: [],
   // Artillery (owner, 2026-12-31 17:14): the barrage's damage and Works cut, and French Ammo each artillery card destroys
   barrageDmg: 3, barrageWorks: 2, artyAmmo: 1,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
@@ -124,7 +131,7 @@ export const RULES = {
   // Contest points scrapped by the owner 2026-12-28 18:32 (TRACK.contest 0); the 'unit' version is kept in the code for tests.
   contestBy: 'near', contestCost: 0, contestBusy: true, // contestBy 'quiet': automatic, from a French position not attacked this turn; contestBusy false: a position under assault cannot contest
   // Viet Minh reinforcements bought without a card
-  recruit: { regional: 1, main: 3 }, aiRecruit: 'tip', aiTipCard: 2, aiTipMax: 2, // the Viet Minh computer's supply buys (ai.js planV)
+  recruit: { main: 2 }, // the Viet Minh computer's supply buys (ai.js planV)
   // Isabelle's guns: while the French hold Isabelle 1 with a unit there, once a turn, free, damage to the attackers at one front
   isabelleGuns: 0, // built but off until the owner says (2 = 2 damage; needs supplyBase 15 to stay balanced)
   aiIsabelle: -1, // how keen the computer Viet Minh are on Isabelle while its guns fire (balance setting)
@@ -133,7 +140,7 @@ export const RULES = {
   // Drawing
   offer: 3, keep: 2, drawV: 4, handF: 7, handV: 8, startF: 4, startV: 4,
   // Every card can be played for its "Or" line instead
-  orAmmo: 1, orSupply: 2,
+  orAmmo: 1, orSupply: 0, // 0: a Viet Minh card can only be discarded (owner, 2027-01-01)
   // Defensive fire: damage to the attackers for each French unit defending
   fire: 1,
   // Order-boost cards
@@ -169,10 +176,10 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-31 18:15: a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2027-01-01: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: 0, win: 12, outer: 1, inner: 6, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: 0, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

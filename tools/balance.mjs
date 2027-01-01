@@ -84,7 +84,7 @@ const HABITS = {
   'F.counterAlways': 'always looks to counter-attack and retake', 'F.counterNever': 'never counter-attacks or retakes',
   'F.fightOn': 'never pulls back', 'F.pullEarly': 'pulls back early', 'F.resNone': 'never plays Reserve cards', 'F.resMax': 'largest Reserve on every assault seen',
   'F.tacticAlways': 'plays tactic cards whenever it can', 'F.tacticNever': 'never plays tactic cards (cashes them)', 'F.medFirst': 'heals any wound at once',
-  'V.cheap': 'buys and plays only Regional infantry', 'V.elite': 'never uses Regional infantry', 'V.artyFirst': 'artillery before units',
+  'V.dumpUnits': 'discards unit cards and buys from the hills', 'V.artyFirst': 'artillery before units',
   'V.artyNever': 'never uses artillery', 'V.barrageKill': 'Barrage always to kill', 'V.barrageDig': 'Barrage always on the Works',
   'V.sapAlways': 'saps every open front first', 'V.sapNever': 'never saps', 'V.focus1': 'builds up one front', 'V.focus3': 'builds up three fronts',
   'V.claudine': 'always drives for Claudine', 'V.isabelle': 'always presses Isabelle', 'V.allIn': 'all in on one front every turn from 4',
@@ -100,7 +100,7 @@ const COMBOS = [
   'V.artyNever+V.isabelle', 'V.artyNever+V.sapNever', 'V.artyNever+V.noFeint', 'V.artyNever+V.focus3',
   'V.artyNever+V.isabelle+V.sapNever', 'V.artyNever+V.isabelle+V.noFeint', 'V.isabelle+V.sapNever+V.noFeint',
   'V.artyNever+V.isabelle+V.sapNever+V.noFeint', 'V.artyNever+V.isabelle+V.allIn', 'V.artyNever+V.claudine+V.sapNever',
-  'V.elite+V.artyNever+V.isabelle',
+  'V.dumpUnits+V.artyFirst+V.focus3',
 ];
 function combos() {
   const only = value('--only', null);
