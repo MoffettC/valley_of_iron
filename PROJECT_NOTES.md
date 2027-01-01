@@ -1759,6 +1759,13 @@ undid artillery first. French counters (bold retakes, bigger-stack fire support,
 left) brought it to 40%. Track start -3 then gave 50 / 51; supply base 3 did about the same but made never sapping equal
 to choosing. TRACK.inner 4 with Isabelle 1 gave 49 / 52.
 
+## Applied 2027-01-01 10:00: Feigned withdrawal and Dummy garrison reworked (option A for both)
+
+- Feigned withdrawal: give ground. Tested at damage 0/1/2, costs 0-5, with and without free retake.
+- Dummy garrison: strip a unit out (neighbour only; "anywhere" tested too strong), leave a dummy.
+- Free, both made the French 75.5% at 60%. Settled on costs 3 and 2 and track start -1: French 53, Viet Minh 49-50.
+- Watch: "Viet Minh never feints" 57%.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

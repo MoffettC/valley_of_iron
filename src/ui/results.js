@@ -36,7 +36,7 @@ function outcomeText(r) {
   const fire = !r.fire && r.digging ? 'No defensive fire: the defenders were digging.' : !r.fire && r.works === 0 ? 'No defensive fire: the Works here were gone.' : `Defensive fire${r.traps ? ', wire and feint' : ''}: ${r.fire} more damage to the attackers.`;
   const wiped = r.toV < r.lossV + r.fire ? ' The attackers ran out of units before all of it landed.' : '';
   if (r.atk > r.def) return `<b>Attack wins by ${r.lossF}:</b> the defenders take ${r.lossF} damage.${gone(r.deadF, 'French')} ${fire}${gone(r.deadV, 'Viet Minh')}`;
-  if (r.def > r.atk) return `<b>Defence wins by ${r.def - r.atk}:</b> the attackers take ${r.lossV} damage${r.lossV > r.def - r.atk ? ' (with the Feigned withdrawal)' : ''}, plus ${r.fire} from defensive fire${r.traps ? ', wire and feint' : ''}.${wiped}${gone(r.deadV, 'Viet Minh')}`;
+  if (r.def > r.atk) return `<b>Defence wins by ${r.def - r.atk}:</b> the attackers take ${r.lossV} damage${r.lossV > r.def - r.atk ? ' (with the barbed wire)' : ''}, plus ${r.fire} from defensive fire${r.traps ? ', wire and feint' : ''}.${wiped}${gone(r.deadV, 'Viet Minh')}`;
   return `<b>Equal sums:</b> no damage either way from the fight itself. ${fire}${wiped}${gone(r.deadV, 'Viet Minh')}`;
 }
 

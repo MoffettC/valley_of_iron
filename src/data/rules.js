@@ -58,7 +58,10 @@ export const RULES = {
   // turn (digBusy); a sap takes Works at the fight (sapLate), and each further sap in a turn costs sapStep more.
   digGain: 2, digBusy: true, sapLate: true, sapStep: 3,
   // Extra damage to attackers from Barbed wire and Feigned withdrawal, at a front that fights.
-  wireHurt: 3, feignHit: 3,
+  wireHurt: 3,
+  // Feigned withdrawal, "give ground" (owner, 2027-01-01): the garrison falls back unhurt before the fight, every
+  // attacker takes giveDmg, the position falls, and retaking it the next turn is free.
+  giveDmg: 2,
   // Falling back: if the Attack beats the Defence by this much, the survivors retreat to a neighbouring inner position
   // and theirs falls (not at Claudine). 0: off.
   rout: 3,
@@ -184,7 +187,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 export const VERSION = 'rules 2027-01-01: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: -3, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: -1, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

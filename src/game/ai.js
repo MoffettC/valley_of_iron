@@ -945,34 +945,38 @@ export function planF(s, k) {
     E.note(s, `French computer, minefield: ${best ? `best place ${E.name(best.p.id)} (worth ${best.v})` : 'nowhere quiet that the attack will reach'}; laid so far ${M.laid}, gone off ${M.blown}: ${go ? 'laid' : 'kept'}.`, { ai: 'F', mines: { at: best?.p.id ?? null, ...M, laid: go } });
     if (go && play('mines', best.p.id)) M.laid++;
   }
-  // A dummy garrison where the next attack is likeliest and the garrison thinnest, to make them think twice next turn.
-  // Only where it can sway them: a front where their edge as they read it is close (−1 to 2.5), so one more unit
-  // would tip it to holding. And it learns (RULES.aiLearn): every dummy found out makes the next one less likely.
-  if (hand().includes('decoy') && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1) && open.length) {
-    const D = (s.learnF ||= { mains: { n: 0, fake: 0 }, marks: { n: 0, fake: 0 } }).decoy ||= { played: 0, found: 0, held: 0 };
-    const sway = f => atk0(s, f) - def0(s, f) - 1;
-    // With wasted assaults it is laid ahead: on a threatened front with no Assault card this turn, so it is still there when
-    // they next plan.
-    const cands = open.filter(f => { const t = E.target(s, f); return t && t.F.length && !E.fakeOn(s, t.id) && (RULES.decoyWaste
-      ? !E.marked(s).includes(f) && E.vUnits(s, f).length
-      : f !== s.commit.effort && sway(f) >= -1 && sway(f) <= 2.5); });
-    const f = cands.sort((a, b) => danger(s, b) - danger(s, a))[0];
-    const p = (RULES.decoyWaste ? 0.9 : 0.7) * (RULES.aiLearn === false ? 1 : 1 - Math.min(0.9, D.found / (D.played + 1)));
-    const go = f && R() < p;
-    E.note(s, `French computer, dummy garrison: ${f ? `best place ${E.name(E.target(s, f).id)} (their edge there ${sway(f)})` : 'nowhere a dummy could sway them'}; so far ${D.played} played, ${D.found} found out, ${D.held} not attacked; chance ${(100 * p).toFixed(0)}%: ${go ? 'played' : 'kept'}.`,
-      { ai: 'F', decoy: { at: f ? E.target(s, f).id : null, sway: f ? sway(f) : null, p, ...D, played: go } });
-    if (go && play('decoy', E.target(s, f).id)) D.played++;
+  // Dummy garrison: strengthen the most threatened position with a unit from a quiet one, however far away.
+  if (hand().includes('decoy') && !s.mods.strip) {
+    const edgeAt = f => atk0(s, f) - def0(s, f);
+    const need = E.marked(s).filter(f => E.target(s, f) && E.vUnits(s, f).length && E.target(s, f).owner === 'F' && E.target(s, f).F.length < RULES.roomF && edgeAt(f) >= -1 && edgeAt(f) <= 5)
+      .sort((a, b) => edgeAt(a) - edgeAt(b));
+    // The unit comes from a quiet neighbour of the threatened position with two or more units.
+    for (const f of need) {
+      const to = E.target(s, f).id;
+      const from = neighbours(to).map(id => E.point(s, id)).filter(p => p.owner === 'F' && p.F.length >= 2 && !E.marked(s).includes(p.front) && !E.fakeOn(s, p.id) && p.F.some((u, i) => !E.canMarch(s, p.id, i, to)))
+        .sort((a, b) => b.F.length - a.F.length)[0];
+      if (!from) continue;
+      if (play('decoy', from.id)) {
+        const ok = from.F.map((u, i) => i).filter(i => !E.canMarch(s, from.id, i, to));
+        E.march(s, from.id, ok.sort((a, b) => UNITS[from.F[b].type].str - UNITS[from.F[a].type].str)[0], to);
+      }
+      break;
+    }
+  }
+  // Feigned withdrawal: give up ground where the damage is worth more than the position, or it is lost anyway.
+  if (hand().includes('feign')) {
+    for (const f of E.marked(s)) {
+      const t = E.target(s, f);
+      if (!t || E.canPlay(s, 'F', 'feign', t.id)) continue;
+      const kills = E.vUnits(s, f).filter(u => u.hp <= RULES.giveDmg).length, lost = atk0(s, f) - def0(s, f) >= (RULES.rout || 3);
+      if (lost ? E.vUnits(s, f).length : kills > worth(t.id)) { play('feign', t.id); break; }
+    }
   }
   // Combos (RULES.aiCombos): Hold at all costs where +2 Defence tips the fight (their edge 0 to 2), else the worst
   // front; Feigned withdrawal where the Defence should win (the 3 extra damage only comes then), the main assault first;
   // Barbed wire where it covers the most threatened positions of one strongpoint.
   const C = RULES.aiCombos !== false, edge = f => atk0(s, f) - def0(s, f);
   if (hand().includes('hold') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) { const f = C ? worst.find(x => edge(x) >= 0 && edge(x) <= 2) || worst[0] : worst[0]; play('hold', E.target(s, f).id); }
-  if (hand().includes('feign') && s.commit.effort && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) {
-    // The feint's damage needs a fight, so it goes where an Assault card is down, the main assault first.
-    const f = RULES.feignHit ? [s.commit.effort, ...worst].find(x => E.target(s, x) && E.vUnits(s, x).length && E.marked(s).includes(x)) : C ? [s.commit.effort, ...worst].find(x => E.target(s, x) && E.vUnits(s, x).length && edge(x) < -1) : s.commit.effort;
-    if (f) play('feign', E.target(s, f).id);
-  }
   if (hand().includes('wire') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) {
     const cover = id => { const g = POINTS.find(p => p.id === id)?.group; return s.points.filter(q => q.owner === 'F' && POINTS.find(p => p.id === q.id)?.group === g && q.works < RULES.worksMax && worst.some(f => E.target(s, f)?.id === q.id || E.marked(s).includes(f) && E.target(s, f)?.id === q.id)).length; };
     const f = C ? [...worst].filter(x => E.target(s, x)).sort((a, b) => cover(E.target(s, b).id) - cover(E.target(s, a).id) || danger(s, b) - danger(s, a))[0] : worst[0];

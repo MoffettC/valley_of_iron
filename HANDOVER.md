@@ -57,7 +57,7 @@ Room: 3 French units a position, 6 V units a front.
    A 0 is a free feint (max 2): no fight; each French defender still fires 1 (not at Works 0). Both secretly pick an order for the main assault.
 5. **Reveal and fight.** Attack = V units' Attack + Assault card + modifiers. Defence = French units' Attack + Works + Reserve card + modifiers.
    The difference is damage to the loser, front unit first. French defenders also do 1 damage each to attackers (defensive fire),
-   **except on a position at Works 0** or one that dug this turn. Wire and Feigned withdrawal add 3 damage each.
+   **except on a position at Works 0** or one that dug this turn. Wire adds 3 damage.
    If Attack beats Defence by 3+, survivors fall back to a neighbouring inner position and theirs falls (not Claudine).
    A position falls when no defenders remain and V have units there, or the Attack won and no defenders remain.
 6. **End.** Unfought French positions heal 1 (2 at Claudine).
@@ -70,7 +70,7 @@ Room: 3 French units a position, 6 V units a front.
 | Infiltrate | nothing | F +4 | V +4 |
 
 ## 4. Victory: one track
-Starts 3 on the French side (-3). V positive, French negative. V take an outer position +1, Isabelle position +2, **inner +5**,
+Starts 1 on the French side (-1). V positive, French negative. V take an outer position +1, Isabelle position +2, **inner +5**,
 Claudine 5 +10. Each French unit destroyed +1, each V unit destroyed -1. Retaking a position gives its value back.
 V win at once at +12, or if both Claudine positions fall. After turn 12, track > 0 means V win, else French.
 
@@ -80,7 +80,11 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - One V infantry (Atk 2, HP 2; 2 supply from the hills, card 1, Mass levy brings two for 3).
 - V cards cannot be cashed, only discarded. Foreign Legion HP 3, Colonial HP 2.
 - Fall back: Attack beating Defence by 3+ sends the survivors to a neighbouring inner position and theirs falls (not Claudine).
-- Barbed wire, Feigned withdrawal, Dummy garrison are free; wire and feint do 3 damage to attackers who fight that front.
+- Barbed wire is free and does 3 damage to attackers who fight that front.
+- Feigned withdrawal (3 Ammo): on a position with an Assault card against it (not Claudine). The garrison falls back unhurt,
+  every attacker takes 2, the position falls, and it can be retaken free the next turn. Against a feint nothing happens and
+  the card is wasted.
+- Dummy garrison (2 Ammo): on a position with 2+ units. One may march to a neighbouring French position and a dummy stays.
 
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
@@ -90,8 +94,7 @@ Support: Napalm 2 (3 damage to every attacker at a front), B-26 2 (4 damage, fro
 Counter-battery 1 (Siege -1 this turn and next; 3 damage to Heavy weapons), Bearcat 1 (Works +1 and 2 damage at a position).
 Air cards = Napalm, B-26, Bearcat; these and Counter-battery destroy V mountain guns in place.
 Tactics: Hold at all costs 1 (Defence +2), Barbed wire 0 (Works +1 across a strongpoint, 3 damage to attackers), Minefield 1 (2 damage to first V to enter),
-Dummy garrison 0 (x2; a fake unit: soaks 2 damage; if laid on an earlier turn the V Assault card there counts for nothing),
-Feigned withdrawal 0 (3 damage to attackers, 3 more if Defence wins), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
+Dummy garrison 2 (x2; see 4b), Feigned withdrawal 3 (x1; see 4b), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
 Bigeard's counter-attack 2 (night attack on a just-lost position, Attack +2).
 Logistics: Airlift 0 (+3 Ammo), Medical evacuation 1 (heal 3), Night supply drop 0 (+2), Reinforcement flight 1 (draw 2).
 
@@ -118,7 +121,11 @@ player of that side, computer included, and prints a French-player line and a V-
 any fixed plan over 55% is dominant. `--set key=val` overrides any RULES or TRACK number. `--cards`, `--combos`, `--profiles` also exist.
 Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
-## 8. Current numbers (rules 2027-01-01)
+## 8. Current numbers (rules 2027-01-01, second set 10:00)
+
+After the new Feigned withdrawal and Dummy garrison: 60% player 53% as French, 49-50% as Viet Minh (50%: 45/47; 70%: 52/51).
+Highest habit: Viet Minh "never feints" 57% (over the 55% line; it was already the highest before). Figures below this
+paragraph in this section are from before those two cards changed.
 French player 60%: 50%. V player 60%: 51-52%. By skill (French / V): 50% 43 / 48; 60% 50 / 52; 70% 57 / 51.
 No habit or fixed plan checked wins over 55.4% (highest: V never feints). Sapping: choosing 51, never 47, always 44.
 Digging (French): choosing 50, never 41, always 38. Viet Minh hold an inner position at the end 89%; Claudine opens 61%,

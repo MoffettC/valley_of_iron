@@ -6,6 +6,20 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 09:43 (took about 25 min)
+
+> lets do A for both and retest
+>
+> 'each tactic' means those 3 cards as well as all the other cards. some cards may not have a tactic in which case their cost should be higher since no drawback.
+
+Built both cards (costs 3 and 2, track start -1; French 53 / Viet Minh 49-50). Listed changes for the other cards for approval.
+
+## 2027-01-01 02:55 (took about 2 min)
+
+> can we rework Feigned withdrawal and dummy garrison, complete overhaul to help give french more tactics? each tactic should have a benefit and drawback
+
+Offered options A, B and C for each card.
+
 ## 2027-01-01 02:15 (took about 35 min)
 
 > yes to all three, can we teach french ai counter tactics
