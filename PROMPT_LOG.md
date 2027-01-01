@@ -6,6 +6,22 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 11:37 (took about 10 min)
+
+> claudine options im not so sure on, we may need to iterate more
+>
+> sapping: lets do option 2a, maybe 2f
+>
+> reinforcing: lets do 3A for now, to simplify things, then generate other fixes/tactics/cards/options to help balance
+>
+> reserves: what if we only allow 2 reserves? if viet have up 2 assaults and 1 feints, that makes it more interesting to play?
+>
+> french tactic cards: 5e? does this mean do another pass of reworks
+>
+> feint spam: 6a i think is good
+
+Applied 2A, 2F, 3A, 2 Reserve cards, 6A; retuned to 52/50; measured each French tactic card; no cards changed yet.
+
 ## 2027-01-01 11:26 (took about 6 min)
 
 > lets have options for all the gaps, be extensive in solutions

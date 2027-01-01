@@ -37,7 +37,7 @@ const LIST = [
   // Force the pace (RULES.earlyLoan 'card'): not in the deck; dealt into the Viet Minh opening hand.
   V('forcepace', 'logistics', 'Force the pace', 0, 'Turn 1 only: +3 supply now and on turns 2 and 3, paid back with −2 supply on turns 4 to 8.', { art: 'assembly', count: 0 }),
   V('main', 'unit', 'Viet Minh infantry', 1, 'A battalion of infantry joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 6 }),
-  V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 1 sap step there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
+  V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 2 sap steps there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
   V('heavy', 'unit', 'Heavy weapons company', 3, 'Machine guns and recoilless rifles join one front.', { unit: 'heavy', target: 'front', art: 'hmg', count: 2 }),
   V('levy', 'unit', 'Mass levy', 3, 'Two Viet Minh infantry join one front.', { unit: 'main', units: 2, target: 'front', art: 'd308', count: 2 }),
   // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.

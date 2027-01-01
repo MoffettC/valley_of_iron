@@ -234,6 +234,16 @@ French win % with Orders, today's rules 51.1. Throwaway copy, computer against c
 - C "Draw the fire": feint costs 1; if the French answer it, real assaults get +1 this turn; if ignored, French gain 1 Ammo. French counter: leave it unanswered; if the assault was real it hits with no Reserve.
 - Add-on (left out for now): a beaten assault costs the Viet Minh 1 supply next turn; a Reserve card winning by 2+ restores 1 Works.
 
+## Applied 2027-01-01 11:37: tactic gaps
+- Dig adds 1 Works (was 2). Sapper companies dig 2 steps a turn (was 1).
+- French units brought in by cards (reinforcements) do not move the track when destroyed (RULES.reinfNoScore).
+- Reserve cards: 2 a turn, also after the inner line opens. Feints: 1 a turn.
+- Retune: French start with 7 Ammo (was 6), track starts 1 to the French side (was 2).
+- At 60% play: French 52.1%, Viet Minh 49.8%. "F never plays tactic cards" 57% (over 55%).
+- Each French tactic card never played (cashed), 1200 games, French win; baseline 51.3: Dummy garrison 60.4, Counter-attack plan 55.4, Minefield 54.3,
+  Napalm on call 53.6, Deep dugouts 53, Hold 50.4, Barbed wire 49.7, Feigned withdrawal 46.3, Bigeard 41.3.
+- Claudine: options of 11:26 not chosen; iterate more.
+
 ## To do
 See the list in CLAUDE.md.
 

@@ -228,7 +228,7 @@ export function startTurn(s) {
   for (const f of FRONT_IDS) {
     const p = target(s, f);
     if (p && active(s, f) && p.V.some(u => u.type === 'sapper') && p.works > 0) {
-      p.works -= 1;
+      p.works -= Math.min(p.works, RULES.sapperDig || 1);
       log(s, 'Supply', `Viet Minh sappers dig closer to ${name(p.id)}: Works ${p.works}.`, { point: p.id, fx: 'dig' });
     }
   }
@@ -269,7 +269,7 @@ function hurt(s, list, n, side, where, why) {
     if (u.hp <= 0) {
       list.shift();
       s.kills[side] += 1;
-      if (side === 'F') { s.track += TRACK.frenchUnit; log(s, s.step === 'plan' ? 'Plan' : 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
+      if (side === 'F') { if (!u.reinf) s.track += TRACK.frenchUnit; else stat(s, 'reinfLost'); log(s, s.step === 'plan' ? 'Plan' : 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
       else {
         if (!UNITS[u.type].noScore) {
           s.vKills += 1;
@@ -403,7 +403,8 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (c.air) destroyGuns(s, c.name);
   if (c.unit) {
     const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
-    for (let k = 0; k < n; k++) home.push(newUnit(s, c.unit));
+    // Reinforcements score nothing when destroyed (owner, 2027-01-01 11:37, RULES.reinfNoScore).
+    for (let k = 0; k < n; k++) home.push(Object.assign(newUnit(s, c.unit), side === 'F' && RULES.reinfNoScore ? { reinf: true } : {}));
     say(`${n > 1 ? `${n} ${UNITS[c.unit].name} units` : `A ${UNITS[c.unit].name}`} ${side === 'F' ? `arrive${n > 1 ? '' : 's'} at ${name(p.id)}` : `join${n > 1 ? '' : 's'} the attack on ${FRONTS[f].name}`}.`, { point: side === 'F' ? p.id : camp(s, f).id, fx: 'march' });
   } else if (c.boost) {
     s.mods.boost[side] = c.boost;

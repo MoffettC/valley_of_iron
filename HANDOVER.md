@@ -44,17 +44,17 @@ V: Viet Minh infantry 2/2, Sapper 2/2 (also Works -1 at its front each turn star
 Room: 3 French units a position, 6 V units a front.
 
 ## 3. A turn
-1. **Supply.** French Ammo +2 (+1 while a Huguette position holds), carry up to 12, start 6. V supply = 4 + turn number, max 15, unspent is lost.
+1. **Supply.** French Ammo +2 (+1 while a Huguette position holds), carry up to 12, start 7. V supply = 3 + turn number, max 15, unspent is lost.
    Siege level +1 on turns 3,5,7,9,11 (2+: V artillery +1 damage; 3+: French air cards -1; 5: air drop -1). Sappers dig.
 2. **Draw.** V draw 4 (hand max 8). French see 3, keep 2 (hand max 7). The French deck never reshuffles.
 3. **Plan.** V acts first, then French. Play cards, march, dig, sap, recruit. French marches are free; V marches 1 supply/unit.
-   French dig: Works +2, 1 Ammo, once a turn per position (max 4); no defensive fire from it that turn. V sap: Works -1 at the fight,
+   French dig: Works +1, 1 Ammo, once a turn per position (max 4); no defensive fire from it that turn. V sap: Works -1 at the fight,
    1 supply (then 4, 7), once a turn per front.
    V may buy infantry (2 supply) without a card. New V units go to outer, Isabelle or a front they hold; other inner
    fronts cost +2. French retake an empty lost position for 1 Ammo (free inside the same strongpoint).
 4. **Commit (secret).** V announce a main-assault front and lay face-down Assault cards (0-3, cost = value, up to 5 fronts).
-   French see which fronts have one, not the value, then lay Reserve cards (1-3, cost = value, 2 cards, 3 once inner line is open).
-   A 0 is a feint (costs 1 supply, max 2): no fight, no defensive fire, Works -1 there; a French Reserve card on the front stops the digging and does 2 damage. Both secretly pick an order for the main assault.
+   French see which fronts have one, not the value, then lay Reserve cards (1-3, cost = value, 2 cards).
+   A 0 is a feint (costs 1 supply, 1 a turn): no fight, no defensive fire, Works -1 there; a French Reserve card on the front stops the digging and does 2 damage. Both secretly pick an order for the main assault.
 5. **Reveal and fight.** Attack = V units' Attack + Assault card + modifiers. Defence = French units' Attack + Works + Reserve card + modifiers.
    The difference is damage to the loser, front unit first. French defenders also do 1 damage each to attackers (defensive fire),
    **except on a position at Works 0** or one that dug this turn. Wire adds 3 damage.
@@ -70,12 +70,12 @@ Room: 3 French units a position, 6 V units a front.
 | Infiltrate | nothing | F +4 | V +4 |
 
 ## 4. Victory: one track
-Starts 1 on the French side (-1). V positive, French negative. V take an outer position +1, Isabelle position +2, **inner +5**,
+Starts 1 on the French side (-1). French reinforcements (unit cards) score nothing when destroyed. V positive, French negative. V take an outer position +1, Isabelle position +2, **inner +5**,
 Claudine 5 +10. Each French unit destroyed +1, each V unit destroyed -1. Retaking a position gives its value back.
 V win at once at +12, or if both Claudine positions fall. After turn 12, track > 0 means V win, else French.
 
 ## 4b. Rules new on 2027-01-01 (these override anything older in this file)
-- Dig: Works +2, 1 Ammo; that position has no defensive fire that turn.
+- Dig: Works +1, 1 Ammo; that position has no defensive fire that turn.
 - Sap: takes 1 Works when the fight starts (the French can dig first); 1 supply, then 4, then 7 for further saps in a turn.
 - One V infantry (Atk 2, HP 2; 2 supply from the hills, card 1, Mass levy brings two for 3).
 - V cards cannot be cashed, only discarded. Foreign Legion HP 3, Colonial HP 2.
