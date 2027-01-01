@@ -1573,6 +1573,53 @@ Cause in common: playing a card costs its price plus what cashing it would give 
 - T Digging and tactics: T1 dig costs 1; T2 dig +2; T3 Works soak damage; T4 one free dig a turn; T5 Works decay unless dug; T6 tactic cards free; T7 stronger effects; T8 draw a card when played; T9 no cash value; T10 cash only one a turn; T11 cashing gives nothing under attack; T12 set face down in advance; T13 merge into fewer cards; T14 turn into order boosts or abilities; T15 remove.
 - Removing a trap card makes that side stronger, so rebalance with: supply base, track win value, French fire, Ammo drop, hand size.
 
+## Fix variants tested (2026-12-31 16:33, scratch copy only, nothing applied)
+
+1500 battles a line, 60% player v Regular. French / Viet Minh normal win %, then the exploit's win %.
+Flags: ~/sim5 on the device (TAC env), not in the repo.
+
+```
+ammo1: V.artyNever=77.2  none=32.3/69.7
+ammo2: V.artyNever=77.2  none=19.7/83.1
+base: F.digNever+F.tacticNever=70.5  V.artyNever=77.2  V.elite=95.5  none=49.5/52.4
+big1,ammo1: V.artyNever=77.2  none=27.7/75.8
+big1: V.artyNever=77.2  none=42.5/61.7
+big: V.artyNever=77.2  none=28.9/73.3
+cash1: F.digNever+F.tacticNever=67.1  V.artyNever=75.7  V.elite=94.7  none=44.6/57.1
+dig1,tfree: F.digNever+F.tacticNever=70.1  none=69.3/34.7
+dig1: F.digNever+F.tacticNever=70.5  none=66.3/38.3
+free,noscore: V.elite=98.6  none=2.8/98.1
+free: V.elite=95.5  none=39.9/61.7
+guns3: V.artyNever=77.2  none=1.7/98.9
+guns: V.artyNever=77.2  none=1.2/99.1
+gunsalt: V.artyNever=77.2  none=15.8/85.9
+gunsw: V.artyNever=77.2  none=31.8/70.3
+nocash: F.digNever+F.tacticNever=55.8  none=31.3/68.9
+noscore,big1,ammo1,dig1,sup4,cash1: V.elite=65.7  none=50.7/51.9
+noscore,big1,ammo1,dig1,sup4,free: V.elite=67.9  none=47.8/53.6
+noscore,big1,ammo1,dig1,sup4,or1: V.elite=54.9  none=52.9/50.8
+noscore,big1,ammo1,dig1,sup4,regnocash: F.counterAlways=54.6  F.counterAlways+F.unitsFirst+F.fireBig+V.isabelle+V.allIn+V.sapAlways=5.3  F.digNever+F.tacticNever=53.1  F.tacticNever+F.digNever+F.counterAlways=54.1  V.artyNever=43.8  V.artyNever+V.isabelle=74.5  V.elite=50.9  V.isabelle=91.7  V.isabelle+V.allIn+V.sapAlways+F.counterAlways+F.unitsFirst+F.fireBig=95.5  none=52.7/50.7
+noscore,big1,ammo1,dig1,sup4: F.digNever+F.tacticNever=54.3  V.artyNever=43.7  V.elite=67.9  none=52.9/50.8
+noscore,big1,ammo1,dig1,sup6: F.digNever+F.tacticNever=29  V.artyNever=65.5  V.elite=85.9  none=29.8/72.3
+noscore,big1,ammo1,dig1,sup8: F.digNever+F.tacticNever=12.4  V.artyNever=83.2  V.elite=96.2  none=11.4/90.3
+noscore: V.elite=98.6  none=3.7/97.1
+nosingle,noscore: V.elite=98.2  none=2.5/98.3
+nosingle: V.elite=94.1  none=29.6/72.6
+pair,free: V.elite=95.5  none=42.3/60.4
+pair,noscore: V.elite=98.6  none=2.1/98.1
+pair: V.elite=95.5  none=50.3/52.6
+strong: F.digNever+F.tacticNever=70.9  none=50.9/50.3
+tfree: F.digNever+F.tacticNever=70.1  none=52.2/49.5
+works1: F.digNever+F.tacticNever=80.7  none=62.5/37.7
+works2: F.digNever+F.tacticNever=77.3  none=58.7/43.5
+ws2,strong: F.digNever+F.tacticNever=59.1  none=37.7/64.5
+ws2: F.digNever+F.tacticNever=59.1  none=36.5/65.9
+```
+
+Best package so far: dead Regionals score nothing, Regional card not cashable, barrage 3 dmg / Works -2, each artillery
+card also -1 French Ammo, digging costs 1, Viet Minh supply base 4 (not 11). Closes the three exploits, but pressing
+Isabelle then wins 91.7% and in-theme habits 95.5% (V side). Not ready. Cash once a turn: exploits barely move.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
