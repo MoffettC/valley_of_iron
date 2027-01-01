@@ -28,6 +28,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Names on screen: Attack (unit value, code: str), main assault (code: effort).
 
 ## Done
+
+- 2027-01-01 14:11: staging camps (rules.js CAMPS, ui/camps.js), Reserve rewards and penalties, Viet Minh win only by
+  taking Claudine within 16 turns. Details in HANDOVER.md 4b and PROJECT_NOTES.md.
 - The combat rebuild (2026-12-27): 8 fronts opening line by line, face-down Assault and Reserve cards, a main effort with free
   secret orders and order-boost cards, one combat sum with defensive fire, Works per position, Siege level, tug-of-war track,
   varied opening, about 20 cards a side in four kinds with a generic Or line. Either side can be played. Undo, turn replay,

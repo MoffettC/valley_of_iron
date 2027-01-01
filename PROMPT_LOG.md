@@ -6,6 +6,23 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 14:11 (took about 35 min)
+
+> lets try testing at "Viet Minh win only by taking Claudine": they win 43% at 16 turns
+>
+> reserves:
+> good read: attackers take 1 more dmg
+> bad read: leave as is
+> no choice: if attackers win, defenders take 1 extra dmg
+> viet counter: 1 extra dmg to defenders (can stack with no choice)
+>
+> staging:
+> shared camps, these would look like strongpoints (but only for viet units, spaced around map?) french can bomb staging or front areas?
+>
+> lets build staging, then reserves, then claudine
+
+Result: all three built and retuned. French 49.0% / Viet Minh 52.2% over 2000 battles for a 60% player.
+
 ## 2027-01-01 13:49 (took about 10 min)
 
 > can we continue to iterate on reserves feature, see how it can benefit french side, while still having drawbacks to bad choices/no choice and allow viet counter play

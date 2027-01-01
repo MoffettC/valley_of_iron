@@ -89,6 +89,20 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - Bigeard's counter-attack (1 Ammo, sortie): a garrisoned position under attack; Works to 4, attackers take 2 (front unit
   first), no digging there next turn. The old night counter-attack is gone from the card.
 
+## Rules from 2027-01-01 14:11 (override anything older)
+- Victory: the Viet Minh win only by taking both Claudine positions. If Claudine holds after turn 16, the French win
+  (RULES.claudineOnly; TURNS 16). The old track is still counted in the code but decides nothing.
+- Staging (RULES.staging): new Viet Minh units (cards and hill recruits) wait one turn in a camp, then move to their
+  front at the start of their next turn. Camps (rules.js CAMPS): North (Gabrielle, Anne-Marie, Beatrice), East
+  (Dominique, Eliane), South (Huguette, Claudine, Isabelle); forward camps appear when Anne-Marie or Gabrielle
+  (Huguette) and Beatrice (Dominique) fall. Napalm, B-26 and 105mm can hit a camp ('camp:north' as the target).
+- French unit cards arrive only at Claudine or Huguette (paratroops also Isabelle) and may march the same turn.
+- Reserve: if an assault meets a Reserve card and the defence holds, attackers take 1 more. If an attack wins where there
+  is no Reserve, defenders take 1 more (not Isabelle). An attack winning by 3+ does 1 more (stacks).
+- Numbers: supply 6 + turn, at most 17; Claudine Works 3.
+- French computer: new units stay at the hubs (aiNoForward), weak garrisons pull back early (aiGiveUp 0, aiGiveHp 99),
+  emptied Works are no longer refilled first (fillFirst false).
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

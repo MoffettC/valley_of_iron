@@ -252,6 +252,24 @@ French win % with Orders, today's rules 51.1. Throwaway copy, computer against c
   More turns with the track rules as they are: Viet Minh 93% at 16. "Viet Minh win only by taking Claudine": V 43% at 16 turns, 57% at 17.
 - Proposed, not built: Reserve card rewards and costs; Viet Minh staging points and French reinforcement hubs.
 
+## Applied 2027-01-01 14:11: staging camps, Reserve rewards, Claudine-only victory
+- Victory: the Viet Minh win only by taking both Claudine positions. If Claudine holds after turn 16, the French win
+  (RULES.claudineOnly; TURNS 16). The old track is still counted in the code but decides nothing.
+- Staging (RULES.staging): new Viet Minh units (cards and hill recruits) wait one turn in a camp, then move to their
+  front at the start of their next turn. Camps (rules.js CAMPS): North (Gabrielle, Anne-Marie, Beatrice), East
+  (Dominique, Eliane), South (Huguette, Claudine, Isabelle); forward camps appear when Anne-Marie or Gabrielle
+  (Huguette) and Beatrice (Dominique) fall. Napalm, B-26 and 105mm can hit a camp ('camp:north' as the target).
+- French unit cards arrive only at Claudine or Huguette (paratroops also Isabelle) and may march the same turn.
+- Reserve: if an assault meets a Reserve card and the defence holds, attackers take 1 more. If an attack wins where there
+  is no Reserve, defenders take 1 more (not Isabelle). An attack winning by 3+ does 1 more (stacks).
+- Numbers: supply 6 + turn, at most 17; Claudine Works 3.
+- French computer: new units stay at the hubs (aiNoForward), weak garrisons pull back early (aiGiveUp 0, aiGiveHp 99),
+  emptied Works are no longer refilled first (fillFirst false).
+
+Balance (60% player against Regular, 2000 battles): French 49.0%, Viet Minh 52.2%. Habits over 55%: French never digging
+56.9%; Viet Minh artillery before units 55.7%. Before retuning, the three changes together left the Viet Minh at 39%.
+Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the map).
+
 ## To do
 See the list in CLAUDE.md.
 
