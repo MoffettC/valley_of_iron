@@ -6,6 +6,23 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 13:49 (took about 10 min)
+
+> can we continue to iterate on reserves feature, see how it can benefit french side, while still having drawbacks to bad choices/no choice and allow viet counter play
+>
+> lets remove dummy garrison, counter attack plan
+> minefield lets do option A
+> napalm on call, deep dugouts, lets remove for now
+>
+> i like this balance idea:
+> 'Viet Minh card "Tunnel mine": Works −3 at one saped position Rewards sapping; may be swingy'
+>
+> what if add a 'staging' positions for viet side that units have to go to first before moving into points? this allows french some advance warning and allows bombardment, likewise french reinforcements must come from either claudine or hugette or isabelle (which is cutoff). as viet pushes in closer, more staging points can appear
+>
+> claudine feedback: keep iterating, what about extending turn limit? at what turn does claudine usually almost fall? at what turn does it fall 50% of the time
+
+Card changes and Tunnel mine applied and retuned; Claudine falls in half of games by turn 17; Reserve and staging designs proposed.
+
 ## 2027-01-01 11:37 (took about 10 min)
 
 > claudine options im not so sure on, we may need to iterate more

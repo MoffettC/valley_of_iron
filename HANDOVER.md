@@ -44,7 +44,7 @@ V: Viet Minh infantry 2/2, Sapper 2/2 (also Works -1 at its front each turn star
 Room: 3 French units a position, 6 V units a front.
 
 ## 3. A turn
-1. **Supply.** French Ammo +2 (+1 while a Huguette position holds), carry up to 12, start 7. V supply = 3 + turn number, max 15, unspent is lost.
+1. **Supply.** French Ammo +2 (+1 while a Huguette position holds), carry up to 12, start 6. V supply = 4 + turn number, max 15, unspent is lost.
    Siege level +1 on turns 3,5,7,9,11 (2+: V artillery +1 damage; 3+: French air cards -1; 5: air drop -1). Sappers dig.
 2. **Draw.** V draw 4 (hand max 8). French see 3, keep 2 (hand max 7). The French deck never reshuffles.
 3. **Plan.** V acts first, then French. Play cards, march, dig, sap, recruit. French marches are free; V marches 1 supply/unit.
@@ -96,8 +96,8 @@ A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 Support: Napalm 2 (3 damage to every attacker at a front), B-26 2 (4 damage, front unit first, carries over), 105mm 1 (3 damage),
 Counter-battery 1 (Siege -1 this turn and next; 3 damage to Heavy weapons), Bearcat 1 (Works +1 and 2 damage at a position).
 Air cards = Napalm, B-26, Bearcat; these and Counter-battery destroy V mountain guns in place.
-Tactics: Hold at all costs 1 (Defence +2), Barbed wire 0 (Works +1 across a strongpoint, 3 damage to attackers), Minefield 1 (2 damage to first V to enter),
-Dummy garrison 1 (x2; see 4b), Feigned withdrawal 3 (x1; see 4b), three order boosts 1 (+3 to Stand to / Under cover / Counter-attack),
+Tactics: Hold at all costs 1 (Defence +2), Barbed wire 0 (Works +1 across a strongpoint, 3 damage to attackers), Minefield 1 (3 damage to first V to enter),
+Feigned withdrawal 3 (x1; see 4b); Dummy garrison and the three French order boosts are out of the deck (2027-01-01 13:49),
 Bigeard's counter-attack 2 (night attack on a just-lost position, Attack +2).
 Logistics: Airlift 0 (+3 Ammo), Medical evacuation 1 (heal 3), Night supply drop 0 (+2), Reinforcement flight 1 (draw 2).
 
@@ -105,7 +105,7 @@ Logistics: Airlift 0 (+3 Ammo), Medical evacuation 1 (heal 3), Night supply drop
 Support: Artillery barrage 2 (x2: 3 damage at a position, or Works -2), Katyusha 3 (1 damage to every defender), Mountain guns 2
 (Works -1 at two positions, **stays on the map and fires free once a turn until destroyed**, new); each artillery card or gun shot also
 destroys 1 French Ammo. 37mm flak 1 (French air -1), Hidden batteries 1 (next Counter-battery fails).
-Tactics: Political commissars 1 (Attack +1), Zig-zag trenches 2 (Works -2), two order boosts 1 (+3 Human wave / Infiltrate).
+Tactics: Political commissars 1 (Attack +1), Zig-zag trenches 2 (Works -2), Tunnel mine 2 (support; Works -3 at a sapped position not dug back), two order boosts 1 (+3 Human wave / Infiltrate).
 Logistics: Cycle porters 0 (+4 supply), Reinforcement column 1 (draw 2), Shoot down the drop 1 (French drop -1, +2 supply), Supply dumps 0.
 
 ## 6. The computer opponent (src/game/ai.js)

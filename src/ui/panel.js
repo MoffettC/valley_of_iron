@@ -50,7 +50,7 @@ function supplyBlock(s) {
   const box = block('ammo', 'Ammo', num(`${s.ammo}`, `/${RULES.ammoCap}`), next, ...units, why);
   // Hover card: where Ammo comes from, what limits it and what it pays for (owner, 2026-12-29 14:58).
   const parts = [`${RULES.drop} air drop`, E.fHolds(s, 'huguette') ? `+${RULES.airstrip} airstrip` : 'no airstrip (Huguette 6 lost)', s.siege >= SIEGE.drop ? '−1 Siege level 5' : '', s.dropCut ? `−${s.dropCut} shot down` : ''].filter(Boolean);
-  box.title = `Ammo: ${s.ammo} of at most ${RULES.ammoCap}; whatever would take it past ${RULES.ammoCap} is lost.\n\nNext air drop: ${E.dropNext(s)} (${parts.join(', ')}).\n\nSpent on: Reserve cards (1 to 3, their value; the Mobile reserve ${RULES.mobileCost}), digging in (Works +1: ${RULES.digCost} where an Assault card is down this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), retakes and counter-attacks (1, free inside the same strongpoint), Dummy garrisons and other cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orAmmo} Ammo.`;
+  box.title = `Ammo: ${s.ammo} of at most ${RULES.ammoCap}; whatever would take it past ${RULES.ammoCap} is lost.\n\nNext air drop: ${E.dropNext(s)} (${parts.join(', ')}).\n\nSpent on: Reserve cards (1 to 3, their value; the Mobile reserve ${RULES.mobileCost}), digging in (Works +1: ${RULES.digCost} where an Assault card is down this turn, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), retakes and counter-attacks (1, free inside the same strongpoint), other cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orAmmo} Ammo.`;
   return box;
 }
 

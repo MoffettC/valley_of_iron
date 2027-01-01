@@ -229,6 +229,7 @@ export function startTurn(s) {
     const p = target(s, f);
     if (p && active(s, f) && p.V.some(u => u.type === 'sapper') && p.works > 0) {
       p.works -= Math.min(p.works, RULES.sapperDig || 1);
+      p.saped = true;
       log(s, 'Supply', `Viet Minh sappers dig closer to ${name(p.id)}: Works ${p.works}.`, { point: p.id, fx: 'dig' });
     }
   }
@@ -339,6 +340,7 @@ export function canPlay(s, side, id, at) {
     return vUnits(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
   if (c.artillery) return target(s, f) ? '' : 'Nothing left to shell there.';
+  if (id === 'tunnel') return p.owner !== 'F' ? 'Pick a French position.' : !p.saped ? 'Only a position you have sapped, and not dug back since.' : p.works > 0 ? '' : 'No Works left to blow.';
   if (c.id === 'zigzag' && s.commit.assault[f] !== undefined) return 'Take the Assault card off that front first.';
   if (['commissar', 'zigzag'].includes(c.id)) return vUnits(s, f).length ? '' : 'You have no units at that front.';
   return '';
@@ -461,7 +463,8 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
     case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;
     case 'commissar': s.mods.atk[f] = (s.mods.atk[f] || 0) + 1; say(`Attack +1 at ${FRONTS[f].name} this turn.`, { point: t.id }); break;
-    case 'zigzag': t.works = Math.max(0, t.works - 2); (s.mods.noAssault ||= {})[f] = true; say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'dig' }); break;
+    case 'tunnel': p.works = Math.max(0, p.works - 3); p.saped = false; stat(s, 'tunnels'); say(`The charge goes up under ${name(p.id)}: Works ${p.works}.`, { point: p.id, fx: 'dig' }); break;
+    case 'zigzag': t.saped = true; t.works = Math.max(0, t.works - 2); (s.mods.noAssault ||= {})[f] = true; say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'dig' }); break;
     case 'dummy': if (!s.mods.dummy.includes(f)) s.mods.dummy.push(f); say(`The French will see an Assault card at ${FRONTS[f].name}.`, { point: t.id }); break;
     case 'porters': s.supply += 4; s.porterSeen = true; say('+4 supply.', { point: null }); break;
     case 'shootdown': s.dropCut += 1; s.supply += 2; say('The next French air drop brings 1 less, and +2 supply.', { point: null }); break;
@@ -887,6 +890,7 @@ export function dig(s, id) {
   s.ammo -= digCostAt(s, id);
   p.works = Math.min(RULES.worksMax, p.works + digGainAt(p));
   s.mods.dug[id] = true;
+  p.saped = false; // digging fills the sap: no Tunnel mine here
   log(s, 'Plan', `The French dig in at ${name(id)}: Works ${p.works}.`, { point: id, fx: 'dig', side: 'F' });
   return '';
 }
@@ -909,6 +913,7 @@ export function sap(s, f) {
   s.supply -= sapPrice(s);
   if (RULES.sapLate) (s.mods.pend ||= {})[t.id] = 1; else t.works -= 1;
   s.mods.sapped[f] = true;
+  t.saped = true;
   log(s, 'Plan', `The Viet Minh push a sap towards ${name(t.id)}: ${RULES.sapLate ? `Works ${t.works} now, 1 less at the fight` : `Works ${t.works}`}.`, { point: t.id, fx: 'dig', side: 'V' });
   return '';
 }
@@ -1038,6 +1043,7 @@ export function resolve(s) {
       const caught = met && RULES.feintCatch ? hurt(s, t.V, RULES.feintCatch, 'V', t.id) : 0;
       const sapped = !met && t.V.length ? Math.min(RULES.feintSap || 0, t.works) : 0;
       t.works -= sapped;
+      if (sapped) t.saped = true;
       const what = met ? ` The French Reserve catches the sappers${caught ? `: ${caught} damage` : ''}, and the digging stops.` : sapped ? ` Behind it the sappers dig in: Works down to ${t.works}.` : '';
       log(s, 'Combat', `${FRONTS[f].name}: the feint at ${name(t.id)} was a bluff. The Viet Minh make a show at the wire and pull back: no fight.${shot ? ` Defensive fire catches them: ${shot} damage.` : ''}${what}`, { point: t.id, fx: 'warn', side: met ? 'F' : 'V' });
       stat(s, 'feints'); if (sapped) stat(s, 'feintSaps'); if (met) stat(s, 'feintCaught');

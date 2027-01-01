@@ -281,6 +281,11 @@ export function planV(s, k) {
     else if (id === 'katyusha' && (t.F.length >= 2 || (RULES.aiCombos !== false && t.F.length && t.F.every(u => u.hp <= 1)))) play(id, t.id);
     else if (id === 'mountain' && t.works > 0 && !(back(1) && t.works === 1)) play(id, t.id);
   }
+  // Tunnel mine: on the most fortified sapped position in front of an attack.
+  if (hand().includes('tunnel') && spend() >= CARDS.tunnel.cost) {
+    const t = focus.map(f => E.target(s, f)).filter(t => t?.saped && t.works >= 2).sort((a, b) => b.works - a.works)[0];
+    if (t) play('tunnel', t.id);
+  }
   // Zig-zags cost that front its attack this turn, so only where an attack would not get through anyway.
   if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= 2 && atk0(s, x) - def0(s, x) < -1); if (f) play('zigzag', E.target(s, f).id); }
   if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0]) && atk0(s, focus[0]) - def0(s, focus[0]) >= -2) play('commissar', E.target(s, focus[0]).id);

@@ -244,6 +244,14 @@ French win % with Orders, today's rules 51.1. Throwaway copy, computer against c
   Napalm on call 53.6, Deep dugouts 53, Hold 50.4, Barbed wire 49.7, Feigned withdrawal 46.3, Bigeard 41.3.
 - Claudine: options of 11:26 not chosen; iterate more.
 
+## Applied 2027-01-01 13:49
+- Out of the deck: Dummy garrison, Counter-attack plan, Napalm on call, Deep dugouts (French deck 27 -> 22). Minefield does 3.
+- New Viet Minh card Tunnel mine (2 supply): Works -3 at a sapped position; a French dig there clears the sap.
+- Retune: Viet Minh supply 4 + turn (was 3), French start 6 Ammo (was 7). At 60% play: French 51.7, Viet Minh 49.2.
+- Claudine study (track unable to end the game): Claudine 5 / HQ fallen by turn 12: 9/2%, 14: 33/13, 16: 66/40, 18: 87/72; median 15 / 17.
+  More turns with the track rules as they are: Viet Minh 93% at 16. "Viet Minh win only by taking Claudine": V 43% at 16 turns, 57% at 17.
+- Proposed, not built: Reserve card rewards and costs; Viet Minh staging points and French reinforcement hubs.
+
 ## To do
 See the list in CLAUDE.md.
 

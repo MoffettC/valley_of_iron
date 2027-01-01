@@ -374,7 +374,7 @@ export const setStrikeOn = on => { try { localStorage.setItem(STRIKE_KEY, on ? '
 const SCENE = {
   napalm: 'plane', b26: 'plane', bearcat: 'plane', oncall: 'plane', guns105: 'shell', counterbty: 'shell', barrage: 'shell', mountain: 'shell',
   katyusha: 'rocket', airlift: 'chute', nightdrop: 'chute', paradrop: 'chute', medevac: 'chute', flight: 'plane', shootdown: 'plane', flak: 'rocket',
-  zigzag: 'dig', sapper: 'dig', porters: 'dig', dumps: 'dig', wire: 'dig', dugouts: 'dig', mines: 'dig',
+  zigzag: 'dig', tunnel: 'dig', sapper: 'dig', porters: 'dig', dumps: 'dig', wire: 'dig', dugouts: 'dig', mines: 'dig',
 };
 // Painted card scenes (scenes/) are on hold: every card uses the simple strike panel over its card art.
 const SCENES = {};
