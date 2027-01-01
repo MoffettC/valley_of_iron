@@ -1565,6 +1565,14 @@ Against theme = never digging, cashing tactic cards (F); cashing Regionals, no a
 Reading: teach the computer the in-theme habits, then retune (the Viet Minh gain more). Rules need fixing for Regionals,
 skipping artillery, and not digging + cashing tactic cards. Sapping is fine. Not applied.
 
+## Fix options for Regionals, artillery, digging and tactic cards (2026-12-31 16:25, none tested or applied)
+
+Cause in common: playing a card costs its price plus what cashing it would give (V 2 supply, F 1 Ammo).
+- R Regionals: R1 no track for a dead Regional; R2 two deaths = 1 space; R3 HP 2; R4 free to play; R5 company of two per card; R6 screen (takes defensive fire first); R7 no cash value; R8 cheap sap/dig role; R9 strength in numbers; R10 ambush/harass ability; R11 holds taken ground and returns supply; R12 only from Mass levy; R13 recruit only, no card; R14 remove; R15 porters (not a fighter, adds supply).
+- A Artillery: A1 cheaper (1/2/1); A2 more damage; A3 also denies French dig/Reserve; A4 free gun each turn from Siege level 2; A5 persistent gun units; A6 Works and damage together; A7 hits reserves/whole strongpoint; A8 bonus to same-turn assault; A9 destroys Ammo; A10 grows with Siege level; A11 no cash value; A12 fewer, bigger cards; A13 one bombardment action, no cards; A14 remove.
+- T Digging and tactics: T1 dig costs 1; T2 dig +2; T3 Works soak damage; T4 one free dig a turn; T5 Works decay unless dug; T6 tactic cards free; T7 stronger effects; T8 draw a card when played; T9 no cash value; T10 cash only one a turn; T11 cashing gives nothing under attack; T12 set face down in advance; T13 merge into fewer cards; T14 turn into order boosts or abilities; T15 remove.
+- Removing a trap card makes that side stronger, so rebalance with: supply base, track win value, French fire, Ammo drop, hand size.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.
