@@ -1665,10 +1665,11 @@ French air card or successful Counter-battery destroys it; French AI (RULES.aiKi
 position, summary row, "Mountain guns in place" under Siege. Measured (1,500): F 54.4 / V 49.6; V.elite V 55.2;
 V.artyNever V 29.9; F.digNever+F.tacticNever F 58.8; V.isabelle V 58.7; guns fire about 2.0 times a battle, destroyed 0.7.
 
-## Why Claudine is never reached (2026-12-31 17:48, not changed)
-Any inner position lost in 14% of battles, Claudine 5 taken 0.3%. Supply 6+turn V 76%, 8+turn 93%; with TRACK.win 99,
-Claudine falls 3.5% at 8+turn, 15% at 11+turn. Claudine Works 3, claudineOpens two, assaultMax 7: no effect now.
-V.sapAlways alone 60.5; with Isabelle and massed assault 86.8 (without sapAlways 59): sapping is the multiplier.
+## Why Claudine is never reached (2026-12-31 17:55, corrected; nothing changed)
+The earlier "inner lost in 14%" probe skipped Huguette 6 and Dominique 2; the real figure at the end is about 38%.
+Claudine opens in 6% of battles, average turn 11. Sapping does not change that. Defence that matters most: defensive fire
+(without it V 62 to 88, sapAlways + claudine), French air drop (94), fire support (78), starting Works (70 at 1).
+Reserve cards and digging matter little (64, 66).
 
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 

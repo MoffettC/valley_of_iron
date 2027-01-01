@@ -105,7 +105,7 @@ any fixed plan over 55% is dominant. `--set key=val` overrides any RULES or TRAC
 Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
 ## 8. Current numbers
-Baseline (1,200-1,500 games): French player wins 54%, V player 50%. Claudine falls 0%; track instant wins 5-7%; 93-95% of battles
+Baseline (1,200-1,500 games): French player wins 54%, V player 50%. Claudine falls 0% (opens in 6%); track instant wins 5-7%; 93-95% of battles
 go to turn 12. V:French units lost about 24:5; V take about 2 positions a battle.
 
 Habit results (the V figure is the V player's win, F the French player's). Because a habit applies to that side's computer too,
@@ -136,11 +136,15 @@ Fixed plans: none over 55% (best: V main assault always Gabrielle 48%, French al
    Sap costs 2 supply, Works -1, once a turn per front; French dig costs 1 Ammo but the French computer digs only once a turn and
    has no anti-sap logic. Wanted: a counter the computer can play, or a rule change. Untested ideas: French computer digs where saps
    are, more than once; sap cost 3; sap only with a Sapper company; Bearcat/air to hit the front being sapped.
-2. **The inner camp is hardly touched; Claudine is unreachable.** Since V supply fell from 11+turn to 4+turn, V lose the French any inner
-   position in only 14% of battles and take Claudine 5 in 0.3%. The historical arc is missing. Measured: supply 6+turn gives V 76%,
-   8+turn 93%. At 8+turn with the track win disabled Claudine falls 3.5% (11+turn: 15%), because the track instant win ends battles first
-   and Claudine has Works 4, three strong units and sits behind a gate. Claudine Works 3 or opening it differently changes nothing now.
-   Dropping the +2 cost for deep arrivals gives V 58% and still 0% Claudine. Needs a different lever (scoring, pacing, cheaper later supply).
+2. **The attack is too slow to reach Claudine** (corrected 17:55; an earlier "inner lost in only 14%" was a measuring error).
+   About 38% of battles end with an inner position V-held, but Claudine opens in only 6%, on average at turn 11 of 12, and
+   falls 0%. Sapping does not help break in: with sapAlways + Claudine focus + massed assault, Claudine still opens in 6%.
+   Average outer-line fight: Attack 10.5 (units 6.2, card 2.8) v Defence 10.8 (French units 6.1, Works 1.9, Reserve 1.3),
+   plus 2.3 defensive-fire damage to V whatever the result; only 15% of outer fights take the position (inner 36%,
+   Isabelle 39%).
+   What holds V back (V player win, with sapAlways + Claudine focus, 62% as it stands): no defensive fire 88; no French
+   Ammo drop 94; French never use fire support 78; Works start 1: 70; French never dig 66; no unit cards 65; no Reserve 64;
+   V supply 8+turn 83 (Claudine still only 0.3%). 600 games a line.
 3. **Off-theme tactics still slightly rewarded:** V ignoring Regionals (+5), French never digging or using tactic cards (+5).
 4. **V never sapping costs nothing** against the current French computer.
 5. **French computer weaknesses** (approved list to consider, NOT applied): (a) deploy units before fire support, keeping 1 Ammo;

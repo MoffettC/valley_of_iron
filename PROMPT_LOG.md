@@ -6,6 +6,11 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 17:52 (took about 6 min)
+> if we keep sapping have computer apply that to attacks towards claudine does it not break in more? what is causing french defense to prevent break ins?
+
+Tested: no, sapping does not break in more; defensive fire and French Ammo are what stop it. Corrected an earlier figure.
+
 ## 2026-12-31 17:38 (took about 16 min)
 > yes apply fix and continue.
 >
