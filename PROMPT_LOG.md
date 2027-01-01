@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 10:42 (took about 4 min)
+
+> lets look at cheap feints:
+>
+> we need to either increase the cost of a failed assault (motivating viet to feint) or increase benefit of feinting. a feint should cost something to viet. it should still be a tactical choice, there should be some benefit/drawback. likewise for the french there should be some counter tactic with its own benefit/drawback
+
+Measured feinting and proposed three designs, each with a French counter. No game changes.
+
 ## 2027-01-01 10:32 (took about 12 min)
 
 > lets do 1-3, except airlift comes same turn, leave this card as is
