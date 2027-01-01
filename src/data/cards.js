@@ -12,11 +12,11 @@ const LIST = [
   F('chaffee', 'unit', 'Chaffee tanks', 3, 'The tank squadron joins a position you hold. There is only one.', { unit: 'chaffee', target: 'pos', art: 'chaffee', count: 1 }),
   F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'volunteers', count: 1 }),
   // French support. Air cards do 1 less at Siege level 3 or more, and 1 less again after 37mm flak.
-  F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front.', { target: 'front', air: true, art: 'napalm', count: 1 }),
-  F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', air: true, art: 'b26', count: 1 }),
+  F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front. Also destroys mountain guns in place.', { target: 'front', air: true, art: 'napalm', count: 1 }),
+  F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next. Also destroys mountain guns in place.', { target: 'front', air: true, art: 'b26', count: 1 }),
   F('guns105', 'support', '105mm fire', 1, '3 damage to the attackers at one front: the front unit first, and what it cannot take carries on to the next.', { target: 'front', art: 'bty105', count: 1 }),
-  F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next, and 3 damage to their Heavy weapons companies (the guns), one after another.', { art: 'counterbty', count: 1 }),
-  F('bearcat', 'support', 'Bearcat strafing', 1, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first).', { target: 'pos', air: true, art: 'strafe', count: 1 }),
+  F('counterbty', 'support', 'Counter-battery', 1, 'The Siege level counts 1 lower this turn and next, and 3 damage to their Heavy weapons companies (the guns), one after another. Destroys mountain guns in place.', { art: 'counterbty', count: 1 }),
+  F('bearcat', 'support', 'Bearcat strafing', 1, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first). Also destroys mountain guns in place.', { target: 'pos', air: true, art: 'strafe', count: 1 }),
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn.', { target: 'front', art: 'standfast', count: 1 }),
   F('wire', 'tactics', 'Barbed wire', 1, 'Works +1 at one position and at every other position you hold in the same strongpoint.', { target: 'pos', art: 'wire', count: 1 }),
@@ -44,7 +44,7 @@ const LIST = [
   // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.
   V('barrage', 'support', 'Artillery barrage', 2, 'At one position: 3 damage to the defenders (the front unit first, and what it cannot take carries on to the next), or Works −2. The French also lose 1 Ammo.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
   V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position. The French also lose 1 Ammo.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),
-  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo.', { target: 'pos', artillery: true, art: 'gun75', count: 1 }),
+  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo. The guns stay in place: from your next turn fire them again once a turn, free, until a French air raid or Counter-battery destroys them.', { stays: true, target: 'pos', artillery: true, art: 'gun75', count: 1 }),
   V('flak', 'support', '37mm flak', 1, 'French air cards do 1 less this turn.', { art: 'aa', count: 1 }),
   V('hidden', 'support', 'Hidden batteries', 1, 'The next French Counter-battery fails.', { art: 'howitzer', count: 1 }),
   // Viet Minh tactics

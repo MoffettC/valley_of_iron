@@ -3,6 +3,8 @@
 Read this first. It is enough to resume work. Open `PROJECT_NOTES.md` only for the part you are changing,
 and search `PROMPT_LOG.md` (every request, verbatim) only if a past request is unclear. Last updated 2026-12-27 (late): the combat rebuild replaced the old rules.
 
+**Handing this to another model or person?** Give them `HANDOVER.md`: a self-contained brief with rules, numbers and open problems.
+
 ## What it is
 Asymmetric tactical card battler, Dien Bien Phu 1954 (French vs Viet Minh), plain HTML/CSS/ES modules, no build.
 Run `start.bat` (Python) for http://localhost:8000.
@@ -36,6 +38,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Rules of 2026-12-31 17:14 (these override older numbers): dead Regionals score nothing and their card cannot be cashed;
   barrage 3 damage or Works −2; each artillery card destroys 1 French Ammo; digging 1 Ammo; Viet Minh supply 4 + turn, cap 15.
   Goal: off-theme tactics must not pay.
+- 2026-12-31 17:38: Isabelle positions score 2 (TRACK.cut). Mountain guns stay in place (card `stays`, s.batteries,
+  fireBattery/canFireBattery in engine.js), fire once a turn free, destroyed by French air or Counter-battery. The French
+  computer spends a card to destroy them (RULES.aiKillGuns false turns that off). Track starts at 0 (older notes say −11).
 - Taking ground back (2026-12-28 20:29, PROJECT_NOTES has every test): Dominique 2 joined to Dominique 3 and Éliane 1 to
   Éliane 4 (strongpoints.js RING, dotted on the map; corrected at 20:48 from every Dominique to every Éliane); the French retake behind an attack and cut it off (1 damage each); Viet Minh rear
   guards stop that and can be counter-attacked; rear guards rejoin when a front is wholly taken; the Viet Minh player is asked who stays behind after each capture (ui/garrison.js); the French computer fires and keeps damage cards and digs once a turn (ai.js strikes); a front's attack can swing between joined positions (engine.js reach/aim); retaken positions keep their
@@ -51,6 +56,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 
 ## To do, most useful first
+Current open problems are in HANDOVER.md section 9 (V sapping combo, Claudine unreachable). The list below is older.
 1. Human playtest of the rebuild on both sides, especially cut-offs and rear guards.
 2. Open issue: a Viet Minh side that never guards a wholly taken front wins about 65% against the computer French.
 3. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.

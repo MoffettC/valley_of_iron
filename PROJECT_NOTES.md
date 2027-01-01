@@ -1659,6 +1659,17 @@ isa2,sup5,pair: V.elite=56.4  V.isabelle=72.6  none=41.7/62.6
 ```
 Best: isa2,gunsw (normal 52.9 / 52.4). The guns are a computer-only prototype with no screen support.
 
+## Isabelle worth 2 and persistent mountain guns (applied, owner 2026-12-31 17:38)
+Isabelle positions score TRACK.cut (2). Mountain guns card `stays`; s.batteries; fires once a turn from the next turn;
+French air card or successful Counter-battery destroys it; French AI (RULES.aiKillGuns) spends a card to do so. UI: button on the
+position, summary row, "Mountain guns in place" under Siege. Measured (1,500): F 54.4 / V 49.6; V.elite V 55.2;
+V.artyNever V 29.9; F.digNever+F.tacticNever F 58.8; V.isabelle V 58.7; guns fire about 2.0 times a battle, destroyed 0.7.
+
+## Why Claudine is never reached (2026-12-31 17:48, not changed)
+Any inner position lost in 14% of battles, Claudine 5 taken 0.3%. Supply 6+turn V 76%, 8+turn 93%; with TRACK.win 99,
+Claudine falls 3.5% at 8+turn, 15% at 11+turn. Claudine Works 3, claudineOpens two, assaultMax 7: no effect now.
+V.sapAlways alone 60.5; with Isabelle and massed assault 86.8 (without sapAlways 59): sapping is the multiplier.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

@@ -6,6 +6,13 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 17:38 (took about 16 min)
+> yes apply fix and continue.
+>
+> please update docs as well, i want to feed the current progress into another ai model that has zero context and have it review and help solve issues, so if you can create a doc for this or point me to one we have that we could use
+
+Isabelle worth 2 and lasting mountain guns applied; Claudine and French counters checked; HANDOVER.md written. (Sent again at 17:43.)
+
 ## 2026-12-31 17:14 (took about 11 min)
 
 > lets apply this: dead Regionals score nothing, and the card can't be cashed / Barrage does 3 damage or removes 2 Works, and each artillery card also destroys 1 French Ammo / Digging costs 1 / Viet Minh base supply drops from 11 to 4

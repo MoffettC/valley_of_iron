@@ -29,6 +29,10 @@ function todo(app) {
     const placed = Object.keys(c.reserve);
     rows.push(row(`🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}`, placed.length ? '' : 'pick a position', 'Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.', fronts(placed)));
   } else {
+    if (E.gunsIn(s)) {
+      const reach = E.activeFronts(s).filter(f => E.target(s, f) && !E.canFireBattery(s, E.target(s, f).id));
+      rows.push(row('💥 Mountain guns', reach.length ? 'ready' : 'fired this turn', 'In place until a French air raid or Counter-battery destroys them. Free, once a turn: Works −1 at the position attacked and the next one of its strongpoint, and 1 French Ammo destroyed. Pick a position to fire.', fronts(reach)));
+    }
     const placed = Object.keys(c.assault), feints = placed.filter(f => c.assault[f] === 0).length;
     rows.push(row(`⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}`, feints ? `${feints} feint${feints > 1 ? 's' : ''} (max ${RULES.feintMax})` : '', `Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint (at most ${RULES.feintMax} a turn): the front still fights, but draws no defensive fire. Every front with one fights.`, placed.map(f => chip(E.target(s, f).id, `${FRONTS[f].name} ${c.assault[f] === 0 ? '🎭' : `⚔${c.assault[f]}`}`)).join('')));
     if (c.effort) rows.push('<div class="todo-main"></div>'); else rows.push(row('⚑ Main assault', c.effort ? `${FRONTS[c.effort].name} · ${c.order.V ? `order: ${ORDERS.V[c.order.V].name}` : 'no order yet (Bombard)'}` : placed.length ? 'pick one of your cards' : 'needs an Assault card first', `Pick one of your Assault cards to be the main assault: the French see where, not how strong. Choose your order in the Main assault window (Bombard if you do not).${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}`));
@@ -85,6 +89,7 @@ function here(app) {
     }
   } else if (t) {
     if (p !== t && E.reach(s, f).includes(p)) out.push(act('data-aim', '⚔ Switch the attack to here', `Free. The units attacking ${E.name(t.id)} come here instead; the French see it.`, E.canAim(s, f, id)));
+    if (E.gunsIn(s) && p === t) out.push(act('data-battery', '💥 Fire the mountain guns here', 'Free, once a turn: Works −1 here and at the next position of the strongpoint, and 1 French Ammo destroyed.', E.canFireBattery(s, id)));
     out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
     for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
@@ -137,6 +142,7 @@ function build() {
     if (con) { const [n, i] = con.dataset.contest.split(':'); return app.run(s => E.contest(s, n, Number(i), at)); }
     if (e.target.closest('[data-dig]')) return app.run(s => E.dig(s, at));
     if (e.target.closest('[data-guns]')) return app.run(s => E.guns(s, f));
+    if (e.target.closest('[data-battery]')) return app.run(s => E.fireBattery(s, at));
     if (e.target.closest('[data-sap]')) return app.run(s => E.sap(s, f));
     if (e.target.closest('[data-aim]')) return app.run(s => E.aim(s, f, app.picked));
     const rec = e.target.closest('[data-recruit]');

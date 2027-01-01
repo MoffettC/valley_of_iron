@@ -337,6 +337,38 @@ export function canPlay(s, side, id, at) {
   return '';
 }
 
+// Mountain guns in place (owner, 2026-12-31 17:38): once a turn after the turn they are set up, free, the same fire as
+// the card on the position a front is attacking. A French air raid or Counter-battery destroys them (destroyGuns).
+export const gunsIn = s => s.batteries?.[0] || null;
+export function canFireBattery(s, at) {
+  const b = gunsIn(s);
+  if (!b) return 'No mountain guns in place.';
+  if (s.step !== 'plan' || s.over) return 'The guns fire in the Plan step.';
+  if (b.fired === s.turn) return 'The guns have already fired this turn.';
+  const f = point(s, at)?.front;
+  if (!f || !active(s, f) || target(s, f)?.id !== at) return 'Fire on the position a front is attacking.';
+  return '';
+}
+export function fireBattery(s, at) {
+  const error = canFireBattery(s, at);
+  if (error) return error;
+  gunsIn(s).fired = s.turn;
+  const f = point(s, at).front, t = target(s, f);
+  const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n;
+  const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').sort((a, b) => (b === t) - (a === t)).slice(0, 2);
+  list.forEach(q => { q.works = Math.max(0, q.works - 1); });
+  stat(s, 'batteryShots');
+  log(s, 'Plan', `${SIDE.V}: the mountain guns fire again. Works −1 at ${list.map(q => name(q.id)).join(' and ')}.${n ? ` The French lose ${n} Ammo.` : ''}`, { card: 'mountain', side: 'V', point: at, fx: 'shell' });
+  return '';
+}
+function destroyGuns(s, by) {
+  const b = s.batteries?.pop();
+  if (!b) return;
+  s.discard.V.push(b.id);
+  stat(s, 'batteriesLost');
+  log(s, 'Plan', `${by} destroys the Viet Minh mountain guns.`, { side: 'F', fx: 'shell', point: null });
+}
+
 // What a card does when played (choice: for cards with two uses, such as the Artillery barrage).
 export function playCard(s, side, i, at = null, choice = null) {
   const id = s.hands[side][i];
@@ -347,7 +379,9 @@ export function playCard(s, side, i, at = null, choice = null) {
   pay(s, side, c.cost + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
   if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
   s.hands[side].splice(i, 1);
-  s.discard[side].push(id);
+  // A card that stays on the map (mountain guns) waits there instead of going to the discards.
+  if (c.stays) (s.batteries ||= []).push({ id, fired: s.turn });
+  else s.discard[side].push(id);
   s.mods.played[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
   hits.length = 0;
@@ -355,6 +389,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   // The card's log line ends with every unit it hurt: before and after.
   const say = (text, data = {}) => { const h = hitText(); log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}${h ? ` Hit: ${h}.` : ''}`, { card: id, side, point: data.point ?? at, ...data }); };
   const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
+  if (c.air) destroyGuns(s, c.name);
   if (c.unit) {
     const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
     for (let k = 0; k < n; k++) home.push(newUnit(s, c.unit));
@@ -369,8 +404,9 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'counterbty':
       // RULES.cbMode (test 2026-12-30): 'siege' (the Siege counts 1 lower this turn and next), 'perm' (the Siege drops by
       // 1 for good: guns destroyed), 'silence' ('siege' and the Viet Minh cannot play artillery cards on their next turn).
-      if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); }
-      else if (RULES.cbMode === 'supply') { s.cbUntil = s.turn + 1; s.cbSupply = s.turn + 1; say(`The Siege level counts 1 lower this turn and next, and their shell dumps burn: −${RULES.cbSupplyCut || 2} Viet Minh supply next turn.`); }
+      if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); break; }
+      destroyGuns(s, c.name);
+      if (RULES.cbMode === 'supply') { s.cbUntil = s.turn + 1; s.cbSupply = s.turn + 1; say(`The Siege level counts 1 lower this turn and next, and their shell dumps burn: −${RULES.cbSupplyCut || 2} Viet Minh supply next turn.`); }
       else if (RULES.cbMode === 'guns') { // the guns themselves: damage to the Heavy weapons companies, the nearest first
         s.cbUntil = s.turn + 1; let n = RULES.cbDamage || 3; const hw = FRONT_IDS.flatMap(f => vUnits(s, f).filter(u => u.type === 'heavy').map(u => [f, u]));
         // The company is taken off the position it stands on: hurt() only empties the list it is given, which left a

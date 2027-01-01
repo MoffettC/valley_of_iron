@@ -63,7 +63,7 @@ function trackBlock(s) {
   const bar = el('div', 'trackbar');
   const line = TRACK.line || 0;
   bar.innerHTML = `<i class="side f" style="width:${pct(line)}%"></i><i class="side v"></i><i class="start" style="left:${pct(TRACK.start)}%"></i><b class="mark" style="left:${pct(at)}%"></b>`;
-  const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner or Isabelle position ${TRACK.inner}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, (Regional infantry score nothing), and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
+  const scoring = `Scoring. Towards the Viet Minh: an outer position taken ${TRACK.outer}, an inner position ${TRACK.inner}, an Isabelle position ${TRACK.cut}, Claudine 5 ${TRACK.claudine5}, each French unit destroyed ${TRACK.frenchUnit}. Towards the French: ${TRACK.vietUnits === 1 ? 'each Viet Minh unit destroyed 1' : `every ${TRACK.vietUnits} Viet Minh units destroyed 1`}, (Regional infantry score nothing), and a position retaken takes its value back${TRACK.quiet ? `; a turn with no position lost ${TRACK.quiet}` : ''}.`;
   const rule = `The marker starts in the middle of the bar, ${(TRACK.line || 0) - TRACK.start} spaces short of the line where blue meets red. The Viet Minh win at once if it reaches the right end (${TRACK.win - TRACK.start} spaces from the start) or if both Claudine positions fall. After turn ${TURNS}, whoever's colour the marker is on wins (exactly on the line: French).`;
   const d = s.track - line;
   const lead = d < 0 ? `French ahead by ${-d}` : d > 0 ? `Viet Minh ahead by ${d}` : 'Level (French hold the line)';
@@ -83,7 +83,8 @@ function siegeBlock(s) {
     steps.append(step);
   }
   const box = block('sky-stat', 'Siege', el('div', 'mid-text', `💣 Level ${s.siege}/5${level !== s.siege ? ` (counts ${level})` : ''}`), steps,
-    el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'));
+    el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'),
+    ...(s.batteries?.length ? [el('small', 'flak-warn', '💥 Mountain guns in place')] : []));
   box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
   return box;
 }

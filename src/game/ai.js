@@ -251,6 +251,8 @@ export function planV(s, k) {
   if (H(s, 'V.artyNever')) burn(s, 'V', c => c.artillery);
   if (H(s, 'V.artyFirst')) for (const id of hand().filter(x => CARDS[x].artillery)) { const t = E.target(s, focus[0]); if (t && CARDS[id].cost <= spend()) play(id, t.id, id === 'barrage' ? (t.works >= 2 || !t.F.length ? 'works' : 'damage') : undefined); }
   if (H(s, 'V.sapAlways')) for (const f of open) if (E.target(s, f)?.works > 0 && s.supply >= RULES.sapCost) E.sap(s, f);
+  // Mountain guns in place fire again, free, at a focus front (else any open one).
+  if (E.gunsIn(s)) { const t = [...focus, ...open].map(f => E.target(s, f)).find(p => p && !E.canFireBattery(s, p.id)); if (t) E.fireBattery(s, t.id); }
   // Unit cards, then reinforcements from the hills.
   for (const id of [...hand()]) {
     const c = CARDS[id];
@@ -995,6 +997,17 @@ export function planF(s, k) {
   for (const f of H(s, 'F.digNever') ? [] : worst) { const t = E.target(s, f); if (!t) continue; if (digs <= 0 || (digFirst(s) ? s.ammo - held < E.digCostAt(s, t.id) : keep() - held < E.digCostAt(s, t.id))) break; if (danger(s, f) > -3 && !E.dig(s, t.id)) digs--; }
   // Free digging (RULES.digCostQuiet 0): every other position too, the cheapest Works there are.
   if (!(RULES.digCostQuiet ?? RULES.digCost)) for (const p of s.points) if (p.owner === 'F' && !E.digCostAt(s, p.id)) E.dig(s, p.id);
+  // Mountain guns still in place: spend Counter-battery, or else an air card, to destroy them (RULES.aiKillGuns false: not).
+  if (RULES.aiKillGuns !== false && E.gunsIn(s)) {
+    if (hand().includes('counterbty')) play('counterbty');
+    for (const id of ['bearcat', 'b26', 'napalm']) {
+      if (!E.gunsIn(s)) break;
+      if (!hand().includes(id) || CARDS[id].cost > s.ammo) continue;
+      const spots = E.activeFronts(s).map(f => E.target(s, f)).filter(Boolean);
+      spots.sort((a, b) => E.vUnits(s, b.front).length - E.vUnits(s, a.front).length);
+      for (const t of spots) if (play(id, t.id)) break;
+    }
+  }
   // Cashed for Ammo: anything but a unit or (sharp) a damage card first.
   while (hand().length > 5 || (s.ammo < 2 && hand().length > 2)) {
     let i = hand().findIndex(id => !CARDS[id].unit && !(sharp && (STRIKES.includes(id) || id === 'bigeard')));

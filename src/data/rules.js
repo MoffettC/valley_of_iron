@@ -163,7 +163,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-31 17:14: dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2026-12-31 17:38: Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
 export const TRACK = { start: 0, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,
@@ -186,7 +186,7 @@ export const SETS = [
 ];
 export const WHOLE = ['huguette', 'dominique', 'eliane'];
 // How far the marker moves when a position falls (and back when it is retaken).
-export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontOf(id)].line === 'outer' ? TRACK.outer : TRACK.inner);
+export const worth = id => (id === 'claudine5' ? TRACK.claudine5 : FRONTS[frontOf(id)].line === 'outer' ? TRACK.outer : FRONTS[frontOf(id)].line === 'cut' ? TRACK.cut : TRACK.inner); // Isabelle counts TRACK.cut (owner, 2026-12-31 17:38)
 
 // Computer opponents: how often each choice is the sensible one.
 export const LEVELS = {
