@@ -1732,6 +1732,25 @@ Habits, 600 games each (the win rate of the side that has the habit):
 4. Human play: the owner has repeatedly beaten the computer with tactics it does not answer, so computer-vs-computer numbers
    understate how exploitable the game is.
 
+## Proposed, NOT applied (2026-12-31 19:15): card, dig/sap, one-infantry and fall-back set
+Owner declined the final assault. Tested in scratch, awaiting approval:
+1. Barbed wire: free, Works +1 across the strongpoint and 3 damage to attackers there.
+2. Feigned withdrawal: free, 3 damage to attackers whatever the result (keeps +2 if Defence wins).
+3. Dummy garrison: free.
+4. Dig: Works +2, 1 Ammo; the position that dug has no defensive fire that turn.
+5. Sap: takes effect at the fight (the French see it and may dig first); 1 supply, each further sap that turn +3 (1, 4, 7).
+6. One Viet Minh infantry (Atk 2, HP 2; 2 supply from the hills, card 1, Mass levy brings two for 3; kills score 1).
+7. Viet Minh cards can no longer be cashed for supply.
+8. Foreign Legion HP 4 -> 3, Colonial HP 3 -> 2.
+9. Fall back: if Attack beats Defence by 3+, surviving defenders retreat to a neighbouring inner position and it falls
+   (not at Claudine). Inner positions score 5 (6 now).
+Measured: French 48 / Viet Minh 55 (2,500 games; now 54 / 48); a Viet Minh inner position held at the end 82% (34% now);
+Claudine open at the end about 50% (9%), fought about 10% (0%), 3+ turns 0%. No French habit over 54%.
+V habits over 55%: artillery before units 65, discarding unit cards 63-65, three fronts 60, Barrage to kill 56 (computer
+teaching still to do). V saps everything 30, never saps 45; F digs everything 37, never 45.
+With inner 4 instead of 5: F 55 / V 48. Earlier findings: cashing any V card was worth far more than 2 supply's face value
+(a Viet Minh computer that cashed its unit cards won up to 89% with one infantry type), hence item 7.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

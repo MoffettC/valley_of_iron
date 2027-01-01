@@ -6,6 +6,19 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 18:46 (took about 30 min)
+
+> can we change or update these cards so they are played more?
+> 'It also now trades Barbed wire, Feigned withdrawal and Dummy garrison for Ammo instead of playing them, because that tested better.'
+>
+> lets look at more tradeoffs for dig or not dig for french and sap or not sap for viet side, that way the game has a real choice for both sides
+>
+> can we combine regional infantry/main infantry cards and balance that?
+>
+> lets not build final assault. can we weaken french units a bit so that viet side can push thru more? either the french take casualties or they pull back to inner points to consolidate
+
+Tested all four and listed nine changes for approval; game not changed.
+
 ## 2026-12-31 18:15 (took about 30 min)
 
 > lets teach both sides ai updated tactics with these balance changes and retest. what methods or alternatives do we have to motivate viet to take claudine or have games end at the strongpoint (with battles of at least 3 turns at claudine) at least 60% of the time? can we do this by just adjusting victory conditions alone?
