@@ -79,7 +79,7 @@ function here(app) {
   if (me === 'F') {
     if (t === p && f !== 'isabelle' && E.vUnits(s, f).length && E.gunsReady(s)) out.push(act('data-guns', `💥 Isabelle's guns: ${RULES.isabelleGuns} damage to the attackers here`, 'Free, once a turn, front unit first.', E.canGuns(s, f)));
     if (p.owner === 'F' && s.mods.dug?.[id]) out.push(`<div class="done-act">✓ Dug in here this turn: Works ${p.works}/${RULES.worksMax}. Again next turn.</div>`);
-    else if (p.owner === 'F') out.push(act('data-dig', `⛏ Dig in: Works +1 (${E.digCostAt(s, id) ? `${E.digCostAt(s, id)} Ammo` : 'free: no attack coming here'})`, `Works ${p.works}/${RULES.worksMax}. Once a turn here.`, E.canDig(s, id)));
+    else if (p.owner === 'F') out.push(act('data-dig', `⛏ Dig in: Works +${p.works === 0 && RULES.digRestore ? RULES.digRestore : 1} (${E.digCostAt(s, id) ? `${E.digCostAt(s, id)} Ammo` : 'free: no attack coming here'})`, `Works ${p.works}/${RULES.worksMax}. Once a turn here.${RULES.sapNoFire && !p.works ? ' At Works 0 there is no defensive fire.' : ''}`, E.canDig(s, id)));
     if (t === p && E.active(s, f) && f !== 'isabelle') {
       const now = s.commit.reserve[f];
       const values = [1, 2, 3].map(v => `<button type="button" data-reserve="${v}" class="${now === v ? 'on' : ''}"${E.canReserve(s, f, v) && now !== v ? ` disabled title="${E.canReserve(s, f, v)}"` : ''}>${v}<small>${v} Ammo</small></button>`).join('');
@@ -90,7 +90,7 @@ function here(app) {
   } else if (t) {
     if (p !== t && E.reach(s, f).includes(p)) out.push(act('data-aim', '⚔ Switch the attack to here', `Free. The units attacking ${E.name(t.id)} come here instead; the French see it.`, E.canAim(s, f, id)));
     if (E.gunsIn(s) && p === t) out.push(act('data-battery', '💥 Fire the mountain guns here', 'Free, once a turn: Works −1 here and at the next position of the strongpoint, and 1 French Ammo destroyed.', E.canFireBattery(s, id)));
-    out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.`, E.canSap(s, f)));
+    out.push(act('data-sap', `⛏ Push a sap: Works −1 (${RULES.sapCost} supply)`, `At ${E.name(t.id)}, Works ${t.works}. Once a turn per front.${RULES.sapNoFire ? ' At Works 0 the French get no defensive fire.' : ''}`, E.canSap(s, f)));
     for (const type of ['regional', 'main']) out.push(act(`data-recruit="${type}"`, `➕ ${UNITS[type].name} (${E.recruitCost(s, f, type)} supply)`, `Attack ${UNITS[type].str}, ${UNITS[type].hp} HP, joins ${FRONTS[f].name}.`, E.canRecruit(s, f, type)));
     if (E.active(s, f)) {
       const now = s.commit.assault[f];

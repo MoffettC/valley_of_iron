@@ -857,7 +857,7 @@ export function dig(s, id) {
   const p = point(s, id);
   stat(s, 'ammoDig', digCostAt(s, id)); stat(s, 'digs');
   s.ammo -= digCostAt(s, id);
-  p.works += 1;
+  p.works += p.works === 0 && RULES.digRestore ? RULES.digRestore : 1;
   s.mods.dug[id] = true;
   log(s, 'Plan', `The French dig in at ${name(id)}: Works ${p.works}.`, { point: id, fx: 'dig', side: 'F' });
   return '';
@@ -997,7 +997,7 @@ export function resolve(s) {
     // Defence, no damage either way, no defensive fire, no main-assault orders. It only draws the French Reserve card.
     if (c.assault[f] === 0 && !RULES.feintFight) {
       // RULES.feintFire (test lever, 0 = off): the defenders fire on the show at the wire, that much per defender.
-      const shot = RULES.feintFire ? hurt(s, t.V, t.F.length * RULES.feintFire, 'V', t.id) : 0;
+      const shot = RULES.feintFire && !(RULES.sapNoFire && t.works === 0) ? hurt(s, t.V, t.F.length * RULES.feintFire, 'V', t.id) : 0;
       log(s, 'Combat', `${FRONTS[f].name}: the feint at ${name(t.id)} was a bluff. The Viet Minh make a show at the wire and pull back: no fight.${shot ? ` Defensive fire catches them: ${shot} damage.` : ''}${c.reserve[f] !== undefined ? ' The French Reserve card here is spent for nothing.' : ''}`, { point: t.id, fx: shot ? 'hit' : 'warn', side: 'V', feint: true, n: shot || undefined, unit: shot ? 'Viet Minh HP' : undefined });
       stat(s, 'feints');
     } else if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
@@ -1066,7 +1066,7 @@ function fight(s, f) {
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk + (s.mods.feign[f] ? 2 + dmgUp('feign') : 0);
   // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
-  const fire = RULES.fireOnFeint === false && card === 0 ? 0 : defenders * RULES.fire;
+  const fire = (RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) ? 0 : defenders * RULES.fire;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
   const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;

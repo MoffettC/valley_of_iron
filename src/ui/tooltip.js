@@ -30,7 +30,7 @@ export function unitText(u) {
   return `<div class="bigart">${pic(t.art, t.side, t.name)}</div><div class="info"><h4>${t.name}</h4>`
     + `<div class="meta">${u.name ? `${u.name} · ` : ''}${t.side === 'F' ? 'French' : 'Viet Minh'} unit</div>`
     + `<div class="stats"><span>⚔ <b>${t.str}</b> Attack</span><span>♥ <b>${u.hp}/${t.hp}</b> HP</span></div>`
-    + `<div class="rule">Attack adds to its side's sum in every fight, attacking or defending. Damage goes to the front unit first; whatever it cannot take carries on to the next unit, in fights and from cards alike.${t.side === 'F' ? ` In a fight, every French unit defending also does ${RULES.fire} damage to the attackers (defensive fire).` : ''}</div>`
+    + `<div class="rule">Attack adds to its side's sum in every fight, attacking or defending. Damage goes to the front unit first; whatever it cannot take carries on to the next unit, in fights and from cards alike.${t.side === 'F' ? ` In a fight, every French unit defending also does ${RULES.fire} damage to the attackers (defensive fire), except on a position at Works 0.` : ''}</div>`
     + (t.note ? `<div class="rule">${t.note}</div>` : '')
     + (FLAVOUR[t.art] ? `<div class="flavour">${FLAVOUR[t.art]}</div>` : '') + '</div>';
 }

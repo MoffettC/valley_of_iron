@@ -130,6 +130,8 @@ const atk0 = (s, f) => E.strength(E.vUnits(s, f)) + (s.mods.atk[f] || 0);
 // The defence as the Viet Minh see it: a French dummy garrison shows as one more Colonial infantry (3), less what the
 // commander has learned to doubt after finding dummies out (RULES.aiLearn).
 const doubtV = s => (RULES.aiLearn === false ? 0 : Math.min(2, 4 * (s.learnV?.fakes || 0) / Math.max(4, s.turn)));
+// Can the French still dig this position back before the fight?
+const canDigBack = (s, t) => !s.mods.dug?.[t.id] && s.ammo >= E.digCostAt(s, t.id);
 const defV = (s, f) => def0(s, f) + (E.fakeAt(s, f) ? 3 - doubtV(s) : 0);
 const room = (s, f) => RULES.roomV - E.vUnits(s, f).length;
 
@@ -272,11 +274,13 @@ export function planV(s, k) {
     const t = E.target(s, focus[0]);
     if (!t) continue;
     const hp = t.F.reduce((n, u) => n + u.hp, 0), killAll = RULES.aiCombos !== false && t.F.length && hp <= 2 && E.vUnits(s, focus[0]).length;
-    if (id === 'barrage') play(id, t.id, killAll ? 'damage' : t.works >= (H(s, 'V.barrageKill') ? 99 : H(s, 'V.barrageDig') ? 1 : 2) || !t.F.length ? 'works' : 'damage');
+    // Works taken to 0 come back as 2 if the French can dig, so do not hand them that (RULES.aiArtyWise).
+    const back = cut => RULES.aiArtyWise && t.works <= cut && canDigBack(s, t);
+    if (id === 'barrage') play(id, t.id, killAll ? 'damage' : (t.works >= (H(s, 'V.barrageKill') ? 99 : H(s, 'V.barrageDig') ? 1 : 2) && !back(2)) || !t.F.length ? 'works' : 'damage');
     else if (id === 'katyusha' && (t.F.length >= 2 || (RULES.aiCombos !== false && t.F.length && t.F.every(u => u.hp <= 1)))) play(id, t.id);
-    else if (id === 'mountain' && t.works > 0) play(id, t.id);
+    else if (id === 'mountain' && t.works > 0 && !(back(1) && t.works === 1)) play(id, t.id);
   }
-  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= 2); if (f) play('zigzag', E.target(s, f).id); }
+  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= (RULES.aiArtyWise ? 3 : 2)); if (f) play('zigzag', E.target(s, f).id); }
   if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0])) play('commissar', E.target(s, focus[0]).id);
   // Flak when French air can hurt: Ammo for it, air cards still to come, and a big stack where it would land (napalm
   // kills a stack of weak units). Hidden batteries when Counter-battery is likely: Siege 2 or more and it is unplayed.
@@ -289,7 +293,8 @@ export function planV(s, k) {
     if (hand().includes('hidden') && spend() >= 1 && s.siege >= 2 && !s.hidden && !s.discard.F.includes('counterbty')) play('hidden');
   }
   // Saps where the Works are.
-  for (const f of H(s, 'V.sapNever') ? [] : focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0) E.sap(s, f);
+  // A sap the French can dig straight back is wasted (RULES.aiSapWise): then the supply goes to men.
+  for (const f of H(s, 'V.sapNever') ? [] : focus) if (spend() >= RULES.sapCost && E.target(s, f)?.works > 0 && (!RULES.aiSapWise || !canDigBack(s, E.target(s, f)))) E.sap(s, f);
   // Every destroyed unit is a track space to the French, and a Regional has 1 HP (owner, 2026-12-30: "what is the point of
   // regional infantry"). RULES.aiRecruit 'tip': buy Regionals only on a focus front where they take the position this turn
   // (at most RULES.aiTipMax, counting on RULES.aiTipCard Attack from the Assault card); else save for Main-force.
@@ -675,6 +680,8 @@ export function planF(s, k) {
   if (H(s, 'F.fireNever')) burn(s, 'F', c => c.kind === 'support');
   if (H(s, 'F.tacticNever')) burn(s, 'F', c => ['hold', 'feign', 'wire', 'mines', 'decoy'].includes(c.id));
   if (H(s, 'F.unitsNever')) burn(s, 'F', c => c.unit);
+  // Tactic cards worth more as supply than on the table (RULES.aiCashF).
+  if (!H(s, 'F.tacticAlways')) for (const id of RULES.aiCashF || []) burn(s, 'F', c => c.id === id);
   if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
   // Counter-battery (RULES.aiCB, test): fired first while any Ammo is left, when the Siege counts (perm/siege modes) or
   // their guns can be silenced (silence mode); never into Hidden batteries the Viet Minh showed.
@@ -988,6 +995,8 @@ export function planF(s, k) {
     if (f) play('wire', E.target(s, f).id);
   }
   if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - (H(s, 'F.medFirst') ? 0 : 1))); if (p) play('medevac', p.id); }
+  // Fill emptied Works first (RULES.fillFirst), outside the one-dig limit: without Works there is no defensive fire.
+  if (RULES.fillFirst && !H(s, 'F.digNever')) for (const f of worst) { const t = E.target(s, f); if (t && t.works === 0 && E.vUnits(s, f).length) E.dig(s, t.id); }
   // Dig where the threat is.
   // RULES.aiDigFirst (test, 2026-12-30): dig like the player, who digs in on most turns (0.9 a turn against the
   // computer's 0.13) and spends little on Reserve cards: every threatened position while any Ammo is left.
