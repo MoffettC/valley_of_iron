@@ -385,6 +385,9 @@ function commitSmart(s, k) {
   const ground = f => (f === 'claudine' ? 3 : FRONTS[f].line === 'inner' ? 1 : 0);
   const plan = {}, why = [];
   let feints = 0, shape = 'normal';
+  // A feint costs supply (RULES.feintCost, owner 2027-01-01): budgeted like any card, and worth most where there are Works to sap.
+  const fc = RULES.feintCost || 0, spent = () => Object.values(plan).reduce((a, v) => a + (v || fc), 0), room = () => s.supply - spent() >= fc;
+  const saps = f => (E.target(s, f)?.works || 0) > 0, cheap = f => (E.target(s, f)?.F.length || 0) <= (RULES.aiFeintGarr ?? 99);
   const ranked = [...fronts].sort((x, y) => edge[y] - edge[x]);
   const forced = s.fixed?.effort && fronts.includes(s.fixed.effort) ? s.fixed.effort : null;
   const hand = () => s.hands.V;
@@ -400,10 +403,10 @@ function commitSmart(s, k) {
     plan[f] = Math.min(3, s.supply);
     shape = 'allIn';
     why.push(`all in at ${FRONTS[f].name}: attack ${plan[f]} (edge ${edge[f].toFixed(1)})`);
-    for (const x of ranked) if (x !== f && edge[x] >= 1 && s.supply - sum(plan) >= 1) { plan[x] = Math.min(2, s.supply - sum(plan)); why.push(`${FRONTS[x].name} easy attack ${plan[x]} (edge ${edge[x].toFixed(1)})`); }
+    for (const x of ranked) if (x !== f && edge[x] >= 1 && s.supply - spent() >= 1) { plan[x] = Math.min(2, s.supply - spent()); why.push(`${FRONTS[x].name} easy attack ${plan[x]} (edge ${edge[x].toFixed(1)})`); }
   } else if (drain) {
     shape = 'drain';
-    for (const f of ranked.filter(x => edge[x] >= feintAt - 1).slice(0, RULES.feintMax ?? 3)) { plan[f] = 0; why.push(`${FRONTS[f].name} feint to drain Ammo (edge ${edge[f].toFixed(1)})`); }
+    for (const f of ranked.filter(x => edge[x] >= feintAt - 1 && cheap(x)).slice(0, RULES.feintMax ?? 3)) { if (!room()) break; plan[f] = 0; why.push(`${FRONTS[f].name} feint to drain Ammo (edge ${edge[f].toFixed(1)})`); }
     const spare = ranked.filter(f => plan[f] === undefined);
     if (spare.length && dummy(spare[0])) why.push(`dummy card at ${FRONTS[spare[0]].name}`);
     if (!Object.keys(plan).length) shape = 'normal';
@@ -415,10 +418,11 @@ function commitSmart(s, k) {
       // Every point over the defence is damage, so the card is as big as can be afforded (2 where the edge is already
       // wide, unless the commander is bold).
       let v = m >= 2 && b < 0.3 ? 2 : 3;
-      while (v > 0 && v > s.supply - sum(plan)) v--;
+      while (v > 0 && v > s.supply - spent()) v--;
+      if (!v && !room()) { why.push(`${FRONTS[f].name} hold: no supply (edge ${m.toFixed(1)})`); continue; }
       plan[f] = v;
       why.push(`${FRONTS[f].name} ${v ? `attack ${v}` : 'feint (no supply for more)'} (edge ${m.toFixed(1)})`);
-    } else if (m >= feintAt && feints < 2 && R() < 0.45 + 0.3 * b) {
+    } else if (m >= feintAt - (saps(f) ? RULES.aiSapReach ?? 0 : 0) && feints < 2 && room() && cheap(f) && R() < (saps(f) ? 0.45 + 0.3 * b : RULES.aiBareFeint ?? 0.2)) {
       plan[f] = 0; feints++;
       why.push(`${FRONTS[f].name} feint (edge ${m.toFixed(1)})`);
     } else why.push(`${FRONTS[f].name} hold (edge ${m.toFixed(1)})`);
@@ -426,13 +430,14 @@ function commitSmart(s, k) {
   // Nobody attacks: a bold or desperate commander still goes in at its best front.
   if (shape === 'normal' && !Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
     const f = ranked[0];
-    plan[f] = Math.min(3, Math.max(1, s.supply - sum(plan)));
-    if (s.supply < 1) plan[f] = 0;
+    delete plan[f];
+    plan[f] = Math.min(3, Math.max(1, s.supply - spent()));
+    if (s.supply - spent() + plan[f] < 1) plan[f] = 0;
     why.push(`${FRONTS[f].name} goes in anyway`);
   }
   // Three fronts: now and then a third front gets a feint too, to spread the Reserve cards thinner.
-  if (shape === 'normal' && Object.values(plan).some(v => v > 0) && Object.keys(plan).length === 2 && Object.values(plan).filter(v => v === 0).length < (RULES.feintMax ?? 99) && R() < 0.3 + 0.2 * b) {
-    const f = ranked.find(x => plan[x] === undefined && edge[x] >= feintAt - 1);
+  if (shape === 'normal' && Object.values(plan).some(v => v > 0) && Object.keys(plan).length === 2 && Object.values(plan).filter(v => v === 0).length < (RULES.feintMax ?? 99) && room() && R() < 0.3 + 0.2 * b) {
+    const f = ranked.find(x => plan[x] === undefined && edge[x] >= feintAt - 1 && cheap(x));
     if (f) { plan[f] = 0; shape = 'three'; why.push(`${FRONTS[f].name} feint as a third front (edge ${edge[f].toFixed(1)})`); }
   }
   if (H(s, 'V.assault1')) for (const f of Object.keys(plan)) plan[f] = Math.min(1, plan[f]);
@@ -1033,8 +1038,11 @@ function commitF0(s, k) {
     // Taught against a Viet Minh computer that builds up three fronts (RULES.aiReserveTip): a Reserve card only where it can
     // change the result, and only as large as that takes.
     if (RULES.aiReserveTip && !H(s, 'F.resMax')) {
-      if (d < RULES.aiReserveTip[0] || d > RULES.aiReserveTip[1]) continue;
-      v = Math.max(1, Math.min(3, Math.ceil(d)));
+      if (d < RULES.aiReserveTip[0] || d > RULES.aiReserveTip[1]) {
+        // It may be a feint with sappers behind it (owner, 2027-01-01): a small card there catches them, if Ammo allows.
+        if (!(wise(k) && (E.target(s, f).works || 0) > 0 && s.ammo >= (RULES.aiBlockAmmo ?? 1) && R() < (RULES.aiBlockSap ?? 1))) continue;
+        v = 1;
+      } else v = Math.max(1, Math.min(3, Math.ceil(d)));
     }
     if (H(s, 'F.resMax')) v = 3;
     if (s.ammo < 1) break;

@@ -223,6 +223,17 @@ French win % with Orders, today's rules 51.1. Throwaway copy, computer against c
 - Relief when a strongpoint falls: 1 card 54.7; 1 card and 1 Ammo 64.7; 2 and 2 73.1.
 - Map: the plan is 2916 x 4703 at 100% with strongpoints in the middle 45% of the width. A wider spread (CSS mock-up) helps only a little. Untried: turning the map so north is left.
 
+## Applied 2027-01-01 10:46: feints cost something (option A, "Sap under cover")
+- A 0 Assault card costs 1 supply. No fight; the position loses 1 Works. A French Reserve card on the front catches the sappers: 2 damage, no Works lost.
+- Tuning needed to hold balance: defenders no longer fire on feints; Viet Minh supply 4 -> 3 + turn; track starts 2 to the French side (was 1).
+- Computer: Viet Minh budgets feints; French put a 1 card on a marked front with Works when Ammo allows (catches sappers).
+- At 60% play: French 51.9%, Viet Minh 49.5% (2000 games). Highest Viet Minh habit: feint every other front 54%; never feint 50%.
+
+### Feint ideas kept for later (owner likes B and C; not built)
+- B "Keep them standing to": feint costs 1; that garrison cannot dig or march next turn; wasted if the position was quiet anyway. French counter: a Reserve card relieves the garrison; that Ammo is not there for real assaults.
+- C "Draw the fire": feint costs 1; if the French answer it, real assaults get +1 this turn; if ignored, French gain 1 Ammo. French counter: leave it unanswered; if the assault was real it hits with no Reserve.
+- Add-on (left out for now): a beaten assault costs the Viet Minh 1 supply next turn; a Reserve card winning by 2+ restores 1 Works.
+
 ## To do
 See the list in CLAUDE.md.
 

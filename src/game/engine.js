@@ -1030,9 +1030,16 @@ export function resolve(s) {
     // Defence, no damage either way, no defensive fire, no main-assault orders. It only draws the French Reserve card.
     if (c.assault[f] === 0 && !RULES.feintFight) {
       // RULES.feintFire (test lever, 0 = off): the defenders fire on the show at the wire, that much per defender.
-      const shot = RULES.feintFire && !(RULES.sapNoFire && t.works === 0) ? hurt(s, t.V, t.F.length * RULES.feintFire, 'V', t.id) : 0;
-      log(s, 'Combat', `${FRONTS[f].name}: the feint at ${name(t.id)} was a bluff. The Viet Minh make a show at the wire and pull back: no fight.${shot ? ` Defensive fire catches them: ${shot} damage.` : ''}${c.reserve[f] !== undefined ? ' The French Reserve card here is spent for nothing.' : ''}`, { point: t.id, fx: shot ? 'hit' : 'warn', side: 'V', feint: true, n: shot || undefined, unit: shot ? 'Viet Minh HP' : undefined });
-      stat(s, 'feints');
+      const shot = RULES.feintFire && !(RULES.sapNoFire && t.works === 0) ? hurt(s, t.V, Math.min(RULES.feintFireMax ?? 99, t.F.length * RULES.feintFire), 'V', t.id) : 0;
+      // Sap under cover (owner, 2027-01-01 10:46): behind the feint the sappers dig, Works −1. A French Reserve card on
+      // the front catches them instead: no digging, and damage to them.
+      const met = c.reserve[f] !== undefined;
+      const caught = met && RULES.feintCatch ? hurt(s, t.V, RULES.feintCatch, 'V', t.id) : 0;
+      const sapped = !met && t.V.length ? Math.min(RULES.feintSap || 0, t.works) : 0;
+      t.works -= sapped;
+      const what = met ? ` The French Reserve catches the sappers${caught ? `: ${caught} damage` : ''}, and the digging stops.` : sapped ? ` Behind it the sappers dig in: Works down to ${t.works}.` : '';
+      log(s, 'Combat', `${FRONTS[f].name}: the feint at ${name(t.id)} was a bluff. The Viet Minh make a show at the wire and pull back: no fight.${shot ? ` Defensive fire catches them: ${shot} damage.` : ''}${what}`, { point: t.id, fx: 'warn', side: met ? 'F' : 'V' });
+      stat(s, 'feints'); if (sapped) stat(s, 'feintSaps'); if (met) stat(s, 'feintCaught');
     } else if (c.assault[f] !== undefined && t.F.length + (c.reserve[f] === 'mobile' ? 1 : 0)) fight(s, f);
     if (!t.F.length && t.V.length) blowMine(s, t);
     // Lit dugouts on an empty position: only a real assault goes in and finds them out.

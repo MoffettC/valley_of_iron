@@ -42,6 +42,7 @@ Run `start.bat` (Python) for http://localhost:8000.
 - 2027-01-01 10:30: (old dummy soak and wasted Assault card removed: decoyHp 0, decoyWaste none)
 - 2027-01-01 10:30: Dummy garrison = lit dugouts (1 Ammo); Bigeard = sortie (1 Ammo, RULES.sortieDmg). Replaces the
   strip-a-unit dummy and the night counter-attack.
+- 2027-01-01 10:46: a feint costs 1 supply and takes 1 Works; a French Reserve card catches it (RULES.feintCost/feintSap/feintCatch). feintFire 0, supplyBase 3, TRACK.start -2. Keep no habit over 55%, including feint-always and feint-never.
 - 2027-01-01 10:00: Feigned withdrawal (3 Ammo) gives ground: garrison steps back, attackers take RULES.giveDmg 2, free
   retake next turn. Dummy garrison (2 Ammo): one unit marches next door, dummy stays. Track starts -1.
 - 2027-01-01: dig +2 but no fire there; sap at the fight, 1/4/7; one V infantry, V cards not cashable; fall back when beaten by 3; wire/feint/dummy free; inner 5, track starts -3. Rules: src/data/rules.js VERSION.

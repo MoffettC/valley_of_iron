@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 10:46 (took about 25 min)
+
+> lets try A, but i also like the other 2. leave add on out for now.
+
+Feints cost 1 and sap 1 Works; a Reserve card catches them (2 damage). Retuned to 50/50; B, C and the add-on noted for later.
+
 ## 2027-01-01 10:42 (took about 4 min)
 
 > lets look at cheap feints:

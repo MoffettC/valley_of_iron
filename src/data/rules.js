@@ -45,7 +45,7 @@ export const RULES = {
   // French Ammo
   ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
-  supplyBase: 4, supplyCap: 15,
+  supplyBase: 3, supplyCap: 15,
   // Commitment
   cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 0, decoyWaste: 'none', mineDmg: 2, mineDelay: 0, gabrielleWorks: 1, contestedHold: true,
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
@@ -88,7 +88,7 @@ export const RULES = {
   // back, and whether defensive fire hits a 0 Assault card.
   // Owner 2026-12-28 08:21: retakes cost 1 Ammo from another strongpoint, free from inside the same one; no defensive fire on a 0 feint.
   retakeCost: 1, retakeInside: 0, retakeWorth: 1, fireOnFeint: false, feintFight: false, takeNow: true, napalmMax: 0, aiStylesF: { digger: 2, reserves: 1 }, aiSharp: true, aiDigMax: 1, // French computer: fire and keep damage cards, then at most aiDigMax digs a turn (ai.js strikes)
-  aiCombos: true, unitsOnceF: true, cbMode: 'guns', cbDamage: 3, aiCB: true, feintFire: 1, feintCost: 0, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
+  aiCombos: true, unitsOnceF: true, cbMode: 'guns', cbDamage: 3, aiCB: true, feintFire: 0, feintCost: 1, feintSap: 1, feintCatch: 2, fallBackHeal: 1, // retakeInside: Ammo for a retake from inside the same strongpoint
   // Share of a position's track value when the French abandoned it this turn (1: the same as any loss).
   abandonWorth: 1,
   // ----- Taking ground back (owner, 2026-12-28 20:29) -----
@@ -186,10 +186,10 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2027-01-01: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2027-01-01 11:00: a feint costs 1 supply and takes 1 Works, a French Reserve card catches it (2 damage); defenders no longer fire on feints; Viet Minh supply 3 + turn; the track starts 2 spaces to the French side. Before that: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
-export const TRACK = { start: -1, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
+export const TRACK = { start: -2, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
   // Holding ground (test settings, all 0 today). whole: extra track for holding every position of an inner strongpoint
   // (Huguette, Dominique, Éliane), won when the last one falls and handed back when the French retake one. holdTurn: track
   // each End step for every whole inner strongpoint held. set: extra track for holding a whole set of strongpoints (SETS).

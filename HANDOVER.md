@@ -54,7 +54,7 @@ Room: 3 French units a position, 6 V units a front.
    fronts cost +2. French retake an empty lost position for 1 Ammo (free inside the same strongpoint).
 4. **Commit (secret).** V announce a main-assault front and lay face-down Assault cards (0-3, cost = value, up to 5 fronts).
    French see which fronts have one, not the value, then lay Reserve cards (1-3, cost = value, 2 cards, 3 once inner line is open).
-   A 0 is a free feint (max 2): no fight; each French defender still fires 1 (not at Works 0). Both secretly pick an order for the main assault.
+   A 0 is a feint (costs 1 supply, max 2): no fight, no defensive fire, Works -1 there; a French Reserve card on the front stops the digging and does 2 damage. Both secretly pick an order for the main assault.
 5. **Reveal and fight.** Attack = V units' Attack + Assault card + modifiers. Defence = French units' Attack + Works + Reserve card + modifiers.
    The difference is damage to the loser, front unit first. French defenders also do 1 damage each to attackers (defensive fire),
    **except on a position at Works 0** or one that dug this turn. Wire adds 3 damage.
@@ -142,6 +142,10 @@ Lit dugouts and Bigeard's sortie: 60% player 51-52% as French, 49% as Viet Minh.
 tactic cards whenever it can" 55%.
 
 Old dummy effects removed 10:29: 60% player 50% on both sides.
+
+Feint rework 10:46 (current): feint costs 1 and saps 1 Works, Reserve catches it (2 damage), no defensive fire on
+feints, Viet Minh supply 3 + turn, track -2. 60% player 51.9% French, 49.5% Viet Minh; no habit checked over 55%
+(highest: V feints every other front 54%). The feint rework supersedes the numbers above.
 
 ### Earlier, second set 10:00
 

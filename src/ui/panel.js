@@ -24,7 +24,7 @@ function supplyBlock(s) {
     const next = E.supplyFor(s.turn + 1);
     const box = block('ammo', 'Supply', num(`${s.supply}`), el('div', 'next', `Refills to ${next}${s.mods.dumps ? ' (+ up to 4 kept by Supply dumps)' : ''} next turn. Unspent supply is lost.`));
     // Hover card: what supply is and what it pays for (owner, 2026-12-29 14:58).
-    box.title = `Supply: ${s.supply} now. Each turn it refills to ${RULES.supplyBase} + the turn number (at most ${RULES.supplyCap}): ${next} next turn${s.mods.dumps ? ', plus up to 4 kept by Supply dumps' : ''}. What is not spent is lost.\n\nSpent on: Assault cards (0 to 3, their value; a 0 feint is free), new units (Regional infantry ${RULES.recruit.regional}, Main-force ${RULES.recruit.main}, +${RULES.arriveDeep} at an inner front), marching to a neighbouring front (${RULES.marchV}), saps (${RULES.sapCost}, Works −1) and cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orSupply} supply.`;
+    box.title = `Supply: ${s.supply} now. Each turn it refills to ${RULES.supplyBase} + the turn number (at most ${RULES.supplyCap}): ${next} next turn${s.mods.dumps ? ', plus up to 4 kept by Supply dumps' : ''}. What is not spent is lost.\n\nSpent on: Assault cards (0 to 3, their value; a 0 feint costs ${RULES.feintCost}), new units (Regional infantry ${RULES.recruit.regional}, Main-force ${RULES.recruit.main}, +${RULES.arriveDeep} at an inner front), marching to a neighbouring front (${RULES.marchV}), saps (${RULES.sapCost}, Works −1) and cards (their cost).\n\nAny card can instead be played for its Or line: +${RULES.orSupply} supply.`;
     return box;
   }
   const why = el('div', 'chips');

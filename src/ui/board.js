@@ -78,7 +78,7 @@ function commitMarks(s, p, live) {
   const c = s.commit, me = s.me, out = [];
   if (c.effort === f) out.push(`<div class="effort-mark">⚑ Main assault${c.order[me] ? `: your order is ${ORDERS[me][c.order[me]].name}` : ': choose your order'}</div>`);
   if (me === 'V') {
-    if (c.assault[f] !== undefined) out.push(c.assault[f] === 0 ? '<div class="commit-mark V feint">🎭 <b>FEINT</b> (card 0): fights, but draws no defensive fire</div>' : `<div class="commit-mark V real">⚔ <b>REAL ASSAULT</b>: card ${c.assault[f]}</div>`);
+    if (c.assault[f] !== undefined) out.push(c.assault[f] === 0 ? '<div class="commit-mark V feint">🎭 <b>FEINT</b> (card 0): no fight. Saps Works −1 unless a Reserve card catches it</div>' : `<div class="commit-mark V real">⚔ <b>REAL ASSAULT</b>: card ${c.assault[f]}</div>`);
     if (s.mods.dummy.includes(f)) out.push('<div class="commit-mark V dim">🎭 Dummy positions: the French see an Assault card here</div>');
   } else {
     if (E.marked(s).includes(f)) out.push('<div class="commit-mark V">🂠 Viet Minh Assault card, face down</div>');

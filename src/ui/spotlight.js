@@ -37,7 +37,7 @@ function scene(entry) {
   if (d.reveal) {
     const x = d.reveal, name = FRONTS[x.front].name;
     const atk = x.assault === undefined ? (x.dummy ? face(null, 'V', 'Dummy card', 'no real assault', 'under') : '<small>No Assault card</small>')
-      : x.assault === 0 ? face(null, 'V', '🎭 Feint', 'card 0: it fights, but draws no defensive fire', 'under feint')
+      : x.assault === 0 ? face(null, 'V', '🎭 Feint', 'card 0: no fight. Saps 1 Works unless a Reserve card catches it', 'under feint')
       : face(null, 'V', `⚔ Real · +${x.assault}`, 'added to the Attack', 'under real');
     const res = x.reserve === undefined ? '<small>No Reserve card</small>'
       : face(null, 'F', x.reserve === 'mobile' ? 'Mobile reserve' : `Reserve ${x.reserve}`, x.reserve === 'mobile' ? 'a unit from Claudine joins' : 'added to the Defence', 'under');
