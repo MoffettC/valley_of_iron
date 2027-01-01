@@ -1,10 +1,11 @@
 // Turn order. Each turn the Viet Minh plan and commit first (the French then see which fronts have an Assault card),
 // then the French plan and commit, then everything is revealed and fought.
 import * as E from './engine.js';
-import { aiTurn, learn } from './ai.js';
+import { aiTurn, learn, stanceF } from './ai.js';
 
 export function newGame(me, opts = {}) {
   const s = E.newState(me, opts);
+  if (s.ai.F) E.frenchStance(s, stanceF(s));
   beginTurn(s);
   return s;
 }

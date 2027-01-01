@@ -54,6 +54,19 @@ export const styleF = s => {
   }
   return s.aiStyle.F;
 };
+// RULES.aiStancesF: how the French commander defends, drawn once a battle by weight (owner, 2027-01-01 15:17: keep both).
+// 'hold': new units go forward, outer positions are held until hopeless, emptied Works are refilled first.
+// 'delay': units stay near Claudine, garrisons fall back early and the outer positions only buy time.
+export const stanceF = s => {
+  s.aiStyle ||= {};
+  if (!s.aiStyle.stance) {
+    const w = Object.entries(RULES.aiStancesF || { delay: 1 }), t = w.reduce((n, [, x]) => n + x, 0);
+    let r = R() * t; s.aiStyle.stance = w.find(([, x]) => (r -= x) < 0)?.[0] || w[0][0];
+  }
+  return s.aiStyle.stance;
+};
+// One of the stance's settings (RULES.STANCES_F).
+const stance = (s, key) => RULES.STANCES_F[stanceF(s)][key];
 const digFirst = s => H(s, 'F.digAll') || (RULES.aiDigFirst ?? styleF(s) === 'digger');
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const norm = o => { const t = sum(o) || 1; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t])); };
@@ -161,7 +174,7 @@ function reinforce(s, id, t) {
   const hub = hubFor(s, id, t), i = s.hands.F.indexOf(id);
   if (!hub || i < 0 || E.playCard(s, 'F', i, hub.at)) return false;
   const units = E.point(s, hub.at).F, cost = hub.step ? E.marchCost(s, hub.at, hub.step) : 0;
-  if (hub.step && !H(s, 'F.moveNever') && !RULES.aiNoForward && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
+  if (hub.step && !H(s, 'F.moveNever') && !stance(s, 'noForward') && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
   return true;
 }
 
@@ -749,8 +762,8 @@ export function planF(s, k) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
     // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
-    const giveUp = H(s, 'F.pullEarly') ? 0 : RULES.aiGiveUp ?? (RULES.aiMoodWide ? 5 + fm * 2.5 : 5);
-    if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : RULES.aiGiveHp ?? (RULES.aiMoodWide ? 2 - Math.round(fm) : 2)) && t.id !== 'claudine') {
+    const giveUp = H(s, 'F.pullEarly') ? 0 : stance(s, 'giveUp') ?? (RULES.aiMoodWide ? 5 + fm * 2.5 : 5);
+    if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : stance(s, 'giveHp') ?? (RULES.aiMoodWide ? 2 - Math.round(fm) : 2)) && t.id !== 'claudine') {
       const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
       if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
     }
@@ -1032,7 +1045,7 @@ export function planF(s, k) {
   }
   if (hand().includes('medevac')) { const p = s.points.find(q => q.owner === 'F' && q.F.some(u => u.hp < UNITS[u.type].hp - (H(s, 'F.medFirst') ? 0 : 1))); if (p) play('medevac', p.id); }
   // Fill emptied Works first (RULES.fillFirst), outside the one-dig limit: without Works there is no defensive fire.
-  if (RULES.fillFirst && !H(s, 'F.digNever')) for (const f of worst) { const t = E.target(s, f); if (t && t.works === 0 && E.vUnits(s, f).length) E.dig(s, t.id); }
+  if (stance(s, 'fillFirst') && !H(s, 'F.digNever')) for (const f of worst) { const t = E.target(s, f); if (t && t.works === 0 && E.vUnits(s, f).length) E.dig(s, t.id); }
   // A sap on its way is answered first where it would strip the last Works.
   if (RULES.sapLate && !H(s, 'F.digNever')) for (const f of worst) { const t = E.target(s, f); if (t && s.mods.pend?.[t.id] && t.works <= 1 && E.vUnits(s, f).length && keep() >= 0) E.dig(s, t.id); }
   // Dig where the threat is.

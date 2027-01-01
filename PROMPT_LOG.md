@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 15:17 (took about 15 min)
+
+> can you keep both the before and now versions of computer french ai as personalities? one is more keep the outer defenses and hold them there as long as possible, the recent change is more of a delay, decoy, defend until time runs out
+>
+> (15:27) hold the outer positions doesnt have to be a solid winning strategy, it can be a high risk high reward
+
+Result: both kept, drawn each battle and told in the log; holding adds +2 Ammo every second turn while 5 of 6 outer positions are held.
+
 ## 2027-01-01 14:55 (took about 12 min)
 
 > tackle digging next, probably by letting a dug-in position keep some defensive fire or research some other fixes, digging is close to good enough, see if there are small tweaks

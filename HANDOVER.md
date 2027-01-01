@@ -106,6 +106,12 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - 2027-01-01 14:55: digging keeps its fire except one unit's (RULES.digFireLoss 1); Sapper company digs 3 (sapperDig);
   a dig at Works 0 restores 3 (digRestore). 2000 battles: French 52.1%, Viet Minh 49.9%; never digging 51.8%.
 
+- 2027-01-01 15:17: two French computer defences, drawn 50/50 each battle (RULES.aiStancesF / STANCES_F, ai.js stanceF), told in the log.
+  Hold: the pre-14:11 habits (units march forward, hopeless-only fall back, emptied Works first) plus a wide drop zone:
+  +2 Ammo on even turns while 5 of the 6 outer positions are French (high risk, high reward). Delay: the 14:11 habits.
+  Viet Minh 60% player, 2000 battles: against hold 51.1%, mixed 52.4%; hold without the drop zone was about 67%.
+  balance.mjs: simulated French player always delays; --side V|F runs one side; --set takes a.b.c.
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

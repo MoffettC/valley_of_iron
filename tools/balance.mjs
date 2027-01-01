@@ -21,16 +21,21 @@ const N = Number(value('--games', 2000));
 for (let i = 0; i < args.length; i++) {
   if (args[i] !== '--set') continue;
   const [key, v] = args[i + 1].split('=');
-  const [a, b] = key.split('.');
+  const [a, b, c] = key.split('.');
   const val = (() => { try { return JSON.parse(v); } catch { return v; } })(); // numbers, or plain words such as two
-  if (a === 'TRACK') TRACK[b] = val; else if (b) RULES[a][b] = val; else RULES[a] = val;
+  if (a === 'TRACK') TRACK[b] = val; else if (c) RULES[a][b][c] = val; else if (b) RULES[a][b] = val; else RULES[a] = val;
 }
 mute(true);
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const REG = LEVELS.regular;
 
 // The same deals for every line (common random numbers), so lines compare fairly.
+// The French computer's defence (hold / delay) is drawn only when the computer plays the French. The simulated French
+// player always delays, so a change to the computer's styles does not move the player's line. --side V runs one side.
+const STANCES = { ...RULES.aiStancesF }, ONLY_SIDE = value('--side', null);
 function run(skill, fixed = null, n = N) {
+  if (ONLY_SIDE && ONLY_SIDE !== (skill.F === 0.6 ? 'F' : 'V')) return null;
+  RULES.aiStancesF = skill.F === 0.6 ? { delay: 1 } : STANCES;
   const out = { V: 0, claudine: 0, track: 0, end: 0, turns: 0, fLost: 0, vLost: 0, pos: 0 };
   for (let i = 0; i < n; i++) {
     setRandom(mulberry(i * 7919 + 13));
@@ -43,7 +48,7 @@ function run(skill, fixed = null, n = N) {
   return { vWin: pct(out.V), fWin: pct(n - out.V), claudine: pct(out.claudine), track: pct(out.track), end: pct(out.end),
     turns: +(out.turns / n).toFixed(1), losses: `${(out.vLost / n).toFixed(1)} : ${(out.fLost / n).toFixed(1)}`, positions: +(out.pos / n).toFixed(1) };
 }
-const line = (label, r, mine) => console.log(`${label.padEnd(44)} ${mine === 'F' ? `French win ${r.fWin}%` : `Viet Minh win ${r.vWin}%`}`.padEnd(70)
+const line = (label, r, mine) => r && console.log(`${label.padEnd(44)} ${mine === 'F' ? `French win ${r.fWin}%` : `Viet Minh win ${r.vWin}%`}`.padEnd(70)
   + `Claudine ${r.claudine}% · track ${r.track}% · to the end ${r.end}% · losses V:F ${r.losses} · positions lost ${r.positions}`);
 
 

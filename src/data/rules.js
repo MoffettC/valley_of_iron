@@ -55,7 +55,10 @@ export const RULES = {
   claudineOnly: 1,
   // The French computer (tuned 2027-01-01 14:11): new units stay at Claudine or Huguette rather than marching on at
   // once, and a weak garrison under threat pulls back early.
-  aiNoForward: 1, aiGiveUp: 0, aiGiveHp: 99, reserveHold: 1, noReserveHit: 1, crushAt: 3, crushHit: 1,
+  // The two French computer defences (ai.js stanceF). giveUp / giveHp left out = by temperament (5 ± 2.5, about 2 health).
+  aiStancesF: { hold: 1, delay: 1 },
+  STANCES_F: { hold: { noForward: false, fillFirst: true, drop: 2, dropEvery: 2, dropHeld: 5 }, delay: { noForward: true, fillFirst: false, giveUp: 0, giveHp: 99 } },
+  reserveHold: 1, noReserveHit: 1, crushAt: 3, crushHit: 1,
   // French unit cards arrive only here (paratroops also at Isabelle), and march on from there (owner, 2027-01-01 14:11).
   frenchHubs: ['claudine5', 'claudine', 'huguette', 'huguette1'], mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
@@ -83,7 +86,7 @@ export const RULES = {
   // The computers' habits that go with it (ai.js): the French fill emptied Works first; the Viet Minh sap only when the
   // French cannot dig it back (aiSapWise) and do not shell Works down to 0 while they can (aiArtyWise); the French cash
   // these cards for their "Or" line instead of playing them (aiCashF, owner 2026-12-31: teach both sides, balance test).
-  fillFirst: false, aiSapWise: true, aiArtyWise: true, aiCashF: [],
+  aiSapWise: true, aiArtyWise: true, aiCashF: [],
   // Artillery (owner, 2026-12-31 17:14): the barrage's damage and Works cut, and French Ammo each artillery card destroys
   barrageDmg: 3, barrageWorks: 2, artyAmmo: 1,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)

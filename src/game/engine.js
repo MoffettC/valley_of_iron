@@ -102,7 +102,12 @@ export const airCut = s => (siegeNow(s) >= SIEGE.air ? 1 : 0) + (s.mods.flak ? 1
 export const artilleryBonus = s => (siegeNow(s) >= SIEGE.artillery ? 1 : 0);
 export const reserveMax = s => (INNER.some(f => active(s, f)) ? RULES.reserveMaxInner : RULES.reserveMax);
 // What the next air drop should bring.
-export const dropNext = s => Math.max(0, RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
+// The holding French commander (ai.js stanceF) has a wider drop zone while enough of the outer positions are still held.
+export const wideDrop = s => {
+  const h = s.aiStyle?.stance === 'hold' && RULES.STANCES_F.hold;
+  return h?.drop && s.turn % h.dropEvery === 0 && [...OUTPOSTS, ...INNER].filter(id => fHolds(s, id)).length >= h.dropHeld ? h.drop : 0;
+};
+export const dropNext = s => Math.max(0, wideDrop(s) + RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
 // RULES.earlyLoan (test setting): on turn 1 the Viet Minh may force the pace, +3 supply on turns 1 to 3 paid back with
 // −2 on turns 4 to 8.
 export const loanFor = turn => (turn <= 3 ? 3 : turn <= 3 + (RULES.loanBack ?? 5) ? -2 : 0);
@@ -603,6 +608,10 @@ export function behindAttack(s, id) {
 }
 // Debugging and balance records: counts kept through the battle (s.stats), and notes the playback skips.
 export const stat = (s, key, n = 1) => { s.stats ||= {}; s.stats[key] = (s.stats[key] || 0) + n; };
+// Says which defence the French computer drew, so the Viet Minh player can plan against it.
+export const frenchStance = (s, id) => { const h = RULES.STANCES_F.hold; log(s, 'Plan', id === 'hold'
+  ? `The French commander means to hold the outer positions: while ${h.dropHeld} of the 6 are French, every second air drop brings +${h.drop} Ammo.`
+  : 'The French commander means to fight for time: new units stay near Claudine and garrisons fall back early.', { side: 'F', point: null }); };
 export const note = (s, text, data = {}) => log(s, 'Debug', text, { debug: true, ...data });
 const unitsOn = (s, side) => s.points.reduce((n, p) => n + p[side].length, 0);
 const rearCount = s => s.points.filter(p => p.owner === 'V' && p.V.length && p !== camp(s, p.front)).reduce((n, p) => n + p.V.length, 0);
@@ -1360,8 +1369,8 @@ function end(s) {
   (s.curve ||= []).push({ t: s.turn, track: s.track, ammo: s.ammo, supply: s.supply, siege: s.siege, heldF: held('F').length, unitsF: unitsOn(s, 'F'), unitsV: unitsOn(s, 'V') });
   note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
     { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });
-  if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
-    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally, orTally: s.orTally || null, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
+  if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. ${s.aiStyle?.stance ? `French computer defence: ${s.aiStyle.stance}. ` : ''}Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
+    { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, frenchStyle: s.aiStyle, tally: s.tally, orTally: s.orTally || null, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
   if (s.over && RULES.claudineOnly && s.over.how === 'end') log(s, 'End', `The French hold: Claudine still stands after turn ${s.over.turn}.`);
   else if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
 }
