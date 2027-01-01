@@ -1,6 +1,6 @@
 # Valley of Iron: handover brief for review
 
-Written 2026-12-31 17:50, updated 18:45 (rules "2026-12-31 18:15"). It is self-contained:
+Written 2026-12-31, updated 2027-01-01 (rules "2027-01-01"). It is self-contained:
 you need no earlier context. Where this file and older documents disagree, this file and the code are right.
 
 ## 0. What we want from you
@@ -33,14 +33,14 @@ back toward Claudine (command post) and Isabelle is cut off in the south.
 
 Extra lines join Dominique 2 to Dominique 3 and Éliane 1 to Éliane 4. A front's attack can swing to any position joined to one V hold.
 
-Start: one random outpost has 3 Regional infantry at its wire and Works 1; one Regional at each other outpost and at Isabelle.
+Start: one random outpost has 3 Viet Minh infantry at its wire and Works 1; one infantry at each other outpost and at Isabelle.
 French garrison (C colonial, L legion, P para, T tank): Gabrielle CC, Anne-Marie C, Béatrice LC, Huguette 6 C, Huguette 1 L,
 Dominique 2 C, Dominique 1 C, Dominique 3 L, Éliane 1 C, Éliane 2 P, Éliane 4 C, Claudine 5 L, Claudine 1 P+T, Isabelle 5 CC, Isabelle 1 L.
 Works: 3 (Gabrielle 4, Claudine 4).
 
 ## 2. Units (Attack / HP)
-French: Foreign Legion 3/4, Paratroops 3/3, Colonial 2/3, Chaffee tanks 4/4 (one), Thai partisans 1/2.
-V: Regional 1/1 (destroying it scores nothing for French), Main-force 2/3, Sapper 2/2 (also Works -1 at its front each turn start), Heavy weapons 3/3.
+French: Foreign Legion 3/3, Paratroops 3/3, Colonial 2/2, Chaffee tanks 4/4 (one), Thai partisans 1/2.
+V: Viet Minh infantry 2/2, Sapper 2/2 (also Works -1 at its front each turn start), Heavy weapons 3/3.
 Room: 3 French units a position, 6 V units a front.
 
 ## 3. A turn
@@ -48,15 +48,17 @@ Room: 3 French units a position, 6 V units a front.
    Siege level +1 on turns 3,5,7,9,11 (2+: V artillery +1 damage; 3+: French air cards -1; 5: air drop -1). Sappers dig.
 2. **Draw.** V draw 4 (hand max 8). French see 3, keep 2 (hand max 7). The French deck never reshuffles.
 3. **Plan.** V acts first, then French. Play cards, march, dig, sap, recruit. French marches are free; V marches 1 supply/unit.
-   French dig: Works +1 (**+2 from Works 0**), 1 Ammo, once a turn per position (max 4). V sap: Works -1, **3 supply**, once a turn per front.
-   V may buy Regional (1) or Main-force (3) without a card. New V units go to outer, Isabelle or a front they hold; other inner
+   French dig: Works +2, 1 Ammo, once a turn per position (max 4); no defensive fire from it that turn. V sap: Works -1 at the fight,
+   1 supply (then 4, 7), once a turn per front.
+   V may buy infantry (2 supply) without a card. New V units go to outer, Isabelle or a front they hold; other inner
    fronts cost +2. French retake an empty lost position for 1 Ammo (free inside the same strongpoint).
 4. **Commit (secret).** V announce a main-assault front and lay face-down Assault cards (0-3, cost = value, up to 5 fronts).
    French see which fronts have one, not the value, then lay Reserve cards (1-3, cost = value, 2 cards, 3 once inner line is open).
    A 0 is a free feint (max 2): no fight; each French defender still fires 1 (not at Works 0). Both secretly pick an order for the main assault.
 5. **Reveal and fight.** Attack = V units' Attack + Assault card + modifiers. Defence = French units' Attack + Works + Reserve card + modifiers.
    The difference is damage to the loser, front unit first. French defenders also do 1 damage each to attackers (defensive fire),
-   **except on a position at Works 0** (from saps or shelling).
+   **except on a position at Works 0** or one that dug this turn. Wire and Feigned withdrawal add 3 damage each.
+   If Attack beats Defence by 3+, survivors fall back to a neighbouring inner position and theirs falls (not Claudine).
    A position falls when no defenders remain and V have units there, or the Attack won and no defenders remain.
 6. **End.** Unfought French positions heal 1 (2 at Claudine).
 
