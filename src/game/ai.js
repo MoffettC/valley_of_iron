@@ -18,7 +18,7 @@ const BOLD = ['counter-attack', 'attacking a rear guard', 'retaking ground', 're
 const BACK = ['giving up a doomed position', 'pulling back'];
 const MOVE = ['moving a spare unit', 'covering the second road'];
 // Turns the listed cards into Ammo / supply straight away, for a habit that never plays them.
-const burn = (s, side, test) => { for (let i = s.hands[side].length - 1; i >= 0; i--) if (test(CARDS[s.hands[side][i]])) E.playOr(s, side, i); };
+const burn = (s, side, test) => { for (let i = s.hands[side].length - 1; i >= 0; i--) if (test(CARDS[s.hands[side][i]])) if (E.playOr(s, side, i)) s.discard[side].push(s.hands[side].splice(i, 1)[0]); }; // one that cannot be cashed is thrown away
 // The same roll for a whole decision; a failed one is written down, so the log separates a skill slip (expected at this
 // level) from a choice the commander made with its wits about it (a gap in its strategy, or balance).
 function sharpAt(k, s, side, what) {
@@ -341,7 +341,7 @@ export function planV(s, k) {
   // Supply dumps when supply would be left over after the Assault cards (it keeps up to 4 into next turn).
   if (RULES.aiCombos !== false && hand().includes('dumps') && s.supply - keep >= 2) play('dumps');
   // (Stops if the card cannot be played, e.g. the game ended mid-plan when a position was taken at once.)
-  while (hand().filter(id => id !== 'forcepace').length > 5) { const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && id !== 'forcepace'); if (E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(id => id !== 'forcepace'))) break; }
+  while (hand().filter(id => id !== 'forcepace').length > 5) { const ok = id => id !== 'forcepace' && !CARDS[id].noCash; const i = hand().findIndex(id => CARDS[id].kind === 'logistics' && ok(id)); if (E.playOr(s, 'V', i >= 0 ? i : hand().findIndex(ok))) break; }
 }
 
 // The commander's last step of the turn: its skill slips are logged after it.

@@ -10,7 +10,7 @@ export const UNITS = {
   colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 3, art: 'tirail' },
   chaffee: { side: 'F', name: 'Chaffee tanks', str: 4, hp: 4, art: 'chaffee' },
   thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'volunteers' },
-  regional: { side: 'V', name: 'Regional infantry', str: 1, hp: 1, art: 'regional' },
+  regional: { side: 'V', name: 'Regional infantry', str: 1, hp: 1, art: 'regional', noScore: true, note: 'A destroyed Regional scores nothing for the French.' }, // owner, 2026-12-31 17:14
   main: { side: 'V', name: 'Main-force battalion', str: 2, hp: 3, art: 'bodoi' },
   sapper: { side: 'V', name: 'Sapper company', str: 2, hp: 2, art: 'sapper', note: 'Digs 1 sap step at its front at the start of every turn (Works −1).' },
   heavy: { side: 'V', name: 'Heavy weapons company', str: 3, hp: 3, art: 'hmg' },
@@ -46,13 +46,15 @@ export const RULES = {
   // French Ammo
   ammoStart: 6, ammoCap: 12, drop: 2, airstrip: 1,
   // Viet Minh supply: base + turn number, at most cap. Unspent supply is lost.
-  supplyBase: 11, supplyCap: 22,
+  supplyBase: 4, supplyCap: 15,
   // Commitment
   cardMax: 3, assaultMax: 5, feintMax: 2, decoyHp: 2, decoyWaste: 'prior', mineDmg: 2, mineDelay: 0, gabrielleWorks: 1, contestedHold: true,
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
   cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 3, mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position
-  worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 2, digCostQuiet: 1, sapCost: 2,
+  worksMax: 4, worksStart: 3, worksClaudine: 4, digCost: 1, digCostQuiet: 1, sapCost: 2,
+  // Artillery (owner, 2026-12-31 17:14): the barrage's damage and Works cut, and French Ammo each artillery card destroys
+  barrageDmg: 3, barrageWorks: 2, artyAmmo: 1,
   // When Claudine opens: 'gate' (a position joined to it falls) or 'two' (two inner strongpoints broken)
   claudineOpens: 'gate',
   // Room
@@ -161,7 +163,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2026-12-31 10:10: Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2026-12-31 17:14: dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
 export const TRACK = { start: 0, win: 12, outer: 1, inner: 4, cut: 2, claudine5: 6, frenchUnit: 1, vietUnits: 1, quiet: 0,

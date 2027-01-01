@@ -20,7 +20,7 @@ export function cardText(id) {
     + `<div class="rule">${emphasize(c.text)}</div>`
     + (c.air ? `<div class="rule">Air: 1 less at Siege level ${SIEGE.air} or more, and 1 less after 37mm flak.</div>` : '')
     + (c.artillery ? `<div class="rule">Artillery: played on the position a front is attacking; damage +1 at Siege level ${SIEGE.artillery} or more.</div>` : '')
-    + `<div class="rule"><b>Or:</b> play it for +${c.side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(c.side)} instead.</div>`
+    + (c.noCash ? '<div class="rule">No Or line: it cannot be cashed.</div>' : `<div class="rule"><b>Or:</b> play it for +${c.side === 'F' ? RULES.orAmmo : RULES.orSupply} ${money(c.side)} instead.</div>`)
     + (quote ? `<div class="flavour">${quote}</div>` : '');
 }
 export const cardView = id => `<div class="bigart">${pic(CARDS[id].art, CARDS[id].side, CARDS[id].name)}</div><div class="info">${cardText(id)}</div>`;

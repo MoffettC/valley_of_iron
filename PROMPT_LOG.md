@@ -6,6 +6,16 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 17:14 (took about 11 min)
+
+> lets apply this: dead Regionals score nothing, and the card can't be cashed / Barrage does 3 damage or removes 2 Works, and each artillery card also destroys 1 French Ammo / Digging costs 1 / Viet Minh base supply drops from 11 to 4
+>
+> lets also try: 'I'd try to fix Isabelle with a smaller supply cut, or by making Isabelle score less or harder to take. I'd also try a weaker version of your persistent guns, with batteries the French can destroy from the air.'
+>
+> the goal is to either remove or heavily punish players using out of theme tactics. unbalanced in theme tactics is better than having out of theme tactics used. with unbalanced in theme tactics we can explore more changes with game/cards or hopefully teach the computer counter tactics
+
+Applied the four rules. Tested Isabelle and gun fixes: Isabelle worth 2 with lasting mountain guns is the best; not applied.
+
 ## 2026-12-31 16:33 (took about 15 min)
 
 > these ideas seem like okay candidates, lets iterate more: One card brings a company of two / Remove the single card and keep Mass levy / The card is free to play / More damage or more Works removed / Guns become units that fire every turn and can be destroyed / Also destroys French Ammo / Works absorb damage as well as adding Defence / Stronger effects on each card / what if only allow each side to cash a card once per turn

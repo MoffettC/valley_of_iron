@@ -33,6 +33,9 @@ Run `start.bat` (Python) for http://localhost:8000.
   every card played, the reveal, each fight with both sums (switch: "Turn playback" in the header; speeds ½×, 1×, 2×).
 - Isabelle's guns are built but switched off (RULES.isabelleGuns 0) until the owner decides: see PROJECT_NOTES 2026-12-28 03:51.
 - Every fall records how it happened (force, abandoned, empty) in the log, event data (`how`) and results. Since 2026-12-28 08:21: retakes cost 1 Ammo (free inside a strongpoint), no defensive fire on 0 feints, contest points scrapped at 18:32 (TRACK.contest 0). Still off: retakeWorth below 1, abandonWorth below 1, TRACK whole, holdTurn, set (see PROJECT_NOTES 2026-12-28 04:20 to 08:21).
+- Rules of 2026-12-31 17:14 (these override older numbers): dead Regionals score nothing and their card cannot be cashed;
+  barrage 3 damage or Works −2; each artillery card destroys 1 French Ammo; digging 1 Ammo; Viet Minh supply 4 + turn, cap 15.
+  Goal: off-theme tactics must not pay.
 - Taking ground back (2026-12-28 20:29, PROJECT_NOTES has every test): Dominique 2 joined to Dominique 3 and Éliane 1 to
   Éliane 4 (strongpoints.js RING, dotted on the map; corrected at 20:48 from every Dominique to every Éliane); the French retake behind an attack and cut it off (1 damage each); Viet Minh rear
   guards stop that and can be counter-attacked; rear guards rejoin when a front is wholly taken; the Viet Minh player is asked who stays behind after each capture (ui/garrison.js); the French computer fires and keeps damage cards and digs once a turn (ai.js strikes); a front's attack can swing between joined positions (engine.js reach/aim); retaken positions keep their

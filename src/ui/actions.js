@@ -46,8 +46,8 @@ function chosen(app) {
   const gain = me === 'F' ? `+${RULES.orAmmo} Ammo` : `+${RULES.orSupply} supply`;
   return `<section class="choose"><h3>${c.name}</h3><p>${c.text}</p>`
     + (c.target ? `<p class="note">Click a lit position on the map to play it (${c.cost} ${E.money(me)}).</p>` : act('data-playnow', `▶ Play it now (${c.cost} ${E.money(me)})`, '', error))
-    + (c.choice ? `<div class="aim"><span>Use:</span>${c.choice.map(k => `<button type="button" data-choice="${k}" class="${(app.choice || c.choice[0]) === k ? 'on' : ''}">${k === 'damage' ? 'Damage' : 'Works −1'}</button>`).join('')}</div>` : '')
-    + act('data-or', `↺ Play it for its Or line: ${gain}`, 'Any card can be used this way instead.')
+    + (c.choice ? `<div class="aim"><span>Use:</span>${c.choice.map(k => `<button type="button" data-choice="${k}" class="${(app.choice || c.choice[0]) === k ? 'on' : ''}">${k === 'damage' ? 'Damage' : `Works −${RULES.barrageWorks}`}</button>`).join('')}</div>` : '')
+    + (c.noCash ? '<p class="note">This card has no Or line: it cannot be cashed.</p>' : act('data-or', `↺ Play it for its Or line: ${gain}`, 'Most cards can be used this way instead.'))
     + '</section>';
 }
 

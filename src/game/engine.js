@@ -270,8 +270,10 @@ function hurt(s, list, n, side, where, why) {
       s.kills[side] += 1;
       if (side === 'F') { s.track += TRACK.frenchUnit; log(s, s.step === 'plan' ? 'Plan' : 'Combat', `${UNITS[u.type].name} destroyed at ${name(where)}${why ? ` (${why})` : ''}.`, { point: where, fx: 'hit', side }); }
       else {
-        s.vKills += 1;
-        if (s.vKills % TRACK.vietUnits === 0) s.track -= 1;
+        if (!UNITS[u.type].noScore) {
+          s.vKills += 1;
+          if (s.vKills % TRACK.vietUnits === 0) s.track -= 1;
+        }
       }
     }
   }
@@ -343,6 +345,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
   if (side === 'V' && c.unit && f && deep(s, f)) stat(s, 'deepArrivals');
   pay(s, side, c.cost + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
+  if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
   s.mods.played[side].push(id);
@@ -402,8 +405,8 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'flight': case 'column': { const room = Math.max(0, (side === 'F' ? RULES.handF : RULES.handV) - s.hands[side].filter(x => x !== 'forcepace').length); const got = draw(s, side, Math.min(2, room)); s.hands[side].push(...got); say(`${got.length} cards drawn.`, { point: null }); break; }
     case 'barrage': {
       const works = choice === 'works' || (!choice && t.works > 0 && !t.F.length);
-      if (works) { t.works = Math.max(0, t.works - 1); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
-      else { const n = 2 + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the defenders at ${name(t.id)}, front unit first.`, { point: t.id, fx: 'shell' }); }
+      if (works) { t.works = Math.max(0, t.works - RULES.barrageWorks); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
+      else { const n = RULES.barrageDmg + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the defenders at ${name(t.id)}, front unit first.`, { point: t.id, fx: 'shell' }); }
       break;
     }
     case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
@@ -434,6 +437,7 @@ export function playOr(s, side, i) {
   if (s.step !== 'plan' || s.over) return 'Cards are played in the Plan step.';
   const id = s.hands[side][i];
   if (!id) return 'No such card.';
+  if (CARDS[id].noCash) return 'This card cannot be cashed.';
   s.hands[side].splice(i, 1);
   s.discard[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;

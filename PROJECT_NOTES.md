@@ -1620,6 +1620,45 @@ Best package so far: dead Regionals score nothing, Regional card not cashable, b
 card also -1 French Ammo, digging costs 1, Viet Minh supply base 4 (not 11). Closes the three exploits, but pressing
 Isabelle then wins 91.7% and in-theme habits 95.5% (V side). Not ready. Cash once a turn: exploits barely move.
 
+## Rules applied (owner, 2026-12-31 17:14)
+
+Dead Regionals score nothing and the card cannot be cashed (`noScore`, `noCash`); barrage 3 damage or Works -2
+(`barrageDmg`, `barrageWorks`); each artillery card destroys 1 French Ammo (`artyAmmo`); digging 1; Viet Minh supply base 4,
+cap 15. Owner's goal: off-theme tactics removed or heavily punished; unbalanced in-theme tactics are the lesser problem.
+Known after applying: pressing Isabelle wins 91.5%; the Viet Minh computer no longer reaches Claudine.
+
+## Isabelle and persistent guns, tested (not applied)
+
+Isabelle positions score 4 (`worth()` treats line 'cut' as inner; TRACK.cut 2 is unused). 1500 battles, 60% player;
+French / Viet Minh. isaN = Isabelle position worth N; gunsw = mountain guns stay and fire every turn; gunsalt = all
+artillery stays, fires every other turn; a French air raid or Counter-battery destroys one battery. Flags in ~/sim6.
+
+```
+base: F.digNever+F.tacticNever=53.8  V.artyNever=44.1  V.elite=50.9  V.isabelle=91.5  none=53.1/51
+isa0: V.isabelle=16  none=76.2/27.1
+isa1: V.isabelle=30.8  none=72.2/31.3
+isa2: V.isabelle=50.3  none=66.9/37.9
+isa3: V.isabelle=76.1  none=59.7/44.5
+sup5: V.isabelle=95  none=40.6/59.6
+sup6: V.isabelle=96.7  none=30/72.4
+sup7: V.isabelle=97.2  none=18.7/81.6
+isaw4: V.isabelle=90.3  none=58.5/46.5
+guns: V.isabelle=98.3  none=14.9/86.5
+gunsalt: V.isabelle=95.9  none=32.3/70.9
+gunsw: V.isabelle=94.5  none=41.1/62.7
+guns,quiet: V.isabelle=97.9  none=20.8/78.2
+isa1,sup5: V.isabelle=44.5  none=58.9/41.1
+isa1,sup6: F.counterAlways+F.unitsFirst+F.fireBig+V.isabelle+V.allIn+V.sapAlways=29.9  F.digNever+F.tacticNever=49.7  F.tacticNever+F.digNever+F.counterAlways=51.2  V.artyNever=49.7  V.elite=63.7  V.isabelle=58.1  V.isabelle+V.allIn+V.sapAlways+F.counterAlways+F.unitsFirst+F.fireBig=69.9  V.sapNever=59.6  none=47.2/58.5
+isa2,sup5: F.counterAlways+F.unitsFirst+F.fireBig+V.isabelle+V.allIn+V.sapAlways=17.9  F.digNever+F.tacticNever=56.3  F.tacticNever+F.digNever+F.counterAlways=57.7  V.artyNever=39.6  V.elite=56.4  V.isabelle=64.1  V.isabelle+V.allIn+V.sapAlways+F.counterAlways+F.unitsFirst+F.fireBig=82.4  V.sapNever=48.3  none=52.1/48.5
+isa1,gunsalt: V.isabelle=56.1  none=46.9/57.4
+isa1,gunsw: V.isabelle=41.9  none=59.4/46.4
+isa2,gunsw: F.counterAlways+F.unitsFirst+F.fireBig+V.isabelle+V.allIn+V.sapAlways=16.4  F.digNever+F.tacticNever=57.3  F.tacticNever+F.digNever+F.counterAlways=58.2  V.artyNever=29.9  V.elite=63  V.isabelle=61.2  V.isabelle+V.allIn+V.sapAlways+F.counterAlways+F.unitsFirst+F.fireBig=83.9  V.sapNever=52.2  none=52.9/52.4
+isa2,gunsw,free: V.elite=63  V.isabelle=68.3  none=45.2/59.3
+isa2,gunsw,pair: V.elite=63  V.isabelle=70.7  none=41.5/61.6
+isa2,sup5,pair: V.elite=56.4  V.isabelle=72.6  none=41.7/62.6
+```
+Best: isa2,gunsw (normal 52.9 / 52.4). The guns are a computer-only prototype with no screen support.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

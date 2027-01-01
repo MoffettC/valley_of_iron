@@ -36,15 +36,15 @@ const LIST = [
   // Viet Minh units: placed at any active front.
   // Force the pace (RULES.earlyLoan 'card'): not in the deck; dealt into the Viet Minh opening hand.
   V('forcepace', 'logistics', 'Force the pace', 0, 'Turn 1 only: +3 supply now and on turns 2 and 3, paid back with −2 supply on turns 4 to 8.', { art: 'assembly', count: 0 }),
-  V('regional', 'unit', 'Regional infantry', 1, 'A company of regional troops joins one front.', { unit: 'regional', target: 'front', art: 'regional', count: 3 }),
+  V('regional', 'unit', 'Regional infantry', 1, 'A company of regional troops joins one front. Its loss scores nothing for the French. It cannot be cashed for supply.', { noCash: true, unit: 'regional', target: 'front', art: 'regional', count: 3 }),
   V('main', 'unit', 'Main-force battalion', 2, 'A main-force battalion joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 3 }),
   V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 1 sap step there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
   V('heavy', 'unit', 'Heavy weapons company', 3, 'Machine guns and recoilless rifles join one front.', { unit: 'heavy', target: 'front', art: 'hmg', count: 2 }),
-  V('levy', 'unit', 'Mass levy', 2, 'Two Regional infantry join one front.', { unit: 'regional', units: 2, target: 'front', art: 'd308', count: 2 }),
+  V('levy', 'unit', 'Mass levy', 2, 'Two Regional infantry join one front. Their loss scores nothing for the French.', { unit: 'regional', units: 2, target: 'front', art: 'd308', count: 2 }),
   // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.
-  V('barrage', 'support', 'Artillery barrage', 2, 'At one position: 2 damage to the defenders (the front unit first, and what it cannot take carries on to the next), or Works −1.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
-  V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),
-  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint.', { target: 'pos', artillery: true, art: 'gun75', count: 1 }),
+  V('barrage', 'support', 'Artillery barrage', 2, 'At one position: 3 damage to the defenders (the front unit first, and what it cannot take carries on to the next), or Works −2. The French also lose 1 Ammo.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
+  V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position. The French also lose 1 Ammo.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),
+  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo.', { target: 'pos', artillery: true, art: 'gun75', count: 1 }),
   V('flak', 'support', '37mm flak', 1, 'French air cards do 1 less this turn.', { art: 'aa', count: 1 }),
   V('hidden', 'support', 'Hidden batteries', 1, 'The next French Counter-battery fails.', { art: 'howitzer', count: 1 }),
   // Viet Minh tactics
