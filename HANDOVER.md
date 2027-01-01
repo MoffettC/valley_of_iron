@@ -153,6 +153,21 @@ Fixed plans: none over 55% (best: V main assault always Gabrielle 48%, French al
 6. Human play: the owner has repeatedly beaten the computer with tactics it does not answer, so computer-vs-computer numbers
    understate how exploitable the game is.
 
+## Tested, not applied (2026-12-31 18:10): no fire at fully sapped positions, and scoring
+"Fully sapped" = Works 0, from any cause. K (recommended, needs owner approval): no French defensive fire at Works 0;
+sap cost 3; a French dig on a Works 0 position restores 2 (French computer fills those first); inner 6, Claudine 5 10.
+| | French | Viet Minh |
+|---|---|---|
+| Today, normal play | 53 | 54 |
+| Today, both sides in theme | 13 | 85 |
+| K, normal play | 56 | 46 |
+| K, both sides in theme | 55 | 44 |
+K habits: V.sapAlways 24, V.sapNever 49, V.allIn 46, V.isabelle 53, V.artyNever 21, V.elite 51, French all in theme 63,
+F.digNever+F.tacticNever 29. No fixed plan over 46. Open: never sapping does as well as the computer's sapping, and
+Claudine still falls 0% under every variant.
+Rejected: no defensive fire alone (V in theme 88); no kill points (swings 17-87 with the start, off-theme rewarded);
+Viet Minh kills scoring 0 (V 98); Isabelle 3 with sap changes (V.isabelle 78); K with start +1 (51/51 but V.isabelle 66).
+
 ## 10. What has been tried (so you do not repeat it)
 - Regionals cashable for supply was the big exploit (a habit won 96%). Cash-once-per-turn barely helped. Fixed by: dead Regionals
   score nothing and the card cannot be cashed.

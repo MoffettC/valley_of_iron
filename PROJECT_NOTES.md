@@ -1671,6 +1671,21 @@ Claudine opens in 6% of battles, average turn 11. Sapping does not change that. 
 (without it V 62 to 88, sapAlways + claudine), French air drop (94), fire support (78), starting Works (70 at 1).
 Reserve cards and digging matter little (64, 66).
 
+## Tested, not applied (2026-12-31 18:10): no fire at fully sapped positions, and scoring
+"Fully sapped" = Works 0, from any cause. K (recommended, needs owner approval): no French defensive fire at Works 0;
+sap cost 3; a French dig on a Works 0 position restores 2 (French computer fills those first); inner 6, Claudine 5 10.
+| | French | Viet Minh |
+|---|---|---|
+| Today, normal play | 53 | 54 |
+| Today, both sides in theme | 13 | 85 |
+| K, normal play | 56 | 46 |
+| K, both sides in theme | 55 | 44 |
+K habits: V.sapAlways 24, V.sapNever 49, V.allIn 46, V.isabelle 53, V.artyNever 21, V.elite 51, French all in theme 63,
+F.digNever+F.tacticNever 29. No fixed plan over 46. Open: never sapping does as well as the computer's sapping, and
+Claudine still falls 0% under every variant.
+Rejected: no defensive fire alone (V in theme 88); no kill points (swings 17-87 with the start, off-theme rewarded);
+Viet Minh kills scoring 0 (V 98); Isabelle 3 with sap changes (V.isabelle 78); K with start +1 (51/51 but V.isabelle 66).
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

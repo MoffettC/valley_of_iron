@@ -6,6 +6,13 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 17:56 (took about 15 min)
+> lets test that position fully sapped has no defensive fire and a way to fill these saps in
+>
+> to help balance viet victories, can we modify victory conditions (change pts per strongpoint, reduce/remove kill pts, increase inner/claudine points)?
+
+Tested in scratch, nothing applied: sap cost 3, no fire at Works 0, dig refills 2, inner 6 and Claudine 10 balances in-theme play.
+
 ## 2026-12-31 17:52 (took about 6 min)
 > if we keep sapping have computer apply that to attacks towards claudine does it not break in more? what is causing french defense to prevent break ins?
 
