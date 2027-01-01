@@ -281,8 +281,9 @@ export function planV(s, k) {
     else if (id === 'katyusha' && (t.F.length >= 2 || (RULES.aiCombos !== false && t.F.length && t.F.every(u => u.hp <= 1)))) play(id, t.id);
     else if (id === 'mountain' && t.works > 0 && !(back(1) && t.works === 1)) play(id, t.id);
   }
-  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= (RULES.aiArtyWise ? 3 : 2)); if (f) play('zigzag', E.target(s, f).id); }
-  if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0])) play('commissar', E.target(s, focus[0]).id);
+  // Zig-zags cost that front its attack this turn, so only where an attack would not get through anyway.
+  if (hand().includes('zigzag') && spend() >= 2) { const f = focus.find(x => E.target(s, x)?.works >= 2 && atk0(s, x) - def0(s, x) < -1); if (f) play('zigzag', E.target(s, f).id); }
+  if (hand().includes('commissar') && spend() >= 1 && E.target(s, focus[0]) && atk0(s, focus[0]) - def0(s, focus[0]) >= -2) play('commissar', E.target(s, focus[0]).id);
   // Flak when French air can hurt: Ammo for it, air cards still to come, and a big stack where it would land (napalm
   // kills a stack of weak units). Hidden batteries when Counter-battery is likely: Siege 2 or more and it is unplayed.
   if (RULES.aiCombos === false) {
@@ -341,7 +342,7 @@ export function commitV(s, k) {
 }
 function commitV0(s, k) {
   if (RULES.aiAssault === 'smart') return commitSmart(s, k);
-  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
+  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length && !s.mods.noAssault?.[f]);
   const margin = f => atk0(s, f) - def0(s, f) - 1;
   const ranked = [...fronts].sort((a, b) => margin(b) - margin(a));
   for (const f of ranked.slice(0, RULES.assaultMax)) {
@@ -373,7 +374,7 @@ function commitV0(s, k) {
 // where the edge is biggest. Late in the battle and behind on the track, both take more risks.
 const lookInfo = s => s.aiLookLast?.turn === s.turn ? s.aiLookLast : null;
 function commitSmart(s, k) {
-  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length);
+  const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length && !s.mods.noAssault?.[f]);
   const b = mood(s, 'V'), late = s.turn >= 9 && s.track < 0 ? 1 : 0;
   const misread = () => (R() * 2 - 1) * 3 * (1 - k);
   // What it has learned of French dummy garrisons (owner, 2026-12-28 22:50): a visible unit may be a fake.
@@ -650,7 +651,10 @@ function strikes(s) {
         const t = E.target(s, f);
         if (!t || E.canPlay(s, 'F', id, t.id)) continue;
         // An attack coming in here this turn counts for more than units still waiting.
-        const v = strikeWorth(s, id, E.vUnits(s, f)) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1);
+        // Less what the card costs the French side: Works at a position about to be hit (napalm, B-26), or a wounded
+        // unit lost to short rounds (105mm).
+        const own = (id === 'napalm' || id === 'b26') && E.marked(s).includes(f) && t.works > 0 ? 1.5 : id === 'guns105' && t.F[0] ? (t.F[0].hp <= 1 ? 2 : 0.5) : 0;
+        const v = strikeWorth(s, id, E.vUnits(s, f)) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1) - own;
         // Late on, any hit is better than a card left in hand.
         if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
       }
@@ -673,7 +677,7 @@ export function planF(s, k) {
   if (s.ammo < 8) for (const id of ['airlift', 'nightdrop']) if (hand().includes(id)) play(id);
   // Counter-battery (RULES.aiCB, test): fired first while any Ammo is left, when the Siege counts (perm/siege modes) or
   // their guns can be silenced (silence mode); never into Hidden batteries the Viet Minh showed.
-  if (!H(s, 'F.cbNever') && RULES.aiCB && hand().includes('counterbty') && s.ammo >= 1 && !s.hidden && (RULES.cbMode === 'silence' || s.siege >= 2 || (RULES.cbMode === 'guns' && FRONT_IDS.some(f => E.vUnits(s, f).some(u => u.type === 'heavy'))))) play('counterbty');
+  if (!H(s, 'F.cbNever') && RULES.aiCB && hand().includes('counterbty') && s.ammo >= E.costOf(s, 'counterbty') && !s.hidden && (s.gunsShown || RULES.cbMode === 'silence' || s.siege >= 2 || (RULES.cbMode === 'guns' && FRONT_IDS.some(f => E.vUnits(s, f).some(u => u.type === 'heavy'))))) play('counterbty');
   if (hand().includes('flight') && hand().length <= 3 && s.ammo >= 3) play('flight');
   const open = E.activeFronts(s).filter(f => E.target(s, f));
   const ranked = [...open].sort((a, b) => danger(s, b) - danger(s, a));
@@ -968,7 +972,7 @@ export function planF(s, k) {
   // front; Feigned withdrawal where the Defence should win (the 3 extra damage only comes then), the main assault first;
   // Barbed wire where it covers the most threatened positions of one strongpoint.
   const C = RULES.aiCombos !== false, edge = f => atk0(s, f) - def0(s, f);
-  if (hand().includes('hold') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) { const f = C ? worst.find(x => edge(x) >= 0 && edge(x) <= 2) || worst[0] : worst[0]; play('hold', E.target(s, f).id); }
+  if (hand().includes('hold') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) { const f = C ? worst.find(x => edge(x) >= -1 && edge(x) <= 3) || (H(s, 'F.tacticAlways') ? worst[0] : null) : worst[0]; if (f) play('hold', E.target(s, f).id); }
   if (hand().includes('wire') && worst[0] && (keep() >= 1 || H(s, 'F.tacticAlways') && s.ammo >= 1)) {
     const cover = id => { const g = POINTS.find(p => p.id === id)?.group; return s.points.filter(q => q.owner === 'F' && POINTS.find(p => p.id === q.id)?.group === g && q.works < RULES.worksMax && worst.some(f => E.target(s, f)?.id === q.id || E.marked(s).includes(f) && E.target(s, f)?.id === q.id)).length; };
     const f = C ? [...worst].filter(x => E.target(s, x)).sort((a, b) => cover(E.target(s, b).id) - cover(E.target(s, a).id) || danger(s, b) - danger(s, a))[0] : worst[0];

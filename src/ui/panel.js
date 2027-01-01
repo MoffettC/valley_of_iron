@@ -215,8 +215,8 @@ function renderHand(app) {
   hand.style.setProperty('--n', Math.max(2, s.hands[me].length));
   hand.replaceChildren(...s.hands[me].map((id, i) => {
     const c = CARDS[id], u = c.unit && UNITS[c.unit];
-    const card = el('button', `c ${c.kind === 'unit' ? 'unit' : 'action'} ${me} ${app.selected === i ? 'sel' : ''} ${have < c.cost ? 'no' : ''}`);
-    card.innerHTML = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, c.cost, c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
+    const card = el('button', `c ${c.kind === 'unit' ? 'unit' : 'action'} ${me} ${app.selected === i ? 'sel' : ''} ${have < E.costOf(s, id) ? 'no' : ''}`);
+    card.innerHTML = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, E.costOf(s, id), c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
       + deckBadge(s, me, id) + `<b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}${c.units ? ` · ${c.units} units` : ''}</span>`
       + `<span class="rule">${emphasize(c.text)}</span>`
       + (c.noCash ? '' : `<span class="or"><b>Or:</b> ${me === 'V' && !RULES.orSupply ? 'discard' : `+${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}`}</span>`)

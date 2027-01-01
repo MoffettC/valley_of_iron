@@ -124,6 +124,18 @@ player of that side, computer included, and prints a French-player line and a V-
 any fixed plan over 55% is dominant. `--set key=val` overrides any RULES or TRACK number. `--cards`, `--combos`, `--profiles` also exist.
 Same seeds across lines. Noise is about +/-2-3 points at 1,200-1,500 games.
 
+## 4c. Card trade-offs added 2027-01-01 10:32 (override older card descriptions)
+
+- French: Hold pins the attacked position; Wire pins its strongpoint; no marching into own mines; Napalm and B-26 cost
+  Works -1 at the attacked position; 105mm does 1 damage to one of your units; healed units cannot march; Night supply
+  drop arrives next turn (Airlift unchanged). Counter-battery, Bearcat, Reinforcement flight cost 2.
+- Viet Minh: Commissars +1 damage to each attacker if the attack fails; Zig-zag means no Assault card on that front;
+  Barrage or Katyusha make the next Counter-battery free; Porters make the next French air card do +1; a French air card
+  destroys that turn's Supply dump. Reinforcement column costs 2.
+- Unit card costs deliberately unchanged (owner has not approved +1).
+
+Numbers after this: 60% player 49.5% French, 54% Viet Minh. "V never feints" 61%: the one habit well over 55%.
+
 ## 8. Current numbers (rules 2027-01-01, third set 10:30)
 
 Lit dugouts and Bigeard's sortie: 60% player 51-52% as French, 49% as Viet Minh. "V never feints" still 57%; "F plays

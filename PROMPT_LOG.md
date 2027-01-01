@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 10:32 (took about 12 min)
+
+> lets do 1-3, except airlift comes same turn, leave this card as is
+
+Applied the trade-offs and new costs, updated both computers; French 49.5 / Viet Minh 54.
+
 ## 2027-01-01 10:29 (took about 7 min)
 
 > lets get rid of dummy garrison old effects

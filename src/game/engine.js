@@ -217,7 +217,8 @@ export function startTurn(s) {
   const drop = dropNext(s);
   s.dropCut = 0;
   stat(s, 'ammoWasted', Math.max(0, s.ammo + drop - RULES.ammoCap)); // Ammo lost at the cap (banking), for balance
-  s.ammo = Math.min(RULES.ammoCap, s.ammo + drop);
+  s.ammo = Math.min(RULES.ammoCap, s.ammo + drop + (s.ammoNext || 0));
+  s.ammoNext = 0;
   s.supply = supplyFor(s.turn) + s.kept + (s.loan ? loanFor(s.turn) : 0) - (s.cbSupply === s.turn ? RULES.cbSupplyCut || 2 : 0); // counter-battery 'supply'
   // Force the pace is good on turn 1 only: an unplayed card goes once turn 1 is over.
   if (s.turn > 1 && s.hands.V.includes('forcepace')) s.hands.V.splice(s.hands.V.indexOf('forcepace'), 1);
@@ -290,11 +291,13 @@ function hurtEach(s, p, side, n, max = Infinity) {
 const heal = (units, n) => { let left = n; for (const u of [...units].sort((a, b) => a.hp - b.hp)) { const add = Math.min(left, UNITS[u.type].hp - u.hp); u.hp += add; left -= add; } return n - left; };
 
 // Whether a card can be played there. target is a position id (or null for cards played straight away).
+// What a card costs now: Counter-battery is free once their guns have shown themselves (Barrage, Katyusha).
+export const costOf = (s, id) => (id === 'counterbty' && s.gunsShown ? 0 : CARDS[id].cost);
 export function canPlay(s, side, id, at) {
   const c = CARDS[id];
   if (!c || c.side !== side) return 'Not your card.';
   if (s.step !== 'plan' || s.over) return 'Cards are played in the Plan step.';
-  if (c.cost > funds(s, side)) return `Needs ${c.cost} ${money(side)}.`;
+  if (costOf(s, id) > funds(s, side)) return `Needs ${costOf(s, id)} ${money(side)}.`;
   if (c.boost && s.mods.boost[side]) return 'Only one order boost a turn.';
   if (id === 'forcepace' && (s.turn !== 1 || s.loan)) return 'Only on turn 1.';
   // Counter-battery in 'silence' mode (RULES.cbMode, test 2026-12-30): the Viet Minh guns are silenced for their next turn.
@@ -316,9 +319,10 @@ export function canPlay(s, side, id, at) {
       if (f === 'claudine') return 'No ground to give at Claudine.';
       if (!marked(s).includes(f) || !vUnits(s, f).length) return 'No assault is coming there.';
       if (s.mods.give?.[f]) return 'Already giving ground there.';
+      if (s.mods.held?.[p.id]) return 'They are holding at all costs there.';
       return giveTo(s, p.id) ? '' : 'No neighbouring position has room for the whole garrison.';
     }
-    if (['hold'].includes(c.id)) return active(s, f) ? '' : 'That front is not under threat yet.';
+    if (c.id === 'hold') return !active(s, f) ? 'That front is not under threat yet.' : s.mods.give?.[f] ? 'That garrison is giving ground.' : '';
     if (p.owner !== 'F') return 'Pick a position you hold.';
     // Minefields go only where no attack is going in (owner, 2026-12-29 17:00), one per position.
     if (c.id === 'decoy' && fakeOn(s, p.id)) return 'There is already something laid there.';
@@ -335,6 +339,7 @@ export function canPlay(s, side, id, at) {
     return vUnits(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
   if (c.artillery) return target(s, f) ? '' : 'Nothing left to shell there.';
+  if (c.id === 'zigzag' && s.commit.assault[f] !== undefined) return 'Take the Assault card off that front first.';
   if (['commissar', 'zigzag'].includes(c.id)) return vUnits(s, f).length ? '' : 'You have no units at that front.';
   return '';
 }
@@ -378,7 +383,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (error) return error;
   const c = CARDS[id], p = at && point(s, at), f = p?.front, t = f && target(s, f);
   if (side === 'V' && c.unit && f && deep(s, f)) stat(s, 'deepArrivals');
-  pay(s, side, c.cost + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
+  pay(s, side, costOf(s, id) + (side === 'V' && c.unit && f && deep(s, f) ? RULES.arriveDeep : 0));
   if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
   s.hands[side].splice(i, 1);
   // A card that stays on the map (mountain guns) waits there instead of going to the discards.
@@ -390,7 +395,11 @@ export function playCard(s, side, i, at = null, choice = null) {
   const had = side === 'V' ? [t, p].filter(Boolean).map(q => [q, q.F.length]) : []; // defenders before the card
   // The card's log line ends with every unit it hurt: before and after.
   const say = (text, data = {}) => { const h = hitText(); log(s, 'Plan', `${SIDE[side]}: ${c.name}. ${text}${h ? ` Hit: ${h}.` : ''}`, { card: id, side, point: data.point ?? at, ...data }); };
-  const air = n => Math.max(0, n - (c.air ? airCut(s) : 0));
+  const air = n => Math.max(0, n + (c.air && s.porterSeen ? 1 : 0) - (c.air ? airCut(s) : 0));
+  // Any French air card hits a supply store laid out this turn.
+  if (c.air && side === 'F' && s.mods.dumps) { s.mods.dumps = false; log(s, 'Plan', 'The French planes destroy the Viet Minh supply dump.', { side, card: id }); }
+  // Napalm and heavy bombing break the French trenches at that position too.
+  const scorch = () => { if (t && t.works > 0) t.works -= 1; };
   if (c.air) destroyGuns(s, c.name);
   if (c.unit) {
     const n = c.units || 1, home = side === 'F' ? p.F : vUnits(s, f);
@@ -400,10 +409,11 @@ export function playCard(s, side, i, at = null, choice = null) {
     s.mods.boost[side] = c.boost;
     say(`${ORDERS[side][c.boost].name} gets +${RULES.boost} at the main assault this turn.`, { point: null });
   } else switch (id) {
-    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); break; }
-    case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break; }
-    case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
+    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); scorch(); s.porterSeen = false; break; }
+    case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); scorch(); s.porterSeen = false; break; }
+    case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); if (t?.F.length) hurt(s, t.F, 1, 'F', t.id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
     case 'counterbty':
+      s.gunsShown = false;
       // RULES.cbMode (test 2026-12-30): 'siege' (the Siege counts 1 lower this turn and next), 'perm' (the Siege drops by
       // 1 for good: guns destroyed), 'silence' ('siege' and the Viet Minh cannot play artillery cards on their next turn).
       if (s.hidden) { s.hidden = false; say('It finds nothing: the Viet Minh guns were hidden.'); break; }
@@ -418,7 +428,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       else if (RULES.cbMode === 'perm' || RULES.cbMode === 'both') { if (RULES.cbMode === 'both') s.silenced = s.turn + 1; s.siege = Math.max(0, s.siege - 1); say(`Viet Minh guns destroyed: the Siege level drops to ${s.siege}${RULES.cbMode === 'both' ? ', and the rest are silenced for their next turn (no artillery cards)' : ''}.`); }
       else { s.cbUntil = s.turn + 1; if (RULES.cbMode === 'silence') s.silenced = s.turn + 1; say(`The Siege level counts 1 lower this turn and next${RULES.cbMode === 'silence' ? ', and the Viet Minh guns are silenced for their next turn (no artillery cards)' : ''}.`); }
       break;
-    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); break; }
+    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); s.porterSeen = false; break; }
     case 'bigeard': {
       stat(s, 'bigeardPlayed');
       p.works = RULES.worksMax;
@@ -431,27 +441,28 @@ export function playCard(s, side, i, at = null, choice = null) {
     case 'forcepace': forcePace(s, true); say('+3 supply on turns 1 to 3, paid back with −2 on turns 4 to 8.', { point: null }); break;
     case 'mines': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: 999, mine: true }); stat(s, 'minesLaid'); say(`Mines laid at ${name(p.id)}: the Viet Minh will see one more unit there until they go off.`, { point: p.id }); break;
     case 'decoy': (s.fakes ||= []).push({ pos: p.id, front: f, from: s.turn, until: s.turn + 2, lit: true }); stat(s, 'decoys'); say(`Lit dugouts at ${name(p.id)}: the Viet Minh will see one more unit there for two turns.`, { point: p.id }); break;
-    case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; say(`Defence +2 at ${FRONTS[f].name} this turn.`, { point: t?.id }); break;
+    case 'hold': s.mods.def[f] = (s.mods.def[f] || 0) + 2; if (t) (s.mods.held ||= {})[t.id] = true; say(`Defence +2 at ${FRONTS[f].name} this turn, and nobody pulls back.`, { point: t?.id }); break;
     case 'feign': (s.mods.give ||= {})[f] = p.id; say(`The garrison of ${name(p.id)} will fall back before the fight.`, { point: p.id }); break;
     case 'wire': (s.mods.wireAt ||= {})[f] = true; for (const q of FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F')) q.works = Math.min(RULES.worksMax, q.works + 1); say(`Works +1 across ${FRONTS[f].name}.`, { fx: 'dig' }); break;
     case 'airlift': { const n = fHolds(s, 'huguette') ? 3 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
-    case 'medevac': say(`${heal(p.F, 3)} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break;
-    case 'nightdrop': { const n = siegeNow(s) >= 4 ? 1 : 2; s.ammo = Math.min(RULES.ammoCap, s.ammo + n); say(`+${n} Ammo.`, { fx: 'drop', point: null }); break; }
+    case 'medevac': { const hurtOnes = p.F.filter(u => u.hp < UNITS[u.type].hp).map(u => [u, u.hp]); const n = heal(p.F, 3); for (const [u, was] of hurtOnes) if (u.hp > was) u.moved = s.turn; say(`${n} HP healed at ${name(p.id)}.`, { fx: 'heal' }); break; }
+    case 'nightdrop': { const n = siegeNow(s) >= 4 ? 1 : 2; s.ammoNext = (s.ammoNext || 0) + n; say(`+${n} Ammo, arriving next turn.`, { fx: 'drop', point: null }); break; }
     case 'flight': case 'column': { const room = Math.max(0, (side === 'F' ? RULES.handF : RULES.handV) - s.hands[side].filter(x => x !== 'forcepace').length); const got = draw(s, side, Math.min(2, room)); s.hands[side].push(...got); say(`${got.length} cards drawn.`, { point: null }); break; }
     case 'barrage': {
+      s.gunsShown = true;
       const works = choice === 'works' || (!choice && t.works > 0 && !t.F.length);
       if (works) { t.works = Math.max(0, t.works - RULES.barrageWorks); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'shell' }); }
       else { const n = RULES.barrageDmg + artilleryBonus(s); hurt(s, t.F, n, 'F', t.id, 'shelling'); say(`${n} damage to the defenders at ${name(t.id)}, front unit first.`, { point: t.id, fx: 'shell' }); }
       break;
     }
-    case 'katyusha': { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'katyusha': s.gunsShown = true; { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
     case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').sort((a, b) => (b === t) - (a === t)).slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
     case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
     case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;
     case 'commissar': s.mods.atk[f] = (s.mods.atk[f] || 0) + 1; say(`Attack +1 at ${FRONTS[f].name} this turn.`, { point: t.id }); break;
-    case 'zigzag': t.works = Math.max(0, t.works - 2); say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'dig' }); break;
+    case 'zigzag': t.works = Math.max(0, t.works - 2); (s.mods.noAssault ||= {})[f] = true; say(`Works ${t.works} at ${name(t.id)}.`, { point: t.id, fx: 'dig' }); break;
     case 'dummy': if (!s.mods.dummy.includes(f)) s.mods.dummy.push(f); say(`The French will see an Assault card at ${FRONTS[f].name}.`, { point: t.id }); break;
-    case 'porters': s.supply += 4; say('+4 supply.', { point: null }); break;
+    case 'porters': s.supply += 4; s.porterSeen = true; say('+4 supply.', { point: null }); break;
     case 'shootdown': s.dropCut += 1; s.supply += 2; say('The next French air drop brings 1 less, and +2 supply.', { point: null }); break;
     case 'dumps': s.mods.dumps = true; say('Up to 4 unspent supply is kept for next turn.', { point: null }); break;
     default: break;
@@ -501,6 +512,8 @@ export function canMarch(s, from, index, to) {
   if (!u) return 'No unit there.';
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!neighbours(from).includes(to)) return 'Units march only along a line to a neighbouring position.';
+  const pin = pinned(s, from, to);
+  if (pin) return pin;
   if (CUT.includes(from) !== CUT.includes(to)) return 'Isabelle is cut off: nobody marches in or out.';
   // Ground given up (Feigned withdrawal) can be taken straight back, unless the Viet Minh still stand on it.
   const given = b.owner === 'V' && b.freeBack >= s.turn && !b.V.length;
@@ -511,6 +524,14 @@ export function canMarch(s, from, index, to) {
   }
   if (b.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
   if (marchCost(s, from, to) > s.ammo) return `Needs ${marchCost(s, from, to)} Ammo.`;
+  return '';
+}
+// What the French cards of this turn forbid: leaving a position held at all costs or a wired strongpoint, and walking
+// into their own mines.
+function pinned(s, from, to) {
+  if (s.mods.held?.[from]) return 'Holding at all costs: nobody leaves this position this turn.';
+  if (s.mods.wireAt?.[point(s, from).front] && point(s, to).front !== point(s, from).front) return 'Barbed wire: nobody leaves this strongpoint this turn.';
+  if (point(s, to).owner === 'F' && mineOn(s, to)) return 'Mined: your own units cannot march in.';
   return '';
 }
 export function march(s, from, index, to) {
@@ -702,6 +723,7 @@ export function canCounter(s, from, index, to) {
   const rear = rearGuarded(s, to);
   if (!RULES.counter && !rear) return 'No counter-attacks in these rules.';
   if (!u) return 'No unit there.';
+  if (pinned(s, from, to)) return pinned(s, from, to);
   if (u.moved === s.turn) return 'That unit has already moved this turn.';
   if (!neighbours(from).includes(to) || b.owner !== 'V' || CUT.includes(to)) return 'Counter-attack a lost position next to one you hold.';
   if (RULES.contestedHold !== false && underAttack(s, from)) return CONTESTED;
@@ -897,6 +919,7 @@ export function canAssault(s, f, v) {
   if (s.commit.done.V) return 'The Viet Minh have already committed.';
   if (!active(s, f)) return 'That front is not open.';
   if (!vUnits(s, f).length) return 'You have no units at that front.';
+  if (s.mods.noAssault?.[f]) return 'Digging zig-zags there: no Assault card this turn.';
   if (!(v >= 0 && v <= RULES.cardMax)) return 'Assault cards are 0 to 3.';
   const old = s.commit.assault[f];
   if (old === undefined && Object.keys(s.commit.assault).length >= RULES.assaultMax) return `At most ${RULES.assaultMax} Assault cards.`;
@@ -1027,7 +1050,7 @@ export function resolve(s) {
 // one not under attack first.
 export function giveTo(s, id) {
   const p = point(s, id);
-  return neighbours(id).map(n => point(s, n)).filter(q => q.owner === 'F' && q.id !== id && q.F.length + p.F.length <= RULES.roomF && CUT.includes(q.id) === CUT.includes(id))
+  return neighbours(id).map(n => point(s, n)).filter(q => q.owner === 'F' && q.id !== id && q.F.length + p.F.length <= RULES.roomF && CUT.includes(q.id) === CUT.includes(id) && !pinned(s, id, q.id))
     .sort((a, b) => underAttack(s, a.id) - underAttack(s, b.id) || DIST[a.id] - DIST[b.id] || a.F.length - b.F.length)[0] || null;
 }
 function giveGround(s, f, id) {
@@ -1114,6 +1137,8 @@ function fight(s, f) {
   const soak = fake ? Math.min(toF, RULES.decoyHp ?? 0) : 0;
   if (fake) { r.soak = soak; stat(s, 'decoySoak', soak); log(s, 'Combat', `The dummy garrison at ${name(t.id)} is found out: one unit fewer than the Viet Minh thought.${soak ? ` It soaks up ${soak} damage before the defenders.` : ''}${wasted ? ` The Assault card (+${wasted}) went on an empty trench and counts for nothing.` : ''}`, { point: t.id, fooled: 'V', decoy: 'decoy', soak }); }
   r.toF = hurt(s, t.F, toF - soak, 'F', t.id);
+  // Political commissars: an attack that fails is pressed too long.
+  if (s.mods.atk[f] && def > atk) { const dead = hurtEach(s, t, 'V', 1, Infinity); log(s, 'Combat', `The commissars drive the failed attack on ${name(t.id)} on: 1 more damage to each attacker${dead ? `, ${dead} destroyed` : ''}.`, { point: t.id, fx: 'hit', side: 'V' }); }
   // The sums' damage and the defensive fire are applied one after the other (the same result as one blow), so the playback
   // can show the fire as its own step.
   r.toV = hurt(s, t.V, toV, 'V', t.id);
