@@ -2,7 +2,7 @@
 // skill (0 to 1) is how often each choice is the sensible one rather than a random one.
 // Orders are mixed: half the equilibrium of this turn's order game (with the boosts in play), half regret matching
 // against how the other side has actually chosen so far.
-import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth, TURNS } from '../data/rules.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth, TURNS, OUTPOSTS, INNER } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import { DIST, neighbours, POINTS } from '../data/strongpoints.js';
 import * as E from './engine.js';
@@ -174,7 +174,7 @@ function reinforce(s, id, t) {
   const hub = hubFor(s, id, t), i = s.hands.F.indexOf(id);
   if (!hub || i < 0 || E.playCard(s, 'F', i, hub.at)) return false;
   const units = E.point(s, hub.at).F, cost = hub.step ? E.marchCost(s, hub.at, hub.step) : 0;
-  if (hub.step && !H(s, 'F.moveNever') && !stance(s, 'noForward') && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
+  if (hub.step && !H(s, 'F.moveNever') && !stance(s, 'noForward') && cost <= s.ammo && !E.march(s, hub.at, units.length - 1, hub.step)) E.stat(s, 'forwardMarches');
   return true;
 }
 
@@ -765,7 +765,14 @@ export function planF(s, k) {
     const giveUp = H(s, 'F.pullEarly') ? 0 : stance(s, 'giveUp') ?? (RULES.aiMoodWide ? 5 + fm * 2.5 : 5);
     if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : stance(s, 'giveHp') ?? (RULES.aiMoodWide ? 2 - Math.round(fm) : 2)) && t.id !== 'claudine') {
       const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
-      if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
+      if (back) {
+        E.stat(s, 'fallBacks');
+        E.note(s, `French computer (${stanceF(s)}): falls back from ${E.name(t.id)} to ${E.name(back)} (danger ${danger(s, f).toFixed(1)} at or over ${giveUp.toFixed(1)}, garrison health ${hp}).`, { ai: 'F', fallBack: t.id, to: back, danger: danger(s, f), giveUp, hp, stance: stanceF(s) });
+        for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
+      }
+    } else if (t.F.length && danger(s, f) >= 0 && t.id !== 'claudine') {
+      E.stat(s, 'stoodFast');
+      E.note(s, `French computer (${stanceF(s)}): stays at ${E.name(t.id)} (danger ${danger(s, f).toFixed(1)}, would leave at ${giveUp.toFixed(1)}; garrison health ${hp}).`, { ai: 'F', stay: t.id, danger: danger(s, f), giveUp, hp, stance: stanceF(s) });
     }
   }
   // RULES.aiRetreat: a position won back in the last two turns, now facing an Assault card or a stronger attack, is given
@@ -1115,5 +1122,54 @@ function commitF0(s, k) {
 
 // The computer's whole turn for one side.
 export function aiTurn(s, side, k) {
-  if (side === 'V') { planV(s, k); commitV(s, k); } else { if (s.offer) keepF(s, k); planF(s, k); commitF(s, k); }
+  if (side === 'F' && s.offer) keepF(s, k);
+  const before = snapshot(s, side);
+  if (side === 'V') planV(s, k); else planF(s, k);
+  report(s, side, k, before); // before the commit, which hands the turn on
+  if (side === 'V') commitV(s, k); else commitF(s, k);
+}
+
+// Tuning log (owner, 2027-01-01 15:48): one line a turn for each computer side with its personality, what it faced and
+// what it did. Read from the board before and after, so every kind of decision shows without a note of its own.
+const where = (s, side) => new Map([
+  ...s.points.flatMap(p => p[side].map(u => [u.uid ?? u, { u, at: p.id }])),
+  ...(side === 'V' ? Object.entries(s.camps || {}).flatMap(([c, list]) => list.map(u => [u.uid ?? u, { u, at: 'camp:' + c }])) : []),
+]);
+const snapshot = (s, side) => ({ units: where(s, side), tally: { ...(s.tally?.[side] || {}) }, hand: [...s.hands[side]],
+  works: Object.fromEntries(s.points.map(p => [p.id, p.works])), spend: side === 'F' ? s.ammo : s.supply,
+  assault: { ...s.commit.assault } });
+function report(s, side, k, before) {
+  const after = where(s, side), unit = x => UNITS[x.u.type].name;
+  const moved = [], arrived = [], gone = [];
+  for (const [key, x] of after) {
+    const was = before.units.get(key);
+    if (!was) arrived.push({ unit: unit(x), at: x.at });
+    else if (was.at !== x.at) moved.push({ unit: unit(x), from: was.at, to: x.at });
+  }
+  for (const [key, x] of before.units) if (!after.has(key)) gone.push({ unit: unit(x), at: x.at });
+  const played = Object.entries(s.tally?.[side] || {}).flatMap(([id, n]) => Array(Math.max(0, n - (before.tally[id] || 0))).fill(id));
+  const spend = side === 'F' ? s.ammo : s.supply;
+  const list = [
+    played.length ? `played ${played.map(id => CARDS[id].name).join(', ')}` : 'played no cards',
+    arrived.length ? `new ${arrived.map(x => `${x.unit} at ${E.name(x.at)}`).join(', ')}` : '',
+    moved.length ? `moved ${moved.map(x => `${x.unit} ${E.name(x.from)} → ${E.name(x.to)}`).join(', ')}` : '',
+    gone.length ? `lost or withdrawn ${gone.map(x => `${x.unit} at ${E.name(x.at)}`).join(', ')}` : '',
+  ];
+  const data = { ai: side, plan: true, skill: k, mood: s.aiMood?.[side] ?? 0, style: s.aiStyle ? { ...s.aiStyle } : null,
+    handAtStart: before.hand, handLeft: [...s.hands[side]], played, arrived, moved, gone, spend: [before.spend, spend] };
+  let head;
+  if (side === 'F') {
+    const held = [...OUTPOSTS, ...INNER].filter(id => E.fHolds(s, id)).length;
+    const dug = s.points.filter(p => p.works > before.works[p.id]).map(p => ({ at: p.id, works: [before.works[p.id], p.works] }));
+    const threats = E.activeFronts(s).filter(f => E.target(s, f)).map(f => ({ front: f, danger: +danger(s, f).toFixed(1), marked: E.marked(s).includes(f) })).sort((a, b) => b.danger - a.danger);
+    Object.assign(data, { held, wideDrop: E.wideDrop(s), dug, threats, assaults: before.assault, main: s.commit.effort });
+    list.push(dug.length ? `dug ${dug.map(x => `${E.name(x.at)} ${x.works[0]}→${x.works[1]}`).join(', ')}` : '');
+    head = `French computer plan (${stanceF(s)} defence, ${styleF(s)} spending, temperament ${mood(s, 'F').toFixed(2)}; outer held ${held}/6${data.wideDrop ? `, drop ${data.wideDrop > 0 ? '+' : ''}${data.wideDrop}` : ''}; Ammo ${before.spend}→${spend}; threats ${threats.slice(0, 3).map(t => `${FRONTS[t.front].name} ${t.danger}${t.marked ? '!' : ''}`).join(', ') || 'none'})`;
+  } else {
+    const assaults = { ...s.commit.assault };
+    Object.assign(data, { temper: s.aiTemperNow, assaults, main: s.commit.effort });
+    list.push(Object.keys(assaults).length ? `Assault cards on ${Object.entries(assaults).map(([f, n]) => `${FRONTS[f].name}${n > 0 ? '' : ' (feint)'}${s.commit.effort === f ? ' (main)' : ''}`).join(', ')}` : 'no Assault cards');
+    head = `Viet Minh computer plan (${s.aiTemperNow || 'rush'}, temperament ${mood(s, 'V').toFixed(2)}; supply ${before.spend}→${spend})`;
+  }
+  E.note(s, `${head}: ${list.filter(Boolean).join('; ')}.`, data);
 }

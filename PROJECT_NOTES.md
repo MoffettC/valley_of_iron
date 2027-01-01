@@ -293,6 +293,17 @@ Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the 
   49% against Delay, 67% against the 50/50 mix (above the 50-55% target, because Hold is meant to lose more).
 - 2027-01-01 15:43: owner placed the South, East, West and Ridge camps; now the defaults (layout.json, arrange.js HOME).
 
+## Applied 2027-01-01 15:46-15:48: camps greyed until open, tuning logs
+- 2027-01-01 15:46: forward camps are on the map from the start, greyed out, and stay open once opened (s.campsOpen,
+  set in engine fall()). French 51%, Viet Minh 67% against the defence mix.
+- 2027-01-01 15:48: tuning logs. Each turn each computer writes a plan note (personality, threats, cards, arrivals, moves,
+  digs, Ammo or supply); the French also note every fall back and every stand, and when the outer line breaks.
+  `node tools/balance.mjs --ai` reports win rate and behaviour per defence, spending style and temperament.
+  600 battles: French win 18.6% holding, 47.5% delaying; careful 38%, stubborn 29%; digger 35%, reserves 33%.
+
+## Applied 2027-01-01 15:53: camp lines
+- 2027-01-01 15:53: dashed red supply tracks run from each open camp to the front it feeds (links.js, camps.js map.campLines).
+
 ## To do
 See the list in CLAUDE.md.
 

@@ -29,6 +29,15 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 
+- 2027-01-01 15:53: dashed red supply tracks run from each open camp to the front it feeds (links.js, camps.js map.campLines).
+
+- 2027-01-01 15:46: forward camps are on the map from the start, greyed out, and stay open once opened (s.campsOpen,
+  set in engine fall()). French 51%, Viet Minh 67% against the defence mix.
+- 2027-01-01 15:48: tuning logs. Each turn each computer writes a plan note (personality, threats, cards, arrivals, moves,
+  digs, Ammo or supply); the French also note every fall back and every stand, and when the outer line breaks.
+  `node tools/balance.mjs --ai` reports win rate and behaviour per defence, spending style and temperament.
+  600 battles: French win 18.6% holding, 47.5% delaying; careful 38%, stubborn 29%; digger 35%, reserves 33%.
+
 - 2027-01-01 15:41: Hold defence made high risk, high reward: +3 Ammo every drop while all 6 outer positions are French,
   -1 every drop once one falls (STANCES_F.hold drop/dropEvery/dropHeld/lost). 2000 battles: Viet Minh 81% against Hold,
   49% against Delay, 67% against the 50/50 mix (above the 50-55% target, because Hold is meant to lose more).

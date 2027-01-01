@@ -6,6 +6,24 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 15:53 (took about 3 min)
+
+> once camps open up directly to points can you add lines to them as well
+
+Result: each open camp has a dashed line to every front it feeds.
+
+## 2027-01-01 15:48 (took about 8 min)
+
+> can you update logs to include more info about ai personality/tactics/decision making to help balance and tuning ai strategies
+
+Result: a plan note per computer turn, fall back and stand notes, and `balance.mjs --ai` per personality.
+
+## 2027-01-01 15:46 (took about 6 min)
+
+> show disabled camps on map, and then enable once strongpoints are taken, even if a strongpoint is taken back, once a camp opens up, it stays open
+
+Result: forward camps show greyed out until opened, then stay open.
+
 ## 2027-01-01 15:41 (took about 5 min)
 
 > for the hold the outer points strategy lets tune it to win only 20% for french, it should be high risk high reward

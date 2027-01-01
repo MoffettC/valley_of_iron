@@ -19,16 +19,16 @@ export function camps(app, map) {
   const live = app.replay === null, s = app.state;
   const points = app.view();
   const held = live ? s.camps : entries[app.replay]?.camps;
-  const lost = f => FRONTS[f].pos.some(x => points.find(p => p.id === x)?.owner === 'V');
+  // In a replay, a camp counts as open if the ground it needs was lost at that moment.
+  const isOpen = id => !CAMPS[id].opens || (live ? E.campOpen(s, id) : CAMPS[id].opens.some(f => FRONTS[f].pos.some(x => points.find(p => p.id === x)?.owner === 'V')));
   const card = live && app.selected !== null ? s.hands[s.me][app.selected] : null;
   const feeds = id => CAMPS[id].fronts.filter(f => !Object.entries(CAMPS).slice(Object.keys(CAMPS).indexOf(id) + 1)
-    .some(([, c]) => c.fronts.includes(f) && (!c.opens || c.opens.some(lost))));
+    .some(([k, c]) => c.fronts.includes(f) && isOpen(k)));
   for (const [id, c] of Object.entries(CAMPS)) {
     let node = map.querySelector(`:scope > [data-camp="${id}"]`);
-    const open = !c.opens || c.opens.some(lost);
-    // While moving things about, every camp is shown, so the forward camps can be placed before they open.
-    const moving = !!map.closest('.editing');
-    if ((!open && !moving) || !held) { node?.remove(); continue; }
+    // Every camp is on the map from the start; a forward camp is greyed out until it opens, and then stays open.
+    const open = isOpen(id);
+    if (!held) { node?.remove(); continue; }
     if (!node) {
       node = Object.assign(document.createElement('div'), { className: 'camp' });
       node.dataset.camp = id;
@@ -36,27 +36,39 @@ export function camps(app, map) {
     }
     const units = held[id] || [];
     const target = card && CARDS[card].target && !E.canPlay(s, s.me, card, 'camp:' + id);
-    const names = feeds(id).map(f => FRONTS[f].name).join(', ');
+    const names = (open ? feeds(id) : c.fronts).map(f => FRONTS[f].name).join(', ');
+    const when = open ? '' : c.opens.map(f => FRONTS[f].name).join(' or ');
     const html = `<div class="top"><div class="slots">${units.map(u => {
       const t = UNITS[u.type];
       return `<div class="u V">${badged(t.art, 'V', { atk: t.str, hp: `${u.hp}/${t.hp}` }, undefined, ['♟', 'Unit'], t.name)}<b>${t.name}</b>${s.me === 'V' ? `<br><small>→ ${FRONTS[u.to].name}</small>` : ''}</div>`;
-    }).join('') || '<small class="empty">Nobody here</small>'}</div></div>`
-      + `<div class="mid"><h2>⛺ ${c.name}</h2><div class="role">Moves up next turn to ${names}</div></div>`;
+    }).join('') || `<small class="empty">${open ? 'Nobody here' : '🔒 Closed'}</small>`}</div></div>`
+      + `<div class="mid"><h2>⛺ ${c.name}</h2><div class="role">${open ? `Moves up next turn to ${names}` : `Closed until ${when} loses a position`}</div></div>`;
     if (node.drawn !== html) node.innerHTML = node.drawn = html;
     const cls = `camp${target ? ' ok' : ''}${units.length ? ' manned' : ''}${open ? '' : ' shut'}`;
     if (node.className !== cls) node.className = cls;
     node.onclick = e => { e.stopPropagation(); if (target) app.clickPoint('camp:' + id); };
-    node.onmouseover = e => showTip(`<h4>${c.name}</h4><div class="story">New Viet Minh units wait here for one turn, then move up to ${names}. `
+    node.onmouseover = e => showTip(`<h4>${c.name}</h4><div class="story">${open ? '' : `Opens once ${when} loses a position, and stays open after that. `}New Viet Minh units wait here for one turn, then move up to ${names}. `
       + 'Napalm, a B-26 raid or 105mm fire can hit them while they wait. The French see who is here, not where each unit is going.</div>', e);
-    node.onmouseleave = hideTip;
+    node.onmouseleave = () => { hideTip(); lines(map, id, false); };
+    node.addEventListener('mouseenter', node.light ||= () => lines(map, id, true));
   }
   map.redrawCamps = () => camps(app, map);
+  // One line from an open camp to each front it feeds now, ending where that front is being fought for.
+  map.campLines = held ? Object.keys(CAMPS).filter(isOpen).flatMap(id => feeds(id).map(f => [id,
+    (FRONTS[f].pos.find(x => points.find(p => p.id === x)?.owner === 'F') || FRONTS[f].pos[0])])) : [];
   if (!map.campsWatched) {
     map.addEventListener('editcamps', () => map.redrawCamps());
     map.campsWatched = true;
     map.addEventListener('moved', () => requestAnimationFrame(() => stand(map)));
   }
   requestAnimationFrame(() => stand(map));
+}
+
+// Pointing at a camp picks out its supply tracks.
+function lines(map, id, on) {
+  const svg = map.querySelector(':scope > .links');
+  svg?.classList.toggle('focus', on);
+  svg?.querySelectorAll(`.l-camp-${id}`).forEach(n => n.classList.toggle('lit', on));
 }
 
 // Puts each camp beyond its anchor position, seen from Claudine, on the nearest open ground.
@@ -95,4 +107,5 @@ function stand(map) {
     best ||= { x: ax - w / 2, y: ay - h / 2, w, h };
     put(node, best);
   }
+  map.drawLinks?.(); // the camps have moved: draw their lines again
 }

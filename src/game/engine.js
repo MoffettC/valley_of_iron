@@ -24,7 +24,8 @@ export const name = id => (isCamp(id) ? CAMPS[id.slice(5)].name : POINTS.find(p 
 const CUT = FRONTS.isabelle.pos;
 // Staging camps. A camp is named 'camp:north' and so on where a position id would go.
 export const isCamp = id => typeof id === 'string' && id.startsWith('camp:');
-export const campOpen = (s, id) => !CAMPS[id].opens || CAMPS[id].opens.some(f => FRONTS[f].pos.some(x => point(s, x).owner === 'V'));
+// A forward camp stays open once it has opened, even if the French take the ground back (owner, 2027-01-01 15:46).
+export const campOpen = (s, id) => !CAMPS[id].opens || !!s.campsOpen?.[id];
 export const campFor = (s, f) => Object.keys(CAMPS).filter(id => CAMPS[id].fronts.includes(f) && campOpen(s, id)).at(-1);
 export const inCamp = (s, id) => (s.camps?.[id] || []);
 export const staged = (s, f) => Object.values(s.camps || {}).flat().filter(u => u.to === f);
@@ -187,6 +188,7 @@ export function newState(me, opts = {}) {
   };
   for (const [id, units] of Object.entries(GARRISON)) point(s, id).F = units.map((t, i) => newUnit(s, t, GARRISON_NAMES[id]?.[i]));
   s.camps = Object.fromEntries(Object.keys(CAMPS).map(id => [id, []]));
+  s.campsOpen = {};
   // RULES.extraGarrison (test lever, 2026-12-30): extra French units at the start, { position: [unit types] }.
   for (const [id, units] of Object.entries(RULES.extraGarrison || {})) point(s, id).F.push(...units.map(t => newUnit(s, t)));
   // The command post is the best-built ground in the camp.
@@ -232,6 +234,10 @@ export function startTurn(s) {
   if (SIEGE_TURNS.includes(s.turn)) { s.siege += 1; log(s, 'Supply', `Siege level ${s.siege}: ${['', 'no effect yet (Viet Minh artillery does 1 more from level 2)', 'Viet Minh artillery does 1 more', 'French air cards do 1 less', 'no new effect (the air drop brings 1 less from level 5)', 'the air drop brings 1 less Ammo'][s.siege]}.`); }
   const drop = dropNext(s);
   s.dropCut = 0;
+  // Tuning figures for the holding French commander: Ammo the wide drop gave or cost, and when the outer line broke.
+  const wide = wideDrop(s);
+  if (wide > 0) stat(s, 'wideGained', wide);
+  if (wide < 0) { stat(s, 'wideLost', -wide); if (!s.stats.lineBroke) { s.stats.lineBroke = s.turn; note(s, `French outer line broken (turn ${s.turn}): the holding commander's drops now bring ${-wide} less.`, { lineBroke: s.turn }); } }
   stat(s, 'ammoWasted', Math.max(0, s.ammo + drop - RULES.ammoCap)); // Ammo lost at the cap (banking), for balance
   s.ammo = Math.min(RULES.ammoCap, s.ammo + drop + (s.ammoNext || 0));
   s.ammoNext = 0;
@@ -1252,6 +1258,10 @@ function fight(s, f) {
 const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'abandoned' ? RULES.abandonWorth : 1));
 function fall(s, p, how = 'force') {
   p.owner = 'V';
+  for (const [id, c] of Object.entries(CAMPS)) if (c.opens?.includes(p.front) && !s.campsOpen[id]) {
+    s.campsOpen[id] = true;
+    log(s, 'Plan', `The ${c.name} opens: new units for ${c.fronts.map(f => FRONTS[f].name).join(', ')} gather there from now on.`, { point: 'camp:' + id, side: 'V' });
+  }
   p.worksLost = p.works;
   p.lostTurn = s.turn;
   p.gain = p.id === 'claudine' ? 0 : gainOf(p.id, how); // what a night counter-attack takes back

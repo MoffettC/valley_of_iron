@@ -80,9 +80,17 @@ export function links(map, points) {
       else if (road) parts.push(shape('line', { x1, y1, x2, y2, class: `bed ${cls}` }), shape('line', { x1, y1, x2, y2, class: cls }), ...ends);
       else parts.push(shape('line', { x1, y1, x2, y2, class: `${cls} cross` }), ...ends);
     }
+    // Supply tracks from each open staging camp to the ground it feeds (camps.js says which).
+    for (const [camp, to] of map.campLines || []) {
+      const node = map.querySelector(`:scope > [data-camp="${camp}"]`);
+      if (!node || !at[to]) continue;
+      const c = box(node), [x1, y1] = edge(c, at[to]), [x2, y2] = edge(at[to], c), cls = `supply l-camp-${camp} l-${to}`;
+      parts.push(shape('line', { x1, y1, x2, y2, class: cls }), shape('circle', { cx: x2, cy: y2, r: 6, class: cls }));
+    }
     svg.replaceChildren(...parts);
   };
   map.redrawLinks = next => { now = next; draw(); };
+  map.drawLinks = draw;
   draw();
   // Zooming can move the cards without changing their size.
   // One redraw a frame, however many zoom and resize events come (performance, 2026-12-29).

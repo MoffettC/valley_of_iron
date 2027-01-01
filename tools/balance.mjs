@@ -7,6 +7,7 @@
 //   node tools/balance.mjs --combos       habits played together, ten a side
 //   node tools/balance.mjs --habit A+B    these habits on both computers and the player
 //   node tools/balance.mjs --games 3000    battles per line (default 2000)
+//   node tools/balance.mjs --ai                          each computer personality: win rate and what it does
 //   node tools/balance.mjs --set supplyBase=11 --set TRACK.start=-11   try other numbers (RULES or TRACK)
 // Target (owner, 2026-12): a 60% player wins 50-55% against Regular, on either side.
 import { playGame } from '../src/game/flow.js';
@@ -47,6 +48,29 @@ function run(skill, fixed = null, n = N) {
   const pct = x => +(100 * x / n).toFixed(1);
   return { vWin: pct(out.V), fWin: pct(n - out.V), claudine: pct(out.claudine), track: pct(out.track), end: pct(out.end),
     turns: +(out.turns / n).toFixed(1), losses: `${(out.vLost / n).toFixed(1)} : ${(out.fLost / n).toFixed(1)}`, positions: +(out.pos / n).toFixed(1) };
+}
+// --ai: how each computer personality does against the 60% Viet Minh player, and what it does on the way.
+function aiReport() {
+  RULES.aiStancesF = STANCES;
+  const rows = {};
+  for (let i = 0; i < N; i++) {
+    setRandom(mulberry(i * 7919 + 13));
+    const s = playGame({ skill: { F: REG.F, V: 0.6 } });
+    const temper = (s.aiMood?.F ?? 0) > 0.33 ? 'stubborn' : (s.aiMood?.F ?? 0) < -0.33 ? 'careful' : 'middling';
+    for (const key of [`${s.aiStyle.stance} defence`, `${s.aiStyle.F} spending`, `${temper} temperament`]) {
+      const r = rows[key] ||= { games: 0, won: 0, turns: 0, kills: 0, lost: 0, stats: {} };
+      r.games++; r.won += s.over.winner === 'F'; r.turns += s.over.turn; r.kills += s.kills.V; r.lost += s.kills.F;
+      for (const [k, v] of Object.entries(s.stats || {})) r.stats[k] = (r.stats[k] || 0) + v;
+    }
+  }
+  const keys = [['fallBacks', 'fall backs'], ['stoodFast', 'stood fast'], ['forwardMarches', 'marched forward'], ['digs', 'digs'], ['retakes', 'retakes'], ['ammoReserve', 'Reserve Ammo'], ['ammoWasted', 'Ammo wasted'], ['wideGained', 'wide drop +'], ['wideLost', 'wide drop −']];
+  console.log(`${N} battles, computer French against a 60% Viet Minh player. Figures are per battle.`);
+  for (const [name, r] of Object.entries(rows).sort()) {
+    const avg = x => (x / r.games).toFixed(1);
+    const broke = r.stats.lineBroke && name === 'hold defence' ? `, outer line broke about turn ${avg(r.stats.lineBroke)}` : '';
+    console.log(`${name.padEnd(22)} ${String(r.games).padStart(5)} battles, French win ${(100 * r.won / r.games).toFixed(1)}%, ends turn ${avg(r.turns)}, units destroyed ${avg(r.kills)} V / ${avg(r.lost)} F${broke}`);
+    console.log(`${''.padEnd(22)} ${keys.filter(([k]) => r.stats[k]).map(([k, label]) => `${label} ${avg(r.stats[k])}`).join(', ')}`);
+  }
 }
 const line = (label, r, mine) => r && console.log(`${label.padEnd(44)} ${mine === 'F' ? `French win ${r.fWin}%` : `Viet Minh win ${r.vWin}%`}`.padEnd(70)
   + `Claudine ${r.claudine}% · track ${r.track}% · to the end ${r.end}% · losses V:F ${r.losses} · positions lost ${r.positions}`);
@@ -135,6 +159,7 @@ console.log(`${N} battles a line. Regular computer: French ${REG.F}, Viet Minh $
 if (value('--habit', null)) shared(value('--habit', null));
 else if (flag('--combos')) combos();
 else if (flag('--habits')) habits();
+else if (flag('--ai')) aiReport();
 else if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
 else if (flag('--fixed')) {
   console.log('Fixed plans (a 60% player who always does one thing) against Regular. Over 55% is a dominant choice.');

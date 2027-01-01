@@ -1331,4 +1331,7 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .links.focus path:not(.lit){opacity:.18}
 .viewport .map>.camp{z-index:1}
 .editing .viewport .camp{cursor:move;border-color:var(--hi)}
-.camp.shut{opacity:.6}
+.camp.shut{opacity:.55;filter:grayscale(1);border-color:#8d8776}
+.links line.supply{stroke:#d9735c;stroke-width:3px;stroke-dasharray:12 8;opacity:.75}
+.links circle.supply{fill:#d9735c}
+.links line.supply.lit{stroke:var(--hi);stroke-width:6px;opacity:1}
