@@ -3,7 +3,7 @@
 // moves play out, and they start once it is closed. The title screen has a tick box for it; it starts ticked until the
 // first tutorial has been seen (localStorage 'voi-tutorial-seen').
 
-import { RULES, TRACK } from '../data/rules.js';
+import { RULES, TRACK, TURNS } from '../data/rules.js';
 
 const KEY = 'voi-tutorial-seen';
 export const tutorialWanted = () => { try { return localStorage.getItem(KEY) !== '1'; } catch { return true; } };
@@ -17,14 +17,14 @@ const STEPS = {
     { h: 'Your turn: spend Ammo', at: '.stat.ammo', t: `Then it is your turn. Ammo pays for everything: cards from your hand (bottom), digging in (Works +${RULES.digGain}, but no defensive fire there that turn; ${RULES.digCost} Ammo where an Assault card is down, ${RULES.digCostQuiet ?? RULES.digCost} elsewhere), and Reserve cards. Click a strongpoint to see what you can do there.` },
     { h: 'Reserve cards and orders', at: '#board', t: `Put a Reserve card on a front you think is real: it adds to your Defence there, and if the defence holds the attackers take 1 more damage. A front left without one suffers 1 more if they get through. At the main assault you also pick an order, Stand to, Under cover or Counter-attack, against theirs. Each beats one, loses to one and is even against the third.` },
     { h: 'End the turn', at: '#hud', t: `Press End turn. The cards turn over and every front with an Assault card fights: Attack against Defence (units, Works, Reserve card). The loser takes the difference as damage. A position with no defenders left falls.` },
-    { h: 'How you win', at: '.trackbar', t: `The bar at the top is the battle. It starts at ${TRACK.start}. It moves towards the Viet Minh for each position they take and towards you for each of their units destroyed. Hold out for twelve turns with it on your side of the line, and keep Claudine, your headquarters. The Viet Minh win at ${TRACK.win}, or by taking Claudine.` },
+    { h: 'How you win', at: '.trackbar', t: `Claudine is your headquarters, two positions in the middle. The Viet Minh win only by taking both. If Claudine still holds after turn ${TURNS}, you win. The bar at the top shows the turns used and how close they are.` },
   ],
   V: [
     { h: 'You besiege the valley', at: '#board', t: `You are the Viet Minh. The French garrison holds the strongpoints on the map. Each has units (Attack and HP) behind Works, its dug-in defences. Your units gather in the hills at the wire of their outer positions.` },
     { h: 'Your turn: spend supply', at: '.stat.ammo', t: `You move first every turn. Supply pays for unit cards (which cannot be cashed) and recruits, artillery (Works down, or damage to the defenders), saps that take 1 Works at the fight (a position at Works 0 has no defensive fire), and your Assault cards. Click a front to see what you can do there.` },
     { h: 'Assault cards and bluffs', at: '#board', t: `Put Assault cards face down on the fronts you attack. A 0 is a feint: it costs 1 supply and brings no fight, but your sappers take 1 Works behind it. The French can catch them with a Reserve card, which costs them Ammo. One front is your main assault, where you also pick an order, Human wave, Bombard or Infiltrate, against theirs.` },
     { h: 'Then the French', at: '#board', t: `Press End turn. The French answer: reinforcements, air strikes, digging in, Reserve cards. You will see it play out. Then the cards turn over and every front with an Assault card fights: Attack against Defence. The loser takes the difference as damage.` },
-    { h: 'How you win', at: '.trackbar', t: `The bar at the top is the battle. It starts at ${TRACK.start}. It moves towards you for each position you take and towards the French for each of your units destroyed. Reach ${TRACK.win}, take Claudine, their headquarters, or end the twelve turns on your side of the line.` },
+    { h: 'How you win', at: '.trackbar', t: `You win only by taking both positions of Claudine, their headquarters, by the end of turn ${TURNS}. The bar at the top shows the turns used and how close you are.` },
   ],
 };
 

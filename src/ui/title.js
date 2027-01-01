@@ -15,7 +15,7 @@ export function showTitle(app) {
     <div class="title-card">
       <p class="kicker">Dien Bien Phu · 13 March – 7 May 1954</p>
       <h1>Valley of Iron</h1>
-      <p class="lede">A battle of cards and strongpoints, played over twelve turns of the siege.</p>
+      <p class="lede">A battle of cards and strongpoints, played over sixteen turns of the siege.</p>
       <div class="sides">${SIDES.map(s => `<button type="button" class="side side-${s.side.toLowerCase()}" data-side="${s.side}">
         <b>${s.name}</b><span class="line">${s.line}</span><span class="blurb">${s.blurb}</span></button>`).join('')}</div>
       <div class="options">

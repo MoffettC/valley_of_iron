@@ -1351,14 +1351,15 @@ function end(s) {
   if (TRACK.quiet && !s.lostNow.length && s.turn >= (RULES.quietFrom || 1)) { s.track -= TRACK.quiet; log(s, 'End', `No position lost this turn: the track moves ${TRACK.quiet} towards the French.`); }
   if (s.mods.dumps) s.kept = Math.min(4, s.supply);
   if (FRONTS.claudine.pos.every(id => point(s, id).owner === 'V')) s.over ||= { winner: 'V', how: 'claudine', turn: s.turn };
-  if (!s.over && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };
+  if (!s.over && !RULES.claudineOnly && s.track >= TRACK.win) s.over = { winner: 'V', how: 'track', turn: s.turn };
   // TRACK.line (test, 2026-12-29): the line the marker must be past for the Viet Minh to win after the last turn (0 today).
-  if (!s.over && s.turn >= TURNS) s.over = { winner: s.track > (TRACK.line || 0) ? 'V' : 'F', how: 'end', turn: s.turn };
+  if (!s.over && s.turn >= TURNS) s.over = { winner: !RULES.claudineOnly && s.track > (TRACK.line || 0) ? 'V' : 'F', how: 'end', turn: s.turn };
   const held = side => s.points.filter(p => p.owner === side).map(p => p.id);
   (s.curve ||= []).push({ t: s.turn, track: s.track, ammo: s.ammo, supply: s.supply, siege: s.siege, heldF: held('F').length, unitsF: unitsOn(s, 'F'), unitsV: unitsOn(s, 'V') });
   note(s, `Turn ${s.turn} summary: track ${s.track}; French hold ${held('F').length} positions with ${unitsOn(s, 'F')} units; Viet Minh hold ${held('V').length} with ${unitsOn(s, 'V')} units (${rearCount(s)} as rear guards); Ammo ${s.ammo}, supply left ${s.supply}; siege ${s.siege}; road to Claudine ${claudineSteps(s)} position(s); open fronts ${activeFronts(s).join(', ') || 'none'}; lost this turn ${s.lostNow.map(name).join(', ') || 'none'}.`,
     { summary: 'turn', track: s.track, held: { F: held('F'), V: held('V') }, units: { F: unitsOn(s, 'F'), V: unitsOn(s, 'V'), rear: rearCount(s) }, ammo: s.ammo, supply: s.supply, siege: s.siege, road: claudineSteps(s), open: activeFronts(s), lost: s.lostNow, temper: s.aiTemperNow, stats: { ...s.stats } });
   if (s.over) note(s, `Battle summary: ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} win (${s.over.how}) on turn ${s.over.turn}, track ${s.track}. Destroyed: ${s.kills.F} French, ${s.kills.V} Viet Minh. ${Object.entries(s.stats || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.${s.aiMood ? ` Computer temperaments: ${Object.entries(s.aiMood).map(([k, v]) => `${k === 'V' ? 'Viet Minh' : 'French'} ${v.toFixed(2)}`).join(', ')}.` : ''}`,
     { summary: 'battle', over: s.over, track: s.track, kills: { ...s.kills }, stats: { ...s.stats }, moods: s.aiMood, tally: s.tally, orTally: s.orTally || null, curve: s.curve, reshuffles: s.reshuffles || 0, firstReshuffle: s.firstReshuffle || null, skill: s.skill, opening: s.opening || null });
-  if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
+  if (s.over && RULES.claudineOnly && s.over.how === 'end') log(s, 'End', `The French hold: Claudine still stands after turn ${s.over.turn}.`);
+  else if (s.over) log(s, 'End', `${s.over.winner === 'F' ? 'The French hold' : 'The Viet Minh win'}: ${s.over.how === 'claudine' ? 'Claudine has fallen' : s.over.how === 'track' ? 'the track reached their end' : `after turn ${TURNS} the marker is on the ${s.over.winner === 'F' ? 'French' : 'Viet Minh'} side`}.`, { fx: 'warn' });
 }

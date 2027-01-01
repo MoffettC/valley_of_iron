@@ -2,7 +2,7 @@
 // skill (0 to 1) is how often each choice is the sensible one rather than a random one.
 // Orders are mixed: half the equilibrium of this turn's order game (with the boosts in play), half regret matching
 // against how the other side has actually chosen so far.
-import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth } from '../data/rules.js';
+import { UNITS, FRONTS, FRONT_IDS, FRONT_LINKS, RULES, ORDERS, swing, worth, TURNS } from '../data/rules.js';
 import { CARDS } from '../data/cards.js';
 import { DIST, neighbours, POINTS } from '../data/strongpoints.js';
 import * as E from './engine.js';
@@ -135,6 +135,8 @@ const doubtV = s => (RULES.aiLearn === false ? 0 : Math.min(2, 4 * (s.learnV?.fa
 // Can the French still dig this position back before the fight?
 const canDigBack = (s, t) => !s.mods.dug?.[t.id] && s.ammo >= E.digCostAt(s, t.id);
 const defV = (s, f) => def0(s, f) + (E.fakeAt(s, f) ? 3 - doubtV(s) : 0);
+// Time is running out for the Viet Minh: by the track, or (claudineOnly) by the turn alone.
+const behind = s => (RULES.claudineOnly ? s.turn >= TURNS - (RULES.aiLateTurns ?? 5) : s.turn >= 9 && s.track < 0);
 const room = (s, f) => RULES.roomV - E.vUnits(s, f).length - E.staged(s, f).length;
 // French reinforcements come in at Claudine or Huguette (paratroops also at Isabelle). The nearest such position to
 // the one that needs them, by a road through French ground, and the first step of that road.
@@ -159,7 +161,7 @@ function reinforce(s, id, t) {
   const hub = hubFor(s, id, t), i = s.hands.F.indexOf(id);
   if (!hub || i < 0 || E.playCard(s, 'F', i, hub.at)) return false;
   const units = E.point(s, hub.at).F, cost = hub.step ? E.marchCost(s, hub.at, hub.step) : 0;
-  if (hub.step && !H(s, 'F.moveNever') && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
+  if (hub.step && !H(s, 'F.moveNever') && !RULES.aiNoForward && cost <= s.ammo) E.march(s, hub.at, units.length - 1, hub.step);
   return true;
 }
 
@@ -218,7 +220,7 @@ export function planV(s, k) {
       const t = E.target(s, f);
       threat += neighbours(id).filter(n => n !== t?.id).map(n => E.point(s, n)).filter(q => q.owner === 'F').reduce((n, q) => n + Math.max(0, q.F.length - 1), 0);
     }
-    let rush = (E.claudineSteps(s) <= 1 ? 2 : 0) + (s.turn >= 9 && s.track < 0 ? 2 : 0) + (!s.cuts && s.turn >= 4 && threat <= 1 ? 1 : 0);
+    let rush = (E.claudineSteps(s) <= 1 ? 2 : 0) + (behind(s) ? 2 : 0) + (!s.cuts && s.turn >= 4 && threat <= 1 ? 1 : 0);
     const grind = (threat >= 3 ? 2 : threat > 0 ? 1 : 0) + (s.cuts ? 1 : 0) + (s.track >= 4 ? 1 : 0);
     if (RULES.aiMoods) {
       // Temperament, a hunch that misreads the board as often as a player at this skill would, and a habit of sticking
@@ -229,7 +231,7 @@ export function planV(s, k) {
     s.aiWhy = { rush, grind, threat };
     return rush > grind ? 'rush' : 'grind';
   };
-  const temper = RULES.aiRear === 'adaptive' ? adapt() : RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : s.turn >= 8 && s.track < 0 ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
+  const temper = RULES.aiRear === 'adaptive' ? adapt() : RULES.aiRear !== 'mixed' ? (RULES.aiRear ? 'grind' : 'rush') : (RULES.claudineOnly ? s.turn >= TURNS - 6 : s.turn >= 8 && s.track < 0) ? 'rush' : s.track >= 6 ? 'grind' : s.aiTemper;
   s.aiTemperNow = temper;
   if (RULES.aiRear) {
     E.stat(s, temper === 'rush' ? 'turnsRush' : 'turnsGrind');
@@ -249,9 +251,9 @@ export function planV(s, k) {
   // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
   // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
   // decoys are made; easy attacks elsewhere still go in (commitSmart).
-  const late = s.turn >= 9 && s.track < 0;
+  const late = behind(s);
   if (RULES.aiAssault === 'smart' && RULES.aiAllIn !== false && open.length >= 2 && !s.fixed?.effort
-    && (((late && s.track >= -(RULES.aiAllInReach ?? 5)) || E.claudineSteps(s) <= 1) && R() < 0.35 + 0.3 * mood(s, 'V')
+    && (((late && (RULES.claudineOnly || s.track >= -(RULES.aiAllInReach ?? 5))) || E.claudineSteps(s) <= 1) && R() < 0.35 + 0.3 * mood(s, 'V')
       || (s.turn >= 4 && mood(s, 'V') > 0.4 && R() < 0.06) || (H(s, 'V.allIn') && s.turn >= 4))) {
     // Only when it pays: the units pulled in come from fronts that would not win anyway, and together they break through.
     const f0 = focus[0], from = FRONT_LINKS[f0].filter(y => E.active(s, y) && y !== f0 && atk0(s, y) - defV(s, y) < 0);
@@ -406,7 +408,7 @@ function commitV0(s, k) {
 const lookInfo = s => s.aiLookLast?.turn === s.turn ? s.aiLookLast : null;
 function commitSmart(s, k) {
   const fronts = E.activeFronts(s).filter(f => E.vUnits(s, f).length && !s.mods.noAssault?.[f]);
-  const b = mood(s, 'V'), late = s.turn >= 9 && s.track < 0 ? 1 : 0;
+  const b = mood(s, 'V'), late = behind(s) ? 1 : 0;
   const misread = () => (R() * 2 - 1) * 3 * (1 - k);
   // What it has learned of French dummy garrisons (owner, 2026-12-28 22:50): a visible unit may be a fake.
   const doubt = doubtV(s);
@@ -747,8 +749,8 @@ export function planF(s, k) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
     // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
-    const giveUp = H(s, 'F.pullEarly') ? 0 : RULES.aiMoodWide ? 5 + fm * 2.5 : 5;
-    if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : RULES.aiMoodWide ? 2 - Math.round(fm) : 2) && t.id !== 'claudine') {
+    const giveUp = H(s, 'F.pullEarly') ? 0 : RULES.aiGiveUp ?? (RULES.aiMoodWide ? 5 + fm * 2.5 : 5);
+    if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : RULES.aiGiveHp ?? (RULES.aiMoodWide ? 2 - Math.round(fm) : 2)) && t.id !== 'claudine') {
       const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
       if (back) for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
     }

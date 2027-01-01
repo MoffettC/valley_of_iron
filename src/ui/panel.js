@@ -1,6 +1,6 @@
 // The header, the hand, the log and the playback banner.
 import { CARDS, KINDS } from '../data/cards.js';
-import { RULES, UNITS, TURNS, TRACK, SIEGE_TURNS, LEVELS, SIEGE } from '../data/rules.js';
+import { RULES, UNITS, TURNS, TRACK, SIEGE_TURNS, LEVELS, SIEGE, FRONTS } from '../data/rules.js';
 import { FLAVOUR } from '../data/flavour.js';
 import { CARD_LINES, formation } from '../data/history.js';
 import * as E from '../game/engine.js';
@@ -54,10 +54,24 @@ function supplyBlock(s) {
   return box;
 }
 
+// With Claudine as the only Viet Minh way to win (2027-01-01 14:11) the box shows the time left and how close they are.
+function claudineBlock(s) {
+  const done = Math.min(s.turn, TURNS), left = TURNS - done, steps = E.claudineSteps(s);
+  const held = FRONTS.claudine.pos.filter(id => s.points.find(p => p.id === id).owner === 'F').length;
+  const bar = el('div', 'trackbar');
+  bar.innerHTML = `<i class="side v" style="flex:0 0 ${(done / TURNS) * 100}%;border-radius:6px 0 0 6px"></i><i class="side f" style="flex:1;border-radius:0 6px 6px 0"></i><b class="mark" style="left:${(done / TURNS) * 100}%"></b>`;
+  const near = !held ? 'Claudine has fallen' : E.active(s, 'claudine') ? `Claudine is under threat: ${held} of 2 positions held` : `Viet Minh are ${steps} position${steps === 1 ? '' : 's'} from Claudine`;
+  const box = block('goal', 'Hold the command post', el('div', 'goal-line', left ? `${left} turn${left === 1 ? '' : 's'} after this one` : 'The last turn'), bar,
+    el('div', 'goal-line alt', near));
+  box.title = `The Viet Minh win only by taking both Claudine positions. If Claudine still holds at the end of turn ${TURNS}, the French win.`;
+  return box;
+}
+
 // The tug-of-war track, drawn with the start in the middle (owner, 2026-12-29 15:50): the right end is the Viet Minh's
 // outright win, the left end as far again on the French side. Blue and red meet at the line that decides the battle
 // after the last turn; a faint tick marks where the marker started.
 function trackBlock(s) {
+  if (RULES.claudineOnly) return claudineBlock(s);
   const hi = TRACK.win, lo = TRACK.start - (TRACK.win - TRACK.start), at = Math.max(lo, Math.min(hi, s.track));
   const pct = v => ((v - lo) / (hi - lo)) * 100;
   const bar = el('div', 'trackbar');

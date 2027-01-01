@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Valley of Iron</title>
-<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954, for either side. Eight strongpoint fronts, face-down Assault and Reserve cards, a secret main-assault order each turn, and a tug-of-war victory track.">
+<meta name="claude:search" content="A single-player tactical card battle set at Dien Bien Phu in 1954, for either side. Eight strongpoint fronts, face-down Assault and Reserve cards, a secret main-assault order each turn, and a fight for the French command post.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/fonts/fonts.css">
@@ -26,28 +26,30 @@
 <div class="log-head"><h2>Rules</h2><button type="button" data-close>Close</button></div>
 <h3>The battle</h3>
 <ol>
-<li>Dien Bien Phu, 1954: 12 turns. The 8 strongpoints are the fronts, split into 15 positions that fall one at a time, in order (Huguette 6 then 1; Dominique 2, 1, 3; Éliane 1, 2, 4; Claudine 5 then 1; Isabelle 5 then 1).</li>
-<li>Victory is a tug-of-war track. The marker starts in the middle of the bar, 1 space on the French side of the line where the French blue meets the Viet Minh red. It moves towards the Viet Minh 1 for an outer position taken, 5 for an inner position, 2 for an Isabelle position, 10 for Claudine 5, and 1 for each French unit destroyed. It moves towards the French 1 for each Viet Minh unit destroyed, and back by a position's value when the French retake it. The Viet Minh win at once if it reaches the right end (12 on their side) or both Claudine positions fall. After turn 12, whoever's colour the marker is on wins (on the line: the French). French units brought in by a card are reinforcements: destroying one moves the marker nowhere.</li>
+<li>Dien Bien Phu, 1954: 16 turns. The 8 strongpoints are the fronts, split into 15 positions that fall one at a time, in order (Huguette 6 then 1; Dominique 2, 1, 3; Éliane 1, 2, 4; Claudine 5 then 1; Isabelle 5 then 1).</li>
+<li>Victory: the Viet Minh win only by taking both Claudine positions, the French command post. If Claudine still holds at the end of turn 16, the French win.</li>
+<li>Viet Minh new units wait one turn in a staging camp before they reach their front. Both sides see who is there, only the Viet Minh see where each is going. Napalm, a B-26 raid or 105mm fire can hit a camp. Two forward camps appear as the outer line falls.</li>
+<li>French unit cards arrive only at Claudine or Huguette (a Paratroop drop also at Isabelle) and march on from there.</li>
 <li>Fronts open line by line: the outer line (Gabrielle, Anne-Marie, Béatrice) and Isabelle from turn 1; Huguette, Dominique and Éliane once the Viet Minh hold a position on a neighbouring front; Claudine once they hold Huguette 1, Dominique 3 or Éliane 4. A front attacks only its first position the French still hold.</li>
 <li>The opening: one outpost, at random, has three Viet Minh units at its wire and its Works down to 1; one unit waits at each other outpost and at Isabelle.</li>
 <li>Isabelle is cut off: nobody marches in or out, no Reserve card reaches it (a Paratroop drop can), and once lost it cannot be retaken.</li>
 </ol>
 <h3>A turn</h3>
 <ol>
-<li>Supply: the French air drop lands (2 Ammo, +1 while any Huguette position holds, the airstrip; Ammo carries over up to 12). Viet Minh supply refills to 4 + the turn number (at most 15); unspent supply is lost. Sapper companies dig two sap steps.</li>
+<li>Supply: the French air drop lands (2 Ammo, +1 while any Huguette position holds, the airstrip; Ammo carries over up to 12). Viet Minh supply refills to 6 + the turn number (at most 17); unspent supply is lost. Sapper companies dig two sap steps.</li>
 <li>Draw: the French see 3 cards and keep 2 (hand of 7 at most); the Viet Minh draw 4 (hand of 8).</li>
 <li>Plan: play cards, march units, dig. This is the only time units move. The Viet Minh plan and commit first; the French then see where.</li>
 <li>Commit, in secret: the Viet Minh place face-down Assault cards and name one as the main assault; the French place face-down Reserve cards. Both choose an order for the main assault.</li>
 <li>Reveal: all cards turn over at once.</li>
 <li>Combat: every front with an Assault card fights.</li>
-<li>End: positions change hands, units heal, the track moves. No choices.</li>
+<li>End: positions change hands, units heal. No choices.</li>
 </ol>
 <h3>The fight</h3>
 <ol>
 <li>Attack = the attacking units' Attack + the Assault card + the main-assault order result. Defence = the defending units' Attack (a unit's Attack counts in defence too) + the position's Works + the Reserve card + the order result. The loser takes the difference as damage, front unit first. Equal: no damage.</li>
 <li>Defensive fire: whatever the result, the attackers take 1 damage for each French unit defending. A 0 feint brings no fight and draws no defensive fire.</li>
 <li>If the Attack beats the Defence by 3 or more, surviving defenders fall back to a neighbouring inner position and theirs falls (not at Claudine). A position falls when it has no defenders and the Viet Minh have units at its front, with or without a fight. It also falls when the Attack wins and no defenders are left, even if defensive fire killed the last attackers.</li>
-<li>Works (0 to 4) is one number per position: trenches, wire and dugouts. The French dig in for +1 (1 Ammo, once a turn per position), and that position has no defensive fire that turn; each sap step takes 1 off when the fight starts, so the French can dig first (1 supply, 4 for the second that turn, 7 for the third; once a turn per front), and so do some cards. Claudine starts at 4 and Gabrielle, the best-built outpost, at 3 (2 when it is the opening outpost).</li>
+<li>Works (0 to 4) is one number per position: trenches, wire and dugouts. The French dig in for +1 (1 Ammo, once a turn per position), and that position has no defensive fire that turn; each sap step takes 1 off when the fight starts, so the French can dig first (1 supply, 4 for the second that turn, 7 for the third; once a turn per front), and so do some cards. Claudine starts at 3 and Gabrielle, the best-built outpost, at 3 (2 when it is the opening outpost).</li>
 <li>Units (Attack / HP): Foreign Legion 3/3, Paratroops 3/3, Colonial infantry 2/2, Chaffee tanks 4/4, Thai partisans 1/2; Viet Minh infantry 2/2, Sapper company 2/2, Heavy weapons company 3/3. A French position holds 3 units, a Viet Minh front 6.</li>
 </ol>
 <h3>Assault and Reserve cards</h3>

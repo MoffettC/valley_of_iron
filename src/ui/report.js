@@ -1,5 +1,5 @@
 // The battle report, once the battle is over: who won, how, and what it cost.
-import { FRONTS, TURNS } from '../data/rules.js';
+import { FRONTS, TURNS, RULES } from '../data/rules.js';
 import { name, trackText } from '../game/engine.js';
 import { entries } from '../game/logger.js';
 
@@ -12,7 +12,7 @@ export function renderReport(app) {
   const falls = entries.filter(e => e.data.fx === 'capture');
   const why = o.how === 'claudine' ? 'Both Claudine positions fell: the command post is taken.'
     : o.how === 'track' ? 'The track reached 12 spaces on the Viet Minh side.'
-      : `After turn ${TURNS} the marker stood at ${trackText(s.track)}.`;
+      : RULES.claudineOnly ? `Claudine still held after turn ${TURNS}.` : `After turn ${TURNS} the marker stood at ${trackText(s.track)}.`;
   box.innerHTML = `<div class="sheet"><h2>${o.winner === 'F' ? 'The French hold Dien Bien Phu' : 'Dien Bien Phu falls'}</h2>
     <p class="note">${mine ? 'Victory' : 'Defeat'} on turn ${o.turn}. ${why}</p>
     <table><tr><th></th><th>French</th><th>Viet Minh</th></tr>
