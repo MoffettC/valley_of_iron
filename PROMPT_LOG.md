@@ -6,6 +6,16 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 14:55 (took about 12 min)
+
+> tackle digging next, probably by letting a dug-in position keep some defensive fire or research some other fixes, digging is close to good enough, see if there are small tweaks
+>
+> Viet Minh playing artillery before units wins about 56%. this is okay
+>
+> other changes look good, but explain this one more: 'The French computer keeps new units at Claudine or Huguette, pulls weak garrisons back earlier and no longer refills emptied Works first.'
+
+Result: a digging position now loses only one unit's fire; sappers dig 3; an emptied position digs back 3. Never digging 57% to 52%.
+
 ## 2027-01-01 14:11 (took about 35 min)
 
 > lets try testing at "Viet Minh win only by taking Claudine": they win 43% at 16 turns

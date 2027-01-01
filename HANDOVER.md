@@ -103,6 +103,9 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - French computer: new units stay at the hubs (aiNoForward), weak garrisons pull back early (aiGiveUp 0, aiGiveHp 99),
   emptied Works are no longer refilled first (fillFirst false).
 
+- 2027-01-01 14:55: digging keeps its fire except one unit's (RULES.digFireLoss 1); Sapper company digs 3 (sapperDig);
+  a dig at Works 0 restores 3 (digRestore). 2000 battles: French 52.1%, Viet Minh 49.9%; never digging 51.8%.
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

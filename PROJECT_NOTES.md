@@ -270,6 +270,10 @@ Balance (60% player against Regular, 2000 battles): French 49.0%, Viet Minh 52.2
 56.9%; Viet Minh artillery before units 55.7%. Before retuning, the three changes together left the Viet Minh at 39%.
 Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the map).
 
+## Applied 2027-01-01 14:55: digging tweak
+- 2027-01-01 14:55: digging keeps its fire except one unit's (RULES.digFireLoss 1); Sapper company digs 3 (sapperDig);
+  a dig at Works 0 restores 3 (digRestore). 2000 battles: French 52.1%, Viet Minh 49.9%; never digging 51.8%.
+
 ## To do
 See the list in CLAUDE.md.
 

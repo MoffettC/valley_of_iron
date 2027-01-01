@@ -1042,7 +1042,7 @@ export function planF(s, k) {
   const held = sharp && (RULES.aiHoldAmmo ?? true) ? Math.max(0, ...hand().filter(id => STRIKES.includes(id)).map(id => CARDS[id].cost)) : 0;
   let digs = H(s, 'F.digAll') ? 99 : sharp ? RULES.aiDigMax ?? 2 : 99;
   for (const f of H(s, 'F.digNever') ? [] : worst) { const t = E.target(s, f); if (!t) continue; if (digs <= 0 || (digFirst(s) ? s.ammo - held < E.digCostAt(s, t.id) : keep() - held < E.digCostAt(s, t.id))) break; // A position under assault keeps its defensive fire while it still has Works.
-    if (RULES.digBusy && !H(s, 'F.digAll') && E.marked(s).includes(f) && t.works > 0) continue;
+    if (RULES.digBusy && !RULES.aiDigMarked && !H(s, 'F.digAll') && E.marked(s).includes(f) && t.works > 0) continue;
     if (danger(s, f) > -3 && !E.dig(s, t.id)) digs--; }
   // Quiet positions dig freely of that cost, with Ammo left over.
   if (RULES.digBusy && !H(s, 'F.digNever')) for (const p of s.points) { if (keep() < 2) break; if (p.owner === 'F' && p.F.length && p.works < RULES.worksMax && p.front !== 'isabelle' && !E.marked(s).includes(p.front)) E.dig(s, p.id); }

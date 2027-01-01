@@ -29,6 +29,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 
+- 2027-01-01 14:55: digging keeps its fire except one unit's (RULES.digFireLoss 1); Sapper company digs 3 (sapperDig);
+  a dig at Works 0 restores 3 (digRestore). 2000 battles: French 52.1%, Viet Minh 49.9%; never digging 51.8%.
+
 - 2027-01-01 14:11: staging camps (rules.js CAMPS, ui/camps.js), Reserve rewards and penalties, Viet Minh win only by
   taking Claudine within 16 turns. Details in HANDOVER.md 4b and PROJECT_NOTES.md.
 - The combat rebuild (2026-12-27): 8 fronts opening line by line, face-down Assault and Reserve cards, a main effort with free

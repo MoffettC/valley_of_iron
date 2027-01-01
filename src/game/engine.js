@@ -1184,8 +1184,10 @@ function fight(s, f) {
   // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
   // No fire from a position that dug this turn; wire hurts the attackers whatever the sums.
   const digging = RULES.digBusy && s.mods.dug[t.id];
+  // RULES.digFireLoss: how many defenders the digging keeps from firing (a number under 1 is a share, rounded up).
+  const lossSet = RULES.digFireLoss ?? 99, busy = Math.min(defenders, lossSet < 1 ? Math.ceil(defenders * lossSet) : lossSet);
   const traps = (s.mods.wireAt?.[f] ? RULES.wireHurt || 0 : 0);
-  const fire = ((RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) || digging || lit ? 0 : defenders * RULES.fire) + traps;
+  const fire = ((RULES.fireOnFeint === false && card === 0) || (RULES.sapNoFire && r.works === 0) || lit ? 0 : (defenders - (digging ? busy : 0)) * RULES.fire) + traps;
   r.traps = traps; r.digging = !!digging;
   // What the sums say (r.lossF, r.lossV) and what was actually done: damage stops when no units are left to take it.
   r.lossF = toF; r.lossV = toV; r.fire = fire;
