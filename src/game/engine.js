@@ -1173,6 +1173,14 @@ function fight(s, f) {
   let toF = 0, toV = 0;
   if (atk > def) toF = atk - def;
   else if (def > atk) toV = def - atk;
+  // Reserve cards (owner, 2027-01-01 14:11). A Reserve that holds the assault: the attackers take 1 more. An assaulted
+  // position with no Reserve that falls short: the defenders take 1 more (not Isabelle, which can have none). An attack
+  // that beats the defence by RULES.crushAt or more: 1 more again.
+  const extra = [];
+  if (res !== undefined && def >= atk && RULES.reserveHold) { toV += RULES.reserveHold; extra.push(`The Reserve holds: the attackers take ${RULES.reserveHold} more`); stat(s, 'reserveHeld'); }
+  if (res === undefined && atk > def && f !== 'isabelle' && RULES.noReserveHit) { toF += RULES.noReserveHit; extra.push(`No Reserve behind them: the defenders take ${RULES.noReserveHit} more`); stat(s, 'noReserveHits'); }
+  if (RULES.crushAt && atk - def >= RULES.crushAt) { toF += RULES.crushHit; extra.push(`Overrun (won by ${atk - def}): the defenders take ${RULES.crushHit} more`); stat(s, 'overruns'); }
+  r.extra = extra;
   // Defensive fire (RULES.fireOnFeint false: none against a 0 Assault card).
   // No fire from a position that dug this turn; wire hurts the attackers whatever the sums.
   const digging = RULES.digBusy && s.mods.dug[t.id];
@@ -1211,7 +1219,7 @@ function fight(s, f) {
   const hitList = hits.map(h => ({ ...h })); // for the playback: who took what, in order
   const hurtNow = hitText();
   r.hits = hurtNow;
-  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}${card === 0 ? ' — a FEINT (Assault card 0)' : ` — a REAL assault (Assault card ${card})`}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${toF}: the defenders take ${toF}` : toV ? `Defence wins by ${def - atk}: the attackers take ${toV}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
+  log(s, 'Combat', `${FRONTS[f].name}${isMain ? ' (main assault)' : ''}${card === 0 ? ' — a FEINT (Assault card 0)' : ` — a REAL assault (Assault card ${card})`}: attackers ${r.before.V}; defenders ${r.before.F}. Attack ${atk} against Defence ${def}. ${toF ? `Attack wins by ${atk - def}: the defenders take ${atk - def}` : def > atk ? `Defence wins by ${def - atk}: the attackers take ${def - atk}` : 'Equal sums: no damage from the fight'}, and defensive fire does ${fire} to the attackers.${extra.map(x => ` ${x}.`).join('')} Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${hurtNow ? ` Hit: ${hurtNow}.` : ''}`, { point: t.id, fx: 'assault', side: 'V', n: r.toF || undefined, unit: r.toF ? 'French HP' : undefined,
     fight: { atk, def, main: isMain, card, reserve: res, V: attackers, F: defendersAt, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV, a: r.a, d: r.d, hits: hitList } });
   if (mobile && mobile.u.hp > 0) {
     t.F.splice(t.F.indexOf(mobile.u), 1);

@@ -49,7 +49,7 @@ export const RULES = {
   // Commitment
   cardMax: 3, assaultMax: 5, feintMax: 1, decoyHp: 0, decoyWaste: 'none', mineDmg: 3, mineDelay: 0, gabrielleWorks: 1, contestedHold: true,
   // French damage cards hit 1 harder (owner, 2026-12-29 16:29): Napalm 3 each, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3.
-  cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 2, reinfNoScore: true, staging: 1,
+  cardDmg: { napalm: 1, b26: 1, guns105: 1, bearcat: 1, feign: 1 }, reserveMax: 2, reserveMaxInner: 2, reinfNoScore: true, staging: 1, reserveHold: 1, noReserveHit: 1, crushAt: 3, crushHit: 1,
   // French unit cards arrive only here (paratroops also at Isabelle), and march on from there (owner, 2027-01-01 14:11).
   frenchHubs: ['claudine5', 'claudine', 'huguette', 'huguette1'], mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,
   // Works per position

@@ -27,7 +27,7 @@ function todo(app) {
       if (reach.length) rows.push(row("💥 Isabelle's guns", 'ready', `Free, once a turn while you hold Isabelle 1 with a unit in it: ${RULES.isabelleGuns} damage to the attackers at one front of the main camp. Pick a position to fire.`, fronts(reach)));
     }
     const placed = Object.keys(c.reserve);
-    rows.push(row(`🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}`, placed.length ? '' : 'pick a position', 'Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. Pick a position to place one.', fronts(placed)));
+    rows.push(row(`🛡 Reserve cards ${placed.length}/${E.reserveMax(s)}`, placed.length ? '' : 'pick a position', 'Face down on any open front but Isabelle: 1 to 3, costing that much Ammo, or the Mobile reserve. A Reserve that holds hurts the attackers more; an assaulted front without one suffers more if they get through. Pick a position to place one.', fronts(placed)));
   } else {
     if (E.gunsIn(s)) {
       const reach = E.activeFronts(s).filter(f => E.target(s, f) && !E.canFireBattery(s, E.target(s, f).id));
@@ -85,7 +85,7 @@ function here(app) {
       const values = [1, 2, 3].map(v => `<button type="button" data-reserve="${v}" class="${now === v ? 'on' : ''}"${E.canReserve(s, f, v) && now !== v ? ` disabled title="${E.canReserve(s, f, v)}"` : ''}>${v}<small>${v} Ammo</small></button>`).join('');
       const m = E.mobileUnit(s);
       const mobile = f !== 'claudine' ? `<button type="button" data-reserve="mobile" class="${now === 'mobile' ? 'on' : ''}"${E.canReserve(s, f, 'mobile') && now !== 'mobile' ? ` disabled title="${E.canReserve(s, f, 'mobile')}"` : ''}>Mobile<small>${m ? `${UNITS[m.u.type].name}, ${RULES.mobileCost} Ammo` : 'nobody at Claudine'}</small></button>` : '';
-      out.push(`<div class="todo"><b>🛡 Reserve card for ${FRONTS[f].name}</b><small>Added to your Defence here if they attack. Spent even if they do not. Against a feint it catches the sappers: ${RULES.feintCatch} damage, no Works lost. The Mobile reserve sends your strongest unit from Claudine to fight here (its Attack, no defensive fire), and it goes back afterwards.</small><div class="aim values">${values}${mobile}</div>${now !== undefined ? '<button type="button" class="chip" data-reserve="none">✕ Take it back</button>' : ''}</div>`);
+      out.push(`<div class="todo"><b>🛡 Reserve card for ${FRONTS[f].name}</b><small>Added to your Defence here if they attack; if the defence holds, the attackers take ${RULES.reserveHold} more damage. Spent even if they do not come. Without one, an attack that gets through does ${RULES.noReserveHit} more. Against a feint it catches the sappers: ${RULES.feintCatch} damage, no Works lost. The Mobile reserve sends your strongest unit from Claudine to fight here (its Attack, no defensive fire), and it goes back afterwards.</small><div class="aim values">${values}${mobile}</div>${now !== undefined ? '<button type="button" class="chip" data-reserve="none">✕ Take it back</button>' : ''}</div>`);
     }
   } else if (t) {
     if (p !== t && E.reach(s, f).includes(p)) out.push(act('data-aim', '⚔ Switch the attack to here', `Free. The units attacking ${E.name(t.id)} come here instead; the French see it.`, E.canAim(s, f, id)));
