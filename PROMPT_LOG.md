@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 15:41 (took about 5 min)
+
+> for the hold the outer points strategy lets tune it to win only 20% for french, it should be high risk high reward
+>
+> (15:43) ive updated camp positions
+
+Result: Hold wins about 19% (+3 Ammo while all 6 outer positions hold, -1 after one falls); the new camp positions are the defaults.
+
 ## 2027-01-01 15:35 (took about 9 min)
 
 > lets keep it this way then 'Without the bonus, Hold lost about 67% of the time' that rate seems okay when defending without the bonus.

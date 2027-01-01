@@ -57,7 +57,7 @@ export const RULES = {
   // once, and a weak garrison under threat pulls back early.
   // The two French computer defences (ai.js stanceF). giveUp / giveHp left out = by temperament (5 ± 2.5, about 2 health).
   aiStancesF: { hold: 1, delay: 1 },
-  STANCES_F: { hold: { noForward: false, fillFirst: true, drop: 2, dropEvery: 2, dropHeld: 5 }, delay: { noForward: true, fillFirst: false, giveUp: 0, giveHp: 99 } },
+  STANCES_F: { hold: { noForward: false, fillFirst: true, drop: 3, dropEvery: 1, dropHeld: 6, lost: 1 }, delay: { noForward: true, fillFirst: false, giveUp: 0, giveHp: 99 } },
   reserveHold: 1, noReserveHit: 1, crushAt: 3, crushHit: 1,
   // French unit cards arrive only here (paratroops also at Isabelle), and march on from there (owner, 2027-01-01 14:11).
   frenchHubs: ['claudine5', 'claudine', 'huguette', 'huguette1'], mobileCost: 1, mobileFire: false, aiAssault: 'smart', aiBluff: true, aiBluffLate: true, aiBluffReach: 3, aiDrain: true, aiDrainAmmo: 0, aiPatterns: true, aiAllIn: true, aiLearn: true, aiLook: 'both', aiLookN: 3, aiLookAt: 0.5,

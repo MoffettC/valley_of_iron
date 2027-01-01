@@ -287,6 +287,12 @@ Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the 
   is reached only by marching. Lines have no arrows: tracks between strongpoints, zigzag trenches inside one.
   800 battles: French 49.8%, Viet Minh 52.6%. Hold defence kept as is (with the wide drop zone).
 
+## Applied 2027-01-01 15:41: Hold retuned, camp positions
+- 2027-01-01 15:41: Hold defence made high risk, high reward: +3 Ammo every drop while all 6 outer positions are French,
+  -1 every drop once one falls (STANCES_F.hold drop/dropEvery/dropHeld/lost). 2000 battles: Viet Minh 81% against Hold,
+  49% against Delay, 67% against the 50/50 mix (above the 50-55% target, because Hold is meant to lose more).
+- 2027-01-01 15:43: owner placed the South, East, West and Ridge camps; now the defaults (layout.json, arrange.js HOME).
+
 ## To do
 See the list in CLAUDE.md.
 

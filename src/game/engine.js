@@ -106,7 +106,9 @@ export const reserveMax = s => (INNER.some(f => active(s, f)) ? RULES.reserveMax
 // The holding French commander (ai.js stanceF) has a wider drop zone while enough of the outer positions are still held.
 export const wideDrop = s => {
   const h = s.aiStyle?.stance === 'hold' && RULES.STANCES_F.hold;
-  return h?.drop && s.turn % h.dropEvery === 0 && [...OUTPOSTS, ...INNER].filter(id => fHolds(s, id)).length >= h.dropHeld ? h.drop : 0;
+  if (!h?.drop) return 0;
+  if ([...OUTPOSTS, ...INNER].filter(id => fHolds(s, id)).length >= h.dropHeld) return s.turn % h.dropEvery === 0 ? h.drop : 0;
+  return -(h.lost || 0); // the line is broken: drops meant for the outer positions fall to the Viet Minh
 };
 export const dropNext = s => Math.max(0, wideDrop(s) + RULES.drop + (fHolds(s, 'huguette') ? RULES.airstrip : 0) - (s.siege >= SIEGE.drop ? 1 : 0) - s.dropCut);
 // RULES.earlyLoan (test setting): on turn 1 the Viet Minh may force the pace, +3 supply on turns 1 to 3 paid back with
@@ -611,7 +613,7 @@ export function behindAttack(s, id) {
 export const stat = (s, key, n = 1) => { s.stats ||= {}; s.stats[key] = (s.stats[key] || 0) + n; };
 // Says which defence the French computer drew, so the Viet Minh player can plan against it.
 export const frenchStance = (s, id) => { const h = RULES.STANCES_F.hold; log(s, 'Plan', id === 'hold'
-  ? `The French commander means to hold the outer positions: while ${h.dropHeld} of the 6 are French, every second air drop brings +${h.drop} Ammo.`
+  ? `The French commander means to hold the outer positions: while all ${h.dropHeld} are French, every air drop brings +${h.drop} Ammo; once one falls, every drop brings ${h.lost} less.`
   : 'The French commander means to fight for time: new units stay near Claudine and garrisons fall back early.', { side: 'F', point: null }); };
 export const note = (s, text, data = {}) => log(s, 'Debug', text, { debug: true, ...data });
 const unitsOn = (s, side) => s.points.reduce((n, p) => n + p[side].length, 0);

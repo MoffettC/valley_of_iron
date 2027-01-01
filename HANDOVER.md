@@ -117,6 +117,11 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
   is reached only by marching. Lines have no arrows: tracks between strongpoints, zigzag trenches inside one.
   800 battles: French 49.8%, Viet Minh 52.6%. Hold defence kept as is (with the wide drop zone).
 
+- 2027-01-01 15:41: Hold defence made high risk, high reward: +3 Ammo every drop while all 6 outer positions are French,
+  -1 every drop once one falls (STANCES_F.hold drop/dropEvery/dropHeld/lost). 2000 battles: Viet Minh 81% against Hold,
+  49% against Delay, 67% against the 50/50 mix (above the 50-55% target, because Hold is meant to lose more).
+- 2027-01-01 15:43: owner placed the South, East, West and Ridge camps; now the defaults (layout.json, arrange.js HOME).
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

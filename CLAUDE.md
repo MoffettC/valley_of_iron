@@ -29,6 +29,11 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 
+- 2027-01-01 15:41: Hold defence made high risk, high reward: +3 Ammo every drop while all 6 outer positions are French,
+  -1 every drop once one falls (STANCES_F.hold drop/dropEvery/dropHeld/lost). 2000 battles: Viet Minh 81% against Hold,
+  49% against Delay, 67% against the 50/50 mix (above the 50-55% target, because Hold is meant to lose more).
+- 2027-01-01 15:43: owner placed the South, East, West and Ridge camps; now the defaults (layout.json, arrange.js HOME).
+
 - 2027-01-01 15:35: Move strongpoints also moves the staging camps (saved as 'camp:id' in layout.json, counted from
   Claudine 1; all camps show while moving). South camp no longer feeds Claudine; no camp does, so a front no camp leads to
   is reached only by marching. Lines have no arrows: tracks between strongpoints, zigzag trenches inside one.
