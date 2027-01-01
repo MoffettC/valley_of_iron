@@ -281,6 +281,12 @@ Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the 
   Viet Minh 60% player, 2000 battles: against hold 51.1%, mixed 52.4%; hold without the drop zone was about 67%.
   balance.mjs: simulated French player always delays; --side V|F runs one side; --set takes a.b.c.
 
+## Applied 2027-01-01 15:35: camps movable, new lines
+- 2027-01-01 15:35: Move strongpoints also moves the staging camps (saved as 'camp:id' in layout.json, counted from
+  Claudine 1; all camps show while moving). South camp no longer feeds Claudine; no camp does, so a front no camp leads to
+  is reached only by marching. Lines have no arrows: tracks between strongpoints, zigzag trenches inside one.
+  800 battles: French 49.8%, Viet Minh 52.6%. Hold defence kept as is (with the wide drop zone).
+
 ## To do
 See the list in CLAUDE.md.
 

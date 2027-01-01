@@ -1,7 +1,7 @@
 // Lines between neighbouring positions: where units march, and the way an assault spreads.
 // Positions of one strongpoint sit inside its trench perimeter, joined by communication trenches.
-// Every line carries a chevron pointing the way the attack goes: from the position that must fall first
-// to the one it opens.
+// The lines carry no arrows (owner, 2027-01-01 15:35): units and attacks can go either way along them. Roads between
+// strongpoints are drawn as tracks (a dark bed with a coloured centre), trenches inside one as a zigzag.
 import { POINTS, GROUP_NAMES, CUT_OFF, LINKS } from '../data/strongpoints.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -23,6 +23,16 @@ function edge(a, b) {
   return [x + dx * t, y + dy * t];
 }
 
+// A communication trench: short legs turning left and right of the straight line.
+function zigzag(x1, y1, x2, y2) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(2, Math.round(len / 16)), nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const k = i / n, side = i === 0 || i === n ? 0 : i % 2 ? 6 : -6;
+    return `${(x1 + (x2 - x1) * k + nx * side).toFixed(1)},${(y1 + (y2 - y1) * k + ny * side).toFixed(1)}`;
+  });
+  return 'M' + pts.join(' L');
+}
+
 // The smallest outline around a set of points (gift wrapping; there are never many).
 function hull(pts) {
   const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -41,7 +51,7 @@ export function links(map, points) {
   let now = points;
   const owner = id => now.find(p => p.id === id).owner;
   const base = POINTS.flatMap(p => p.after.map(from => [from, p.id]));
-  // Extra lines (RULES.crossLinks) are drawn without a chevron: no attack runs along them.
+  // Extra lines (RULES.crossLinks) are footpaths, drawn thinner: no attack runs along them.
   const pairs = () => base.map(x => [...x, true]).concat(LINKS.extra.filter(([a, b]) => !base.some(([x, y]) => (x === a && y === b) || (x === b && y === a))).map(x => [...x, false]));
   const groups = [...new Set(POINTS.map(p => p.group))].filter(g => POINTS.filter(p => p.group === g).length > 1);
   const draw = () => {
@@ -59,17 +69,16 @@ export function links(map, points) {
       const top = Math.min(...corners.map(c => c[1])), left = Math.min(...corners.map(c => c[0])), right = Math.max(...corners.map(c => c[0]));
       parts.push(shape('text', { x: (left + right) / 2, y: top - 8, class: `gname ${cls}` }, GROUP_NAMES[g].toUpperCase()));
     }
-    // The lines, then a chevron on each pointing the way the attack runs.
-    for (const [a, b, arrow] of pairs()) {
+    for (const [a, b, road] of pairs()) {
       if (!at[a] || !at[b]) continue;
       const [x1, y1] = edge(at[a], at[b]), [x2, y2] = edge(at[b], at[a]);
       const inside = group(a) === group(b);
       const state = owner(a) === 'V' && owner(b) === 'V' ? 'fallen' : owner(a) === 'V' || owner(b) === 'V' ? 'open' : 'held';
       const cls = `${inside ? 'trench' : 'route'} ${state} l-${a} l-${b}`;
-      const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      parts.push(shape('line', { x1, y1, x2, y2, class: `${cls}${arrow ? '' : ' cross'}` }),
-        shape('circle', { cx: x1, cy: y1, r: inside ? 4 : 6, class: cls }), shape('circle', { cx: x2, cy: y2, r: inside ? 4 : 6, class: cls }));
-      if (arrow) parts.push(shape('path', { d: 'M-8,-7 L4,0 L-8,7', transform: `translate(${mx},${my}) rotate(${angle})`, class: `arrow ${cls}` }));
+      const ends = [shape('circle', { cx: x1, cy: y1, r: inside ? 4 : 6, class: cls }), shape('circle', { cx: x2, cy: y2, r: inside ? 4 : 6, class: cls })];
+      if (inside) parts.push(shape('path', { d: zigzag(x1, y1, x2, y2), class: cls }), ...ends);
+      else if (road) parts.push(shape('line', { x1, y1, x2, y2, class: `bed ${cls}` }), shape('line', { x1, y1, x2, y2, class: cls }), ...ends);
+      else parts.push(shape('line', { x1, y1, x2, y2, class: `${cls} cross` }), ...ends);
     }
     svg.replaceChildren(...parts);
   };

@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 15:35 (took about 9 min)
+
+> lets keep it this way then 'Without the bonus, Hold lost about 67% of the time' that rate seems okay when defending without the bonus.
+>
+> can you enable strong points moving to let me move the camps around? i will shift them to positions that look better. south camp should not lead directly to claudine. also can you update the lines between strongpoints/subpoints with a different line style? its kind of confusing because attacks/moves can go either way, so idk if arrows are the best option
+
+Result: camps can be dragged and saved, no camp leads to Claudine, arrows replaced by tracks and trenches.
+
 ## 2027-01-01 15:17 (took about 15 min)
 
 > can you keep both the before and now versions of computer french ai as personalities? one is more keep the outer defenses and hold them there as long as possible, the recent change is more of a delay, decoy, defend until time runs out

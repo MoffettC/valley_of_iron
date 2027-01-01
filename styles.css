@@ -1318,3 +1318,17 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .compact .camp .u>br,.compact .camp .u .art,.compact .camp .role{display:none}
 .compact .camp .u .pic{order:-1}
 .compact .camp .u .corner{position:static}
+/* Tracks and trenches without arrows (2027-01-01 15:35). */
+.links line.route{stroke-width:5px}
+.links line.bed{stroke:#1d2016;stroke-width:11px;stroke-dasharray:none;stroke-linecap:round;opacity:.8}
+.links line.route.open{stroke-dasharray:14 7}
+.links line.route.fallen{stroke-dasharray:4 8}
+.links line.bed.lit{stroke:#1d2016;stroke-width:14px}
+.links path.trench{fill:none;stroke:#d9c48f;stroke-width:3px;stroke-linejoin:round;stroke-linecap:round}
+.links path.trench.open{stroke:#ff8a6a}
+.links path.trench.fallen{stroke:#8a5a4a;opacity:.6}
+.links path.trench.lit{stroke:var(--hi);stroke-width:5px;opacity:1}
+.links.focus path:not(.lit){opacity:.18}
+.viewport .map>.camp{z-index:1}
+.editing .viewport .camp{cursor:move;border-color:var(--hi)}
+.camp.shut{opacity:.6}

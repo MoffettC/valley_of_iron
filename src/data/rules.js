@@ -234,7 +234,7 @@ export const LEVELS = {
 export const CAMPS = {
   north: { name: 'North camp', fronts: ['gabrielle', 'annemarie', 'beatrice'] },
   east: { name: 'East camp', fronts: ['dominique', 'eliane'] },
-  south: { name: 'South camp', fronts: ['huguette', 'claudine', 'isabelle'] },
+  south: { name: 'South camp', fronts: ['huguette', 'isabelle'] }, // no camp leads to Claudine: units march in (owner, 2027-01-01 15:35)
   west: { name: 'Western forward camp', fronts: ['huguette'], opens: ['gabrielle', 'annemarie'] },
   ridge: { name: 'Ridge forward camp', fronts: ['dominique'], opens: ['beatrice'] },
 };

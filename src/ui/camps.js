@@ -6,6 +6,7 @@ import * as E from '../game/engine.js';
 import { entries } from '../game/logger.js';
 import { badged } from './art.js';
 import { showTip, hideTip } from './tooltip.js';
+import { campPlace, groundOf } from './arrange.js';
 
 // The map position each camp stands behind, seen from Claudine.
 const ANCHOR = { north: 'gabrielle', east: 'dominique', south: 'huguette', west: 'annemarie', ridge: 'beatrice' };
@@ -25,7 +26,9 @@ export function camps(app, map) {
   for (const [id, c] of Object.entries(CAMPS)) {
     let node = map.querySelector(`:scope > [data-camp="${id}"]`);
     const open = !c.opens || c.opens.some(lost);
-    if (!open || !held) { node?.remove(); continue; }
+    // While moving things about, every camp is shown, so the forward camps can be placed before they open.
+    const moving = !!map.closest('.editing');
+    if ((!open && !moving) || !held) { node?.remove(); continue; }
     if (!node) {
       node = Object.assign(document.createElement('div'), { className: 'camp' });
       node.dataset.camp = id;
@@ -40,14 +43,16 @@ export function camps(app, map) {
     }).join('') || '<small class="empty">Nobody here</small>'}</div></div>`
       + `<div class="mid"><h2>⛺ ${c.name}</h2><div class="role">Moves up next turn to ${names}</div></div>`;
     if (node.drawn !== html) node.innerHTML = node.drawn = html;
-    const cls = `camp${target ? ' ok' : ''}${units.length ? ' manned' : ''}`;
+    const cls = `camp${target ? ' ok' : ''}${units.length ? ' manned' : ''}${open ? '' : ' shut'}`;
     if (node.className !== cls) node.className = cls;
     node.onclick = e => { e.stopPropagation(); if (target) app.clickPoint('camp:' + id); };
     node.onmouseover = e => showTip(`<h4>${c.name}</h4><div class="story">New Viet Minh units wait here for one turn, then move up to ${names}. `
       + 'Napalm, a B-26 raid or 105mm fire can hit them while they wait. The French see who is here, not where each unit is going.</div>', e);
     node.onmouseleave = hideTip;
   }
+  map.redrawCamps = () => camps(app, map);
   if (!map.campsWatched) {
+    map.addEventListener('editcamps', () => map.redrawCamps());
     map.campsWatched = true;
     map.addEventListener('moved', () => requestAnimationFrame(() => stand(map)));
   }
@@ -64,7 +69,14 @@ function stand(map) {
   const GAP = 44; // room for the trench outline and its name
   const free = r => r.x > 0 && r.y > 0 && r.x + r.w < map.scrollWidth && r.y + r.h < map.scrollHeight
     && taken.every(t => r.x + r.w + GAP < t.x || t.x + t.w + GAP < r.x || r.y + r.h + GAP < t.y || t.y + t.h + GAP < r.y);
-  for (const node of map.querySelectorAll(':scope > [data-camp]')) {
+  const nodes = [...map.querySelectorAll(':scope > [data-camp]')], ground = groundOf(map);
+  const put = (node, r) => { taken.push(r); node.style.left = `${Math.round(r.x)}px`; node.style.top = `${Math.round(r.y)}px`; };
+  // Camps placed by hand first, so the others keep clear of them.
+  for (const node of nodes.filter(n => campPlace(n.dataset.camp))) {
+    const [x, y] = campPlace(node.dataset.camp), [cx, cy] = mid(centre), w = node.offsetWidth, h = node.offsetHeight;
+    put(node, { x: cx + x * ground - w / 2, y: cy + y * ground - h / 2, w, h });
+  }
+  for (const node of nodes.filter(n => !campPlace(n.dataset.camp))) {
     const anchor = map.querySelector(`:scope > [data-point="${ANCHOR[node.dataset.camp]}"]`);
     if (!anchor) continue;
     const [cx, cy] = mid(centre), [ax, ay] = mid(anchor), w = node.offsetWidth, h = node.offsetHeight;
@@ -81,8 +93,6 @@ function stand(map) {
       }
     }
     best ||= { x: ax - w / 2, y: ay - h / 2, w, h };
-    taken.push(best);
-    node.style.left = `${Math.round(best.x)}px`;
-    node.style.top = `${Math.round(best.y)}px`;
+    put(node, best);
   }
 }

@@ -31,7 +31,8 @@ export function place(map) {
   }
   // The map grows to hold strongpoints dragged past its edge (not while dragging: the map would run away from the mouse).
   if (!map.classList.contains('dragging')) {
-    const all = Object.values(layout.points);
+    // Camps are left out: their places are counted from Claudine 1, not from the grid.
+    const all = Object.entries(layout.points).filter(([id]) => !id.startsWith('camp:')).map(([, at]) => at);
     const most = (f, sign) => Math.max(0, ...all.map(([x, y]) => sign * f(x, y)));
     map.style.setProperty('--gl', MARGIN + most(x => x, -1));
     map.style.setProperty('--gr', MARGIN + most(x => x, 1));
@@ -51,6 +52,15 @@ export function place(map) {
 
 // Screen pixels to one map unit at the present zoom.
 export const groundOf = map => parseFloat(getComputedStyle(map).getPropertyValue('--card')) / 0.65 * GROUND;
+
+// Where a camp stands now, in map units from the middle of Claudine 1.
+export function campAt(map, node) {
+  const c = map.querySelector(':scope > [data-point="claudine"]'), g = groundOf(map);
+  return [Math.round((node.offsetLeft + node.offsetWidth / 2 - c.offsetLeft - c.offsetWidth / 2) / g),
+    Math.round((node.offsetTop + node.offsetHeight / 2 - c.offsetTop - c.offsetHeight / 2) / g)];
+}
+// A camp moved by hand keeps its place; the others find their own (camps.js).
+export const campPlace = id => layout.points['camp:' + id];
 
 async function keep(say) {
   layout.at = Date.now();
@@ -86,7 +96,8 @@ export function arrange(wrap, bar, port) {
     edit.textContent = on ? '✓ Done moving' : '✥ Move';
     edit.setAttribute('aria-pressed', on);
     copy.hidden = original.hidden = !on;
-    say(on ? 'Drag a strongpoint. Drag open ground to move the map.' : '');
+    say(on ? 'Drag a strongpoint or a camp. Drag open ground to move the map.' : '');
+    map()?.dispatchEvent(new Event('editcamps'));
     if (!on) document.dispatchEvent(new Event('layout'));
   };
   edit.addEventListener('click', toggle);
@@ -110,13 +121,13 @@ export function arrange(wrap, bar, port) {
   let held = null;
   // Caught on the way down, so the map does not pan and no card is played while a strongpoint is being moved.
   port.addEventListener('pointerdown', e => {
-    const lane = editing() && e.button === 0 && e.target.closest('.lane');
+    const lane = editing() && e.button === 0 && e.target.closest('.lane, .camp');
     if (!lane) return;
     e.stopPropagation();
     e.preventDefault();
     // The map may be drawn scaled (the zoom), so a screen pixel is not a layout pixel.
-    const m = map(), id = lane.dataset.point, ground = groundOf(m) * (m.getBoundingClientRect().width / m.offsetWidth || 1);
-    held = { id, ground, x: e.clientX + port.scrollLeft, y: e.clientY + port.scrollTop, from: layout.points[id] || [0, 0] };
+    const m = map(), id = lane.dataset.point || 'camp:' + lane.dataset.camp, ground = groundOf(m) * (m.getBoundingClientRect().width / m.offsetWidth || 1);
+    held = { id, ground, x: e.clientX + port.scrollLeft, y: e.clientY + port.scrollTop, from: layout.points[id] || (lane.dataset.camp ? campAt(m, lane) : [0, 0]) };
     port.setPointerCapture(e.pointerId);
   }, true);
   port.addEventListener('pointermove', e => {
@@ -138,5 +149,5 @@ export function arrange(wrap, bar, port) {
   };
   port.addEventListener('pointerup', drop);
   port.addEventListener('pointercancel', drop);
-  port.addEventListener('click', e => { if (editing() && e.target.closest('.lane')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  port.addEventListener('click', e => { if (editing() && e.target.closest('.lane, .camp')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }

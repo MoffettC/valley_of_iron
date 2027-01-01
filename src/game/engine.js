@@ -85,7 +85,8 @@ export const activeFronts = s => FRONT_IDS.filter(f => active(s, f));
 // hold a position. Anywhere else they must march in from a neighbouring front.
 // RULES.arriveOpen (test setting): 'inner' lets new units arrive at any open inner front, 'all' at Claudine too.
 export const canArrive = (s, f) => active(s, f) && !(RULES.retakeLock && s.lock?.[f] >= s.turn) && (['outer', 'cut'].includes(FRONTS[f].line) || vHolds(s, f)
-  || (RULES.arriveOpen === 'inner' && FRONTS[f].line === 'inner') || RULES.arriveOpen === 'all');
+  || (RULES.arriveOpen === 'inner' && FRONTS[f].line === 'inner') || RULES.arriveOpen === 'all')
+  && (!RULES.staging || !!campFor(s, f)); // a front no camp leads to is only reached by marching
 // RULES.linksOpen: the extra lines between strongpoints also join their fronts (FRONT_LINKS is rebuilt for each battle).
 const BASE_LINKS = Object.fromEntries(Object.entries(FRONT_LINKS).map(([k, v]) => [k, [...v]]));
 function joinFronts() {
@@ -362,7 +363,7 @@ export function canPlay(s, side, id, at) {
   }
   if (!active(s, f)) return 'That front is not open yet.';
   if (c.unit) {
-    if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
+    if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No camp leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
     if (deep(s, f) && c.cost + RULES.arriveDeep > s.supply) return `Needs ${c.cost + RULES.arriveDeep} supply to reach that far.`;
     return vUnits(s, f).length + staged(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
@@ -869,7 +870,7 @@ export const recruitCost = (s, f, type) => RULES.recruit[type] + (deep(s, f) ? R
 export function canRecruit(s, f, type) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!active(s, f)) return 'That front is not open yet.';
-  if (!canArrive(s, f)) return 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
+  if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No camp leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
   if (vUnits(s, f).length + staged(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
   if (s.supply < recruitCost(s, f, type)) return `Needs ${recruitCost(s, f, type)} supply.`;
   return '';

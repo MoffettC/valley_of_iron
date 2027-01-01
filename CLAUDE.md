@@ -29,6 +29,11 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 
+- 2027-01-01 15:35: Move strongpoints also moves the staging camps (saved as 'camp:id' in layout.json, counted from
+  Claudine 1; all camps show while moving). South camp no longer feeds Claudine; no camp does, so a front no camp leads to
+  is reached only by marching. Lines have no arrows: tracks between strongpoints, zigzag trenches inside one.
+  800 battles: French 49.8%, Viet Minh 52.6%. Hold defence kept as is (with the wide drop zone).
+
 - 2027-01-01 15:17: two French computer defences, drawn 50/50 each battle (RULES.aiStancesF / STANCES_F, ai.js stanceF), told in the log.
   Hold: the pre-14:11 habits (units march forward, hopeless-only fall back, emptied Works first) plus a wide drop zone:
   +2 Ammo on even turns while 5 of the 6 outer positions are French (high risk, high reward). Delay: the 14:11 habits.
