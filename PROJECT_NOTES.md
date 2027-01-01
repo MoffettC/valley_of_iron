@@ -1671,7 +1671,7 @@ Claudine opens in 6% of battles, average turn 11. Sapping does not change that. 
 (without it V 62 to 88, sapAlways + claudine), French air drop (94), fire support (78), starting Works (70 at 1).
 Reserve cards and digging matter little (64, 66).
 
-## Tested, not applied (2026-12-31 18:10): no fire at fully sapped positions, and scoring
+## Tested 2026-12-31 18:10 (K, applied 18:15): no fire at fully sapped positions, and scoring
 "Fully sapped" = Works 0, from any cause. K (recommended, needs owner approval): no French defensive fire at Works 0;
 sap cost 3; a French dig on a Works 0 position restores 2 (French computer fills those first); inner 6, Claudine 5 10.
 | | French | Viet Minh |
@@ -1685,6 +1685,52 @@ F.digNever+F.tacticNever 29. No fixed plan over 46. Open: never sapping does as 
 Claudine still falls 0% under every variant.
 Rejected: no defensive fire alone (V in theme 88); no kill points (swings 17-87 with the start, off-theme rewarded);
 Viet Minh kills scoring 0 (V 98); Isabelle 3 with sap changes (V.isabelle 78); K with start +1 (51/51 but V.isabelle 66).
+
+## Sapped-out positions, scoring and computer habits (applied 2026-12-31 18:15)
+Rules: no French defensive fire at Works 0; a dig from 0 restores 2; sap costs 3; inner positions 6, Claudine 5 10.
+Computers: see HANDOVER.md section 6. Numbers, open problems and the Claudine study:
+
+### Numbers: Current numbers (rules 18:15)
+1,500 games: French player wins 54%, V player 48%. Both sides playing the old "in theme" habits: 50 / 50 (was 13 / 85).
+1,200 games by skill (French / V): 50% player 49.5 / 45.7; 60% 53.7 / 47.8; 70% 56.6 / 51.1. Both at 60%: V 47%.
+Claudine falls 0%; track instant wins about 10%; no fixed "always do X" plan wins more than 47%.
+
+Habits, 600 games each (the win rate of the side that has the habit):
+- **V buys and plays only Regional infantry: 99-100%.** Broken. It began with "dead Regionals score nothing" (17:14): the
+  French then have nothing to score with. The V computer does not do this.
+- Over 55%: F saves fire support for big targets 61, V never uses Regionals 59, V Barrage always to kill 57,
+  F deploys units first 57, F always counter-attacks 56, F never plays tactic cards 56, F never fires Counter-battery 56.
+- Punished: V saps every front 21, V never uses artillery 25, F never uses fire support 27, F largest Reserve every time 34,
+  F never digs 37. Never sapping is now as good as the computer's sapping (about 50).
+
+### 9. Open problems (most important first)
+1. **Regional-only Viet Minh (99%).** Tested fix, needs owner approval: every 3rd destroyed Regional scores 1 (Regional-only 49%).
+   Every 2nd: 24%. Any score each: 3%. A buy limit of 1-2 a turn or price 2 does not fix it (99-100%).
+2. **Claudine is never fought for** (about 1% of games), and no scoring change alters that. Owner's goal: at least 60% of games
+   decided there with 3+ turns of fighting at Claudine. Tested, NOT applied (600-1,000 games):
+
+| Change | Claudine fought at all | 3+ turns | F / V win |
+|---|---|---|---|
+| No instant track win | 1% | 0% | 54 / 50 |
+| V must hold a Claudine position to win | 1% | 0% | 100 / 0 |
+| Inner 2, Claudine 5 12 | 1% | 0% | 62 / 41 |
+| Claudine opens turn 8 | 4% | 1% | 49 / 52 |
+| ... and V may arrive there | 56% | 20% | 39 / 59 |
+| 16 turns | 27% | 2% | 8 / 93 |
+| Supply +4 | 1% | 0% | 17 / 86 |
+| **Final assault from turn 9** | 100% | 94% | 50 / 51 |
+
+   **Final assault, as tested:** at the start of turn 9 every unit outside Claudine moves there (French strongest first into the
+   two positions, 3 each; V strongest into the front, 6; the rest leave the game); only Claudine is open; new V units arrive
+   there at normal price; V get +3 supply a turn; Claudine Works set to 1; no instant track win; after turn 12 the track
+   decides (Claudine 5 +10; both positions = V win). Claudine falls in 11%. The first 8 turns still count: V win 65% when ahead
+   on the track at turn 9 and 47% when behind (ahead in only 22%).
+   Its computers are untrained: in that variant F never deploying wins 69%, F never using Reserve 64%, V never Regionals 74%.
+3. **Computer weaknesses** behind the habits over 55% above, plus the older list (NOT applied): deploy units before fire
+   support keeping 1 Ammo; cash Bigeard only after other non-strike cards and units; V cash Hidden batteries once
+   Counter-battery is gone; French keep only 1 Ammo back for Reserve; V Barrage kills unless Works are 4+.
+4. Human play: the owner has repeatedly beaten the computer with tactics it does not answer, so computer-vs-computer numbers
+   understate how exploitable the game is.
 
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 

@@ -38,6 +38,9 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Rules of 2026-12-31 17:14 (these override older numbers): dead Regionals score nothing and their card cannot be cashed;
   barrage 3 damage or Works −2; each artillery card destroys 1 French Ammo; digging 1 Ammo; Viet Minh supply 4 + turn, cap 15.
   Goal: off-theme tactics must not pay.
+- 2026-12-31 18:15: no French defensive fire at Works 0; dig from 0 restores 2; sap costs 3; inner 6, Claudine 5 10. Computer
+  habits: French fill Works 0 first and cash wire/feign/decoy; V sap and shell only when it cannot be dug straight back.
+  Open: Regional-only V wins 99% (fix awaiting owner); Claudine study in HANDOVER.md section 9 (final assault, not applied).
 - 2026-12-31 17:38: Isabelle positions score 2 (TRACK.cut). Mountain guns stay in place (card `stays`, s.batteries,
   fireBattery/canFireBattery in engine.js), fire once a turn free, destroyed by French air or Counter-battery. The French
   computer spends a card to destroy them (RULES.aiKillGuns false turns that off). Track starts at 0 (older notes say −11).
@@ -56,7 +59,7 @@ Run `start.bat` (Python) for http://localhost:8000.
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 
 ## To do, most useful first
-Current open problems are in HANDOVER.md section 9 (V sapping combo, Claudine unreachable). The list below is older.
+Current open problems are in HANDOVER.md section 9 (Regional-only exploit, Claudine unreachable). The list below is older.
 1. Human playtest of the rebuild on both sides, especially cut-offs and rear guards.
 2. Open issue: a Viet Minh side that never guards a wholly taken front wins about 65% against the computer French.
 3. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.

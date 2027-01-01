@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2026-12-31 18:15 (took about 30 min)
+
+> lets teach both sides ai updated tactics with these balance changes and retest. what methods or alternatives do we have to motivate viet to take claudine or have games end at the strongpoint (with battles of at least 3 turns at claudine) at least 60% of the time? can we do this by just adjusting victory conditions alone?
+
+Applied the four sapping and scoring changes and taught both computers (F 54 / V 48). Found Regional-only V wins 99% (not changed). Victory conditions alone cannot do the Claudine goal; a final assault from turn 9 does (94%, tested, not applied).
+
 ## 2026-12-31 17:56 (took about 15 min)
 > lets test that position fully sapped has no defensive fire and a way to fill these saps in
 >
