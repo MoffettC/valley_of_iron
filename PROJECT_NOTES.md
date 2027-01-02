@@ -1903,6 +1903,14 @@ Then the old dummy effects (soak 2, wasted Assault card) were removed: French 50
 
 See HANDOVER.md 4c. French 49.5 / Viet Minh 54 at 60%. Open: "Viet Minh never feints" 61%; unit card costs.
 
+## Next release goals (set 2027-01-01 20:30, after tagging v0.92)
+
+1. **Optimization and performance.** Keep measuring; fix the biggest cost first. Open: map opening, the supply-drop window.
+2. **Animation work.** Back on (on hold since 2026-12-30): painted scenes (tools/card-scenes/), the rest of the cards and actions, fight and map effects. No new cost to goal 1.
+3. **Card art.** Update the card pictures.
+
+Carried over, not goals: balance sits at 55.7% French / 57.0% Viet Minh player (target 50-55); playtest of the Claudine push.
+
 ## v0.10 goals (set 2026-12-30, after tagging v0.9-beta)
 
 1. **Performance, across the board.** Keep measuring with the headless main-thread timings (a plain refresh, playing a card, a full turn's playback) and the Playwright harness; fix the biggest cost first. Any new effect must not raise those numbers.

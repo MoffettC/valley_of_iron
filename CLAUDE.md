@@ -161,7 +161,6 @@ On hold: Counter-battery changes; painted animation scenes for the remaining car
 - Play a game on each side in a browser with no console errors.
 
 ## Next release (v0.10)
-Goals are in PROJECT_NOTES.md, "v0.10 goals": performance, punchier animations, better logging, smarter AI, docs.
-The current to-do list is in PROJECT_NOTES.md, "To do". Animation work (goal 2 and the painted card scenes, tools/card-scenes/) is ON HOLD since 2026-12-30: do not work on it unless asked. Card art updates are active.
+Goals are in PROJECT_NOTES.md, "Next release goals" (set 2027-01-01 after v0.92): optimization and performance, animation work (active again, including the painted card scenes in tools/card-scenes/), card art.
 
 - French cards never reshuffle (`RULES.reshuffleF`). Bigeard is a night counter-attack on a position just lost. The computers log their skill slips each turn. The map must keep one height in play and while a turn plays out, or the ground drawings stretch.
