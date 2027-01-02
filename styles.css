@@ -1317,6 +1317,8 @@ dialog.gamblebox.briefing{width:min(640px,94vw);max-height:90vh;overflow:auto;te
 .camp{position:absolute;z-index:1;display:flex;flex-direction:column;gap:4px;padding:6px;width:206px;border:2px dashed #c4553d;border-radius:10px;background:#2b241cdd;box-shadow:0 3px 8px #0007;font-size:13px;cursor:default}
 .mapwrap:not(.compact) .viewport .camp{width:calc(280px * var(--full))}
 .camp h2{margin:0;font-size:14px}
+#tip.centre .camp.bigpoint{position:static;width:270px;opacity:1;filter:none}
+#tip.centre .camp.bigpoint .role,#tip.centre .camp.bigpoint .u .art{display:block}
 .camp .role{font-size:12px;opacity:.8}
 .camp .empty{opacity:.6}
 .camp.ok{border-color:var(--hi);border-style:solid;cursor:pointer;box-shadow:0 0 0 3px var(--hi),0 3px 8px #0007}

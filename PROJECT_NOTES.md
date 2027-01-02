@@ -344,6 +344,9 @@ rewriting before they can be judged. Open question to the owner: cut-off rework.
 - Headless timing, mid-game: selecting a card 33 ms -> 6 ms, refresh 8 ms -> 6 ms, contour pieces about 1.2 s -> 0.46 s of idle-time work.
 - Still slow: opening the map (hills, ground picture) and showModal on the supply drop. Not measured on a real graphics card.
 
+## Applied 2027-01-01 17:48: staging hover card
+- Hovering a staging area shows the large card (tooltip.js showPoint takes .camp too; camps.js details()): units waiting, where it leads, direct assaults, opening condition. Below 760px it is a plain tooltip.
+
 ## To do
 See the list in CLAUDE.md.
 

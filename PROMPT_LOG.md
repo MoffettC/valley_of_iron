@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 17:48 (took about 3 min)
+
+> can you also make staging areas have a hover card when mouse over
+
+Result: staging areas now have the large hover card, like strongpoints.
+
 ## 2027-01-01 17:18 (took about 27 min)
 
 > disable east staging until beatrice is taken

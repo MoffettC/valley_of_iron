@@ -50,8 +50,7 @@ export function camps(app, map) {
     const cls = `camp${target ? ' ok' : ''}${units.length || guns ? ' manned' : ''}${open ? '' : ' shut'}`;
     if (node.className !== cls) node.className = cls;
     node.onclick = e => { e.stopPropagation(); if (target) app.clickPoint('camp:' + id); };
-    node.onmouseover = e => showTip(`<h4>${c.name}</h4><div class="story">${open ? '' : `Opens once ${when} loses a position, and stays open after that. `}New Viet Minh units wait here for one turn, then move up to ${names}. `
-      + 'Napalm, a B-26 raid or 105mm fire can hit them while they wait. The French see who is here, not where each unit is going.</div>', e);
+    node.onmouseover = e => showTip(details(s, c, { units, guns, open, names, when }), e);
     node.onmouseleave = () => { hideTip(); lines(map, id, false); };
     node.addEventListener('mouseenter', node.light ||= () => lines(map, id, true));
   }
@@ -68,6 +67,21 @@ export function camps(app, map) {
     map.addEventListener('moved', () => requestAnimationFrame(() => stand(map)));
   }
   requestAnimationFrame(() => stand(map));
+}
+
+// The words beside the large copy of a staging area on its hover card (owner, 2027-01-01 17:48).
+function details(s, c, { units, guns, open, names, when }) {
+  const waiting = units.map(u => {
+    const t = UNITS[u.type];
+    return `<li><b>${t.name}</b>: Attack ${t.str}, HP ${u.hp}/${t.hp}${s.me === 'V' ? ` → ${FRONTS[u.to].name}` : ''}</li>`;
+  }).join('') + (guns ? '<li><b>Mountain guns</b>: do not move</li>' : '');
+  const direct = (c.attacks || []).map(E.name).join(' or ');
+  return `<h4>${c.name}</h4><div class="meta">${open ? 'Open' : `Closed until ${when} loses a position; then it stays open`}</div>`
+    + `<h5>Waiting here (${units.length})</h5>${waiting ? `<ul>${waiting}</ul>` : '<div class="none">Nobody.</div>'}`
+    + `<h5>Leads to</h5><div class="rule">${names || 'Nothing: another staging area has taken over its front.'}</div>`
+    + (direct ? `<div class="rule">Can assault ${direct} straight from here. An attack fed this way cannot be cut off.</div>` : '')
+    + '<div class="how">New Viet Minh units wait one turn here, then move up. Napalm, a B-26 raid or 105mm fire can hit them while they wait.'
+    + ' The French see who is here, not where each unit is going.</div>';
 }
 
 // Pointing at a camp picks out its supply tracks.
