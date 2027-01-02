@@ -79,6 +79,41 @@ export const stanceV = s => {
   return s.aiStyle.V;
 };
 const ROADS = ['claudine', 'huguette', 'dominique', 'eliane'];
+// RULES.aiSwitchV (owner, 2027-01-01 17:57): the strategy changes during the battle. Below `sharpAt` skill it is drawn
+// again by weight every `every` turns; at or above it, every `everySharp` turns and picked to suit the board. A single
+// strategy in aiStancesV (the balance tool's simulated player) never changes.
+function switchStance(s, k) {
+  const cfg = RULES.aiSwitchV, now = stanceV(s);
+  const w = Object.entries(RULES.aiStancesV || {}).filter(([n, x]) => n !== now && x > 0);
+  if (!cfg || !w.length) return;
+  const sharp = k >= cfg.sharpAt, every = sharp ? cfg.everySharp : cfg.every;
+  if (s.turn - (s.aiSwitched || 1) < every) return;
+  s.aiSwitched = s.turn;
+  let pool = w, why = 'drawn by weight';
+  if (sharp) {
+    const open = E.activeFronts(s), works = open.reduce((n, f) => n + (E.target(s, f)?.works || 0), 0) / Math.max(1, open.length);
+    const units = open.reduce((n, f) => n + E.vUnits(s, f).length, 0);
+    const fits = open.includes('claudine') ? ['rush', 'squeeze'] : [
+      works >= 2.5 && 'sap', open.includes('huguette') && 'strangle', units >= 10 && 'massed', units >= 10 && 'stretch', 'squeeze', 'feint', 'flex'].filter(Boolean);
+    const fit = w.filter(([n]) => fits.includes(n));
+    if (fit.length) { pool = fit; why = 'picked to suit the board'; }
+  }
+  let r = R() * pool.reduce((n, [, x]) => n + x, 0);
+  s.aiStyle.V = pool.find(([, x]) => (r -= x) < 0)?.[0] || pool[0][0];
+  s.aiRushFront = null;
+  E.note(s, `Viet Minh computer changes strategy: ${now} → ${s.aiStyle.V} (${why}).`, { ai: 'V', switched: { from: now, to: s.aiStyle.V, sharp } });
+}
+// The push on Claudine (owner, 2027-01-01 17:57). Viable: what is there and what can march in, with a full Assault card,
+// comes within reach of the defence. Late in the battle it is pushed whether viable or not.
+const strengthNear = s => {
+  let spare = room(s, 'claudine'), n = 0;
+  for (const x of FRONT_LINKS.claudine.filter(y => y !== 'claudine' && E.active(s, y))) for (const u of E.vUnits(s, x).slice(1)) if (spare > 0) { n += UNITS[u.type].str; spare--; }
+  return n;
+};
+const pushClaudine = s => RULES.aiPush !== 0 && E.active(s, 'claudine') && (RULES.aiPush === 'late' ? behind(s) && atk0(s, 'claudine') + strengthNear(s) + 3 - defV(s, 'claudine') >= 0 : behind(s) || atk0(s, 'claudine') + strengthNear(s) + 3 - defV(s, 'claudine') >= 0);
+// Holding back is allowed only to gather one big blow: the attack would not win now, the units still to come would change
+// that, there are turns left to use it, and it did not already wait last turn.
+const massing = (s, edge) => edge < 0 && TURNS - s.turn >= 2 && s.aiMassed !== s.turn - 1 && edge + strengthNear(s) >= 0;
 const striking = s => s.turn % 3 === 0;
 // The fronts a strategy builds on, from the fronts ranked by how good they look.
 function stanceFocus(s, ranked, focus) {
@@ -305,6 +340,7 @@ export function planV(s, k) {
   for (const p of s.points) if (p.V.length && p !== E.camp(s, p.front)) E.rejoin(s, p.id);
   const open = E.activeFronts(s);
   if (!open.length) return;
+  switchStance(s, k);
   // Where to push: the weakest defence, the fronts already engaged, and the deeper positions worth more.
   // Isabelle is worth taking while its guns fire on the main camp.
   // How the computer meets cut-offs. 'risk': rear guards. 'path': rear guards and a safer road. 'mixed': each battle starts
@@ -348,6 +384,12 @@ export function planV(s, k) {
   if (H(s, 'V.claudine')) focus = [...ranked].sort((a, b) => ['claudine', 'huguette', 'dominique', 'eliane'].includes(b) - ['claudine', 'huguette', 'dominique', 'eliane'].includes(a)).slice(0, 2);
   if (H(s, 'V.isabelle') && open.includes('isabelle')) focus = ['isabelle', ...focus.filter(f => f !== 'isabelle')].slice(0, 2);
   focus = stanceFocus(s, ranked, focus);
+  // Whatever the strategy, an open and viable road to Claudine comes first.
+  if (!s.fixed && pushClaudine(s)) {
+    focus = ['claudine', ...focus.filter(f => f !== 'claudine')].slice(0, 2);
+    s.aiPush = s.turn;
+    E.note(s, `Viet Minh computer pushes on Claudine: strength ${atk0(s, 'claudine')} there, ${strengthNear(s)} next door, defence ${defV(s, 'claudine')}.`, { ai: 'V', push: 'claudine' });
+  }
   s.aiFocus = focus[0];
   // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
   // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
@@ -520,13 +562,21 @@ function commitSmart(s, k) {
   const ground = f => (f === 'claudine' ? 3 : FRONTS[f].line === 'inner' ? 1 : 0);
   const plan = {}, why = [];
   let feints = 0, shape = 'normal';
+  // The push on Claudine: it takes the main assault and the first supply, unless one big blow is being gathered.
+  const pushing = s.aiPush === s.turn && fronts.includes('claudine') && !!E.target(s, 'claudine');
+  const wait = pushing && massing(s, atk0(s, 'claudine') - defV(s, 'claudine') + 2);
+  if (wait) { s.aiMassed = s.turn; why.push('Claudine held back one turn to gather a bigger attack'); }
   const st = stanceV(s), wide = st === 'feint' || (st === 'stretch' && !striking(s));
   const patient = !late && ((st === 'massed' && !striking(s)) || st === 'sap'); // waits rather than go in at bad odds
   // A feint costs supply (RULES.feintCost, owner 2027-01-01): budgeted like any card, and worth most where there are Works to sap.
   const fc = RULES.feintCost || 0, spent = () => Object.values(plan).reduce((a, v) => a + (v || fc), 0), room = () => s.supply - spent() >= fc;
   const saps = f => (E.target(s, f)?.works || 0) > 0, cheap = f => (E.target(s, f)?.F.length || 0) <= (RULES.aiFeintGarr ?? 99);
   const ranked = [...fronts].sort((x, y) => edge[y] - edge[x]);
-  const forced = s.fixed?.effort && fronts.includes(s.fixed.effort) ? s.fixed.effort : null;
+  // Early on a hopeless push is not forced; in the last three turns it always goes in.
+  const press = pushing && !wait && (TURNS - s.turn <= 2 || edge.claudine >= attackAt - 3);
+  const forced = s.fixed?.effort && fronts.includes(s.fixed.effort) ? s.fixed.effort : press ? 'claudine' : null;
+  if (forced === 'claudine') { ranked.splice(ranked.indexOf('claudine'), 1); ranked.unshift('claudine'); }
+  if (wait) ranked.splice(ranked.indexOf('claudine'), 1);
   const hand = () => s.hands.V;
   const dummy = f => { const i = hand().indexOf('dummy'); if (i < 0 || s.supply < CARDS.dummy.cost || !E.target(s, f)) return false; return !E.playCard(s, 'V', i, E.target(s, f).id); };
   // All in (owner, 2026-12-28 22:50): planned in planV; one front gets everything, no decoys.
@@ -554,7 +604,7 @@ function commitSmart(s, k) {
     if (m >= attackAt + stanceLine(s, f, late) || f === forced) {
       // Every point over the defence is damage, so the card is as big as can be afforded (2 where the edge is already
       // wide, unless the commander is bold).
-      let v = m >= 2 && b < 0.3 ? 2 : 3;
+      let v = m >= 2 && b < 0.3 && !(press && f === 'claudine') ? 2 : 3;
       while (v > 0 && v > s.supply - spent()) v--;
       if (!v && !room()) { why.push(`${FRONTS[f].name} hold: no supply (edge ${m.toFixed(1)})`); continue; }
       plan[f] = v;
@@ -625,7 +675,7 @@ function commitSmart(s, k) {
     const byEdge = [...real].sort((x, y) => edge[y] - edge[x]);
     const strong = real.filter(f => edge[f] >= 1);
     let settled = false;
-    if (forced && placed.includes(forced)) { main = forced; how = 'fixed plan'; plan2 = 'fixed'; settled = true; }
+    if (forced && placed.includes(forced)) { main = forced; how = s.fixed ? 'fixed plan' : 'the push on Claudine'; plan2 = s.fixed ? 'fixed' : 'push'; settled = true; }
     else if (shape === 'allIn' || shape === 'drain') { plan2 = shape; settled = true; }
     else if (pool.length > 1 && R() < (1 - k) * 0.5) { main = pickOne(pool); how = 'a hunch'; plan2 = 'hunch'; settled = true; }
     else if (RULES.aiPatterns !== false && prev?.bluff && real.includes(prev.front) && edge[prev.front] >= -0.5 && R() < 0.35 + 0.2 * b) {
