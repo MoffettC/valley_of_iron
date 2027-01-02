@@ -1991,3 +1991,4 @@ Landmark shapes and layouts are artistic, not surveyed. Anne-Marie's four posts 
 - Units, combat and animations shown on an isometric pixel art strongpoint; actions are still played from cards.
 - Each unit takes one tile (mockup uses square tiles; hex not ruled out).
 - Late-game French options A-F (night sortie, Isabelle's guns, volunteer jumps, last stand, recovery parties, blow the bunkers): liked, on hold to iterate later.
+- Each unit is a squad of soldiers on its tile, two per health point; figures fall as it takes damage (2027-01-01 21:51).

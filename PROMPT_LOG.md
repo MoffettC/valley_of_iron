@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 21:51 (took about 5 min)
+
+> can each unit be a group of soldiers instead of just 1 per unit
+
+Result: mockup units are now squads on one tile, two soldiers per health point, who fall as the unit takes damage. Mockup only.
+
 ## 2027-01-01 21:33 (took about 20 min, mostly sprite generation)
 
 > lets put these options on hold for now, we will iterate later
