@@ -155,7 +155,7 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - Push: with Claudine open and viable (or in the last five turns) it is the first focus and the main assault; it may hold once to gather a bigger blow (never two turns running, never with under two turns left). `--set aiPush=0` turns it off, `--set aiPush=late` limits it to the late turns.
 - Switching (`aiSwitchV`): Regular redraws every 5 turns by weight, Veteran every 3 turns to suit the board. The balance tool's simulated player never switches.
 - Balance WARNING (2000 games a side): French player wins 19.4% (was 54.9), Viet Minh player 83.7% (was 57.5). The push causes all of it; with push off 55.2 / 55.5.
-- Candidate rule fix, NOT applied, waiting for the owner: roomF 3→5 and roomV 6→5 gives 55.7 / 56.7 (1500 games). Check the map and panels with five French units on a position before applying.
+- Rule fix APPLIED 18:40 (owner): roomF 3→5, roomV 6→5. 2000 games a side: French player wins 56.6%, Viet Minh player 57.0% (target 50-55). Five units on a position checked on the map.
 
 ## Applied 2027-01-01 16:43-16:46: both roads from staging, Viet Minh strategies, briefing, battle animation
 - East staging can attack Eliane 1 or Eliane 2; Ridge forward staging can attack Dominique 1 or 2 (once open). `CAMPS[c].attacks`, `E.direct`. A position fed straight from open staging cannot be cut off. Front opening rules are unchanged.
