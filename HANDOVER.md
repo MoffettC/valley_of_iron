@@ -150,6 +150,10 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - tools/balance.mjs now tests a 70% player (--player). 2000 battles a side: French win 56%, Viet Minh win 54.1%.
   Split attacks are worth about 5 points to the Viet Minh, stranding about 11 to the French.
 
+## Applied 2027-01-01 19:57: South staging feeds Isabelle only
+
+- Huguette is now fed by Western forward staging or by marching. 70% player vs Regular: French 55.7% (1500 games), Viet Minh 57.0% (2000 games).
+
 ## Applied 2027-01-01 18:10: Claudine push and strategy switching (ai.js)
 
 - Push: with Claudine open and viable (or in the last five turns) it is the first focus and the main assault; it may hold once to gather a bigger blow (never two turns running, never with under two turns left). `--set aiPush=0` turns it off, `--set aiPush=late` limits it to the late turns.

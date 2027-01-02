@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 19:56 (took about 5 min)
+
+> south staging should just go to isabelle
+
+South staging feeds Isabelle only. French player 55.7%, Viet Minh player 57.0%.
+
 ## 2027-01-01 18:39 (took about 10 min)
 
 > lets try this change and retest
