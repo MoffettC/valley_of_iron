@@ -1985,3 +1985,9 @@ The owner approved the Bearcat scene's look and wants the other card scenes to m
 One look for each of the game's 15 positions: Gabrielle (long hill), Anne-Marie (low rise, stilt huts, bamboo palisade), Béatrice (three knolls, blockhouses), Huguette 6 (airstrip, wrecked Dakota), Huguette 1 (airstrip, parachutes, tank wreck), Dominique 2 (highest hill), Dominique 1 (saddle), Dominique 3 (river, mortars and 105s), Éliane 1 (shell-torn bare hill), Éliane 2 (Governor's house ruin, mine crater, tank), Éliane 4 (command dugout, radio mast), Claudine 5 (dense flat trenches), Claudine 1 (arched command bunker, hospital cross, tanks), Isabelle 5 (river, huts), Isabelle 1 (guns, reserve airstrip, river).
 Sources used: history.js story texts, plus web checks on Béatrice's triangle, flat ground west of the airstrip, the Huguette tank wreck, Éliane 2's cellar, tank and crater.
 Landmark shapes and layouts are artistic, not surveyed. Anne-Marie's four posts and Gabrielle stay one position each, as in the game.
+
+## Isometric pixel art view (direction set 2027-01-01 21:33, mockup only)
+
+- Units, combat and animations shown on an isometric pixel art strongpoint; actions are still played from cards.
+- Each unit takes one tile (mockup uses square tiles; hex not ruled out).
+- Late-game French options A-F (night sortie, Isabelle's guns, volunteer jumps, last stand, recovery parties, blow the bunkers): liked, on hold to iterate later.

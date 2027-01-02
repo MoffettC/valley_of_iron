@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 21:33 (took about 20 min, mostly sprite generation)
+
+> lets put these options on hold for now, we will iterate later
+> 
+> can you render a mockup strongpoint with the new pixel art, i envision that units/combat/animations will all be depicted on the isometric view with actions still done by card, each unit will take up a space (hex or square or etc)
+
+Result: Eliane 2 mockup on a square isometric grid (still picture of the Plan step and an animated combat loop), with new pixel sprites from ComfyUI. Options A-F on hold. Mockup only, no game code changed.
+
 ## 2027-01-01 20:44 (took about 35 min, mostly waiting on image generation)
 
 > i like the first 2 pixel art types, can you do more iterations on them to flesh out various game states
