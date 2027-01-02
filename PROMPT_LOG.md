@@ -6,6 +6,43 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 16:22 (took about 45 min, together with the two below)
+
+> instead of 'camp' call them 'staging', also rename viet minh infantry to Infantry Battalion
+
+Result: renamed on screen and in card texts.
+
+## 2027-01-01 16:17
+
+> lets update east camp to go to elaine 1 or 2, thats it, ridge camp goes to dominique 1
+
+Result: East feeds only Eliane, Ridge only Dominique.
+
+## 2027-01-01 16:14
+
+> can u make a popup for this: Reinforcing under attack: that's allowed. What blocked you was the minefield, which French units can't march into. The minefield label now says so.
+>
+> for mountain guns can you give them a unit that doesnt move and place it in a camp?
+>
+> can you allow splitting attacks within one strongpoint if the ai thinks its wise (also update defending ai)
+>
+> never digging is okay at 58%, lets look at counter battery and what it does and options to improve
+>
+> french strategies are good
+> viet strategies, lets refine; open one road to claudine is a rush time (all in on a narrow front), feinting (attack everywhere and disguise true attack), is there any other ones?
+>
+> cutting off rework: lets do option 1, also have a popup to explain what will happen if a point is cutoff and retest
+>
+> can we update testing computer ai to test against 70% optimal play
+
+Result: popups, gun unit, split attacks, stranded cut-offs, 70% testing; Counter-battery and Viet strategies offered as options.
+
+## 2027-01-01 16:06 (done with the 16:14 work)
+
+> also can viet split attacking forces if there are multiple options? ie elaine/dominique points attackers can have multiple paths after taking 1 point
+
+Result: split attacks added.
+
 ## 2027-01-01 16:00 (took about 8 min)
 
 > lets fix this: 'Something the new logs showed: the Delay style sometimes falls back from a position and sends units straight back in the same turn. I haven't changed that yet, and it's the next thing I'd fix.'

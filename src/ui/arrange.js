@@ -8,7 +8,7 @@ import { follow } from './follow.js';
 const FILE = 'src/data/layout.json', KEY = 'map-layout-2';
 // Where the positions start: the user's arrangement of 2027-01-01 15:43 (camps too), offsets from the stylesheet's grid.
 // "Starting positions" comes back to these, and a browser with nothing saved starts here.
-const HOME = { annemarie: [-703, 1], huguette: [-26, -171], huguette1: [38, 28], dominique3: [482, -607], eliane: [705, 545], eliane1: [944, 693], dominique1: [878, -282], beatrice: [529, 14], eliane4: [411, -343], claudine5: [-102, 41], claudine: [94, -310], isabelle5: [664, 108], isabelle: [512, 563], gabrielle: [148, -622], 'camp:south': [2093, 1425], 'camp:east': [2927, -635], 'camp:west': [-1589, -1420], 'camp:ridge': [2200, -3078] };
+const HOME = { annemarie: [-703, 1], huguette: [-26, -171], huguette1: [38, 28], dominique3: [482, -607], eliane: [705, 545], eliane1: [944, 693], dominique1: [878, -282], beatrice: [529, 14], eliane4: [411, -343], claudine5: [-102, 41], claudine: [94, -310], isabelle5: [664, 108], isabelle: [512, 563], gabrielle: [148, -622], 'camp:south': [2093, 1425], 'camp:east': [2695, -64], 'camp:west': [-1589, -1420], 'camp:ridge': [2418, -1958] };
 let layout = { at: 0, points: { ...HOME } };
 const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 
@@ -96,7 +96,7 @@ export function arrange(wrap, bar, port) {
     edit.textContent = on ? '✓ Done moving' : '✥ Move';
     edit.setAttribute('aria-pressed', on);
     copy.hidden = original.hidden = !on;
-    say(on ? 'Drag a strongpoint or a camp. Drag open ground to move the map.' : '');
+    say(on ? 'Drag a strongpoint or a staging area. Drag open ground to move the map.' : '');
     map()?.dispatchEvent(new Event('editcamps'));
     if (!on) document.dispatchEvent(new Event('layout'));
   };

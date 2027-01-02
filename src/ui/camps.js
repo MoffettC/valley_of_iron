@@ -26,7 +26,7 @@ export function camps(app, map) {
     .some(([k, c]) => c.fronts.includes(f) && isOpen(k)));
   for (const [id, c] of Object.entries(CAMPS)) {
     let node = map.querySelector(`:scope > [data-camp="${id}"]`);
-    // Every camp is on the map from the start; a forward camp is greyed out until it opens, and then stays open.
+    // Every camp is on the map from the start; a forward staging area is greyed out until it opens, and then stays open.
     const open = isOpen(id);
     if (!held) { node?.remove(); continue; }
     if (!node) {
@@ -35,16 +35,19 @@ export function camps(app, map) {
       map.append(node);
     }
     const units = held[id] || [];
+    // Mountain guns stand in one staging area and do not move.
+    const guns = live && E.gunsAt(s, id)
+      ? `<div class="u V"><img class="gunart" src="src/art/${CARDS.mountain.art}.webp" alt=""><b>Mountain guns</b><br><small>do not move · ${E.gunsIn(s).fired === s.turn ? 'fired' : 'ready'}</small></div>` : '';
     const target = card && CARDS[card].target && !E.canPlay(s, s.me, card, 'camp:' + id);
     const names = (open ? feeds(id) : c.fronts).map(f => FRONTS[f].name).join(', ');
     const when = open ? '' : c.opens.map(f => FRONTS[f].name).join(' or ');
     const html = `<div class="top"><div class="slots">${units.map(u => {
       const t = UNITS[u.type];
       return `<div class="u V">${badged(t.art, 'V', { atk: t.str, hp: `${u.hp}/${t.hp}` }, undefined, ['♟', 'Unit'], t.name)}<b>${t.name}</b>${s.me === 'V' ? `<br><small>→ ${FRONTS[u.to].name}</small>` : ''}</div>`;
-    }).join('') || `<small class="empty">${open ? 'Nobody here' : '🔒 Closed'}</small>`}</div></div>`
+    }).join('') + guns || `<small class="empty">${open ? 'Nobody here' : '🔒 Closed'}</small>`}</div></div>`
       + `<div class="mid"><h2>⛺ ${c.name}</h2><div class="role">${open ? `Moves up next turn to ${names}` : `Closed until ${when} loses a position`}</div></div>`;
     if (node.drawn !== html) node.innerHTML = node.drawn = html;
-    const cls = `camp${target ? ' ok' : ''}${units.length ? ' manned' : ''}${open ? '' : ' shut'}`;
+    const cls = `camp${target ? ' ok' : ''}${units.length || guns ? ' manned' : ''}${open ? '' : ' shut'}`;
     if (node.className !== cls) node.className = cls;
     node.onclick = e => { e.stopPropagation(); if (target) app.clickPoint('camp:' + id); };
     node.onmouseover = e => showTip(`<h4>${c.name}</h4><div class="story">${open ? '' : `Opens once ${when} loses a position, and stays open after that. `}New Viet Minh units wait here for one turn, then move up to ${names}. `
@@ -55,7 +58,7 @@ export function camps(app, map) {
   map.redrawCamps = () => camps(app, map);
   // One line from an open camp to each front it feeds now, ending where that front is being fought for.
   map.campLines = held ? Object.keys(CAMPS).filter(isOpen).flatMap(id => feeds(id).map(f => [id,
-    (FRONTS[f].pos.find(x => points.find(p => p.id === x)?.owner === 'F') || FRONTS[f].pos[0])])) : [];
+    (points.find(p => p.id === CAMPS[id].lineTo && p.owner === 'F')?.id || FRONTS[f].pos.find(x => points.find(p => p.id === x)?.owner === 'F') || FRONTS[f].pos[0])])) : [];
   if (!map.campsWatched) {
     map.addEventListener('editcamps', () => map.redrawCamps());
     map.campsWatched = true;

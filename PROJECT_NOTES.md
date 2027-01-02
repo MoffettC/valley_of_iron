@@ -252,12 +252,26 @@ French win % with Orders, today's rules 51.1. Throwaway copy, computer against c
   More turns with the track rules as they are: Viet Minh 93% at 16. "Viet Minh win only by taking Claudine": V 43% at 16 turns, 57% at 17.
 - Proposed, not built: Reserve card rewards and costs; Viet Minh staging points and French reinforcement hubs.
 
+## Applied 2027-01-01 16:06-16:22: stranded cut-offs, split attacks, gun unit, staging
+(Overrides older text. "Camp" is now "staging area" on screen; code ids are still camps, 'camp:<id>'.)
+- Cut off (RULES.strand): retaking a position behind an attack strands the Viet Minh units ahead of it. They cannot
+  attack or move, lose 1 HP at the end of each turn, and are freed only if the Viet Minh take that position again.
+- Split attacks (RULES.split): units may divide between two open positions of one front. The second group fights with no
+  card or order. The Viet Minh computer splits when both groups are strong enough; the French computer digs and reinforces.
+- Mountain guns are a unit that does not move, in the staging area of the front they were played on. A French air or
+  105mm strike on that staging area, or Counter-battery, destroys them. Bearcat no longer destroys guns.
+- Staging: East feeds only Eliane; Ridge forward staging feeds only Dominique (opens when Beatrice loses a position), so
+  Dominique gets no arrivals from staging before then. Viet Minh infantry is called Infantry Battalion.
+- Popups (src/ui/popup.js): minefield block, confirm before a cut-off, and after a cut-off.
+- tools/balance.mjs now tests a 70% player (--player). 2000 battles a side: French win 56%, Viet Minh win 54.1%.
+  Split attacks are worth about 5 points to the Viet Minh, stranding about 11 to the French.
+
 ## Applied 2027-01-01 14:11: staging camps, Reserve rewards, Claudine-only victory
 - Victory: the Viet Minh win only by taking both Claudine positions. If Claudine holds after turn 16, the French win
   (RULES.claudineOnly; TURNS 16). The old track is still counted in the code but decides nothing.
 - Staging (RULES.staging): new Viet Minh units (cards and hill recruits) wait one turn in a camp, then move to their
   front at the start of their next turn. Camps (rules.js CAMPS): North (Gabrielle, Anne-Marie, Beatrice), East
-  (Dominique, Eliane), South (Huguette, Claudine, Isabelle); forward camps appear when Anne-Marie or Gabrielle
+  (Eliane; was also Dominique until 16:17), South (Huguette, Claudine, Isabelle); forward camps appear when Anne-Marie or Gabrielle
   (Huguette) and Beatrice (Dominique) fall. Napalm, B-26 and 105mm can hit a camp ('camp:north' as the target).
 - French unit cards arrive only at Claudine or Huguette (paratroops also Isabelle) and may march the same turn.
 - Reserve: if an assault meets a Reserve card and the defence holds, attackers take 1 more. If an attack wins where there

@@ -31,13 +31,13 @@ function todo(app) {
   } else {
     if (E.gunsIn(s)) {
       const reach = E.activeFronts(s).filter(f => E.target(s, f) && !E.canFireBattery(s, E.target(s, f).id));
-      rows.push(row('💥 Mountain guns', reach.length ? 'ready' : 'fired this turn', 'In place until a French air raid or Counter-battery destroys them. Free, once a turn: Works −1 at the position attacked and the next one of its strongpoint, and 1 French Ammo destroyed. Pick a position to fire.', fronts(reach)));
+      rows.push(row('💥 Mountain guns', reach.length ? 'ready' : 'fired this turn', 'In place in a staging area until Counter-battery or a French strike on that area destroys them. Free, once a turn: Works −1 at the position attacked and the next one of its strongpoint, and 1 French Ammo destroyed. Pick a position to fire.', fronts(reach)));
     }
     const placed = Object.keys(c.assault), feints = placed.filter(f => c.assault[f] === 0).length;
     rows.push(row(`⚔ Assault cards ${placed.length}/${Math.min(RULES.assaultMax, E.activeFronts(s).length)}`, feints ? `${feints} feint${feints > 1 ? 's' : ''} (max ${RULES.feintMax})` : '', `Face down, one per open front where you have units: 0 to 3, costing that much supply. A 0 is a free feint (at most ${RULES.feintMax} a turn): the front still fights, but draws no defensive fire. Every front with one fights.`, placed.map(f => chip(E.target(s, f).id, `${FRONTS[f].name} ${c.assault[f] === 0 ? '🎭' : `⚔${c.assault[f]}`}`)).join('')));
     if (c.effort) rows.push('<div class="todo-main"></div>'); else rows.push(row('⚑ Main assault', c.effort ? `${FRONTS[c.effort].name} · ${c.order.V ? `order: ${ORDERS.V[c.order.V].name}` : 'no order yet (Bombard)'}` : placed.length ? 'pick one of your cards' : 'needs an Assault card first', `Pick one of your Assault cards to be the main assault: the French see where, not how strong. Choose your order in the Main assault window (Bombard if you do not).${s.mods.boost.F ? ` French boost in play: ${ORDERS.F[s.mods.boost.F].name} +${RULES.boost}.` : ''}`));
     const fresh = E.activeFronts(s).filter(f => E.canArrive(s, f));
-    rows.push(row('➕ Reinforcements', `${s.supply} supply left`, `Viet Minh infantry ${RULES.recruit.main} supply, at the outer line, Isabelle, or a front where you hold a position. They wait one turn in a staging camp. Supply left over at the end of the turn is lost.`, fronts(fresh)));
+    rows.push(row('➕ Reinforcements', `${s.supply} supply left`, `An Infantry Battalion costs ${RULES.recruit.main} supply, at the outer line, Isabelle, or a front where you hold a position. They wait one turn in a staging area. Supply left over at the end of the turn is lost.`, fronts(fresh)));
   }
   return `<section class="list"><h3>Turn ${s.turn} · plan, then commit</h3>${rows.join('')}<p class="note">End turn: the cards turn over and every front with one fights.</p></section>`;
 }
@@ -63,11 +63,11 @@ function lostNote(s, p, me) {
   if (me === 'V') {
     if (!t) return 'Taken. Keep a unit at this front as a guard: without one, French units next door can retake it.';
     return guards ? `Rear guard: ${guards} unit${guards > 1 ? 's' : ''} here stop the French cutting off the attack on ${E.name(t.id)}. Select one and click ${E.name(t.id)} to send it back into the attack.`
-      : `Behind your attack on ${E.name(t.id)}. If French units next door retake it, the attackers are cut off: they turn back and take ${RULES.cutoff} damage each. To leave a rear guard, select an attacker and click here.`;
+      : `Behind your attack on ${E.name(t.id)}. If French units next door retake it, the attackers are cut off: stranded, losing ${RULES.strand} health a turn until you take this back. To leave a rear guard, select an attacker and click here.`;
   }
   if (!t) return 'Held by the Viet Minh. March a unit in from next door to retake it, once no Viet Minh units are left at this front: 1 Ammo, or free from a position of the same strongpoint. It keeps the Works it had when it fell.';
-  return guards ? `Held by a rear guard behind the attack on ${E.name(t.id)}. Units next door can attack it (1 Ammo, or free inside the strongpoint): win, and the position is yours and the attack is cut off.`
-    : `Behind the attack on ${E.name(t.id)}, and empty. March a unit in from next door to retake it: the attackers are cut off and take ${RULES.cutoff} damage each.`;
+  return guards ? `Held by a rear guard behind the attack on ${E.name(t.id)}. Units next door can attack it (1 Ammo, or free inside the strongpoint): win, and the position is yours and the attackers are stranded, losing ${RULES.strand} health a turn.`
+    : `Behind the attack on ${E.name(t.id)}, and empty. March a unit in from next door to retake it: the attackers are stranded and lose ${RULES.strand} health a turn.`;
 }
 
 // The actions at the picked position.

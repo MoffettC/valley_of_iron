@@ -16,6 +16,7 @@ import { renderPanels } from './ui/panel.js';
 import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
 import { showGarrison } from './ui/garrison.js';
+import { popup } from './ui/popup.js';
 
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // One playback step at normal speed (milliseconds).
@@ -109,6 +110,10 @@ const app = {
       log(this.state, 'Refused', `Refused: ${error} (${fn.toString().replace(/\s+/g, ' ').slice(0, 120)})`, { debug: true });
       save(this.state);
       this.refresh();
+      if (error.startsWith('Mined:')) popup('Your own minefield', [
+        'You <b>can</b> reinforce a position under attack: march units in from a neighbouring position, or play a unit card at Claudine or Huguette.',
+        'What stops this march is the minefield: French units cannot walk into a mined position.',
+        'The minefield stays until the Viet Minh attack it and it goes off.']);
       return error;
     }
     const me = this.state.me;
@@ -170,6 +175,16 @@ const app = {
     const s = this.state;
     if (this.moving) {
       const m = this.moving;
+      // Retaking ground behind an attack: say what cutting it off will do, before it is done.
+      if (m.side === 'F' && E.point(s, id).owner === 'V' && E.behindAttack(s, id) && !E.canMarch(s, m.id, m.index, id)) {
+        const to = E.target(s, E.point(s, id).front);
+        return popup(`Cut off the attack on ${E.name(to.id)}?`, [
+          `Retaking ${E.name(id)} strands the ${to.V.length} Viet Minh unit(s) at ${E.name(to.id)}.`,
+          `They stay there and lose ${RULES.strand} health at the end of every turn, this one included.`,
+          'Stranded units do not attack and cannot move. French air strikes and 105mm fire can still hit them.',
+          `They are freed only if the Viet Minh take ${E.name(id)} again, so expect them to try.`,
+        ], [{ label: 'Retake and cut off', run: () => { if (!this.run(st => E.moveF(st, m.id, m.index, id))) this.moving = null; this.refresh(); } }, { label: 'Cancel', plain: true }]);
+      }
       const error = this.run(st => (m.side === 'F' ? E.moveF(st, m.id, m.index, id) : E.moveV(st, m.id, m.index, id)));
       if (!error) this.moving = null;
       return this.refresh();
@@ -200,7 +215,16 @@ const app = {
     if (s.over) this.reportOpen = true;
     this.lastTurn = [from, entries.length - 1];
     // The turn plays out on the map (cards, the reveal, every fight), then the results come up.
-    this.afterPlay = () => showResults(this);
+    this.afterPlay = () => {
+      showResults(this);
+      // Someone was cut off this turn (the French player has already been told about their own march).
+      const cut = entries.slice(from).find(e => e.data.stranded && (s.me === 'V' || e.phase !== 'Plan'));
+      if (cut) popup(`Cut off at ${E.name(cut.data.stranded)}`, [
+        `The French hold ${E.name(cut.data.behind)}, behind the attack, so ${cut.data.cutoff} unit(s) at ${E.name(cut.data.stranded)} are stranded.`,
+        `They lose ${RULES.strand} health at the end of every turn. They do not attack and cannot move.`,
+        `Take ${E.name(cut.data.behind)} again to free them: march units into that front or bring up new ones.`,
+        'To prevent it next time, leave a rear guard on the ground behind an attack.']);
+    };
     const first = entries.findIndex((e, i) => i >= from && !e.data.debug);
     if (first >= 0 && this.autoPlay) this.play(first); else { this.replay = null; this.afterPlay(); this.afterPlay = null; this.refresh(); }
   },

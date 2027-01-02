@@ -10,7 +10,7 @@ export const UNITS = {
   colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 2, art: 'tirail' },
   chaffee: { side: 'F', name: 'Chaffee tanks', str: 4, hp: 4, art: 'chaffee' },
   thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'volunteers' },
-  main: { side: 'V', name: 'Viet Minh infantry', str: 2, hp: 2, art: 'bodoi' }, // one infantry type (owner, 2027-01-01)
+  main: { side: 'V', name: 'Infantry Battalion', str: 2, hp: 2, art: 'bodoi' }, // one infantry type (owner, 2027-01-01)
   sapper: { side: 'V', name: 'Sapper company', str: 2, hp: 2, art: 'sapper', note: 'Digs 3 sap steps at its front at the start of every turn (Works −3).' },
   heavy: { side: 'V', name: 'Heavy weapons company', str: 3, hp: 3, art: 'hmg' },
 };
@@ -117,6 +117,12 @@ export const RULES = {
   // for it and take `cutoff` damage each. A Viet Minh rear guard on that position stops it, and can itself be
   // counter-attacked (counterRear). Rear guards rejoin their front once it is wholly taken.
   retakeBehind: true, cutoff: 1, counterRear: true,
+  // Stranded (owner, 2027-01-01 16:14): cut-off attackers stay where they are and lose `strand` health every End step
+  // until the position behind them is taken again. 0: the older rule (they turn back and take `cutoff` damage).
+  strand: 1,
+  // Split attacks (owner, 2027-01-01 16:14): a second attack inside one strongpoint, on another position in reach. It
+  // goes in with the front's real Assault card but gets none of its value, no order and no Reserve card against it.
+  split: true,
   // A position the French win back keeps the Works it had when it fell ('keep'; a number sets them instead).
   retakeWorks: 'keep',
   // Bigeard's counter-attack card is in the French deck; the paratroops stay in the position they win (no raid).
@@ -197,7 +203,7 @@ export const swing = (v, f) => (RESULT[v][f].a || 0) - (RESULT[v][f].d || 0);
 
 // The tug-of-war track: negative is the French side. The Viet Minh win at once at +12; at the end the side it is on wins.
 // Which rules a log was played under (written into every game log).
-export const VERSION = 'rules 2027-01-01 14:55: a digging position loses one unit of fire, sappers dig 3, emptied Works restore 3; before that staging camps, Reserve rewards, Claudine-only victory at 16 turns; before that Dummy garrison and the French order boosts are out; mines do 3; Tunnel mine (Works −3 at a sapped position); Viet Minh supply 4 + turn; French start with 6 Ammo. Before that (11:37): a dig adds 1 Works; sappers dig 2 steps; reinforcements from cards score nothing when destroyed; 2 Reserve cards; 1 feint a turn; French start with 7 Ammo; the track starts 1 space to the French side. Before that (11:00): a feint costs 1 supply and takes 1 Works, a French Reserve card catches it (2 damage); defenders no longer fire on feints; Viet Minh supply 3 + turn; the track starts 2 spaces to the French side. Before that: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
+export const VERSION = 'rules 2027-01-01 16:22: cut-off attackers are stranded (1 damage a turn); split attacks; mountain guns are a unit in a staging area; East staging feeds only Eliane, Ridge forward staging only Dominique; camps are called staging, Viet Minh infantry is Infantry Battalion; before that 14:55: a digging position loses one unit of fire, sappers dig 3, emptied Works restore 3; before that staging camps, Reserve rewards, Claudine-only victory at 16 turns; before that Dummy garrison and the French order boosts are out; mines do 3; Tunnel mine (Works −3 at a sapped position); Viet Minh supply 4 + turn; French start with 6 Ammo. Before that (11:37): a dig adds 1 Works; sappers dig 2 steps; reinforcements from cards score nothing when destroyed; 2 Reserve cards; 1 feint a turn; French start with 7 Ammo; the track starts 1 space to the French side. Before that (11:00): a feint costs 1 supply and takes 1 Works, a French Reserve card catches it (2 damage); defenders no longer fire on feints; Viet Minh supply 3 + turn; the track starts 2 spaces to the French side. Before that: Barbed wire, Feigned withdrawal and Dummy garrison are free, wire and feint do 3 damage to attackers; a dig adds 2 Works and that position has no defensive fire; a sap takes Works at the fight and costs 1, then 4, 7; one Viet Minh infantry (2/2, 2 supply); Viet Minh cards cannot be cashed; Legion HP 3, Colonial HP 2; beaten by 3 a garrison falls back; inner positions 5; the track starts 3 spaces to the French side; the Viet Minh computer fires artillery first and builds up three fronts, and the French computer counter-attacks, saves fire support and picks its Reserve cards to counter it. Before that (2026-12-31 18:15): a position at Works 0 has no French defensive fire and a dig there restores 2; a sap costs 3; inner positions score 6, Claudine 5 10; both computers play around it. Before that (17:38): Isabelle positions score 2; mountain guns stay and fire each turn until French air or Counter-battery destroys them. Before that (17:14): dead Regionals score nothing and the card cannot be cashed; barrage 3 damage or Works -2; artillery destroys 1 French Ammo; digging 1; Viet Minh supply 4 + turn, at most 15. Before that (10:10): Dummy garrison wastes the assault; attacks swing between joined positions; French computer fires and keeps damage cards, digs once a turn; Viet Minh computer buys Regionals only to take a position; French damage cards +1 (Napalm 3, B-26 4, 105mm 3, Bearcat 2, Feigned withdrawal 3); track −11 drawn as the middle';
 // Scoring (owner, 2026-12-29 15:50): the Viet Minh score by pushing deep (inner positions 4, Claudine 5 6), the French by
 // killing attackers (every Viet Minh unit destroyed 1); a quiet turn scores nothing.
 export const TRACK = { start: -1, win: 12, outer: 1, inner: 5, cut: 2, claudine5: 10, frenchUnit: 1, vietUnits: 1, quiet: 0,
@@ -232,9 +238,9 @@ export const LEVELS = {
 // reach their front. The French see who is in a camp, not where it is going, and can bomb it. A camp with `opens`
 // appears once one of those fronts has lost a position; a later camp in this list takes over from an earlier one.
 export const CAMPS = {
-  north: { name: 'North camp', fronts: ['gabrielle', 'annemarie', 'beatrice'] },
-  east: { name: 'East camp', fronts: ['dominique', 'eliane'] },
-  south: { name: 'South camp', fronts: ['huguette', 'isabelle'] }, // no camp leads to Claudine: units march in (owner, 2027-01-01 15:35)
-  west: { name: 'Western forward camp', fronts: ['huguette'], opens: ['gabrielle', 'annemarie'] },
-  ridge: { name: 'Ridge forward camp', fronts: ['dominique'], opens: ['beatrice'] },
+  north: { name: 'North staging', fronts: ['gabrielle', 'annemarie', 'beatrice'] },
+  east: { name: 'East staging', fronts: ['eliane'] }, // Éliane only (owner, 2027-01-01 16:17)
+  south: { name: 'South staging', fronts: ['huguette', 'isabelle'] }, // no camp leads to Claudine: units march in (owner, 2027-01-01 15:35)
+  west: { name: 'Western forward staging', fronts: ['huguette'], opens: ['gabrielle', 'annemarie'] },
+  ridge: { name: 'Ridge forward staging', fronts: ['dominique'], lineTo: 'dominique1', opens: ['beatrice'] }, // lineTo: where its track is drawn
 };

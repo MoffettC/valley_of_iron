@@ -50,6 +50,7 @@ export const target = (s, f) => {
 export function canAim(s, f, id) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!reach(s, f).some(p => p.id === id)) return 'No road to that position yet.';
+  if (stranded(s, point(s, id))) return 'Your units there are cut off: take back the position behind them first.';
   return target(s, f).id === id ? 'The attack is already there.' : '';
 }
 // Switch a front's attack to another position in reach; its units go with it. Free, and the French see it.
@@ -58,6 +59,7 @@ export function aim(s, f, id) {
   if (error) return error;
   const from = target(s, f), to = point(s, id);
   to.V.push(...from.V.splice(0));
+  if (s.split?.[f] === id) delete s.split[f];
   (s.aim ||= {})[f] = id;
   stat(s, 'aimed');
   log(s, 'Plan', `The Viet Minh attack on ${FRONTS[f].name} swings from ${name(from.id)} to ${name(id)}.`, { point: id, fx: 'march', side: 'V' });
@@ -66,6 +68,15 @@ export function aim(s, f, id) {
 // Where a front's Viet Minh units stand: at the position they attack, or the last one taken.
 export const camp = (s, f) => target(s, f) || point(s, FRONTS[f].pos.at(-1));
 export const vUnits = (s, f) => camp(s, f).V;
+// The second position a front's attackers are split onto (RULES.split), or null.
+export const splitPos = (s, f) => {
+  const id = s.split?.[f], p = id && point(s, id);
+  return p && p.owner === 'F' && p.V.length && p !== target(s, f) ? p : null;
+};
+// Cut off (RULES.strand): Viet Minh units left at a French position that their front is no longer attacking.
+export const stranded = (s, p) => p.owner === 'F' && p.V.length > 0 && p !== target(s, p.front) && s.split?.[p.front] !== p.id;
+// The Viet Minh units a strike on position p reaches: those standing there if it is a split or cut-off group, else the front's.
+export const foeAt = (s, p) => (p.owner === 'F' && p.V.length && p !== camp(s, p.front) ? p : camp(s, p.front));
 export const vHolds = (s, f) => FRONTS[f].pos.some(id => point(s, id).owner === 'V');
 export const fHolds = (s, f) => FRONTS[f].pos.some(id => point(s, id).owner === 'F');
 // Fronts open line by line: the outer line and Isabelle at once, an inner front once a neighbouring front is broken,
@@ -255,6 +266,12 @@ export function startTurn(s) {
     for (const u of go) { const f = u.to; delete u.to; vUnits(s, f).push(u); }
     log(s, 'Supply', `${go.length} Viet Minh unit(s) leave the ${CAMPS[id].name} for the front.`, { point: camp(s, to).id, fx: 'march', side: 'V' });
   }
+  // A second attack with nobody left in the main one is the attack again.
+  for (const f of Object.keys(s.split || {})) {
+    const p = splitPos(s, f);
+    if (!p) { delete s.split[f]; continue; }
+    if (!vUnits(s, f).length && target(s, f)) { camp(s, f).V.push(...p.V.splice(0)); delete s.split[f]; }
+  }
   // Sapper companies dig one sap step at their front.
   for (const f of FRONT_IDS) {
     const p = target(s, f);
@@ -336,8 +353,8 @@ export function canPlay(s, side, id, at) {
   if (c.artillery && s.silenced === s.turn) return 'Your guns are silenced this turn: French counter-battery fire.';
   if (!c.target) return '';
   if (isCamp(at)) {
-    if (side !== 'F' || !['napalm', 'b26', 'guns105'].includes(c.id)) return 'Only air strikes and 105mm fire reach a camp.';
-    return inCamp(s, at.slice(5)).length ? '' : 'That camp is empty.';
+    if (side !== 'F' || !['napalm', 'b26', 'guns105'].includes(c.id)) return 'Only air strikes and 105mm fire reach a staging area.';
+    return inCamp(s, at.slice(5)).length || gunsAt(s, at.slice(5)) ? '' : 'Nothing is in that staging area.';
   }
   const p = at && point(s, at);
   if (!p) return 'Pick a position on the map.';
@@ -350,7 +367,7 @@ export function canPlay(s, side, id, at) {
       if (p.F.length >= RULES.roomF) return `A position holds ${RULES.roomF} French units.`;
       return '';
     }
-    if (['napalm', 'b26', 'guns105'].includes(c.id)) return vUnits(s, f).length ? '' : 'No Viet Minh units at that front.';
+    if (['napalm', 'b26', 'guns105'].includes(c.id)) return vUnits(s, f).length || p.V.length ? '' : 'No Viet Minh units at that front.';
     if (c.id === 'feign') {
       if (p.owner !== 'F' || target(s, f) !== p || !p.F.length) return 'Pick the position they are attacking.';
       if (f === 'claudine') return 'No ground to give at Claudine.';
@@ -371,7 +388,7 @@ export function canPlay(s, side, id, at) {
   }
   if (!active(s, f)) return 'That front is not open yet.';
   if (c.unit) {
-    if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No camp leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
+    if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No staging area leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position. March units in from next door.';
     if (deep(s, f) && c.cost + RULES.arriveDeep > s.supply) return `Needs ${c.cost + RULES.arriveDeep} supply to reach that far.`;
     return vUnits(s, f).length + staged(s, f).length + (c.units || 1) <= RULES.roomV ? '' : `A front holds ${RULES.roomV} Viet Minh units.`;
   }
@@ -385,6 +402,7 @@ export function canPlay(s, side, id, at) {
 // Mountain guns in place (owner, 2026-12-31 17:38): once a turn after the turn they are set up, free, the same fire as
 // the card on the position a front is attacking. A French air raid or Counter-battery destroys them (destroyGuns).
 export const gunsIn = s => s.batteries?.[0] || null;
+export const gunsAt = (s, campId) => gunsIn(s)?.camp === campId;
 export function canFireBattery(s, at) {
   const b = gunsIn(s);
   if (!b) return 'No mountain guns in place.';
@@ -425,7 +443,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
   s.hands[side].splice(i, 1);
   // A card that stays on the map (mountain guns) waits there instead of going to the discards.
-  if (c.stays) (s.batteries ||= []).push({ id, fired: s.turn });
+  if (c.stays) (s.batteries ||= []).push({ id, fired: s.turn, camp: campFor(s, f) || 'east' });
   else s.discard[side].push(id);
   s.mods.played[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;
@@ -438,7 +456,6 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (c.air && side === 'F' && s.mods.dumps) { s.mods.dumps = false; log(s, 'Plan', 'The French planes destroy the Viet Minh supply dump.', { side, card: id }); }
   // Napalm and heavy bombing break the French trenches at that position too.
   const scorch = () => { if (t && t.works > 0) t.works -= 1; };
-  if (c.air) destroyGuns(s, c.name);
   if (c.unit) {
     const n = c.units || 1, wait = side === 'V' && RULES.staging, home = side === 'F' ? p.F : wait ? s.camps[campFor(s, f)] : vUnits(s, f);
     // Reinforcements score nothing when destroyed (owner, 2027-01-01 11:37, RULES.reinfNoScore).
@@ -456,10 +473,11 @@ export function playCard(s, side, i, at = null, choice = null) {
     stat(s, 'campStrikes'); stat(s, 'campKills', dead);
     if (c.air) s.porterSeen = false;
     say(`The strike hits the ${name(at)}: ${dead} destroyed.`, { point: at, fx: id === 'napalm' ? 'fire' : 'shell' });
+    if (gunsAt(s, at.slice(5))) destroyGuns(s, c.name);
   } else switch (id) {
-    case 'napalm': { const n = air(2 + dmgUp('napalm')), dead = hurtEach(s, camp(s, f), 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${FRONTS[f].name}: ${dead} destroyed.`, { point: camp(s, f).id, fx: 'fire' }); scorch(); s.porterSeen = false; break; }
-    case 'b26': { const n = air(3 + dmgUp('b26')); hurt(s, vUnits(s, f), n, 'V', camp(s, f).id); say(`${n} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); scorch(); s.porterSeen = false; break; }
-    case 'guns105': hurt(s, vUnits(s, f), 2 + dmgUp('guns105'), 'V', camp(s, f).id); if (t?.F.length) hurt(s, t.F, 1, 'F', t.id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${FRONTS[f].name}, front unit first.`, { point: camp(s, f).id, fx: 'shell' }); break;
+    case 'napalm': { const q = foeAt(s, p), n = air(2 + dmgUp('napalm')), dead = hurtEach(s, q, 'V', n, RULES.napalmMax || Infinity); say(`${n} damage to ${RULES.napalmMax ? `each of the first ${RULES.napalmMax} attackers` : 'every attacker'} at ${name(q.id)}: ${dead} destroyed.`, { point: q.id, fx: 'fire' }); scorch(); s.porterSeen = false; break; }
+    case 'b26': { const q = foeAt(s, p), n = air(3 + dmgUp('b26')); hurt(s, q.V, n, 'V', q.id); say(`${n} damage to the attackers at ${name(q.id)}, front unit first.`, { point: q.id, fx: 'shell' }); scorch(); s.porterSeen = false; break; }
+    case 'guns105': { const q = foeAt(s, p), at2 = q.owner === 'F' ? q : t; hurt(s, q.V, 2 + dmgUp('guns105'), 'V', q.id); if (at2?.F.length) hurt(s, at2.F, 1, 'F', at2.id); say(`${2 + dmgUp('guns105')} damage to the attackers at ${name(q.id)}, front unit first.`, { point: q.id, fx: 'shell' }); break; }
     case 'counterbty':
       s.gunsShown = false;
       // RULES.cbMode (test 2026-12-30): 'siege' (the Siege counts 1 lower this turn and next), 'perm' (the Siege drops by
@@ -476,7 +494,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       else if (RULES.cbMode === 'perm' || RULES.cbMode === 'both') { if (RULES.cbMode === 'both') s.silenced = s.turn + 1; s.siege = Math.max(0, s.siege - 1); say(`Viet Minh guns destroyed: the Siege level drops to ${s.siege}${RULES.cbMode === 'both' ? ', and the rest are silenced for their next turn (no artillery cards)' : ''}.`); }
       else { s.cbUntil = s.turn + 1; if (RULES.cbMode === 'silence') s.silenced = s.turn + 1; say(`The Siege level counts 1 lower this turn and next${RULES.cbMode === 'silence' ? ', and the Viet Minh guns are silenced for their next turn (no artillery cards)' : ''}.`); }
       break;
-    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && t === p) hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && t === p && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); s.porterSeen = false; break; }
+    case 'bearcat': { p.works = Math.min(RULES.worksMax, p.works + 1); const n = air(1 + dmgUp('bearcat')); if (n && p.owner === 'F') hurt(s, p.V, n, 'V', p.id); say(`Works ${p.works} at ${name(p.id)}${n && p.V.length ? `, and ${n} damage to the attackers, front unit first` : ''}.`, { fx: 'fire' }); s.porterSeen = false; break; }
     case 'bigeard': {
       stat(s, 'bigeardPlayed');
       p.works = RULES.worksMax;
@@ -504,7 +522,7 @@ export function playCard(s, side, i, at = null, choice = null) {
       break;
     }
     case 'katyusha': s.gunsShown = true; { const n = t.F.length; hurtEach(s, t, 'F', 1); if (artilleryBonus(s)) hurt(s, t.F, 1, 'F', t.id); say(`1 damage to each of ${n} defenders at ${name(t.id)}${artilleryBonus(s) ? ', and 1 more to the defenders, front unit first' : ''}.`, { point: t.id, fx: 'shell' }); break; }
-    case 'mountain': { const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').sort((a, b) => (b === t) - (a === t)).slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.`, { point: t.id, fx: 'shell' }); break; }
+    case 'mountain': { const where = gunsIn(s)?.camp; const list = FRONTS[f].pos.map(x => point(s, x)).filter(q => q.owner === 'F').sort((a, b) => (b === t) - (a === t)).slice(0, 2); list.forEach(q => { q.works = Math.max(0, q.works - 1); }); say(`Works −1 at ${list.map(q => name(q.id)).join(' and ')}.${where ? ` The guns are set up at the ${CAMPS[where].name}.` : ''}`, { point: t.id, fx: 'shell' }); break; }
     case 'flak': s.mods.flak = true; say('French air cards do 1 less this turn.', { point: null }); break;
     case 'hidden': s.hidden = true; say('The next French Counter-battery will fail.', { point: null }); break;
     case 'commissar': s.mods.atk[f] = (s.mods.atk[f] || 0) + 1; say(`Attack +1 at ${FRONTS[f].name} this turn.`, { point: t.id }); break;
@@ -553,7 +571,7 @@ export function marchCost(s, from, to) {
 }
 // A French position is contested while a Viet Minh front with units is attacking it (it is that front's target). Its
 // units can only fall back: no retakes, counter-attacks or attacks on rear guards from it (owner, 2026-12-29 14:24).
-export const underAttack = (s, id) => FRONT_IDS.some(f => target(s, f)?.id === id && vUnits(s, f).length);
+export const underAttack = (s, id) => FRONT_IDS.some(f => (target(s, f)?.id === id && vUnits(s, f).length) || splitPos(s, f)?.id === id);
 const CONTESTED = 'Units under attack cannot go forward: from here they can only fall back to a French position.';
 export function canMarch(s, from, index, to) {
   if (s.step !== 'plan' || s.over) return 'Units move only in the Plan step.';
@@ -637,17 +655,17 @@ export function moveF(s, from, index, to) {
 // position under attack, rejoining; otherwise a march to a neighbouring front.
 export function moveV(s, from, index, to) {
   const a = point(s, from), b = point(s, to), f = a.front;
-  if (b.front === f && a === camp(s, f) && b !== a) return rearGuard(s, f, index, to);
+  if (b.front === f && a === camp(s, f) && b !== a) return b.owner === 'F' ? splitAttack(s, f, index, to) : rearGuard(s, f, index, to);
   if (b.front === f && a !== camp(s, f) && b === camp(s, f)) return rejoinOne(s, from, index);
-  if (a !== camp(s, f)) return 'A rear guard first rejoins the attack on its own front.';
+  if (a !== camp(s, f)) return stranded(s, a) ? CUT_OFF_MSG : 'A rear guard first rejoins the attack on its own front.';
   return marchV(s, f, index, b.front);
 }
 // What a click would do, without doing it: '' if it works, else why not.
 export function canMoveV(s, from, index, to) {
   const a = point(s, from), b = point(s, to), f = a.front;
-  if (b.front === f && a === camp(s, f) && b !== a) return canRearGuard(s, f, index, to);
-  if (b.front === f && a !== camp(s, f) && b === camp(s, f)) return s.step === 'plan' && a.V[index] ? '' : 'No rear guard there.';
-  if (a !== camp(s, f)) return 'A rear guard first rejoins the attack on its own front.';
+  if (b.front === f && a === camp(s, f) && b !== a) return b.owner === 'F' ? canSplit(s, f, index, to) : canRearGuard(s, f, index, to);
+  if (b.front === f && a !== camp(s, f) && b === camp(s, f)) return stranded(s, a) ? CUT_OFF_MSG : s.step === 'plan' && a.V[index] ? '' : 'No rear guard there.';
+  if (a !== camp(s, f)) return stranded(s, a) ? CUT_OFF_MSG : 'A rear guard first rejoins the attack on its own front.';
   return canMarchV(s, f, index, b.front);
 }
 export const canMoveF = (s, from, index, to) => (canMarch(s, from, index, to) && canCounter(s, from, index, to)) || '';
@@ -655,10 +673,37 @@ export function rejoinOne(s, at, index) {
   const p = point(s, at), c = camp(s, p.front), u = p.V[index];
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!u || p === c) return 'No rear guard there.';
+  if (stranded(s, p)) return CUT_OFF_MSG;
   p.V.splice(index, 1);
   c.V.push(u);
   stat(s, 'rejoins');
   log(s, 'Plan', `${UNITS[u.type].name} at ${name(at)} rejoin the attack on ${name(c.id)}.`, { point: c.id, fx: 'march', side: 'V' });
+  return '';
+}
+
+const CUT_OFF_MSG = 'Cut off: they cannot move until the position behind them is taken again.';
+// A second attack inside the strongpoint (RULES.split): free, one a front, and at least one unit stays with the main one.
+export function canSplit(s, f, index, to) {
+  if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
+  if (!RULES.split) return 'No split attacks in these rules.';
+  const q = point(s, to), t = target(s, f), u = vUnits(s, f)[index], other = splitPos(s, f);
+  if (!t || !u) return 'No attackers there.';
+  if (q === t || !reach(s, f).includes(q)) return 'No road to that position yet.';
+  if (stranded(s, q)) return CUT_OFF_MSG;
+  if (other && other !== q) return `Only a second attack on a front: yours is on ${name(other.id)}.`;
+  if (vUnits(s, f).length < 2) return 'At least one unit stays with the main attack.';
+  if (u.moved === s.turn) return 'That unit has already moved this turn.';
+  return '';
+}
+export function splitAttack(s, f, index, to) {
+  const error = canSplit(s, f, index, to);
+  if (error) return error;
+  const q = point(s, to), [u] = vUnits(s, f).splice(index, 1);
+  u.moved = s.turn;
+  q.V.push(u);
+  (s.split ||= {})[f] = to;
+  stat(s, 'splits');
+  log(s, 'Plan', `${UNITS[u.type].name} split off to attack ${name(to)} as well.`, { point: to, fx: 'march', side: 'V' });
   return '';
 }
 
@@ -684,7 +729,7 @@ export function rearGuard(s, f, index, at) {
 }
 export function rejoin(s, at) {
   const p = point(s, at), c = camp(s, p.front);
-  if (p === c || !p.V.length) return '';
+  if (p === c || !p.V.length || stranded(s, p)) return '';
   c.V.push(...p.V.splice(0));
   return '';
 }
@@ -720,7 +765,13 @@ function retaken(s, p, units) {
   // The road has changed: the attack goes back to the first position in order.
   if (s.aim) delete s.aim[p.front];
   if (!cut && from !== camp(s, p.front) && from.V.length) camp(s, p.front).V.push(...from.V.splice(0));
-  if (cut) {
+  if (cut && RULES.strand) {
+    s.cuts = (s.cuts || 0) + 1;
+    if (s.split) delete s.split[p.front]; // a second attack is cut off with the first
+    const n = FRONTS[p.front].pos.map(id => point(s, id)).filter(q => stranded(s, q)).reduce((m, q) => m + q.V.length, 0);
+    stat(s, 'cutOffs'); stat(s, 'unitsCutOff', n);
+    log(s, 'Plan', `The ${n} Viet Minh unit${n > 1 ? 's' : ''} attacking ${name(cut.id)} ${n > 1 ? 'are' : 'is'} cut off: stranded there, losing ${RULES.strand} health a turn until ${name(p.id)} is taken again.`, { point: cut.id, fx: 'capture', side: 'F', cutoff: n, stranded: cut.id, behind: p.id });
+  } else if (cut) {
     s.cuts = (s.cuts || 0) + 1;
     const men = cut.V.splice(0), n = men.length;
     stat(s, 'cutOffs'); stat(s, 'unitsCutOff', n);
@@ -878,7 +929,7 @@ export const recruitCost = (s, f, type) => RULES.recruit[type] + (deep(s, f) ? R
 export function canRecruit(s, f, type) {
   if (s.step !== 'plan' || s.over) return 'Only in the Plan step.';
   if (!active(s, f)) return 'That front is not open yet.';
-  if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No camp leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
+  if (!canArrive(s, f)) return RULES.staging && !campFor(s, f) ? 'No staging area leads here: march units in from next door.' : 'New units reach only the outer line, Isabelle, or a front where you hold a position.';
   if (vUnits(s, f).length + staged(s, f).length >= RULES.roomV) return `A front holds ${RULES.roomV} Viet Minh units.`;
   if (s.supply < recruitCost(s, f, type)) return `Needs ${recruitCost(s, f, type)} supply.`;
   return '';
@@ -920,7 +971,7 @@ export function guns(s, f) {
 
 // What digging in costs here (owner, 2026-12-30 11:26: test digging that is free only where no attack is coming): a
 // position facing an Assault card this turn costs RULES.digCost, any other RULES.digCostQuiet (default: the same).
-export const attackComing = (s, id) => marked(s).some(f => target(s, f)?.id === id);
+export const attackComing = (s, id) => marked(s).some(f => target(s, f)?.id === id || splitPos(s, f)?.id === id);
 export const digCostAt = (s, id) => attackComing(s, id) ? RULES.digCost : RULES.digCostQuiet ?? RULES.digCost;
 export function canDig(s, id) {
   const p = point(s, id);
@@ -1106,6 +1157,7 @@ export function resolve(s) {
     if (empty) { s.fakes = s.fakes.filter(x => x !== empty); (s.learnV ||= { fakes: 0 }).fakes += 1; if (s.learnF?.decoy) s.learnF.decoy.found++; stat(s, 'decoysFound'); log(s, 'Combat', `The assault on ${name(t.id)} finds only lit, empty dugouts.`, { point: t.id, fooled: 'V' }); }
     if (!t.F.length && t.V.length) fall(s, t, s.fought[t.id] ? 'force' : s.mods.left[t.id] ? 'abandoned' : 'empty');
   }
+  for (const f of FRONT_IDS) { const q = splitPos(s, f); if (q && c.assault[f] > 0) splitFight(s, f, q); }
   for (const f of Object.keys(s.mods.counter)) counterFight(s, f);
   // A reserve committed where no assault came is spent all the same.
   end(s);
@@ -1253,6 +1305,36 @@ function fight(s, f) {
   s.fights.push(r);
 }
 
+// The second attack of a split front: units against units and Works, defensive fire as usual, no cards and no order.
+function splitFight(s, f, q) {
+  blowMine(s, q);
+  if (!q.V.length) return;
+  if (q.F.length) {
+    hits.length = 0;
+    const before = { V: roster(q.V), F: roster(q.F) }, unitsF = q.F.length, unitsV = q.V.length, works = q.works;
+    const attackers = q.V.map(u => u.type), defenders = q.F.map(u => u.type);
+    const atk = strength(q.V), def = strength(q.F) + works, toF = Math.max(0, atk - def), toV = Math.max(0, def - atk);
+    const busy = RULES.digBusy && s.mods.dug[q.id] ? Math.min(q.F.length, RULES.digFireLoss ?? 99) : 0;
+    const fire = RULES.sapNoFire && works === 0 ? 0 : (q.F.length - busy) * RULES.fire;
+    const r = { front: f, pos: q.id, main: false, split: true, card: s.commit.assault[f], works, a: [['Units', atk]], d: [['Units', def - works], ['Works', works]], before, atk, def, lossF: toF, lossV: toV, fire, extra: [] };
+    r.toF = hurt(s, q.F, toF, 'F', q.id);
+    r.toV = hurt(s, q.V, toV, 'V', q.id);
+    const from = hits.length;
+    r.toV += hurt(s, q.V, fire, 'V', q.id);
+    for (let i = from; i < hits.length; i++) hits[i].fire = true;
+    r.deadF = unitsF - q.F.length; r.deadV = unitsV - q.V.length;
+    const hitList = hits.map(h => ({ ...h }));
+    r.hits = hitText();
+    s.fought[q.id] = true;
+    stat(s, 'splitFights');
+    log(s, 'Combat', `${FRONTS[f].name}, second attack at ${name(q.id)}: attackers ${before.V}; defenders ${before.F}. Attack ${atk} against Defence ${def}, and defensive fire does ${fire}. Destroyed: ${r.deadF} French, ${r.deadV} Viet Minh.${r.hits ? ` Hit: ${r.hits}.` : ''}`, { point: q.id, fx: 'assault', side: 'V',
+      fight: { atk, def, main: false, card: r.card, V: attackers, F: defenders, toF: r.toF, toV: r.toV, fire, deadF: r.deadF, deadV: r.deadV, a: r.a, d: r.d, hits: hitList } });
+    r.fell = !q.F.length && (q.V.length > 0 || atk > def);
+    s.fights.push(r);
+    if (r.fell) { fall(s, q, 'force'); stat(s, 'splitFalls'); }
+  } else { fall(s, q, 'empty'); stat(s, 'splitFalls'); }
+}
+
 // How a position changed hands: 'force' (taken in a fight), 'abandoned' (the French left it this turn and the Viet Minh walked in),
 // or 'empty' (no defenders were left from earlier: shelling, or a fight on another turn).
 const gainOf = (id, how) => Math.round(worth(id) * TRACK.fallOnce * (how === 'abandoned' ? RULES.abandonWorth : 1));
@@ -1271,6 +1353,7 @@ function fall(s, p, how = 'force') {
   s.lostHow = { ...(s.lostHow || {}), [p.id]: how };
   const f = p.front, next = camp(s, f);
   if (next !== p) { next.V.push(...p.V); p.V = []; }
+  if (s.split && (s.split[f] === p.id || s.split[f] === next.id)) delete s.split[f];
   if (p.id === 'claudine') { s.over = { winner: 'V', how: 'claudine', turn: s.turn }; }
   // A position the French gave up of their own accord can be set to count for less (RULES.abandonWorth, a share).
   else s.track += gainOf(p.id, how);
@@ -1351,6 +1434,14 @@ function end(s) {
     if (target(s, f)) continue;
     const c = camp(s, f);
     for (const id of FRONTS[f].pos) { const p = point(s, id); if (p !== c && p.V.length) { const n = p.V.length; c.V.push(...p.V.splice(0)); log(s, 'End', `${n} rear guard${n > 1 ? 's' : ''} at ${name(id)} rejoin${n > 1 ? '' : 's'} the units at ${name(c.id)}: ${FRONTS[f].name} is wholly taken.`, { point: c.id, side: 'V' }); } }
+  }
+  for (const p of s.points) {
+    if (!RULES.strand || !stranded(s, p)) continue;
+    const n = p.V.length;
+    hits.length = 0;
+    const dead = hurtEach(s, p, 'V', RULES.strand);
+    stat(s, 'strandedDamage', n); if (dead) stat(s, 'strandedDeaths', dead);
+    log(s, 'End', `Cut off at ${name(p.id)}: ${n} Viet Minh unit${n > 1 ? 's' : ''} lose ${RULES.strand} health${dead ? `, ${dead} destroyed` : ''}. ${hitText()}.`, { point: p.id, fx: 'hit', side: 'V' });
   }
   for (const p of s.points) {
     if (p.owner !== 'F' || s.fought[p.id]) continue;

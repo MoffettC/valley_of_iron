@@ -29,14 +29,16 @@ for (let i = 0; i < args.length; i++) {
 mute(true);
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const REG = LEVELS.regular;
+// How often the simulated player makes the best choice it knows (owner, 2027-01-01 16:14: 70%; --player to change).
+const PLAYER = Number(value('--player', 0.7));
 
 // The same deals for every line (common random numbers), so lines compare fairly.
 // The French computer's defence (hold / delay) is drawn only when the computer plays the French. The simulated French
 // player always delays, so a change to the computer's styles does not move the player's line. --side V runs one side.
 const STANCES = { ...RULES.aiStancesF }, ONLY_SIDE = value('--side', null);
 function run(skill, fixed = null, n = N) {
-  if (ONLY_SIDE && ONLY_SIDE !== (skill.F === 0.6 ? 'F' : 'V')) return null;
-  RULES.aiStancesF = skill.F === 0.6 ? { delay: 1 } : STANCES;
+  if (ONLY_SIDE && ONLY_SIDE !== (skill.F === PLAYER ? 'F' : 'V')) return null;
+  RULES.aiStancesF = skill.F === PLAYER ? { delay: 1 } : STANCES;
   const out = { V: 0, claudine: 0, track: 0, end: 0, turns: 0, fLost: 0, vLost: 0, pos: 0 };
   for (let i = 0; i < n; i++) {
     setRandom(mulberry(i * 7919 + 13));
@@ -55,7 +57,7 @@ function aiReport() {
   const rows = {};
   for (let i = 0; i < N; i++) {
     setRandom(mulberry(i * 7919 + 13));
-    const s = playGame({ skill: { F: REG.F, V: 0.6 } });
+    const s = playGame({ skill: { F: REG.F, V: PLAYER } });
     const temper = (s.aiMood?.F ?? 0) > 0.33 ? 'stubborn' : (s.aiMood?.F ?? 0) < -0.33 ? 'careful' : 'middling';
     for (const key of [`${s.aiStyle.stance} defence`, `${s.aiStyle.F} spending`, `${temper} temperament`]) {
       const r = rows[key] ||= { games: 0, won: 0, turns: 0, kills: 0, lost: 0, stats: {} };
@@ -80,7 +82,7 @@ const line = (label, r, mine) => r && console.log(`${label.padEnd(44)} ${mine ==
 // played at all, and the win rate of battles with and without it (a correlation, not a cause), then where the Ammo went
 // and the average track / Ammo / units by turn. Uses the totals the engine keeps in s.tally, s.stats and s.curve.
 function cardsReport(side) {
-  const skill = side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 };
+  const skill = side === 'F' ? { F: PLAYER, V: REG.V } : { F: REG.F, V: PLAYER };
   const cards = {}, st = {}, curve = [];
   let wins = 0;
   for (let i = 0; i < N; i++) {
@@ -93,7 +95,7 @@ function cardsReport(side) {
     (s.curve || []).forEach(r => { const c = (curve[r.t] ||= { n: 0, track: 0, ammo: 0, supply: 0, heldF: 0, unitsF: 0, unitsV: 0 }); c.n++; for (const k of ['track', 'ammo', 'supply', 'heldF', 'unitsF', 'unitsV']) c[k] += r[k]; });
   }
   const f = (x, d = 1) => (x).toFixed(d);
-  console.log(`\n${side === 'F' ? 'French' : 'Viet Minh'} player at 60% vs Regular, ${N} battles: wins ${f(100 * wins / N)}%`);
+  console.log(`\n${side === 'F' ? 'French' : 'Viet Minh'} player at ${Math.round(PLAYER * 100)}% vs Regular, ${N} battles: wins ${f(100 * wins / N)}%`);
   console.log('  card'.padEnd(18) + 'plays/battle  in % of battles  win% with  win% without');
   for (const [id, c] of Object.entries(cards).sort((a, b) => b[1].plays - a[1].plays)) {
     const without = N - c.games, wWith = 100 * c.wins / c.games, wWithout = without ? 100 * (wins - c.wins) / without : NaN;
@@ -137,21 +139,21 @@ function combos() {
   for (const id of COMBOS) {
     if (only !== null && !only.split(',').includes(id)) continue;
     const side = id[0];
-    line(`${side} ${id.replaceAll(`${side}.`, '')}`, run(side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 }, { habit: id }), side);
+    line(`${side} ${id.replaceAll(`${side}.`, '')}`, run(side === 'F' ? { F: PLAYER, V: REG.V } : { F: REG.F, V: PLAYER }, { habit: id }), side);
   }
 }
 // --habit 'F.counterAlways+V.isabelle': both computers and the player play with these, so each side has its own.
 function shared(id) {
   console.log(`Both sides play with: ${id}`);
-  line('F French 60% player', run({ F: 0.6, V: REG.V }, { habit: id }), 'F');
-  line('V Viet Minh 60% player', run({ F: REG.F, V: 0.6 }, { habit: id }), 'V');
+  line('F French 60% player', run({ F: PLAYER, V: REG.V }, { habit: id }), 'F');
+  line('V Viet Minh 60% player', run({ F: REG.F, V: PLAYER }, { habit: id }), 'V');
 }
 function habits() {
   const only = value('--only', null);
   console.log('One habit forced on a 60% player, against Regular.');
   for (const [id, label] of Object.entries(HABITS)) {
     if (only !== null && !only.split(',').includes(id || 'none')) continue;
-    for (const side of id ? [id[0]] : ['F', 'V']) line(`${side} ${label}`, run(side === 'F' ? { F: 0.6, V: REG.V } : { F: REG.F, V: 0.6 }, id ? { habit: id } : null), side);
+    for (const side of id ? [id[0]] : ['F', 'V']) line(`${side} ${label}`, run(side === 'F' ? { F: PLAYER, V: REG.V } : { F: REG.F, V: PLAYER }, id ? { habit: id } : null), side);
   }
 }
 
@@ -163,11 +165,11 @@ else if (flag('--ai')) aiReport();
 else if (flag('--cards')) { cardsReport('F'); cardsReport('V'); }
 else if (flag('--fixed')) {
   console.log('Fixed plans (a 60% player who always does one thing) against Regular. Over 55% is a dominant choice.');
-  for (const o of ['wave', 'bombard', 'infil']) line(`Viet Minh always ${o}`, run({ F: REG.F, V: 0.6 }, { V: o }), 'V');
-  for (const o of ['stand', 'cover', 'counter']) line(`French always ${o}`, run({ F: 0.6, V: REG.V }, { F: o }), 'F');
-  for (const f of [...OUTPOSTS, 'isabelle']) line(`Viet Minh main effort always ${f} when open`, run({ F: REG.F, V: 0.6 }, { effort: f }), 'V');
+  for (const o of ['wave', 'bombard', 'infil']) line(`Viet Minh always ${o}`, run({ F: REG.F, V: PLAYER }, { V: o }), 'V');
+  for (const o of ['stand', 'cover', 'counter']) line(`French always ${o}`, run({ F: PLAYER, V: REG.V }, { F: o }), 'F');
+  for (const f of [...OUTPOSTS, 'isabelle']) line(`Viet Minh main effort always ${f} when open`, run({ F: REG.F, V: PLAYER }, { effort: f }), 'V');
 } else {
-  const skills = flag('--profiles') ? [0.5, 0.6, 0.7] : [0.6];
+  const skills = flag('--profiles') ? [0.5, 0.6, 0.7] : [PLAYER];
   for (const k of skills) {
     line(`French player at ${k * 100}% vs Regular`, run({ F: k, V: REG.V }), 'F');
     line(`Viet Minh player at ${k * 100}% vs Regular`, run({ F: REG.F, V: k }), 'V');

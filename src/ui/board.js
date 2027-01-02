@@ -25,12 +25,14 @@ const info = id => POINTS.find(p => p.id === id);
 
 function unit(app, u, side, index, p, live) {
   const t = UNITS[u.type], me = app.state.me;
-  const mine = live && side === me && u.moved !== app.state.turn;
+  const cut = side === 'V' && live && E.stranded(app.state, p);
+  const mine = live && side === me && u.moved !== app.state.turn && !cut;
   const moving = app.moving && app.moving.id === p.id && app.moving.index === index && app.moving.side === side;
   return `<div class="u ${side}${moving ? ' acting' : ''}" data-unit="${side}" data-index="${index}">${badged(t.art, side, { atk: t.str, hp: `${u.hp}/${t.hp}` }, undefined, ['♟', 'Unit'], t.name)}`
     + `<b>${t.name}</b>${u.moved === app.state.turn ? '<br><small>moved this turn</small>' : ''}`
     + (index === 0 && p.F.length + p.V.length > 0 ? ' <b>▸ FRONT</b>' : '')
     + (side === 'V' && p.owner === 'V' && live && p.id !== E.camp(app.state, p.front).id ? '<br><small>⛨ rear guard</small>' : '')
+    + (cut ? `<br><small>⛓ cut off: −${RULES.strand} HP a turn</small>` : '')
     + (mine ? `<button data-move class="move">${moving ? '✕ Cancel' : '⇄ Move'}</button>` : '')
     + '</div>';
 }
@@ -77,6 +79,8 @@ function commitMarks(s, p, live) {
   const f = p.front, t = E.target(s, f);
   if (t !== p) return '';
   const c = s.commit, me = s.me, out = [];
+  if (E.stranded(s, p)) return `<div class="commit-mark V dim">⛓ <b>Cut off:</b> these Viet Minh lose ${RULES.strand} health a turn and cannot move or attack</div>`;
+  if (E.splitPos(s, f) === p) return `<div class="commit-mark V">⚔ <b>Second attack:</b> goes in with this front's ${me === 'V' ? 'real ' : ''}Assault card, but gets none of its value</div>`;
   if (c.effort === f) out.push(`<div class="effort-mark">⚑ Main assault${c.order[me] ? `: your order is ${ORDERS[me][c.order[me]].name}` : ': choose your order'}</div>`);
   if (me === 'V') {
     if (c.assault[f] !== undefined) out.push(c.assault[f] === 0 ? '<div class="commit-mark V feint">🎭 <b>FEINT</b> (card 0): no fight. Saps Works −1 unless a Reserve card catches it</div>' : `<div class="commit-mark V real">⚔ <b>REAL ASSAULT</b>: card ${c.assault[f]}</div>`);
@@ -111,6 +115,7 @@ function reachable(app, p) {
   }
   const a = E.point(s, m.id), f = a.front;
   if (p.id === a.id || E.canMoveV(s, m.id, m.index, p.id)) return null;
+  if (p.front === f && p.owner === 'F' && a.id === E.camp(s, f).id) return '⚔ Split the attack: send this unit here too, free';
   if (p.front === f) return a.id === E.camp(s, f).id ? '⛨ Stay here as a rear guard: free' : `↩ Rejoin the attack on ${E.name(p.id)}: free`;
   if (E.target(s, p.front)?.id !== p.id) return null;
   return `⇄ March to ${FRONTS[p.front].name}: ${RULES.marchV} supply`;
@@ -124,7 +129,7 @@ function lane(app, p, live) {
   const focused = app.focus() === p.id;
   const march = live ? reachable(app, p) : null;
   const t = live ? E.target(s, p.front) : null;
-  const threatened = live && t === p && E.active(s, p.front);
+  const threatened = live && (t === p || E.splitPos(s, p.front) === p) && E.active(s, p.front);
   const node = { className: `lane ${held ? (threatened ? 'threat' : 'closed') : 'fall'} ${playable || march ? 'ok' : ''} ${focused ? 'hit' : ''} ${app.picked === p.id && live ? 'picked' : ''}` };
   const g = groupOf(p.id), split = POINTS.filter(x => x.group === g).length > 1;
   const dug = live && held && !!s.mods.dug?.[p.id];

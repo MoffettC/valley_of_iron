@@ -12,11 +12,11 @@ const LIST = [
   F('chaffee', 'unit', 'Chaffee tanks', 3, 'The tank squadron joins a position you hold. There is only one.', { unit: 'chaffee', target: 'pos', art: 'chaffee', count: 1 }),
   F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'volunteers', count: 1 }),
   // French support. Air cards do 1 less at Siege level 3 or more, and 1 less again after 37mm flak.
-  F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front or staging camp. Also destroys mountain guns in place. The fire also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'napalm', count: 1 }),
-  F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front or staging camp: the front unit first, and what it cannot take carries on to the next. Also destroys mountain guns in place. The bombing also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'b26', count: 1 }),
-  F('guns105', 'support', '105mm fire', 1, '3 damage to the attackers at one front or staging camp: the front unit first, and what it cannot take carries on to the next. Short rounds: 1 damage to one of your units there.', { target: 'front', art: 'bty105', count: 1 }),
+  F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front or staging area. Destroys mountain guns in the staging area it hits. The fire also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'napalm', count: 1 }),
+  F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front or staging area: the front unit first, and what it cannot take carries on to the next. Destroys mountain guns in the staging area it hits. The bombing also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'b26', count: 1 }),
+  F('guns105', 'support', '105mm fire', 1, '3 damage to the attackers at one front or staging area: the front unit first, and what it cannot take carries on to the next. Short rounds: 1 damage to one of your units there. Destroys mountain guns in the staging area it hits.', { target: 'front', art: 'bty105', count: 1 }),
   F('counterbty', 'support', 'Counter-battery', 2, 'The Siege level counts 1 lower this turn and next, and 3 damage to their Heavy weapons companies (the guns), one after another. Destroys mountain guns in place.', { art: 'counterbty', count: 1 }),
-  F('bearcat', 'support', 'Bearcat strafing', 2, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first). Also destroys mountain guns in place.', { target: 'pos', air: true, art: 'strafe', count: 1 }),
+  F('bearcat', 'support', 'Bearcat strafing', 2, 'Fills a sap: Works +1 at one position, and 2 damage to the attackers there (the front unit first).', { target: 'pos', air: true, art: 'strafe', count: 1 }),
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn. Units there cannot march or fall back this turn.', { target: 'front', art: 'standfast', count: 1 }),
   F('wire', 'tactics', 'Barbed wire', 0, 'Works +1 at one position and at every other position you hold in the same strongpoint. Attackers who fight at that front this turn take 3 damage. No unit can march out of that strongpoint this turn.', { target: 'pos', art: 'wire', count: 1 }),
@@ -36,14 +36,14 @@ const LIST = [
   // Viet Minh units: placed at any active front.
   // Force the pace (RULES.earlyLoan 'card'): not in the deck; dealt into the Viet Minh opening hand.
   V('forcepace', 'logistics', 'Force the pace', 0, 'Turn 1 only: +3 supply now and on turns 2 and 3, paid back with −2 supply on turns 4 to 8.', { art: 'assembly', count: 0 }),
-  V('main', 'unit', 'Viet Minh infantry', 1, 'A battalion of infantry joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 6 }),
+  V('main', 'unit', 'Infantry Battalion', 1, 'A battalion of infantry joins one front.', { unit: 'main', target: 'front', art: 'bodoi', count: 6 }),
   V('sapper', 'unit', 'Sapper company', 2, 'Joins one front, and digs 2 sap steps there at the start of every turn.', { unit: 'sapper', target: 'front', art: 'sapper', count: 2 }),
   V('heavy', 'unit', 'Heavy weapons company', 3, 'Machine guns and recoilless rifles join one front.', { unit: 'heavy', target: 'front', art: 'hmg', count: 2 }),
-  V('levy', 'unit', 'Mass levy', 3, 'Two Viet Minh infantry join one front.', { unit: 'main', units: 2, target: 'front', art: 'd308', count: 2 }),
+  V('levy', 'unit', 'Mass levy', 3, 'Two Infantry Battalions join one front.', { unit: 'main', units: 2, target: 'front', art: 'd308', count: 2 }),
   // Viet Minh support. Artillery is played on a French position at an active front and does 1 more at Siege level 2 or more.
   V('barrage', 'support', 'Artillery barrage', 2, 'At one position: 3 damage to the defenders (the front unit first, and what it cannot take carries on to the next), or Works −2. The French also lose 1 Ammo. It shows your guns: the next French Counter-battery is free.', { target: 'pos', artillery: true, choice: ['damage', 'works'], art: 'barrage', count: 2 }),
   V('katyusha', 'support', 'Katyusha rockets', 3, '1 damage to every defender at one position. The French also lose 1 Ammo. It shows your guns: the next French Counter-battery is free.', { target: 'pos', artillery: true, art: 'katyusha', count: 1 }),
-  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo. The guns stay in place: from your next turn fire them again once a turn, free, until a French air raid or Counter-battery destroys them.', { stays: true, target: 'pos', artillery: true, art: 'gun75', count: 1 }),
+  V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo. The guns are set up in a staging area and do not move: from your next turn fire them again once a turn, free, until Counter-battery, or a French strike on their staging area, destroys them.', { stays: true, target: 'pos', artillery: true, art: 'gun75', count: 1 }),
   V('flak', 'support', '37mm flak', 1, 'French air cards do 1 less this turn.', { art: 'aa', count: 1 }),
   V('hidden', 'support', 'Hidden batteries', 1, 'The next French Counter-battery fails.', { art: 'howitzer', count: 1 }),
   V('tunnel', 'support', 'Tunnel mine', 2, 'At a position you have sapped and the French have not dug back since: Works −3.', { target: 'pos', art: 'tunnel', count: 1 }),

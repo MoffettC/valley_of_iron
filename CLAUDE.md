@@ -104,6 +104,20 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Kept from before: the map (draggable positions, layout.json, ground that follows, links and outlines), zoom 67-130% with a compact
   view below 80%, painted art, playback animations and battle wear, the header and hand.
 
+## Applied 2027-01-01 16:06-16:22: stranded cut-offs, split attacks, gun unit, staging
+(Overrides older text. "Camp" is now "staging area" on screen; code ids are still camps, 'camp:<id>'.)
+- Cut off (RULES.strand): retaking a position behind an attack strands the Viet Minh units ahead of it. They cannot
+  attack or move, lose 1 HP at the end of each turn, and are freed only if the Viet Minh take that position again.
+- Split attacks (RULES.split): units may divide between two open positions of one front. The second group fights with no
+  card or order. The Viet Minh computer splits when both groups are strong enough; the French computer digs and reinforces.
+- Mountain guns are a unit that does not move, in the staging area of the front they were played on. A French air or
+  105mm strike on that staging area, or Counter-battery, destroys them. Bearcat no longer destroys guns.
+- Staging: East feeds only Eliane; Ridge forward staging feeds only Dominique (opens when Beatrice loses a position), so
+  Dominique gets no arrivals from staging before then. Viet Minh infantry is called Infantry Battalion.
+- Popups (src/ui/popup.js): minefield block, confirm before a cut-off, and after a cut-off.
+- tools/balance.mjs now tests a 70% player (--player). 2000 battles a side: French win 56%, Viet Minh win 54.1%.
+  Split attacks are worth about 5 points to the Viet Minh, stranding about 11 to the French.
+
 ## To do, most useful first
 Current open problems are in HANDOVER.md section 9 (Regional-only exploit, Claudine unreachable). The list below is older.
 1. Human playtest of the rebuild on both sides, especially cut-offs and rear guards.

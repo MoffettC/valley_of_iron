@@ -1335,3 +1335,4 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .links line.supply{stroke:#d9735c;stroke-width:3px;stroke-dasharray:12 8;opacity:.75}
 .links circle.supply{fill:#d9735c}
 .links line.supply.lit{stroke:var(--hi);stroke-width:6px;opacity:1}
+.u .gunart{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px}

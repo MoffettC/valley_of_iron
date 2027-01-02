@@ -179,6 +179,45 @@ function reinforce(s, id, t) {
   return true;
 }
 
+// A split attack's second position (RULES.split): dig it and march a spare unit in when the attackers outweigh it.
+function meetSplits(s, k) {
+  for (const f of E.marked(s)) {
+    const q = E.splitPos(s, f);
+    if (!q || E.strength(q.V) <= E.strength(q.F) + q.works || !sharpAt(k, s, 'F', 'meeting the second attack')) continue;
+    E.note(s, `French computer: answering the second attack at ${E.name(q.id)}.`, { ai: 'F', split: q.id });
+    if (!H(s, 'F.digNever')) E.dig(s, q.id);
+    for (const n of neighbours(q.id)) {
+      const from = E.point(s, n);
+      if (E.strength(q.V) <= E.strength(q.F) + q.works) break;
+      if (from.owner !== 'F' || from.F.length < 2 || E.underAttack(s, n) || H(s, 'F.moveNever')) continue;
+      E.march(s, n, from.F.length - 1, q.id);
+    }
+  }
+}
+// The Viet Minh computer splits an attack (RULES.split) when the main one can spare enough to beat a second position.
+function splitV(s, k) {
+  if (!RULES.split || H(s, 'V.splitNever')) return;
+  for (const [f, card] of Object.entries(s.commit.assault)) {
+    const t = E.target(s, f);
+    if (!(card > 0) || !t || E.splitPos(s, f)) continue;
+    const need = q => (q.F.length ? E.strength(q.F) + q.works + (RULES.aiSplitEdge ?? 1) : 1);
+    const q = E.reach(s, f).filter(x => x !== t && !E.stranded(s, x)).sort((a, b) => need(a) - need(b))[0];
+    if (!q) continue;
+    const spare = [];
+    let sum = 0;
+    for (const u of [...E.vUnits(s, f)].reverse()) {
+      if (sum >= need(q) || spare.length >= E.vUnits(s, f).length - 1) break;
+      if (u.moved === s.turn) continue;
+      spare.push(u); sum += UNITS[u.type].str;
+    }
+    // The main attack must still be worth making without them.
+    if (sum < need(q) || atk0(s, f) - sum + card < def0(s, f) + (RULES.aiSplitMargin ?? 1)) continue;
+    if (!sharpAt(k, s, 'V', 'splitting the attack')) continue;
+    for (const u of spare) E.splitAttack(s, f, E.vUnits(s, f).indexOf(u), q.id);
+    E.note(s, `Viet Minh computer: the attack on ${FRONTS[f].name} splits, ${spare.length} unit(s) (Attack ${sum}) against ${E.name(q.id)}.`, { ai: 'V', split: q.id });
+  }
+}
+
 // ---------- Viet Minh ----------
 export function planV(s, k) {
   // A bold commander forces the pace on turn 1 (RULES.earlyLoan).
@@ -626,6 +665,7 @@ function commitSmart(s, k) {
     E.setOrder(s, 'V', chooseOrder(s, 'V', k));
   }
   E.note(s, `Viet Minh computer, assaults (temperament ${b.toFixed(2)}${late ? ', late and behind' : ''}${doubt ? `, doubting French units by ${doubt.toFixed(1)}` : ''}; attack line ${attackAt.toFixed(1)}, feint line ${feintAt.toFixed(1)}): ${why.join('; ') || 'nowhere to attack'}.${s.commit.effort ? ` Main assault ${FRONTS[s.commit.effort].name} (${how}).` : ''}`, { ai: 'V', assaults: { ...s.commit.assault }, edge, main: s.commit.effort, how, kind, shape, look: lookInfo(s), doubt, attackAt, feintAt, drainTried: drain, allIn, history: (s.aiMains || []).slice(-4), supplyLeft: s.supply, frenchAmmo: s.ammo, bluffChance: s.commit.effort ? +((0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1)).toFixed(2) : null });
+  splitV(s, k);
   E.commit(s, 'V');
 }
 
@@ -699,14 +739,13 @@ function strikes(s) {
   for (;;) {
     let best = null;
     for (const id of s.hands.F.filter(x => STRIKES.includes(x) && CARDS[x].cost <= s.ammo)) {
-      for (const f of E.activeFronts(s)) {
-        const t = E.target(s, f);
+      for (const f of E.activeFronts(s)) for (const t of [E.target(s, f), E.splitPos(s, f)]) {
         if (!t || E.canPlay(s, 'F', id, t.id)) continue;
         // An attack coming in here this turn counts for more than units still waiting.
         // Less what the card costs the French side: Works at a position about to be hit (napalm, B-26), or a wounded
         // unit lost to short rounds (105mm).
         const own = (id === 'napalm' || id === 'b26') && E.marked(s).includes(f) && t.works > 0 ? 1.5 : id === 'guns105' && t.F[0] ? (t.F[0].hp <= 1 ? 2 : 0.5) : 0;
-        const v = strikeWorth(s, id, E.vUnits(s, f)) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1) - own;
+        const v = strikeWorth(s, id, E.foeAt(s, t).V) * (E.marked(s).includes(f) ? 1.3 : 1) * (s.commit.effort === f ? 1.2 : 1) - own;
         // Late on, any hit is better than a card left in hand.
         if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, f, t, v, over: v - at[id] };
       }
@@ -715,8 +754,9 @@ function strikes(s) {
     for (const id of s.hands.F.filter(x => STRIKES.includes(x) && x !== 'bearcat' && CARDS[x].cost <= s.ammo)) {
       for (const camp of Object.keys(s.camps || {})) {
         const units = E.inCamp(s, camp);
-        if (!units.length) continue;
-        const v = strikeWorth(s, id, units) * (RULES.aiCampWeight ?? 1);
+        const guns = E.gunsAt(s, camp) ? RULES.aiGunWorth ?? 5 : 0;
+        if (!units.length && !guns) continue;
+        const v = strikeWorth(s, id, units) * (RULES.aiCampWeight ?? 1) + guns;
         if (v > 0 && v >= at[id] * rate * (s.turn >= 10 ? 0.5 : 1) && (!best || v - at[id] > best.over)) best = { id, camp, v, over: v - at[id] };
       }
     }
@@ -755,6 +795,7 @@ export function planF(s, k) {
   }
   const sharp = RULES.aiSharp !== false && sharpAt(k, s, 'F','fire support');
   if (sharp) strikes(s);
+  meetSplits(s, k);
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
   const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
   { const id = s.commit.effort && keep() >= 1 && bestBoost(s, 'F', ['oncall', 'dugouts', 'plan'].filter(x => hand().includes(x))); if (id) play(id); }
@@ -1076,12 +1117,11 @@ export function planF(s, k) {
   // Mountain guns still in place: spend Counter-battery, or else an air card, to destroy them (RULES.aiKillGuns false: not).
   if (RULES.aiKillGuns !== false && E.gunsIn(s)) {
     if (hand().includes('counterbty')) play('counterbty');
-    for (const id of ['bearcat', 'b26', 'napalm']) {
-      if (!E.gunsIn(s)) break;
-      if (!hand().includes(id) || CARDS[id].cost > s.ammo) continue;
-      const spots = E.activeFronts(s).map(f => E.target(s, f)).filter(Boolean);
-      spots.sort((a, b) => E.vUnits(s, b.front).length - E.vUnits(s, a.front).length);
-      for (const t of spots) if (play(id, t.id)) break;
+    // Otherwise an air or 105mm strike on the camp where they stand.
+    for (const id of ['guns105', 'b26', 'napalm']) {
+      const g = E.gunsIn(s);
+      if (!g) break;
+      if (hand().includes(id) && CARDS[id].cost <= s.ammo) play(id, 'camp:' + g.camp);
     }
   }
   // Cashed for Ammo: anything but a unit or (sharp) a damage card first.

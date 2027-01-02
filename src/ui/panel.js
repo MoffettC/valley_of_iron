@@ -100,7 +100,7 @@ function siegeBlock(s) {
     el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'),
     ...(s.batteries?.length ? [el('small', 'flak-warn', `💥 Mountain guns: ${E.gunsIn(s).fired === s.turn ? 'fired this turn' : 'ready to fire'}`)]
       : s.stats?.batteriesLost ? [el('small', '', '💥 Mountain guns destroyed')] : []));
-  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.${s.batteries?.length ? '\n\nMountain guns: once a turn, free, Works −1 at an attacked position and the next one of that strongpoint, and 1 French Ammo. They cannot be silenced for a turn, only destroyed: any French air card, or Counter-battery (which fails against Hidden batteries).' : ''}\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
+  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.${s.batteries?.length ? '\n\nMountain guns: once a turn, free, Works −1 at an attacked position and the next one of that strongpoint, and 1 French Ammo. They cannot be silenced for a turn, only destroyed: Napalm, B-26 or 105mm fire on their staging area, or Counter-battery (which fails against Hidden batteries).' : ''}\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
   return box;
 }
 
@@ -154,7 +154,7 @@ function gameMenu(app, newGame) {
     head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
     const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
     menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle(),
-      Object.assign(button(document.body.classList.contains('arranging') ? '✓ Done moving strongpoints' : '✥ Move strongpoints', close(() => document.dispatchEvent(new Event('arrange-toggle')))), { title: 'Drag the strongpoints and staging camps to new places on the map (a development tool). The positions are saved to src/data/layout.json.' }));
+      Object.assign(button(document.body.classList.contains('arranging') ? '✓ Done moving strongpoints' : '✥ Move strongpoints', close(() => document.dispatchEvent(new Event('arrange-toggle')))), { title: 'Drag the strongpoints and staging areas to new places on the map (a development tool). The positions are saved to src/data/layout.json.' }));
     wrap.append(menu);
   }
   wrap.append(newGame);
