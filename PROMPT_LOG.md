@@ -6,6 +6,26 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 16:46 (took about 16 min)
+
+> even if the tutorial is turned off, can we still have a 'prep' stage screen that still explains some data/initial map info before user presses a 'start' button that then launches into viet turn
+>
+> can we condense some of the number animations during the battle? condense the text to be more concise for clarity, but keep the longer animations/create more flashier animations. the text can stay longer on screen if animation is longer
+
+Result: briefing screen with a Start button; shorter battle text, verdict stamp, bigger clash, longer holds.
+
+## 2027-01-01 16:43 (took about 19 min)
+
+> ridge can attack both dom 1 and 2 and east can attack both eliane 1 and 2 (need to update lines and ai to attack/defend this new way)
+>
+> for counter battery, what happens if there are no heavy weapons on map
+>
+> add all viet strategies
+>
+> commit as this is fine 'Christopher Moffett with your GitHub no-reply address'
+
+Result: both roads from East and Ridge; eight Viet Minh computer strategies; Counter-battery answered.
+
 ## 2027-01-01 16:22 (took about 45 min, together with the two below)
 
 > instead of 'camp' call them 'staging', also rename viet minh infantry to Infantry Battalion

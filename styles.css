@@ -1158,7 +1158,7 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 @media(max-width:600px){#banner.pb .speeds{display:none}}
 
 /* The animation layer (anim.js): pieces drawn over everything but the playback bar and dialogs. */
-#fx-layer{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#fx-layer{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
 #fx-layer .fxp{position:fixed;left:0;top:0;will-change:transform,opacity}
 .fxp.fly{filter:drop-shadow(0 10px 18px #000b)}
 .fxp.fly .c{margin:0!important;transform:none!important;width:100%}
@@ -1269,6 +1269,17 @@ body.arranging .act-panel,body.arranging .effort-window,body.arranging #hand,bod
 .spot-parts .pa,.spot-parts .pd{display:flex;flex-direction:column;gap:2px;min-width:110px}
 .spot-parts .pa{align-items:flex-end;text-align:right;color:#ffc2b0}.spot-parts .pd{align-items:flex-start;color:#bcdcff}
 .spot-parts span{white-space:nowrap}.spot-parts b{font:400 15px 'Saira Stencil One',serif;margin-left:2px}
+.fxp.stamp.verdict{font-size:min(58px,9vw);white-space:nowrap;background:#0d0c08e6;z-index:2}
+.spot-stage>.spot-target.cost{font-size:24px;letter-spacing:.03em}
+dialog.gamblebox.briefing{width:min(640px,94vw);max-height:90vh;overflow:auto;text-align:left}
+.briefing .kicker{display:block;text-align:center;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.briefing h3{text-align:center}
+.briefing .stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.briefing .stat-box{min-width:90px;display:grid;justify-items:center;padding:6px 10px;border:1px solid #0004;border-radius:6px;background:#0000000f}
+.briefing .stat-box b{font:400 28px/1 'Saira Stencil One',serif}
+.briefing dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 14px}
+.briefing dt{font-weight:700}.briefing dd{margin:0}
+@media(max-width:520px){.briefing dl{grid-template-columns:1fr;gap:2px}.briefing dd{margin-bottom:6px}}
 .hit-tag{position:absolute;left:50%;top:14%;translate:-50% 0;font:400 26px/1 'Saira Stencil One',serif;font-style:normal;color:#ff7a5a;text-shadow:0 2px 0 #000,0 0 10px #000;pointer-events:none;white-space:nowrap;z-index:3}
 .hit-tag.fire{color:#ffe7a0}.hit-tag.dead{color:#fff;font-size:30px;text-shadow:0 2px 0 #000,0 0 14px #ff3a1a}
 .fxp.bolt{height:3px;border-radius:2px;box-shadow:0 0 8px #ffe7a0}

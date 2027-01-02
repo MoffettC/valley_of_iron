@@ -37,9 +37,10 @@ const dmgUp = id => RULES.cardDmg?.[id] || 0;
 // The position a front is attacking: its first position the French still hold.
 // The French positions the attack on a front can go for: the first still held in the front's order, and any other joined by
 // a line to one the Viet Minh hold there (owner, 2026-12-31 10:10: Dominique 2 to 3 and Éliane 1 to 4 are two roads).
+export const direct = (s, id) => Object.keys(CAMPS).some(c => CAMPS[c].attacks?.includes(id) && campOpen(s, c));
 export function reach(s, f) {
   const held = FRONTS[f].pos.map(id => point(s, id)).filter(p => p.owner === 'F');
-  return held.filter((p, i) => i === 0 || (RULES.aimable && neighbours(p.id).some(n => FRONTS[f].pos.includes(n) && point(s, n).owner === 'V')));
+  return held.filter((p, i) => i === 0 || direct(s, p.id) || (RULES.aimable && neighbours(p.id).some(n => FRONTS[f].pos.includes(n) && point(s, n).owner === 'V')));
 }
 // The position under attack: the one the Viet Minh chose (s.aim), else the first in order.
 export const target = (s, f) => {
@@ -631,6 +632,8 @@ export function march(s, from, index, to) {
 export function behindAttack(s, id) {
   if (!RULES.retakeBehind) return false;
   const f = point(s, id).front, t = target(s, f), pos = FRONTS[f].pos;
+  // Attackers with their own road from staging, there or next door, cannot be cut off.
+  if (t && (direct(s, t.id) || neighbours(t.id).some(n => n !== id && direct(s, n) && point(s, n).owner === 'V'))) return false;
   return !!t && t.V.length > 0 && pos.indexOf(id) < pos.indexOf(t.id) && !point(s, id).V.length;
 }
 // Debugging and balance records: counts kept through the battle (s.stats), and notes the playback skips.
@@ -764,7 +767,10 @@ function retaken(s, p, units) {
   settle(s);
   // The road has changed: the attack goes back to the first position in order.
   if (s.aim) delete s.aim[p.front];
-  if (!cut && from !== camp(s, p.front) && from.V.length) camp(s, p.front).V.push(...from.V.splice(0));
+  if (!cut && from !== camp(s, p.front) && from.V.length) {
+    if (from.owner === 'F' && direct(s, from.id)) (s.aim ||= {})[p.front] = from.id; // their own road: the attack stays
+    else camp(s, p.front).V.push(...from.V.splice(0));
+  }
   if (cut && RULES.strand) {
     s.cuts = (s.cuts || 0) + 1;
     if (s.split) delete s.split[p.front]; // a second attack is cut off with the first

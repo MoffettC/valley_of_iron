@@ -96,7 +96,7 @@ export function pop(x, y, html, cls = '', delay = 0) {
   timeline({ delay, done: gone(el) })
     .fromTo(el, { scale: 0.2, opacity: 0, xPercent: -50, yPercent: -50 }, { scale: 1.25, opacity: 1, duration: 0.22, ease: 'back.out(3)' })
     .to(el, { scale: 1, duration: 0.15 })
-    .to(el, { y: -46, opacity: 0, duration: calm() ? 0.3 : 0.8, ease: 'power2.in' }, '+=0.35');
+    .to(el, { y: -46, opacity: 0, duration: calm() ? 0.3 : 0.8, ease: 'power2.in' }, '+=0.9');
 }
 
 // A ring of light that spreads from a point.
@@ -252,7 +252,9 @@ const tag = (card, text, cls) => {
   if (!card) return;
   const el = Object.assign(document.createElement('em'), { className: `hit-tag ${cls}`, textContent: text });
   card.append(el);
-  gsap.fromTo(el, { y: 0, opacity: 1, scale: 0.6 }, { y: -34, opacity: 0, scale: 1.3, duration: 1.0 / speed, ease: 'power2.out', onComplete: () => el.remove() });
+  gsap.timeline({ onComplete: () => el.remove() }).timeScale(speed)
+    .fromTo(el, { y: 12, opacity: 0, scale: 3 }, { y: 0, opacity: 1, scale: 1, duration: 0.25, ease: 'power4.in' })
+    .to(el, { y: -26, opacity: 0, duration: 0.5, ease: 'power2.in' }, '+=1.7');
 };
 // A bolt from one point to another (defensive fire), drawn as a line that grows and fades.
 function bolt(a, b, colour) {
@@ -277,7 +279,8 @@ function fightScene(shown, lane, f) {
   const at = { F: 0, V: 0 }, fire = [], dmg = [];
   for (const h of f.hits || []) {
     const card = (h.side === 'F' ? on : by)[at[h.side]];
-    (h.fire ? fire : dmg).push({ card, h });
+    const list = h.fire ? fire : dmg, same = list.find(x => x.card === card && x.h.side === h.side);
+    if (same) same.h = { ...same.h, to: h.to }; else list.push({ card, h: { ...h } });
     if (h.to <= 0) at[h.side]++;
   }
   // The running sums: each part adds to its side.
@@ -300,10 +303,11 @@ function fightScene(shown, lane, f) {
   if (fire.length) {
     const ms = on.map(c => centre(c.getBoundingClientRect()));
     fire.forEach(({ card, h }, i) => {
-      const at0 = t + i * 0.24;
+      const at0 = t + i * 0.34;
       tl.add(() => {
         const to = card ? centre(card.getBoundingClientRect()) : null;
-        if (to) ms.slice(0, 3).forEach(m => bolt(m, { x: to.x + rand(-10, 10), y: to.y + rand(-14, 14) }, '#ffe7a0'));
+        if (to) ms.forEach((m, k) => [0, 90].forEach(d => gsap.delayedCall((k * 30 + d) / 1000 / speed, () => bolt(m, { x: to.x + rand(-16, 16), y: to.y + rand(-22, 22) }, '#ffe7a0'))));
+        if (to) boom(to.x, to.y);
         const r = card?.getBoundingClientRect(); if (r) sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffe7a0', 5, 120, 300, [-180, 0]);
         tag(card, `−${h.from - h.to}`, 'fire');
         if (h.to <= 0) crumble(card);
@@ -311,51 +315,61 @@ function fightScene(shown, lane, f) {
       if (card) tl.fromTo(card, { x: 0 }, { x: -7, duration: 0.1, yoyo: true, repeat: 3, ease: 'power1.inOut' }, at0 + 0.1);
     });
     tl.fromTo(on, { filter: 'brightness(1.7)' }, { filter: 'brightness(1)', duration: 0.3 }, t).to(on, { x: 3, duration: 0.05, yoyo: true, repeat: 5 }, t);
-    t += fire.length * 0.24 + 0.35;
+    t += fire.length * 0.34 + 0.4;
   }
   // 4 the sums build up
   tl.add(() => { atkEl.style.opacity = 1; }, t);
   for (let i = 0; i < nA; i++) {
-    const at1 = t + i * 0.22;
-    if (pa[i]) tl.fromTo(pa[i], { opacity: 0, y: 8, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: 'back.out(2)' }, at1);
-    if (pd[i]) tl.fromTo(pd[i], { opacity: 0, y: 8, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: 'back.out(2)' }, at1);
-    tl.to(n, { a: sumA[i], d: sumD[i], duration: 0.2, ease: 'power1.out', onUpdate: () => { atkEl.textContent = Math.round(n.a); defEl.textContent = Math.round(n.d); } }, at1);
+    const at1 = t + i * 0.32;
+    if (pa[i]) tl.fromTo(pa[i], { opacity: 0, x: -60, scale: 2 }, { opacity: 1, x: 0, scale: 1, duration: 0.26, ease: 'power4.in' }, at1);
+    if (pd[i]) tl.fromTo(pd[i], { opacity: 0, x: 60, scale: 2 }, { opacity: 1, x: 0, scale: 1, duration: 0.26, ease: 'power4.in' }, at1);
+    tl.fromTo([atkEl, defEl], { scale: 1.3 }, { scale: 1, duration: 0.24, ease: 'power2.out', immediateRender: false }, at1 + 0.24);
+    tl.to(n, { a: sumA[i], d: sumD[i], duration: 0.28, ease: 'power1.out', onUpdate: () => { atkEl.textContent = Math.round(n.a); defEl.textContent = Math.round(n.d); } }, at1);
   }
-  t += nA * 0.22 + 0.15;
+  t += nA * 0.32 + 0.25;
   // 5 the verdict
   const won = f.atk > f.def ? atkEl : f.def > f.atk ? defEl : null;
   tl.to(note, { opacity: 0.9, duration: 0.2 }, t);
   if (won) tl.to(won, { scale: 1.35, duration: 0.18, ease: 'back.out(3)' }, t).to(won === atkEl ? defEl : atkEl, { opacity: 0.4, duration: 0.18 }, t);
-  t += 0.45;
+  // The verdict slams over the fight.
+  tl.add(() => {
+    const r = shown.getBoundingClientRect(), x = r.left + r.width / 2, y = rowBy.getBoundingClientRect().top + rowBy.offsetHeight / 2;
+    const margin = Math.abs(f.atk - f.def), side = f.atk > f.def ? 'V' : 'F';
+    const stamp = piece(`stamp verdict side-${side}`, f.atk > f.def ? `Breakthrough +${margin}` : f.def > f.atk ? `Held +${margin}` : 'Deadlock', { left: `${x}px`, top: `${y}px` });
+    timeline({ done: gone(stamp) })
+      .fromTo(stamp, { xPercent: -50, yPercent: -50, scale: 4, rotation: -18, opacity: 0 }, { scale: 1, rotation: -6, opacity: 1, duration: 0.3, ease: 'power4.in' })
+      .add(() => { shake(10); punch(2); ring(x, y, '#fff', 320); ring(x, y, COLOUR[side], 480); sparks(x, y, COLOUR[side], 22, 320, 720, [-180, 180]); })
+      .to(stamp, { scale: 1.08, duration: 1.2, ease: 'none' })
+      .to(stamp, { opacity: 0, y: -50, duration: 0.35 });
+  }, t);
+  t += 1.1;
   // 6 the clash
   tl.to(rowBy, { x: 34, duration: 0.1, ease: 'power3.in' }, t).to(rowBy, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.4)' }, t + 0.1);
   tl.add(() => {
     const a = rowBy.getBoundingClientRect(), b = rowOn.getBoundingClientRect(), mid = { x: (a.right + b.left) / 2, y: (a.top + a.bottom) / 2 };
-    ring(mid.x, mid.y, '#fff', 120); sparks(mid.x, mid.y, '#fff1c2', 12, 220, 560, [-180, 180]); shake(5);
+    ring(mid.x, mid.y, '#fff', 220); boom(mid.x, mid.y); boom(mid.x, mid.y - 46); boom(mid.x, mid.y + 46); sparks(mid.x, mid.y, '#fff1c2', 18, 260, 660, [-180, 180]); shake(9); punch(2);
     clash(lane, f, 0);
   }, t + 0.1);
-  t += 0.5;
+  t += 0.7;
   // 7 every hit unit in turn
   dmg.forEach(({ card, h }, i) => {
-    const at2 = t + i * 0.26;
+    const at2 = t + i * 0.36;
     tl.add(() => {
       const r = card?.getBoundingClientRect();
       if (r) sparks(r.left + r.width / 2, r.top + r.height / 2, h.side === 'F' ? '#9fcaf2' : '#ff8a6a', 6, 120, 320, [-180, 0]);
       tag(card, h.to <= 0 ? `✖ −${h.from}` : `−${h.from - h.to}`, h.to <= 0 ? 'dead' : 'dmg');
-      if (h.to <= 0) crumble(card);
+      if (h.to <= 0) { crumble(card); if (r) { boom(r.left + r.width / 2, r.top + r.height / 2); shake(6); } }
     }, at2);
     if (card) tl.fromTo(card, { filter: 'brightness(2.2) saturate(2)' }, { filter: 'brightness(1) saturate(1)', duration: 0.35 }, at2).fromTo(card, { x: -5 }, { x: 0, duration: 0.35, ease: 'shake' }, at2);
   });
-  t += dmg.length * 0.26 + 0.1;
+  t += dmg.length * 0.36 + 0.2;
   // 8 what it cost
   const toV = (f.toV || 0) + (f.fire || 0);
   tl.add(() => {
-    if (f.toF) pop(lc.x, lr.bottom + 26, `−${f.toF}`, `dmg side-F${f.toF >= 4 ? ' big' : ''}`);
-    if (toV) pop(lc.x, lr.top - 26, `−${toV}`, `dmg side-V${toV >= 4 ? ' big' : ''}`);
     const big = Math.max(f.toF || 0, toV);
-    if (big) { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); }
+    if (big) { shake(Math.min(12, 3 + big * 1.4)); punch(Math.min(3, big / 2)); flashLane(lane, '#ffd98a', 0.6); sparks(lc.x, lc.y, '#fff1c2', 12, 220, 520, [-180, 0]); smoke(lc.x, lr.bottom - 6, 90); }
   }, t);
-  if (result) tl.fromTo(result, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }, t);
+  if (result) tl.fromTo(result, { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'power4.in' }, t);
 }
 // A destroyed unit's card crumbles: it greys, tilts and sinks away.
 function crumble(card) {
@@ -553,7 +567,7 @@ function headline(text, side, big = false) {
   const el = piece(`headline side-${side || 'n'}${big ? ' big' : ''}`, text, { left: `${port.left + port.width / 2}px`, top: `${port.top + 70}px` });
   timeline({ done: gone(el) })
     .fromTo(el, { xPercent: -50, yPercent: -50, y: -30, opacity: 0, scale: big ? 1.6 : 1.1 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' })
-    .to(el, { opacity: 0, y: -16, duration: 0.35 }, '+=1.1');
+    .to(el, { opacity: 0, y: -16, duration: 0.35 }, '+=1.7');
   if (big) shake(5);
 }
 function others(entry) {
@@ -600,8 +614,10 @@ function others(entry) {
 // Every animated step also says in words what is happening (owner, 2026-12-29 22:53), just above the strongpoint (or
 // at the top of the map), unless the card in the middle already says it. A card the words name is shown with them.
 const short = text => {
-  const first = text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s/)[0];
-  return first.length > 96 ? `${first.slice(0, 93).replace(/\s+\S*$/, '')}…` : first;
+  let first = text.replace(/\s+/g, ' ').replace(/ \([^)]*\)/g, '').split(/(?<=[.!?])\s/)[0];
+  const head = first.split(/[:;]/)[0];
+  if (first.length > 60 && head.length >= 24) first = head;
+  return first.length > 70 ? `${first.slice(0, 68).replace(/\s+\S*$/, '')}…` : first;
 };
 const named = text => {
   let best = null;
@@ -618,7 +634,7 @@ function caption(lane, entry, side) {
   const el = piece(`caption side-${side || 'n'}${art ? ' with-card' : ''}`, `${art}<span>${short(entry.text)}</span>`, { left: `${x}px`, top: `${y}px` });
   timeline({ done: gone(el) })
     .fromTo(el, { xPercent: -50, yPercent: -100, y: 12, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' })
-    .to(el, { opacity: 0, y: -10, duration: 0.3 }, '+=1.3');
+    .to(el, { opacity: 0, y: -10, duration: 0.3 }, '+=2.1');
 }
 
 // Extra show for particular cards (v0.10): flames for napalm, a plane pass for the air raids, a rocket volley, a mine burst.

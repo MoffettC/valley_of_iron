@@ -35,10 +35,12 @@ const PLAYER = Number(value('--player', 0.7));
 // The same deals for every line (common random numbers), so lines compare fairly.
 // The French computer's defence (hold / delay) is drawn only when the computer plays the French. The simulated French
 // player always delays, so a change to the computer's styles does not move the player's line. --side V runs one side.
-const STANCES = { ...RULES.aiStancesF }, ONLY_SIDE = value('--side', null);
+const STANCES = { ...RULES.aiStancesF }, STANCES_VM = { ...RULES.aiStancesV }, ONLY_SIDE = value('--side', null);
 function run(skill, fixed = null, n = N) {
   if (ONLY_SIDE && ONLY_SIDE !== (skill.F === PLAYER ? 'F' : 'V')) return null;
   RULES.aiStancesF = skill.F === PLAYER ? { delay: 1 } : STANCES;
+  // Likewise the simulated Viet Minh player plays 'flex'; --strategy rush tests one computer strategy.
+  RULES.aiStancesV = skill.F === PLAYER ? (value('--strategy', null) ? { [value('--strategy', null)]: 1 } : STANCES_VM) : { flex: 1 };
   const out = { V: 0, claudine: 0, track: 0, end: 0, turns: 0, fLost: 0, vLost: 0, pos: 0 };
   for (let i = 0; i < n; i++) {
     setRandom(mulberry(i * 7919 + 13));

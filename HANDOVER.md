@@ -150,6 +150,14 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - tools/balance.mjs now tests a 70% player (--player). 2000 battles a side: French win 56%, Viet Minh win 54.1%.
   Split attacks are worth about 5 points to the Viet Minh, stranding about 11 to the French.
 
+## Applied 2027-01-01 16:43-16:46: both roads from staging, Viet Minh strategies, briefing, battle animation
+- East staging can attack Eliane 1 or Eliane 2; Ridge forward staging can attack Dominique 1 or 2 (once open). `CAMPS[c].attacks`, `E.direct`. A position fed straight from open staging cannot be cut off. Front opening rules are unchanged.
+- Viet Minh computer strategies (`aiStancesV` in rules.js, one drawn per battle, hidden from the French player): flex, squeeze, strangle, feint, rush, sap, stretch, massed. Force one with `node tools/balance.mjs --strategy <name>`.
+- Balance (70% player vs Regular, 2000 games a side): French player wins 54.9%, Viet Minh player wins 58.5%. With cut-offs allowed on staging-fed positions: 59.5% and 51.5% (owner to choose). By strategy, French player wins: flex 53.5, rush 60.8, feint 51.9, sap 55.9, squeeze 48.7, stretch 60.5, strangle 52.5, massed 62.8.
+- Counter-battery with no heavy weapons companies on the map: still playable; Siege counts 1 lower this turn and next and mountain guns are destroyed. At Siege 0-1 with no guns it does nothing.
+- `src/ui/briefing.js`: shown before turn 1, after the tutorial or instead of it.
+- Fight animation: one damage tag per card, shorter part names, a verdict stamp, bigger clash; FIGHT_MS 8500, STEP_MS 2500.
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

@@ -27,6 +27,8 @@ Run `start.bat` (Python) for http://localhost:8000.
   secret objective cards (left out 2026-12-28).
 - Names on screen: Attack (unit value, code: str), main assault (code: effort).
 
+Latest (2027-01-01 16:46): see PROJECT_NOTES "Applied 2027-01-01 16:43-16:46". Open: whether staging-fed positions can be cut off; how to improve Counter-battery.
+
 ## Done
 
 - 2027-01-01 16:00: the French computer sends nothing back into a position it gave up that turn (nearest Claudine falls

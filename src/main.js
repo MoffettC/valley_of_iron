@@ -17,12 +17,13 @@ import { showOffer } from './ui/offer.js';
 import { showResults } from './ui/results.js';
 import { showGarrison } from './ui/garrison.js';
 import { popup } from './ui/popup.js';
+import { showBriefing } from './ui/briefing.js';
 
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // One playback step at normal speed (milliseconds).
-const STEP_MS = 1800;
+const STEP_MS = 2500;
 // A fight plays in sub-steps (anim.js fightScene), so it is held longer than the other steps.
-const FIGHT_MS = 4600;
+const FIGHT_MS = 8500; // the fight scene runs about 6.5 s; the rest is reading time
 const holdOf = i => (entries[i]?.data.fight && !entries[i].data.debug ? FIGHT_MS : STEP_MS);
 const playBefore = () => { try { return localStorage.getItem('autoplay') !== '0'; } catch { return true; } };
 const levelBefore = () => { try { const v = localStorage.getItem('level'); return LEVELS[v] ? v : 'regular'; } catch { return 'regular'; } };
@@ -90,13 +91,16 @@ const app = {
     this.refresh();
     // The computer's opening moves play out once the map is ready, and once the tutorial (if asked for) is closed.
     const opening = () => { this.tutorialOpen = false; this.refresh(); if (this.autoStart >= 0) { const n = this.autoStart; this.autoStart = -1; if (this.autoPlay) { this.afterPlay = () => {}; this.replay = n; groundReady().then(() => { if (this.replay === n) this.play(n); }); } } };
-    if (this.tutorial) {
-      // The map shows the battle as it starts (before the computer's opening moves) while the tutorial is open.
-      this.tutorial = false; this.tutorialOpen = true;
-      document.querySelectorAll('dialog.offer[open]').forEach(d => d.close());
-      if (this.autoStart >= 0 && this.autoPlay) { this.replay = this.autoStart; this.refresh(); }
-      groundReady().then(() => { document.querySelectorAll('.spotlight, #fx-layer .fxp, #stage-card').forEach(n => n.remove()); showTutorial(side, () => { this.replay = null; opening(); }); });
-    } else opening();
+    // The tutorial (if asked for), then the briefing, both over the map as it stands before the computer's opening moves.
+    const tutorial = this.tutorial;
+    this.tutorial = false; this.tutorialOpen = true;
+    document.querySelectorAll('dialog.offer[open]').forEach(d => d.close());
+    if (this.autoStart >= 0 && this.autoPlay) { this.replay = this.autoStart; this.refresh(); }
+    const briefing = () => showBriefing(this.state, this.view(), entries.find(e => e.text.startsWith('The French commander means'))?.text, () => { this.replay = null; opening(); });
+    groundReady().then(() => {
+      document.querySelectorAll('.spotlight, #fx-layer .fxp, #stage-card').forEach(n => n.remove());
+      if (tutorial) showTutorial(side, briefing); else briefing();
+    });
   },
 
   // Runs one action. On success it can be taken back, unless it drew cards (they have been seen).

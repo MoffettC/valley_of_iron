@@ -21,10 +21,13 @@ const face = (art, side, name, caption = '', extra = '') => `<figure class="spot
 const unit = (type, side, extra) => face(UNITS[type].art, side, UNITS[type].name, `⚔${UNITS[type].str}`, extra);
 const sideName = side => (side === 'F' ? 'French' : 'Viet Minh');
 
+// Short names for the parts of a sum.
+const SHORT = { 'Assault card': 'Card', 'Reserve card': 'Reserve', 'Political commissars': 'Commissar', 'Hold at all costs': 'Hold fast', 'Order boost': 'Boost' };
+const short = label => SHORT[label] || (label.includes(' beats ') ? 'Order' : label);
 // What the two sums are made of, one chip each (the playback reveals them one by one, the totals counting up).
 const parts = x => {
-  const chips = (list, cls) => (list || []).filter(([label, v]) => v || label === 'Assault card').map(([label, v]) => `<span class="${cls}" data-v="${v}">${label} <b>${v >= 0 ? '+' : ''}${v}</b></span>`).join('');
-  return x.a || x.d ? `<div class="spot-parts"><div class="pa">${chips(x.a, 'pa')}</div><div class="pd">${chips(x.d, 'pd')}</div></div>` : '';
+  const chips = list => (list || []).filter(([label, v]) => v || label === 'Assault card').map(([label, v]) => `<span data-v="${v}">${short(label)} <b>${v >= 0 ? '+' : ''}${v}</b></span>`).join('');
+  return x.a || x.d ? `<div class="spot-parts"><div class="pa">${chips(x.a)}</div><div class="pd">${chips(x.d)}</div></div>` : '';
 };
 
 function scene(entry) {
@@ -49,16 +52,16 @@ function scene(entry) {
     // Short words (owner, 2026-12-29 22:38): the title names the fight, the sums count up in the middle (anim.js),
     // and one line says what it cost each side.
     const x = d.fight;
-    const won = x.atk > x.def ? `attack wins by ${x.atk - x.def}` : x.def > x.atk ? `defence holds by ${x.def - x.atk}` : 'even';
+    const won = x.atk > x.def ? `attack +${x.atk - x.def}` : x.def > x.atk ? `defence +${x.def - x.atk}` : 'even';
     const kind = x.card === 0 ? ' · 🎭 feint' : x.card !== undefined ? ` · ⚔ real +${x.card}` : '';
-    const lost = (n, dead) => `${n ? `−${n} HP` : 'no loss'}${dead ? ` (${dead} lost)` : ''}`;
+    const lost = (n, dead) => `${n ? `−${n}` : '0'}${dead ? ` ✖${dead}` : ''}`;
     return { side: x.atk > x.def ? 'V' : 'F', title: `${x.main ? '⚑ Main assault' : 'Assault'} on ${where}${kind}`,
       body: row(x.V.slice(0, 4).map(t => unit(t, 'V', 'charging')).join('') + (x.V.length > 4 ? `<b class="spot-num">+${x.V.length - 4}</b>` : ''), 'by')
         + flight('march', 'across')
         + row(x.F.map(t => unit(t, 'F', 'under')).join(''), 'on')
         // The sums and the result go under the fight, never over it (owner, 2026-12-29 22:48).
         + `<div class="spot-versus" data-atk="${x.atk}" data-def="${x.def}"><span class="atk">${x.atk}</span><i>vs</i><span class="def">${x.def}</span>${parts(x)}<small>${won}</small></div>`
-        + `<div class="spot-target">French ${lost(x.toF, x.deadF)} · Viet Minh ${lost((x.toV || 0) + (x.fire || 0), x.deadV)}</div>` };
+        + `<div class="spot-target cost">French ${lost(x.toF, x.deadF)} · Viet Minh ${lost((x.toV || 0) + (x.fire || 0), x.deadV)}</div>` };
   }
   if (d.fx === 'capture') return { side: d.side, title: entry.text, body: '' };
   return null;

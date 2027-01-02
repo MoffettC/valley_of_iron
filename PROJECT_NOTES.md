@@ -329,6 +329,14 @@ never digging (58.3) and never Counter-battery (55.7). Several Viet Minh habit s
 (artillery first, both Barrage aims, build up one/three fronts, drive for Claudine): they no longer do anything and need
 rewriting before they can be judged. Open question to the owner: cut-off rework.
 
+## Applied 2027-01-01 16:43-16:46: both roads from staging, Viet Minh strategies, briefing, battle animation
+- East staging can attack Eliane 1 or Eliane 2; Ridge forward staging can attack Dominique 1 or 2 (once open). `CAMPS[c].attacks`, `E.direct`. A position fed straight from open staging cannot be cut off. Front opening rules are unchanged.
+- Viet Minh computer strategies (`aiStancesV` in rules.js, one drawn per battle, hidden from the French player): flex, squeeze, strangle, feint, rush, sap, stretch, massed. Force one with `node tools/balance.mjs --strategy <name>`.
+- Balance (70% player vs Regular, 2000 games a side): French player wins 54.9%, Viet Minh player wins 58.5%. With cut-offs allowed on staging-fed positions: 59.5% and 51.5% (owner to choose). By strategy, French player wins: flex 53.5, rush 60.8, feint 51.9, sap 55.9, squeeze 48.7, stretch 60.5, strangle 52.5, massed 62.8.
+- Counter-battery with no heavy weapons companies on the map: still playable; Siege counts 1 lower this turn and next and mountain guns are destroyed. At Siege 0-1 with no guns it does nothing.
+- `src/ui/briefing.js`: shown before turn 1, after the tutorial or instead of it.
+- Fight animation: one damage tag per card, shorter part names, a verdict stamp, bigger clash; FIGHT_MS 8500, STEP_MS 2500.
+
 ## To do
 See the list in CLAUDE.md.
 

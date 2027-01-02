@@ -170,7 +170,7 @@ function pointNote(s, p) {
   const f = p.front, units = E.vUnits(s, f);
   if (p.owner === 'V') return 'Held by the Viet Minh.';
   const t = E.target(s, f);
-  if (t !== p) return `Behind ${E.name(t.id)}: it can only be attacked once that falls.`;
+  if (t !== p && !E.reach(s, f).includes(p)) return `Behind ${E.name(t.id)}: it can only be attacked once that falls.`;
   return `Defence before cards: units ${E.strength(p.F)} + Works ${p.works} = ${E.strength(p.F) + p.works}. Viet Minh Attack at this front: ${E.strength(units)} (${units.length} units).`;
 }
 function worksText(s, p) {

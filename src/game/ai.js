@@ -65,6 +65,53 @@ export const stanceF = s => {
   }
   return s.aiStyle.stance;
 };
+// RULES.aiStancesV: the Viet Minh commander's strategy, drawn once a battle by weight (owner, 2027-01-01 16:43).
+// flex: weighs each turn afresh. rush: all in on one road to Claudine. feint: show everywhere, hide the real blow.
+// sap: guns and trenches first, assault when the Works are down. squeeze: two roads, split attacks.
+// stretch: wide for two turns, then everything on one front. strangle: take Huguette and the airstrip.
+// massed: build up, then hit all at once every third turn.
+export const stanceV = s => {
+  s.aiStyle ||= {};
+  if (!s.aiStyle.V) {
+    const w = Object.entries(RULES.aiStancesV || { flex: 1 }), t = w.reduce((n, [, x]) => n + x, 0);
+    let r = R() * t; s.aiStyle.V = w.find(([, x]) => (r -= x) < 0)?.[0] || w[0][0];
+  }
+  return s.aiStyle.V;
+};
+const ROADS = ['claudine', 'huguette', 'dominique', 'eliane'];
+const striking = s => s.turn % 3 === 0;
+// The fronts a strategy builds on, from the fronts ranked by how good they look.
+function stanceFocus(s, ranked, focus) {
+  const road = ranked.filter(f => ROADS.includes(f));
+  switch (stanceV(s)) {
+    case 'rush': {
+      if (!ranked.includes(s.aiRushFront) || (!ROADS.includes(s.aiRushFront) && road.length)) s.aiRushFront = road[0] || ranked[0];
+      return [s.aiRushFront];
+    }
+    case 'strangle': {
+      if (ranked.includes('huguette')) return ['huguette'];
+      if (E.fHolds(s, 'huguette')) { const gate = ranked.filter(f => f === 'annemarie' || f === 'gabrielle'); if (gate.length) return gate.slice(0, 1); }
+      return focus;
+    }
+    case 'squeeze': return [...new Set([...road, ...ranked])].slice(0, 2);
+    case 'stretch': return ranked.slice(0, striking(s) ? 1 : 3);
+    case 'massed': return ranked.slice(0, 2);
+    default: return focus;
+  }
+}
+// How much a strategy moves the attack line at a front: lower means it attacks at worse odds.
+function stanceLine(s, f, late) {
+  const mine = f === s.aiFocus, works = E.target(s, f)?.works || 0;
+  switch (stanceV(s)) {
+    case 'rush': return mine ? -1 : 1;
+    case 'sap': return works >= 2 ? 2 : 0;
+    case 'squeeze': return mine ? -0.5 : 0;
+    case 'strangle': return mine ? -1 : 0.5;
+    case 'stretch': return striking(s) ? -1 : 1;
+    case 'massed': return striking(s) ? -1.5 : late ? 0 : 3;
+    default: return 0;
+  }
+}
 // One of the stance's settings (RULES.STANCES_F).
 const stance = (s, key) => RULES.STANCES_F[stanceF(s)][key];
 const digFirst = s => H(s, 'F.digAll') || (RULES.aiDigFirst ?? styleF(s) === 'digger');
@@ -200,7 +247,7 @@ function splitV(s, k) {
   for (const [f, card] of Object.entries(s.commit.assault)) {
     const t = E.target(s, f);
     if (!(card > 0) || !t || E.splitPos(s, f)) continue;
-    const need = q => (q.F.length ? E.strength(q.F) + q.works + (RULES.aiSplitEdge ?? 1) : 1);
+    const need = q => (q.F.length ? E.strength(q.F) + q.works + (stanceV(s) === 'squeeze' ? 0 : RULES.aiSplitEdge ?? 1) : 1);
     const q = E.reach(s, f).filter(x => x !== t && !E.stranded(s, x)).sort((a, b) => need(a) - need(b))[0];
     if (!q) continue;
     const spare = [];
@@ -211,7 +258,7 @@ function splitV(s, k) {
       spare.push(u); sum += UNITS[u.type].str;
     }
     // The main attack must still be worth making without them.
-    if (sum < need(q) || atk0(s, f) - sum + card < def0(s, f) + (RULES.aiSplitMargin ?? 1)) continue;
+    if (sum < need(q) || atk0(s, f) - sum + card < def0(s, f) + (stanceV(s) === 'squeeze' ? 0 : RULES.aiSplitMargin ?? 1)) continue;
     if (!sharpAt(k, s, 'V', 'splitting the attack')) continue;
     for (const u of spare) E.splitAttack(s, f, E.vUnits(s, f).indexOf(u), q.id);
     E.note(s, `Viet Minh computer: the attack on ${FRONTS[f].name} splits, ${spare.length} unit(s) (Attack ${sum}) against ${E.name(q.id)}.`, { ai: 'V', split: q.id });
@@ -289,8 +336,8 @@ export function planV(s, k) {
   if (RULES.aiRear) {
     E.stat(s, temper === 'rush' ? 'turnsRush' : 'turnsGrind');
     const w = s.aiWhy || {};
-    E.note(s, `Viet Minh computer: ${temper}${w.kept ? ' (kept from last turn: the case to change was not clear)' : ''}. Temperament ${mood(s, 'V').toFixed(2)} (−1 patient, +1 bold), skill ${k}. Rush ${w.rush?.toFixed?.(2) ?? '–'} against grind ${w.grind ?? '–'}; French spare units behind the attacks ${w.threat ?? '–'}; road to Claudine ${E.claudineSteps(s)}; cut-offs suffered ${s.cuts || 0}; track ${s.track}.`,
-      { ai: 'V', temper, mood: s.aiMood?.V, why: w, road: E.claudineSteps(s), cuts: s.cuts || 0 });
+    E.note(s, `Viet Minh computer (${stanceV(s)}): ${temper}${w.kept ? ' (kept from last turn: the case to change was not clear)' : ''}. Temperament ${mood(s, 'V').toFixed(2)} (−1 patient, +1 bold), skill ${k}. Rush ${w.rush?.toFixed?.(2) ?? '–'} against grind ${w.grind ?? '–'}; French spare units behind the attacks ${w.threat ?? '–'}; road to Claudine ${E.claudineSteps(s)}; cut-offs suffered ${s.cuts || 0}; track ${s.track}.`,
+      { ai: 'V', stance: stanceV(s), temper, mood: s.aiMood?.V, why: w, road: E.claudineSteps(s), cuts: s.cuts || 0 });
   }
   const safer = RULES.aiRear === 'path' || ((RULES.aiRear === 'mixed' || RULES.aiRear === 'adaptive') && temper === 'grind');
   const score = f => (safer ? -1.5 * E.exposed(s, f).length : 0) + atk0(s, f) - defV(s, f) + (f === 'claudine' ? 3 : 0) + (FRONTS[f].line === 'inner' ? 1 : 0) + (f === 'isabelle' ? (RULES.isabelleGuns && (E.gunsReady(s) || s.mods.guns) ? RULES.aiIsabelle : -1) : 0);
@@ -300,6 +347,7 @@ export function planV(s, k) {
   if ((H(s, 'V.focus3') || RULES.aiFocus3)) focus = ranked.slice(0, 3);
   if (H(s, 'V.claudine')) focus = [...ranked].sort((a, b) => ['claudine', 'huguette', 'dominique', 'eliane'].includes(b) - ['claudine', 'huguette', 'dominique', 'eliane'].includes(a)).slice(0, 2);
   if (H(s, 'V.isabelle') && open.includes('isabelle')) focus = ['isabelle', ...focus.filter(f => f !== 'isabelle')].slice(0, 2);
+  focus = stanceFocus(s, ranked, focus);
   s.aiFocus = focus[0];
   // All in (owner, 2026-12-28 22:50): a final push, late with the track within reach (RULES.aiAllInReach) or with
   // Claudine one step away, and now and then for a bold commander: the units next door march into one front and no
@@ -307,11 +355,12 @@ export function planV(s, k) {
   const late = behind(s);
   if (RULES.aiAssault === 'smart' && RULES.aiAllIn !== false && open.length >= 2 && !s.fixed?.effort
     && (((late && (RULES.claudineOnly || s.track >= -(RULES.aiAllInReach ?? 5))) || E.claudineSteps(s) <= 1) && R() < 0.35 + 0.3 * mood(s, 'V')
+      || (stanceV(s) === 'rush' && s.turn >= 3) || (stanceV(s) === 'stretch' && striking(s) && s.turn >= 6)
       || (s.turn >= 4 && mood(s, 'V') > 0.4 && R() < 0.06) || (H(s, 'V.allIn') && s.turn >= 4))) {
     // Only when it pays: the units pulled in come from fronts that would not win anyway, and together they break through.
     const f0 = focus[0], from = FRONT_LINKS[f0].filter(y => E.active(s, y) && y !== f0 && atk0(s, y) - defV(s, y) < 0);
     const gain = from.reduce((n, y) => n + E.vUnits(s, y).filter(u => u.moved !== s.turn).slice(0, Math.max(0, room(s, f0))).reduce((m, u) => m + UNITS[u.type].str, 0), 0);
-    if (atk0(s, f0) + gain - defV(s, f0) >= (RULES.aiAllInEdge ?? 3)) s.aiAllIn = s.turn;
+    if (atk0(s, f0) + gain - defV(s, f0) >= (stanceV(s) === 'rush' ? 1 : RULES.aiAllInEdge ?? 3)) s.aiAllIn = s.turn;
   }
   if (s.aiAllIn === s.turn) {
     focus = [focus[0]];
@@ -382,7 +431,7 @@ export function planV(s, k) {
   }
   // Saps where the Works are.
   // A sap the French can dig straight back is wasted (RULES.aiSapWise): then the supply goes to men.
-  for (const f of H(s, 'V.sapNever') ? [] : focus) if (spend() >= E.sapPrice(s) && E.target(s, f)?.works > 0 && (RULES.sapLate ? E.vUnits(s, f).length && sapWorth(s, f) : !RULES.aiSapWise || !canDigBack(s, E.target(s, f)))) E.sap(s, f);
+  for (const f of H(s, 'V.sapNever') ? [] : focus) if (spend() >= E.sapPrice(s) && E.target(s, f)?.works > 0 && (RULES.sapLate ? E.vUnits(s, f).length && sapWorth(s, f) : stanceV(s) === 'sap' || !RULES.aiSapWise || !canDigBack(s, E.target(s, f)))) E.sap(s, f);
   let guard = 0;
   while (spend() >= RULES.recruit.main && guard++ < 20) {
     const f = arrive.find(x => room(s, x) > 0);
@@ -471,6 +520,8 @@ function commitSmart(s, k) {
   const ground = f => (f === 'claudine' ? 3 : FRONTS[f].line === 'inner' ? 1 : 0);
   const plan = {}, why = [];
   let feints = 0, shape = 'normal';
+  const st = stanceV(s), wide = st === 'feint' || (st === 'stretch' && !striking(s));
+  const patient = !late && ((st === 'massed' && !striking(s)) || st === 'sap'); // waits rather than go in at bad odds
   // A feint costs supply (RULES.feintCost, owner 2027-01-01): budgeted like any card, and worth most where there are Works to sap.
   const fc = RULES.feintCost || 0, spent = () => Object.values(plan).reduce((a, v) => a + (v || fc), 0), room = () => s.supply - spent() >= fc;
   const saps = f => (E.target(s, f)?.works || 0) > 0, cheap = f => (E.target(s, f)?.F.length || 0) <= (RULES.aiFeintGarr ?? 99);
@@ -500,7 +551,7 @@ function commitSmart(s, k) {
   if (shape === 'normal') for (const f of ranked) {
     const m = edge[f];
     if (Object.keys(plan).length >= RULES.assaultMax) break;
-    if (m >= attackAt || f === forced) {
+    if (m >= attackAt + stanceLine(s, f, late) || f === forced) {
       // Every point over the defence is damage, so the card is as big as can be afforded (2 where the edge is already
       // wide, unless the commander is bold).
       let v = m >= 2 && b < 0.3 ? 2 : 3;
@@ -508,13 +559,13 @@ function commitSmart(s, k) {
       if (!v && !room()) { why.push(`${FRONTS[f].name} hold: no supply (edge ${m.toFixed(1)})`); continue; }
       plan[f] = v;
       why.push(`${FRONTS[f].name} ${v ? `attack ${v}` : 'feint (no supply for more)'} (edge ${m.toFixed(1)})`);
-    } else if (m >= feintAt - (saps(f) ? RULES.aiSapReach ?? 0 : 0) && feints < 2 && room() && cheap(f) && R() < (saps(f) ? 0.45 + 0.3 * b : RULES.aiBareFeint ?? 0.2)) {
+    } else if (m >= feintAt - (saps(f) ? RULES.aiSapReach ?? 0 : 0) && feints < (wide ? 3 : 2) && room() && cheap(f) && R() < (wide ? 0.85 : saps(f) ? 0.45 + 0.3 * b : RULES.aiBareFeint ?? 0.2)) {
       plan[f] = 0; feints++;
       why.push(`${FRONTS[f].name} feint (edge ${m.toFixed(1)})`);
     } else why.push(`${FRONTS[f].name} hold (edge ${m.toFixed(1)})`);
   }
   // Nobody attacks: a bold or desperate commander still goes in at its best front.
-  if (shape === 'normal' && !Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
+  if (shape === 'normal' && !patient && !Object.values(plan).some(v => v > 0) && ranked.length && (late || R() < 0.25 + 0.5 * Math.max(0, b))) {
     const f = ranked[0];
     delete plan[f];
     plan[f] = Math.min(3, Math.max(1, s.supply - spent()));
@@ -570,7 +621,7 @@ function commitSmart(s, k) {
     const last = s.aiMains?.at(-1), prev = last?.turn === s.turn - 1 ? last : null;
     const streak = (() => { let n = 0; for (let i = (s.aiMains?.length || 0) - 1; i >= 0; i--) { const m = s.aiMains[i]; if (m.turn !== s.turn - 1 - n || m.front !== prev?.front || m.bluff) break; n++; } return n; })();
     const bluffing = !forced && RULES.aiBluff !== false && (!late || RULES.aiBluffLate) && shape !== 'allIn' && shape !== 'drain';
-    const p = (0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1) * (1 + 0.3 * Math.min(3, streak));
+    const p = (st === 'feint' ? 0.85 : 0.3 + 0.25 * b) * (s.aiBluffed === s.turn - 1 ? 0.25 : 1) * (1 + 0.3 * Math.min(3, streak));
     const byEdge = [...real].sort((x, y) => edge[y] - edge[x]);
     const strong = real.filter(f => edge[f] >= 1);
     let settled = false;
@@ -1214,7 +1265,7 @@ function report(s, side, k, before) {
     const assaults = { ...s.commit.assault };
     Object.assign(data, { temper: s.aiTemperNow, assaults, main: s.commit.effort });
     list.push(Object.keys(assaults).length ? `Assault cards on ${Object.entries(assaults).map(([f, n]) => `${FRONTS[f].name}${n > 0 ? '' : ' (feint)'}${s.commit.effort === f ? ' (main)' : ''}`).join(', ')}` : 'no Assault cards');
-    head = `Viet Minh computer plan (${s.aiTemperNow || 'rush'}, temperament ${mood(s, 'V').toFixed(2)}; supply ${before.spend}→${spend})`;
+    head = `Viet Minh computer plan (${stanceV(s)}, ${s.aiTemperNow || 'rush'}, temperament ${mood(s, 'V').toFixed(2)}; supply ${before.spend}→${spend})`;
   }
   E.note(s, `${head}: ${list.filter(Boolean).join('; ')}.`, data);
 }

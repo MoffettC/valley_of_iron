@@ -57,8 +57,11 @@ export function camps(app, map) {
   }
   map.redrawCamps = () => camps(app, map);
   // One line from an open camp to each front it feeds now, ending where that front is being fought for.
-  map.campLines = held ? Object.keys(CAMPS).filter(isOpen).flatMap(id => feeds(id).map(f => [id,
-    (points.find(p => p.id === CAMPS[id].lineTo && p.owner === 'F')?.id || FRONTS[f].pos.find(x => points.find(p => p.id === x)?.owner === 'F') || FRONTS[f].pos[0])])) : [];
+  const ours = x => points.find(p => p.id === x)?.owner === 'F';
+  map.campLines = held ? Object.keys(CAMPS).filter(isOpen).flatMap(id => feeds(id).flatMap(f => {
+    const both = (CAMPS[id].attacks || []).filter(ours);
+    return (both.length ? both : [FRONTS[f].pos.find(ours) || FRONTS[f].pos[0]]).map(x => [id, x]);
+  })) : [];
   if (!map.campsWatched) {
     map.addEventListener('editcamps', () => map.redrawCamps());
     map.campsWatched = true;
