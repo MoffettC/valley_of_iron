@@ -6,6 +6,14 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 20:33 (took about 4 min)
+
+> balance feels pretty good, minor gameplay notes: late game french runs out of ammo/cards which is good thematically but gameplay wise somewhat boring, is there a way to or options to give french player something to do
+> 
+> also i would like to try an alternative visual representation of this game, a top down isometric view in pixel art can you render some concepts
+
+Options for the late-game French offered (none applied); four isometric pixel art concepts generated on Hugging Face.
+
 ## 2027-01-01 20:30 (took about 3 min)
 
 > it looks good now, lets tag this the next ver. 
