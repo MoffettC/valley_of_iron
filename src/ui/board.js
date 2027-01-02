@@ -83,9 +83,11 @@ function commitMarks(s, p, live) {
     if (s.mods.dummy.includes(f)) out.push('<div class="commit-mark V dim">🎭 Dummy positions: the French see an Assault card here</div>');
   } else {
     if (E.marked(s).includes(f)) out.push('<div class="commit-mark V">🂠 Viet Minh Assault card, face down</div>');
-    if (E.fakeOn(s, p.id)) out.push(E.fakeOn(s, p.id).mine ? `<div class="commit-mark F dim">💥 Minefield${E.fakeOn(s, p.id).from + (RULES.mineDelay ?? 0) > s.turn ? ' (armed next turn)' : ''}: the Viet Minh see one more unit here</div>` : `<div class="commit-mark F dim">🎭 Dummy garrison: the Viet Minh see one more unit here${E.fakeOn(s, p.id).until > s.turn ? ' next turn' : ''}</div>`);
+    if (E.fakeOn(s, p.id)) out.push(E.fakeOn(s, p.id).mine ? `<div class="commit-mark F dim">💥 Minefield${E.fakeOn(s, p.id).from + (RULES.mineDelay ?? 0) > s.turn ? ' (armed next turn)' : ''}: the Viet Minh see one more unit here. <b>Your units cannot march in</b> until it goes off</div>` : `<div class="commit-mark F dim">🎭 Dummy garrison: the Viet Minh see one more unit here${E.fakeOn(s, p.id).until > s.turn ? ' next turn' : ''}</div>`);
     if (c.reserve[f] !== undefined) out.push(`<div class="commit-mark F">🛡 Your Reserve card: <b>${c.reserve[f] === 'mobile' ? `Mobile reserve (${E.mobileUnit(s) ? UNITS[E.mobileUnit(s).u.type].name : 'nobody left'})` : c.reserve[f]}</b></div>`);
   }
+  // Mountain guns in place can hit any position a front is attacking (owner, 2027-01-01 16:04: say so on the map).
+  if (E.gunsIn(s) && (me === 'V' ? E.underAttack(s, p.id) : E.marked(s).includes(f) || E.underAttack(s, p.id))) out.push(`<div class="commit-mark V dim">💥 Mountain guns ${E.gunsIn(s).fired === s.turn ? 'have fired this turn' : 'can hit here'}</div>`);
   const extra = [];
   if (s.mods.atk[f]) extra.push(`Attack +${s.mods.atk[f]}`);
   if (s.mods.def[f]) extra.push(`Defence +${s.mods.def[f]}`);

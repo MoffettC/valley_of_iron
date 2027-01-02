@@ -56,7 +56,7 @@ export const RULES = {
   // The French computer (tuned 2027-01-01 14:11): new units stay at Claudine or Huguette rather than marching on at
   // once, and a weak garrison under threat pulls back early.
   // The two French computer defences (ai.js stanceF). giveUp / giveHp left out = by temperament (5 ± 2.5, about 2 health).
-  aiStancesF: { hold: 1, delay: 1 },
+  aiStancesF: { hold: 1, delay: 4 }, // holding is meant to lose more, so it comes up one battle in five
   STANCES_F: { hold: { noForward: false, fillFirst: true, drop: 3, dropEvery: 1, dropHeld: 6, lost: 1 }, delay: { noForward: true, fillFirst: false, giveUp: 0, giveHp: 99 } },
   reserveHold: 1, noReserveHit: 1, crushAt: 3, crushHit: 1,
   // French unit cards arrive only here (paratroops also at Isabelle), and march on from there (owner, 2027-01-01 14:11).

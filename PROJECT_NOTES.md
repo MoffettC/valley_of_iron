@@ -304,6 +304,17 @@ Code: engine.js (campFor, staged, camp targets), ui/camps.js (camp cards on the 
 ## Applied 2027-01-01 15:53: camp lines
 - 2027-01-01 15:53: dashed red supply tracks run from each open camp to the front it feeds (links.js, camps.js map.campLines).
 
+## Applied 2027-01-01 16:00-16:04
+- 2027-01-01 16:00: the French computer sends nothing back into a position it gave up that turn (nearest Claudine falls
+  back first). Defences are drawn 1 hold : 4 delay (owner: holding is meant to lose more).
+- 2027-01-01 16:04: the map says a minefield blocks your own marches, and where mountain guns can hit; the Siege box
+  says whether the guns are ready, fired or destroyed.
+
+Review 16:00 (300 battles a habit): baselines French 53, Viet Minh 58.3 (defence mix). Over baseline for French only
+never digging (58.3) and never Counter-battery (55.7). Several Viet Minh habit switches give exactly the baseline
+(artillery first, both Barrage aims, build up one/three fronts, drive for Claudine): they no longer do anything and need
+rewriting before they can be judged. Open question to the owner: cut-off rework.
+
 ## To do
 See the list in CLAUDE.md.
 

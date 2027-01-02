@@ -98,8 +98,9 @@ function siegeBlock(s) {
   }
   const box = block('sky-stat', 'Siege', el('div', 'mid-text', `💣 Level ${s.siege}/5${level !== s.siege ? ` (counts ${level})` : ''}`), steps,
     el('small', level >= SIEGE.artillery ? 'flak-warn' : '', next ? `Rises on turn ${next}` : 'At its peak'),
-    ...(s.batteries?.length ? [el('small', 'flak-warn', '💥 Mountain guns in place')] : []));
-  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
+    ...(s.batteries?.length ? [el('small', 'flak-warn', `💥 Mountain guns: ${E.gunsIn(s).fired === s.turn ? 'fired this turn' : 'ready to fire'}`)]
+      : s.stats?.batteriesLost ? [el('small', '', '💥 Mountain guns destroyed')] : []));
+  box.title = `Siege level ${s.siege}/5${level !== s.siege ? `, counting as ${level} after Counter-battery` : ''}. Rises on turns ${SIEGE_TURNS.join(', ')} of ${TURNS}.\n\nAt ${SIEGE.artillery}: Viet Minh artillery +1.\nAt ${SIEGE.air}: French air −1.\nAt ${SIEGE.drop}: air drop −1.${s.batteries?.length ? '\n\nMountain guns: once a turn, free, Works −1 at an attacked position and the next one of that strongpoint, and 1 French Ammo. They cannot be silenced for a turn, only destroyed: any French air card, or Counter-battery (which fails against Hidden batteries).' : ''}\n\nNext draw: French see ${RULES.offer}, keep ${RULES.keep}; Viet Minh draw ${RULES.drawV}.`;
   return box;
 }
 

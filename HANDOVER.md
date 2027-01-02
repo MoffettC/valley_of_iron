@@ -131,6 +131,11 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 
 - 2027-01-01 15:53: dashed red supply tracks run from each open camp to the front it feeds (links.js, camps.js map.campLines).
 
+- 2027-01-01 16:00: the French computer sends nothing back into a position it gave up that turn (nearest Claudine falls
+  back first). Defences are drawn 1 hold : 4 delay (owner: holding is meant to lose more).
+- 2027-01-01 16:04: the map says a minefield blocks your own marches, and where mountain guns can hit; the Siege box
+  says whether the guns are ready, fired or destroyed.
+
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.
 

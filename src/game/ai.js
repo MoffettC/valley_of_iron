@@ -153,8 +153,9 @@ const behind = s => (RULES.claudineOnly ? s.turn >= TURNS - (RULES.aiLateTurns ?
 const room = (s, f) => RULES.roomV - E.vUnits(s, f).length - E.staged(s, f).length;
 // French reinforcements come in at Claudine or Huguette (paratroops also at Isabelle). The nearest such position to
 // the one that needs them, by a road through French ground, and the first step of that road.
+let left = new Set(); // positions the French computer gave up this turn
 function hubFor(s, id, t) {
-  const open = p => p.owner === 'F' && p.F.length < RULES.roomF && E.hubOk(p.id, id);
+  const open = p => p.owner === 'F' && p.F.length < RULES.roomF && E.hubOk(p.id, id) && !left.has(p.id);
   if (open(t)) return { at: t.id };
   const next = { [t.id]: null }, queue = [t.id];
   while (queue.length) {
@@ -174,7 +175,7 @@ function reinforce(s, id, t) {
   const hub = hubFor(s, id, t), i = s.hands.F.indexOf(id);
   if (!hub || i < 0 || E.playCard(s, 'F', i, hub.at)) return false;
   const units = E.point(s, hub.at).F, cost = hub.step ? E.marchCost(s, hub.at, hub.step) : 0;
-  if (hub.step && !H(s, 'F.moveNever') && !stance(s, 'noForward') && cost <= s.ammo && !E.march(s, hub.at, units.length - 1, hub.step)) E.stat(s, 'forwardMarches');
+  if (hub.step && !H(s, 'F.moveNever') && !stance(s, 'noForward') && !left.has(hub.step) && cost <= s.ammo && !E.march(s, hub.at, units.length - 1, hub.step)) E.stat(s, 'forwardMarches');
   return true;
 }
 
@@ -757,16 +758,19 @@ export function planF(s, k) {
   // Ammo spare after keeping some for Reserve cards; RULES.aiMoodWide: a careful commander keeps more back, a stubborn one less.
   const keep = () => s.ammo - Math.min(4, 2 + E.marked(s).length * 0.5) + (RULES.aiMoodWide ? fm * 1.5 : 0);
   { const id = s.commit.effort && keep() >= 1 && bestBoost(s, 'F', ['oncall', 'dugouts', 'plan'].filter(x => hand().includes(x))); if (id) play(id); }
+  // Positions given up this turn: nothing is sent back into them (owner, 2027-01-01 16:00).
+  left = new Set();
   // Hopeless garrisons fall back for free rather than die.
-  if (sharpAt(k, s, 'F','giving up a doomed position')) for (const f of open) {
+  // Nearest Claudine first, so a position further out does not fall back into one that is about to be given up.
+  if (sharpAt(k, s, 'F','giving up a doomed position')) for (const f of [...open].sort((a, b) => DIST[E.target(s, a).id] - DIST[E.target(s, b).id])) {
     const t = E.target(s, f);
     const hp = t.F.reduce((n, u) => n + u.hp, 0);
     // RULES.aiMoodWide: a careful commander falls back sooner, a stubborn one holds on longer.
     const giveUp = H(s, 'F.pullEarly') ? 0 : stance(s, 'giveUp') ?? (RULES.aiMoodWide ? 5 + fm * 2.5 : 5);
     if (danger(s, f) >= giveUp && hp <= (H(s, 'F.pullEarly') ? 99 : stance(s, 'giveHp') ?? (RULES.aiMoodWide ? 2 - Math.round(fm) : 2)) && t.id !== 'claudine') {
-      const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
+      const back = neighbours(t.id).find(id => E.point(s, id).owner === 'F' && !left.has(id) && DIST[id] < DIST[t.id] && E.point(s, id).F.length < RULES.roomF && !E.canMarch(s, t.id, 0, id));
       if (back) {
-        E.stat(s, 'fallBacks');
+        E.stat(s, 'fallBacks'); left.add(t.id);
         E.note(s, `French computer (${stanceF(s)}): falls back from ${E.name(t.id)} to ${E.name(back)} (danger ${danger(s, f).toFixed(1)} at or over ${giveUp.toFixed(1)}, garrison health ${hp}).`, { ai: 'F', fallBack: t.id, to: back, danger: danger(s, f), giveUp, hp, stance: stanceF(s) });
         for (let i = t.F.length - 1; i >= 0; i--) E.march(s, t.id, i, back);
       }
@@ -796,14 +800,14 @@ export function planF(s, k) {
       if (go !== rule) E.stat(s, 'lookChangedF');
     }
     if (!go) continue;
-    E.stat(s, 'retreats');
+    E.stat(s, 'retreats'); left.add(t.id);
     E.note(s, `French computer: giving ${E.name(t.id)} up again before the attack (won back on turn ${t.retakenTurn}).`, { ai: 'F', retreat: t.id });
     pull(s);
   }
   // Claudine is the last line: once it is open, both its positions keep two units if they can.
   if (E.active(s, 'claudine')) for (const id of ['claudine5', 'claudine']) {
     const p = E.point(s, id);
-    if (p.owner !== 'F') continue;
+    if (p.owner !== 'F' || left.has(id)) continue;
     for (const n of neighbours(id)) {
       const q = E.point(s, n);
       if (p.F.length >= 2 || q.owner !== 'F' || q.F.length < 2 || !sharpAt(k, s, 'F','moving a spare unit')) continue;
@@ -814,7 +818,7 @@ export function planF(s, k) {
   }
   // A second road the attack could swing to next turn: keep a unit on it, the gates to Claudine first.
   if (sharpAt(k, s, 'F','covering the second road')) for (const f of open) for (const alt of E.reach(s, f)) {
-    if (alt === E.target(s, f) || alt.F.length >= (E.CLAUDINE_GATES.includes(alt.id) ? 2 : 1)) continue;
+    if (left.has(alt.id) || alt === E.target(s, f) || alt.F.length >= (E.CLAUDINE_GATES.includes(alt.id) ? 2 : 1)) continue;
     for (const n of neighbours(alt.id)) {
       const q = E.point(s, n);
       if (q.owner !== 'F' || q.F.length < 2 || open.some(x => E.target(s, x) === q)) continue;
@@ -826,12 +830,13 @@ export function planF(s, k) {
   for (const id of [...hand()]) {
     const c = CARDS[id];
     if (!c.unit || c.cost > keep()) continue;
-    const f = worst.find(x => E.target(s, x).F.length < RULES.roomF && (x !== 'isabelle' || id === 'paradrop'));
+    const f = worst.find(x => E.target(s, x).F.length < RULES.roomF && !left.has(E.target(s, x).id) && (x !== 'isabelle' || id === 'paradrop'));
     if (f) reinforce(s, id, E.target(s, f));
   }
   for (const f of worst.slice(0, 2)) {
     if (danger(s, f) < 0) continue;
     const t = E.target(s, f);
+    if (left.has(t.id)) continue;
     for (const n of neighbours(t.id)) {
       const q = E.point(s, n);
       if (q.owner !== 'F' || q.F.length < 2 || t.F.length >= RULES.roomF) continue;

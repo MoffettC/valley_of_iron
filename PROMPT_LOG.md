@@ -6,6 +6,22 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 16:00 (took about 8 min)
+
+> lets fix this: 'Something the new logs showed: the Delay style sometimes falls back from a position and sends units straight back in the same turn. I haven't changed that yet, and it's the next thing I'd fix.'
+>
+> also the hold strategy is only expected to win 20% of the time so only play it around 20% of the time in play testing
+>
+> lets go over review in theme and out of theme tactics/counter tactics, also overarching game strategies for both sides and any pending items
+>
+> (16:00) also can french not reinforce points under attack currently? (16:01) ah it is due to minefield, can you show info for this
+>
+> (16:02) also can we rework cutting off viet troops if u take a strongpoint behind them?
+>
+> (16:04) can you also explain how mountain guns work? is that clear to the player on the map? how do i know if they are active silenced?
+
+Result: fall-back churn fixed, hold one battle in five, minefield and gun status shown, review given, cut-off options offered.
+
 ## 2027-01-01 15:53 (took about 3 min)
 
 > once camps open up directly to points can you add lines to them as well

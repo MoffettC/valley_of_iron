@@ -29,6 +29,11 @@ Run `start.bat` (Python) for http://localhost:8000.
 
 ## Done
 
+- 2027-01-01 16:00: the French computer sends nothing back into a position it gave up that turn (nearest Claudine falls
+  back first). Defences are drawn 1 hold : 4 delay (owner: holding is meant to lose more).
+- 2027-01-01 16:04: the map says a minefield blocks your own marches, and where mountain guns can hit; the Siege box
+  says whether the guns are ready, fired or destroyed.
+
 - 2027-01-01 15:53: dashed red supply tracks run from each open camp to the front it feeds (links.js, camps.js map.campLines).
 
 - 2027-01-01 15:46: forward camps are on the map from the start, greyed out, and stay open once opened (s.campsOpen,
