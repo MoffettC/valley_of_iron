@@ -10,7 +10,7 @@ const LIST = [
   F('paradrop', 'unit', 'Paratroop drop', 3, 'A paratroop battalion drops on a position you hold, Isabelle included.', { unit: 'para', target: 'pos', art: 'para', count: 2 }),
   F('colonial', 'unit', 'Colonial infantry', 2, 'Colonial riflemen arrive at a position you hold.', { unit: 'colonial', target: 'pos', art: 'tirail', count: 2 }),
   F('chaffee', 'unit', 'Chaffee tanks', 3, 'The tank squadron joins a position you hold. There is only one.', { unit: 'chaffee', target: 'pos', art: 'chaffee', count: 1 }),
-  F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'volunteers', count: 1 }),
+  F('thai', 'unit', 'Thai partisans', 1, 'Cheap local troops arrive at a position you hold.', { unit: 'thai', target: 'pos', art: 'thai', count: 1 }),
   // French support. Air cards do 1 less at Siege level 3 or more, and 1 less again after 37mm flak.
   F('napalm', 'support', 'Napalm', 2, '3 damage to every attacker at one front or staging area. Destroys mountain guns in the staging area it hits. The fire also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'napalm', count: 1 }),
   F('b26', 'support', 'B-26 raid', 2, '4 damage to the attackers at one front or staging area: the front unit first, and what it cannot take carries on to the next. Destroys mountain guns in the staging area it hits. The bombing also costs Works −1 at the position attacked.', { target: 'front', air: true, art: 'b26', count: 1 }),
@@ -20,7 +20,7 @@ const LIST = [
   // French tactics
   F('hold', 'tactics', 'Hold at all costs', 1, 'Defence +2 at one front this turn. Units there cannot march or fall back this turn.', { target: 'front', art: 'standfast', count: 1 }),
   F('wire', 'tactics', 'Barbed wire', 0, 'Works +1 at one position and at every other position you hold in the same strongpoint. Attackers who fight at that front this turn take 3 damage. No unit can march out of that strongpoint this turn.', { target: 'pos', art: 'wire', count: 1 }),
-  F('mines', 'tactics', 'Minefield', 1, 'At a position you hold that is not under attack, with or without units: the Viet Minh see one more unit there. The first time they attack it or walk in, the mines hit their front unit for 3 damage before the fight. It adds no Defence and no defensive fire. Your own units cannot march into the mined position.', { target: 'pos', art: 'wire', count: 1 }),
+  F('mines', 'tactics', 'Minefield', 1, 'At a position you hold that is not under attack, with or without units: the Viet Minh see one more unit there. The first time they attack it or walk in, the mines hit their front unit for 3 damage before the fight. It adds no Defence and no defensive fire. Your own units cannot march into the mined position.', { target: 'pos', art: 'minefield', count: 1 }),
   F('decoy', 'tactics', 'Dummy garrison', 1, 'Lit dugouts at any position you hold, even an empty one: the Viet Minh see one more unit there for their next two turns. Only a real assault takes an empty position. The garrison gives no defensive fire while it stands.', { target: 'pos', art: 'hollow', count: 0 }), // out of the deck (owner, 2027-01-01 13:49)
   F('feign', 'tactics', 'Feigned withdrawal', 3, 'At a position with an Assault card against it (not Claudine): the garrison falls back unhurt before the fight and every attacker takes 2 damage. The position falls; next turn you can retake it free, even while the attack goes on. Against a feint the garrison stays and the card is wasted.', { target: 'pos', art: 'feign', count: 1 }),
   F('oncall', 'tactics', 'Napalm on call', 1, 'Order boost, played face up: Stand to gets +3 at the main assault this turn.', { boost: 'stand', art: 'flare', count: 0 }), // out of the deck (owner, 2027-01-01 13:49)
@@ -46,7 +46,7 @@ const LIST = [
   V('mountain', 'support', 'Mountain guns', 2, 'Works −1 at one position and at the next French position of the same strongpoint. The French also lose 1 Ammo. The guns are set up in a staging area and do not move: from your next turn fire them again once a turn, free, until Counter-battery, or a French strike on their staging area, destroys them.', { stays: true, target: 'pos', artillery: true, art: 'gun75', count: 1 }),
   V('flak', 'support', '37mm flak', 1, 'French air cards do 1 less this turn.', { art: 'aa', count: 1 }),
   V('hidden', 'support', 'Hidden batteries', 1, 'The next French Counter-battery fails.', { art: 'howitzer', count: 1 }),
-  V('tunnel', 'support', 'Tunnel mine', 2, 'At a position you have sapped and the French have not dug back since: Works −3.', { target: 'pos', art: 'tunnel', count: 1 }),
+  V('tunnel', 'support', 'Tunnel mine', 2, 'At a position you have sapped and the French have not dug back since: Works −3.', { target: 'pos', art: 'mine', count: 1 }),
   // Viet Minh tactics
   V('commissar', 'tactics', 'Political commissars', 1, 'Attack +1 at one front this turn. If that attack fails, each attacker takes 1 more damage.', { target: 'front', art: 'commissar', count: 1 }),
   V('zigzag', 'tactics', 'Zig-zag trenches', 2, 'Saps +2: Works −2 at the position a front is attacking. Needs your units there. No Assault card on that front this turn.', { target: 'front', art: 'zigzag', count: 1 }),
@@ -57,7 +57,7 @@ const LIST = [
   V('porters', 'logistics', 'Cycle porters', 0, '+4 supply this turn. The next French air card does 1 more damage.', { art: 'porters', count: 1 }),
   V('column', 'logistics', 'Reinforcement column', 2, 'Draw 2 cards.', { art: 'column', count: 1 }),
   V('shootdown', 'logistics', 'Shoot down the drop', 1, 'The next French air drop brings 1 less Ammo, and you get +2 supply.', { art: 'shootdrop', count: 1 }),
-  V('dumps', 'logistics', 'Supply dumps', 0, 'Keep up to 4 unspent supply into next turn. A French air card this turn destroys the store.', { art: 'assembly', count: 1 }),
+  V('dumps', 'logistics', 'Supply dumps', 0, 'Keep up to 4 unspent supply into next turn. A French air card this turn destroys the store.', { art: 'dumps', count: 1 }),
 ];
 
 export const CARDS = Object.fromEntries(LIST.map(c => [c.id, c]));

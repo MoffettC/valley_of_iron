@@ -6,6 +6,12 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 21:52 (took about 35 min, mostly image generation)
+
+> lets also put this work on hold and do another pass on card art
+
+Result: isometric work on hold. Fixed the weak card pictures: new art for Minefield, Shoot down the drop, Thai partisans, Supply dumps and Hidden batteries (ComfyUI), Tunnel mine now uses the sappers painting, cream borders trimmed from 21 pictures.
+
 ## 2027-01-01 21:51 (took about 5 min)
 
 > can each unit be a group of soldiers instead of just 1 per unit

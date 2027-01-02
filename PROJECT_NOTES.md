@@ -352,6 +352,7 @@ See the list in CLAUDE.md.
 
 ## Card art
 Made with ComfyUI on the PC (Z-Image Turbo, 8 steps, cfg 1), cream border cropped, saved at 512x320.
+Pass of 2027-01-01 21:52: new minefield, shootdrop, thai, dumps and howitzer pictures; cream borders trimmed (21). Still stand-ins, not in the decks: flaktrap (=aa), probe (=dac), fakesap (=zigzag). Isometric view work is on hold.
 Style: flat gouache Art Deco war poster, sunburst sky, ochre/sienna/olive/teal/cream, no border or text.
 
 ## Detachments

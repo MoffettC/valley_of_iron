@@ -9,7 +9,7 @@ export const UNITS = {
   para: { side: 'F', name: 'Paratroops', str: 3, hp: 3, art: 'para' },
   colonial: { side: 'F', name: 'Colonial infantry', str: 2, hp: 2, art: 'tirail' },
   chaffee: { side: 'F', name: 'Chaffee tanks', str: 4, hp: 4, art: 'chaffee' },
-  thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'volunteers' },
+  thai: { side: 'F', name: 'Thai partisans', str: 1, hp: 2, art: 'thai' },
   main: { side: 'V', name: 'Infantry Battalion', str: 2, hp: 2, art: 'bodoi' }, // one infantry type (owner, 2027-01-01)
   sapper: { side: 'V', name: 'Sapper company', str: 2, hp: 2, art: 'sapper', note: 'Digs 3 sap steps at its front at the start of every turn (Works −3).' },
   heavy: { side: 'V', name: 'Heavy weapons company', str: 3, hp: 3, art: 'hmg' },

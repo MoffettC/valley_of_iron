@@ -1,4 +1,5 @@
 export const FLAVOUR = {
+  thai: 'They knew every path through these hills.', minefield: 'Step where the man before you stepped.', dumps: 'Rice and shells, counted twice.',
   moroc: 'Men of the Atlas, masters of broken ground.', bpvn: 'Vietnamese paratroopers, fighting for their own side of the war.',
   b26: 'Twin engines, a long run in, a stick of bombs.', packet: 'The big twin-boomed transports roll their loads out of the back.',
   shock: 'Chosen to go first.', commissar: 'A quiet talk, a full ration, another night.',
