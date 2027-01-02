@@ -153,7 +153,7 @@ function gameMenu(app, newGame) {
     const menu = el('div', 'pop'), head = el('div', 'head');
     head.append(el('b', '', 'Game'), button('×', () => { app.gameOpen = false; app.refresh(); }));
     const close = fn => () => { app.gameOpen = false; fn(); app.refresh(); };
-    menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => openBox('logbox'))), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle(),
+    menu.append(head, button('New game…', close(() => showTitle(app))), replaySection(app), button('📜 Log', close(() => { openBox('logbox'); renderLog(app); })), button('❓ Rules', close(() => openBox('rulesbox'))), sizeToggle(),
       Object.assign(button(document.body.classList.contains('arranging') ? '✓ Done moving strongpoints' : '✥ Move strongpoints', close(() => document.dispatchEvent(new Event('arrange-toggle')))), { title: 'Drag the strongpoints and staging areas to new places on the map (a development tool). The positions are saved to src/data/layout.json.' }));
     wrap.append(menu);
   }
@@ -228,10 +228,11 @@ function renderHand(app) {
   const s = app.state, me = s.me, have = E.funds(s, me);
   const hand = document.getElementById('hand');
   hand.style.setProperty('--n', Math.max(2, s.hands[me].length));
-  hand.replaceChildren(...s.hands[me].map((id, i) => {
+  const old = [...hand.children];
+  const cards = s.hands[me].map((id, i) => {
     const c = CARDS[id], u = c.unit && UNITS[c.unit];
-    const card = el('button', `c ${c.kind === 'unit' ? 'unit' : 'action'} ${me} ${app.selected === i ? 'sel' : ''} ${have < E.costOf(s, id) ? 'no' : ''}`);
-    card.innerHTML = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, E.costOf(s, id), c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
+    const cls = `c ${c.kind === 'unit' ? 'unit' : 'action'} ${me} ${app.selected === i ? 'sel' : ''} ${have < E.costOf(s, id) ? 'no' : ''}`;
+    const html = badged(c.art, me, u ? { atk: u.str, hp: u.hp } : null, E.costOf(s, id), c.kind === 'unit' ? ['♟', 'Unit'] : ['★', KINDS[c.kind]], c.name)
       + deckBadge(s, me, id) + `<b class="cname">${c.name}</b><span class="badge">${KINDS[c.kind]}${c.units ? ` · ${c.units} units` : ''}</span>`
       + `<span class="rule">${emphasize(c.text)}</span>`
       + (c.noCash ? '' : `<span class="or"><b>Or:</b> ${me === 'V' && !RULES.orSupply ? 'discard' : `+${me === 'F' ? RULES.orAmmo : RULES.orSupply} ${E.money(me)}`}</span>`)
@@ -239,15 +240,23 @@ function renderHand(app) {
       // The historical unit this card brings next (history.js ROSTER), then a line of history.
       + (c.unit && formation(c.unit, s.names?.[c.unit] || 0) ? `<span class="next-unit">Next to arrive: ${formation(c.unit, s.names?.[c.unit] || 0)}</span>` : '')
       + (CARD_LINES[id] || FLAVOUR[id] || FLAVOUR[c.art] ? `<i class="quote">${CARD_LINES[id] || FLAVOUR[id] || FLAVOUR[c.art]}</i>` : '');
+    let card = old[i];
+    if (!card || card.drawn !== html) { card = el('button', cls); card.innerHTML = card.drawn = html; }
+    else if (card.className !== cls) card.className = cls;
     card.onclick = () => app.select(i);
     card.onmouseenter = e => showTip(cardView(id), e);
     card.onmouseleave = hideTip;
     return card;
-  }));
+  });
+  // Only the places that changed are touched.
+  cards.forEach((card, i) => { if (hand.children[i] !== card) hand.insertBefore(card, hand.children[i] || null); });
+  while (hand.children.length > cards.length) hand.lastChild.remove();
 }
 
 let logged = 0;
 function renderLog(app) {
+  // Hundreds of rows by mid-game: built when the log is opened, not on every click.
+  if (!document.getElementById('logbox').open) return;
   const rows = [];
   let turn = -1;
   for (const e of [...entries].reverse()) {

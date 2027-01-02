@@ -47,8 +47,8 @@ function beneath(map, drawn) {
     return { kind: l.kind, d: `${d}Z`, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] };
   }).filter(({ box }) => box[0] < drawn.w && box[2] > 0 && box[1] < drawn.h && box[3] > 0)); // cards sit on the map, never out in the far country
   const across = drawn.w / map.offsetWidth, down = drawn.h / map.offsetHeight;
-  for (const lane of map.querySelectorAll(':scope > [data-point]')) {
-    const x = lane.offsetLeft * across, y = lane.offsetTop * down, w = lane.offsetWidth * across, h = lane.offsetHeight * down;
+  const lanes = [...map.querySelectorAll(':scope > [data-point]')].map(lane => ({ lane, x: lane.offsetLeft * across, y: lane.offsetTop * down, w: lane.offsetWidth * across, h: lane.offsetHeight * down }));
+  for (const { lane, x, y, w, h } of lanes) {
     // Only the cards that moved or changed size get a new piece of the sheet.
     // A shift of a few pixels (the map a little taller after a card grew) is not worth a new piece (2026-12-29 21:51).
     const was = lane.contourAt;

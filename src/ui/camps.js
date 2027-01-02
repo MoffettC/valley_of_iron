@@ -80,15 +80,17 @@ function lines(map, id, on) {
 // Puts each camp beyond its anchor position, seen from Claudine, on the nearest open ground.
 function stand(map) {
   const box = n => ({ x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight });
+  const places = []; // written after every size has been read
   const mid = n => { const b = box(n); return [b.x + b.w / 2, b.y + b.h / 2]; };
   const centre = map.querySelector(':scope > [data-point="claudine"]');
   if (!centre || !centre.offsetWidth) return;
   const taken = [...map.querySelectorAll(':scope > [data-point]')].map(box);
   const GAP = 44; // room for the trench outline and its name
-  const free = r => r.x > 0 && r.y > 0 && r.x + r.w < map.scrollWidth && r.y + r.h < map.scrollHeight
+  const width = map.scrollWidth, height = map.scrollHeight;
+  const free = r => r.x > 0 && r.y > 0 && r.x + r.w < width && r.y + r.h < height
     && taken.every(t => r.x + r.w + GAP < t.x || t.x + t.w + GAP < r.x || r.y + r.h + GAP < t.y || t.y + t.h + GAP < r.y);
   const nodes = [...map.querySelectorAll(':scope > [data-camp]')], ground = groundOf(map);
-  const put = (node, r) => { taken.push(r); node.style.left = `${Math.round(r.x)}px`; node.style.top = `${Math.round(r.y)}px`; };
+  const put = (node, r) => { taken.push(r); places.push([node, r]); };
   // Camps placed by hand first, so the others keep clear of them.
   for (const node of nodes.filter(n => campPlace(n.dataset.camp))) {
     const [x, y] = campPlace(node.dataset.camp), [cx, cy] = mid(centre), w = node.offsetWidth, h = node.offsetHeight;
@@ -113,5 +115,6 @@ function stand(map) {
     best ||= { x: ax - w / 2, y: ay - h / 2, w, h };
     put(node, best);
   }
+  for (const [node, r] of places) { node.style.left = `${Math.round(r.x)}px`; node.style.top = `${Math.round(r.y)}px`; }
   map.drawLinks?.(); // the camps have moved: draw their lines again
 }

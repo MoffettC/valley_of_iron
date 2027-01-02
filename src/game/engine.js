@@ -444,7 +444,7 @@ export function playCard(s, side, i, at = null, choice = null) {
   if (c.artillery && RULES.artyAmmo) { const n = Math.min(s.ammo, RULES.artyAmmo); s.ammo -= n; if (n) log(s, 'Plan', `The shelling destroys ${n} French Ammo.`, { side, card: id }); }
   s.hands[side].splice(i, 1);
   // A card that stays on the map (mountain guns) waits there instead of going to the discards.
-  if (c.stays) (s.batteries ||= []).push({ id, fired: s.turn, camp: campFor(s, f) || 'east' });
+  if (c.stays) (s.batteries ||= []).push({ id, fired: s.turn, camp: campFor(s, f) || 'north' });
   else s.discard[side].push(id);
   s.mods.played[side].push(id);
   s.tally[side][id] = (s.tally[side][id] || 0) + 1;

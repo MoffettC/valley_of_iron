@@ -337,6 +337,13 @@ rewriting before they can be judged. Open question to the owner: cut-off rework.
 - `src/ui/briefing.js`: shown before turn 1, after the tutorial or instead of it.
 - Fight animation: one damage tag per card, shorter part names, a verdict stamp, bigger clash; FIGHT_MS 8500, STEP_MS 2500.
 
+## Applied 2027-01-01 17:18: East staging waits for Béatrice; second speed pass
+- East staging has `opens: ['beatrice']`, like Ridge. Before that no staging area feeds Éliane: units march in. Balance (2000 a side): French player 54.9%, Viet Minh player 57.5%.
+- `hills.js` beneath(): every card is measured before any is written (it laid the map out once per card). `camps.js` stand(): same.
+- `panel.js`: the action log is built only while open; an unchanged hand card is kept. `offer.js`: the drop window is rewritten only when it changes.
+- Headless timing, mid-game: selecting a card 33 ms -> 6 ms, refresh 8 ms -> 6 ms, contour pieces about 1.2 s -> 0.46 s of idle-time work.
+- Still slow: opening the map (hills, ground picture) and showModal on the supply drop. Not measured on a real graphics card.
+
 ## To do
 See the list in CLAUDE.md.
 

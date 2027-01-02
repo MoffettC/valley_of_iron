@@ -23,7 +23,7 @@ export function showOffer(app) {
     document.body.append(box);
   }
   const want = Math.min(RULES.keep, offer.length, Math.max(0, RULES.handF - s.hands.F.length));
-  box.innerHTML = `<h3>Supply drop: keep ${want} of ${offer.length}</h3>
+  const html = `<h3>Supply drop: keep ${want} of ${offer.length}</h3>
     <p class="cost">${want ? 'The others go back to the bottom of the deck.' : `Your hand is full (${RULES.handF} cards): play or use some first. These go back to the bottom of the deck.`}</p>
     <div class="offer-cards">${offer.map((id, i) => {
       const c = CARDS[id], u = c.unit && UNITS[c.unit], on = picks.includes(i);
@@ -33,6 +33,7 @@ export function showOffer(app) {
         ${on ? '<em class="kept">✓ Keep</em>' : ''}</button>`;
     }).join('')}</div>
     <div class="row"><button data-keep ${picks.length === want ? '' : 'disabled'}>${want ? `Keep ${picks.length}/${want}` : 'Continue'}</button></div>`;
+  if (box.drawn !== html) box.innerHTML = box.drawn = html;
   box.querySelectorAll('[data-i]').forEach(b => {
     b.onclick = () => {
       const i = Number(b.dataset.i);

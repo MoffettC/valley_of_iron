@@ -15,7 +15,7 @@ rule changes. If you only have this file, say what code you would need to see.
 ## 1. The game
 Two-player asymmetric tactical card battler, Dien Bien Phu 1954. The French (F) defend a camp of strongpoints; the Viet Minh
 (V) besiege it. One human against a computer, either side. Plain HTML/CSS/ES modules, no build step (PixiJS, GSAP).
-12 turns.
+16 turns. The Viet Minh win only by taking both Claudine positions; the French win by holding one to the end.
 
 **Intended feel:** French have few strong units, no reinforcement beyond their deck, and air power. V have many cheap units,
 growing supply, artillery, saps and hidden commitment. Each turn is a guessing game. History to keep: the perimeter is driven
@@ -157,6 +157,13 @@ V win at once at +12, or if both Claudine positions fall. After turn 12, track >
 - Counter-battery with no heavy weapons companies on the map: still playable; Siege counts 1 lower this turn and next and mountain guns are destroyed. At Siege 0-1 with no guns it does nothing.
 - `src/ui/briefing.js`: shown before turn 1, after the tutorial or instead of it.
 - Fight animation: one damage tag per card, shorter part names, a verdict stamp, bigger clash; FIGHT_MS 8500, STEP_MS 2500.
+
+## Applied 2027-01-01 17:18: East staging waits for Béatrice; second speed pass
+- East staging has `opens: ['beatrice']`, like Ridge. Before that no staging area feeds Éliane: units march in. Balance (2000 a side): French player 54.9%, Viet Minh player 57.5%.
+- `hills.js` beneath(): every card is measured before any is written (it laid the map out once per card). `camps.js` stand(): same.
+- `panel.js`: the action log is built only while open; an unchanged hand card is kept. `offer.js`: the drop window is rewritten only when it changes.
+- Headless timing, mid-game: selecting a card 33 ms -> 6 ms, refresh 8 ms -> 6 ms, contour pieces about 1.2 s -> 0.46 s of idle-time work.
+- Still slow: opening the map (hills, ground picture) and showModal on the supply drop. Not measured on a real graphics card.
 
 ## 5. Cards (cost; copies)
 A French card may instead be cashed for +1 Ammo; a V card can only be discarded.

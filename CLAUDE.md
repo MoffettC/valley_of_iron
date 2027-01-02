@@ -20,14 +20,13 @@ Run `start.bat` (Python) for http://localhost:8000.
 - Log every request verbatim, with time and duration, in `PROMPT_LOG.md`. Keep this file and `PROJECT_NOTES.md` current.
 - Keep the original layout and look. Do not bring back Morale. No gambles. Orders are free.
 - The rules are the Claude Doc "Valley of Iron combat rebuild" (https://claude.ai/artifact/AUpi8XhJMA1wN9e5qXd243); the code follows it,
-  with the decisions listed in PROJECT_NOTES "The rebuild is the game". Victory: a tug-of-war track over 12 turns, plus an instant
-  Viet Minh win if both Claudine positions fall.
-- Reminders owed to the owner: the heavier version (fully hidden units) once face-down cards have been played; the Viet Minh edge
-  options if testing shows that side weaker; "your army is your deck"; new art for new cards; the main-assault access reward and
+  with the decisions listed in PROJECT_NOTES "The rebuild is the game". Victory: 16 turns; the Viet Minh win
+  only by taking both Claudine positions.
+- Reminders owed to the owner: the heavier version (fully hidden units) once face-down cards have been played; "your army is your deck"; new art for new cards; the main-assault access reward and
   secret objective cards (left out 2026-12-28).
 - Names on screen: Attack (unit value, code: str), main assault (code: effort).
 
-Latest (2027-01-01 16:46): see PROJECT_NOTES "Applied 2027-01-01 16:43-16:46". Owner 17:15: keep staging-fed positions immune to cut-offs (Viet Minh 58.5%, above target); Counter-battery is on hold.
+Latest (2027-01-01 17:18): see PROJECT_NOTES "Applied 2027-01-01 17:18". Owner 17:15: keep staging-fed positions immune to cut-offs (Viet Minh 57.5% after 17:18, above target); Counter-battery is on hold.
 
 ## Done
 
@@ -121,11 +120,12 @@ Latest (2027-01-01 16:46): see PROJECT_NOTES "Applied 2027-01-01 16:43-16:46". O
   Split attacks are worth about 5 points to the Viet Minh, stranding about 11 to the French.
 
 ## To do, most useful first
-Current open problems are in HANDOVER.md section 9 (Regional-only exploit, Claudine unreachable). The list below is older.
-1. Human playtest of the rebuild on both sides, especially cut-offs and rear guards.
-2. Open issue: a Viet Minh side that never guards a wholly taken front wins about 65% against the computer French.
-3. The main assault fixed on one outpost wins 56-58% in the fixed-plan test: look at how the French computer places Reserve cards.
-4. Owner to choose how Claudine opens (RULES.claudineOpens, tests in PROJECT_NOTES). New art for new cards (they reuse paintings).
+1. Owner playtest: both staging roads, East shut until Béatrice, briefing, battle animation, cut-off popup, gun unit.
+2. Balance: Viet Minh player 57.5% against a 50-55% target; trim without touching the cut-off rule.
+3. Smarter computer: combos, weaknesses, illogical moves.
+4. Speed: map opening and the supply-drop window; check on a real graphics card.
+5. Card art, including new art for new cards.
+On hold: Counter-battery changes; painted animation scenes for the remaining cards.
 
 ## Where things are
 | Change | File |

@@ -7,6 +7,7 @@ const nameOf = id => POINTS.find(p => p.id === id).name;
 const count = list => list.reduce((n, p) => n + p.length, 0);
 const held = (points, side) => points.filter(p => p[side].length);
 const list = (points, side) => held(points, side).map(p => `${nameOf(p.id)} <b>${p[side].length}</b>`).join(' · ') || 'none';
+const stagingNames = list => list.map(c => c.name.replace(/( forward)? staging/, '')).join(', ');
 const stat = (value, label) => `<div class="stat-box"><b>${value}</b><small>${label}</small></div>`;
 
 export function showBriefing(s, board, stance, done) {
@@ -24,7 +25,7 @@ export function showBriefing(s, board, stance, done) {
       <dt>French garrisons</dt><dd>${list(board, 'F')}</dd>
       <dt>Viet Minh at the wire of</dt><dd>${list(board, 'V')}</dd>
       <dt>Opens first</dt><dd>The three northern outposts and Isabelle. Inner strongpoints open once a neighbour loses a position.</dd>
-      <dt>Staging</dt><dd>New Viet Minh units wait one turn: ${staging.filter(c => !c.opens).map(c => c.name.replace(' staging', '')).join(', ')} now; ${staging.filter(c => c.opens).map(c => c.name.replace(' forward staging', '')).join(' and ')} later.</dd>
+      <dt>Staging</dt><dd>New Viet Minh units wait one turn. Open now: ${stagingNames(staging.filter(c => !c.opens))}. Later: ${stagingNames(staging.filter(c => c.opens))}.</dd>
       <dt>Siege</dt><dd>Rises on turns ${SIEGE_TURNS.join(', ')}. At ${SIEGE.artillery}: Viet Minh artillery +1. At ${SIEGE.air}: French air −1. At ${SIEGE.drop}: air drop −1.</dd>
       ${!F && stance ? `<dt>Intelligence</dt><dd>${stance}</dd>` : ''}
     </dl>
