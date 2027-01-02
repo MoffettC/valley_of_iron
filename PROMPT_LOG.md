@@ -6,6 +6,16 @@ Claude adds an entry at the end of each request. Times are Pacific.
 "Time taken" runs from when the prompt was sent to the final reply. It was not recorded for requests made
 before the evening of 2026-12-24, so those show "not recorded" and are listed without dates.
 
+## 2027-01-01 20:44 (took about 35 min, mostly waiting on image generation)
+
+> i like the first 2 pixel art types, can you do more iterations on them to flesh out various game states
+> 
+> i do like all A-F ideas but how would they implemented in game?
+
+Result: 7 isometric pixel art states (3 map, 4 strongpoint; Hugging Face, then ComfyUI once quota ran out). Explained how options A-F would work in game (design only, no code changed).
+
+(Follow-up 21:00: "can u try comfyui again", which rendered the last three.)
+
 ## 2027-01-01 20:33 (took about 4 min)
 
 > balance feels pretty good, minor gameplay notes: late game french runs out of ammo/cards which is good thematically but gameplay wise somewhat boring, is there a way to or options to give french player something to do
